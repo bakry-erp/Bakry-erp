@@ -1,0 +1,554 @@
+/* Bakry ERP V9.3.8 — Accounting business module. Load after js/app.js. */
+App.Accounting = {
+        currentPage: 1,
+        pageSize: 25,
+        totalPages: 1,
+        activeSubTab: 'transactions',
+
+        prevPage: function() {
+            if (this.activeSubTab === 'transactions') {
+                if (this.currentPage > 1) {
+                    this.currentPage--;
+                    this.renderTransactions(true);
+                }
+            }
+        },
+        nextPage: function() {
+            if (this.activeSubTab === 'transactions') {
+                if (this.currentPage < this.totalPages) {
+                    this.currentPage++;
+                    this.renderTransactions(true);
+                }
+            }
+        },
+
+        render: async function() {
+            await this.updateSafeMetrics();
+            this.switchSubTab(this.activeSubTab);
+        },
+
+        updateSafeMetrics: async function() {
+            const txs = await MotoDB.getAll('transactions');
+            let safeBalance = 0;
+            let totalIncome = 0;
+            let totalExpense = 0;
+            
+            txs.forEach(t => {
+                if (t.type === 'قبض') {
+                    safeBalance += t.amount;
+                    totalIncome += t.amount;
+                } else {
+                    safeBalance -= t.amount;
+                    totalExpense += t.amount;
+                }
+            });
+
+            const netProfit = totalIncome - totalExpense;
+
+            document.getElementById('acc-safe-balance').textContent = safeBalance.toLocaleString('ar-EG') + " ج.م";
+            document.getElementById('acc-safe-transactions-count').textContent = `${txs.length} عمليات مسجلة بالخزينة`;
+            document.getElementById('acc-total-income').textContent = totalIncome.toLocaleString('ar-EG') + " ج.م";
+            document.getElementById('acc-total-expense').textContent = totalExpense.toLocaleString('ar-EG') + " ج.م";
+            document.getElementById('acc-net-profit').textContent = netProfit.toLocaleString('ar-EG') + " ج.م";
+        },
+
+        switchSubTab: function(subTabId) {
+            this.activeSubTab = subTabId;
+            
+            document.querySelectorAll('#accounting-page .sub-tab').forEach(btn => {
+                btn.classList.remove('active');
+                const btnSubtab = btn.getAttribute('data-subtab');
+                if (btnSubtab === `acc-${subTabId}` || btnSubtab === subTabId) {
+                    btn.classList.add('active');
+                }
+            });
+
+            document.querySelectorAll('#accounting-page .subtab-content').forEach(div => div.classList.remove('active'));
+            const subtabDiv = document.getElementById(`${subTabId}-subtab`) || document.getElementById(`acc-${subTabId}-subtab`);
+            if (subtabDiv) subtabDiv.classList.add('active');
+
+            if (subTabId === 'transactions') {
+                this.renderTransactions();
+            } else if (subTabId === 'supplier-dues') {
+                this.renderSupplierDues();
+            }
+        },
+
+        renderTransactions: async function(keepPage = false) {
+            if (!keepPage) this.currentPage = 1;
+            
+            const txs = await MotoDB.getAll('transactions');
+            const tableBody = document.getElementById('accounting-transactions-body');
+            tableBody.innerHTML = '';
+
+            const sortedTxs = [...txs].sort((a,b) => b.id - a.id);
+
+            const totalMatches = sortedTxs.length;
+            const totalPages = Math.ceil(totalMatches / this.pageSize) || 1;
+            this.totalPages = totalPages;
+            if (this.currentPage > totalPages) this.currentPage = totalPages;
+            
+            const start = (this.currentPage - 1) * this.pageSize;
+            const end = start + this.pageSize;
+            const pageItems = sortedTxs.slice(start, end);
+
+            if (pageItems.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="7" class="text-center text-muted">لا يوجد حركات قيود مسجلة في الخزينة بعد.</td></tr>`;
+                document.getElementById('acc-pagination-info').textContent = 'عرض 0 من 0 حركة';
+                document.getElementById('acc-btn-prev').disabled = true;
+                document.getElementById('acc-btn-next').disabled = true;
+                return;
+            }
+
+            pageItems.forEach(t => {
+                const tr = document.createElement('tr');
+                const badgeColor = t.type === 'قبض' ? 'success' : 'danger';
+                
+                tr.innerHTML = `
+                    <td><strong>${t.code}</strong></td>
+                    <td>${t.date}</td>
+                    <td><span class="badge-status ${badgeColor}">${t.type}</span></td>
+                    <td><strong>${t.category}</strong></td>
+                    <td class="font-bold text-${t.type === 'قبض' ? 'emerald' : 'crimson'}">${t.amount.toLocaleString('ar-EG')} ج.م</td>
+                    <td><span class="text-xs text-secondary">${t.description}</span></td>
+                    <td><span class="text-muted text-xs">${t.user}</span></td>
+                    <td class="actions-col">
+                        <div class="action-buttons">
+                            <button class="btn btn-secondary btn-icon-only btn-edit-row allow-acc-edit" onclick="App.Accounting.openEditTransactionModal(${t.id})" title="تعديل السند">
+                                <i class="fa-solid fa-edit text-orange"></i>
+                            </button>
+                            <button class="btn btn-danger btn-icon-only btn-delete-row allow-acc-delete" onclick="App.Accounting.deleteTransaction(${t.id})" title="حذف السند">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+
+            document.getElementById('acc-pagination-info').textContent = `عرض ${start + 1}-${Math.min(end, totalMatches)} من ${totalMatches} حركة`;
+            document.getElementById('acc-btn-prev').disabled = (this.currentPage === 1);
+            document.getElementById('acc-btn-next').disabled = (this.currentPage === totalPages);
+        },
+
+        openTransactionModal: function() {
+            document.getElementById('trans-id').value = '';
+            document.getElementById('transaction-form').reset();
+            this.onTransTypeChange('قبض');
+            document.getElementById('trans-modal-title').textContent = "تسجيل مستند مالي (قبض / صرف من الخزينة)";
+            // تعيين تاريخ اليوم كقيمة افتراضية
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            document.getElementById('trans-date').value = `${yyyy}-${mm}-${dd}`;
+            document.getElementById('transaction-modal').classList.remove('hidden');
+        },
+
+        closeTransactionModal: function() {
+            document.getElementById('transaction-modal').classList.add('hidden');
+        },
+
+        onTransTypeChange: function(type) {
+            const catSelect = document.getElementById('trans-category');
+            catSelect.innerHTML = '';
+
+            if (type === 'قبض') {
+                catSelect.innerHTML = `
+                    <option value="رأس مال إضافي">رأس مال إضافي (حقن نقدي)</option>
+                    <option value="مبيعات كاش">إيراد مبيعات كاش</option>
+                    <option value="مقدم قسط">إيراد مقدم قسط</option>
+                    <option value="قسط شهري">إيراد قسط شهري</option>
+                    <option value="إيرادات أخرى">إيرادات أخرى متنوعة</option>
+                `;
+            } else {
+                catSelect.innerHTML = `
+                    <option value="شراء بضاعة">شراء بضاعة (دراجات وشاسيهات)</option>
+                    <option value="مصاريف تشغيلية">مصاريف تشغيلية (إيجار، كهرباء...)</option>
+                    <option value="رواتب وأجور">رواتب وأجور موظفين</option>
+                    <option value="خدمات وصيانة">مصاريف صيانة وخدمات شحن</option>
+                    <option value="مصاريف أخرى">مصاريف أخرى متنوعة</option>
+                `;
+            }
+        },
+
+        saveTransaction: async function(e) {
+            e.preventDefault();
+
+            const transIdVal = document.getElementById('trans-id').value;
+            if (App.isDemoMode && !transIdVal) {
+                const txs = await MotoDB.getAll('transactions');
+                if (txs.length >= 3) {
+                    alert("عذراً، هذه نسخة تجريبية محدودة بـ 3 معاملات مالية فقط. لتفعيل النسخة الكاملة يرجى التواصل مع Hossam Hamaki.");
+                    return;
+                }
+            }
+            const type = document.getElementById('trans-type').value;
+            const category = document.getElementById('trans-category').value;
+            const amount = Number(document.getElementById('trans-amount').value);
+            const description = document.getElementById('trans-description').value.trim();
+            const manualDate = document.getElementById('trans-date').value;
+
+            if (!manualDate) {
+                alert("يرجى تحديد تاريخ السند المالي.");
+                return;
+            }
+
+            if (amount < 0) {
+                alert("يجب كتابة مبلغ مالي صحيح.");
+                return;
+            }
+
+            if (currentRole !== 'admin' && currentRole !== 'accounting') {
+                alert("خطأ: غير مسموح بإجراء العمليات المالية إلا للمدير العام أو المحاسب فقط.");
+                return;
+            }
+
+            const now = new Date();
+            const timeStr = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+            const dateStr = manualDate + ' ' + timeStr;
+
+            try {
+                if (transIdVal) {
+                    const txId = Number(transIdVal);
+                    const txObj = await MotoDB.getById('transactions', txId);
+                    if (txObj) {
+                        txObj.type = type;
+                        txObj.category = category;
+                        txObj.amount = amount;
+                        txObj.description = description;
+                        txObj.date = dateStr;
+                        await MotoDB.update('transactions', txObj);
+                        
+                        App.logActivity("تعديل حركة خزينة", `تعديل حركة الخزينة رقم (${txObj.code}) لتصبح بقيمة (${amount.toLocaleString('ar-EG')} ج.م) تحت تصنيف (${category})`);
+                    }
+                } else {
+                    const txCode = await MotoDB.generateNextTxCode();
+                    const txObj = {
+                        code: txCode,
+                        date: dateStr,
+                        type,
+                        category,
+                        amount,
+                        description,
+                        user: currentRole === 'admin' ? 'Admin' : 'موظف حسابات',
+                        paymentMethod: document.getElementById('trans-payment-method').value || 'نقدي'
+                    };
+                    await MotoDB.add('transactions', txObj);
+
+                    App.logActivity("حركة خزينة يدوية", `تسجيل حركة (${type}) بقيمة (${amount.toLocaleString('ar-EG')} ج.م) تحت تصنيف (${category}) - البيان: ${description}`);
+                }
+                
+                await App.saveAutoBackup();
+                this.closeTransactionModal();
+                this.render();
+            } catch (err) {
+                alert(err);
+            }
+        },
+
+        openEditTransactionModal: async function(id) {
+            const tx = await MotoDB.getById('transactions', id);
+            if (!tx) return;
+
+            if (currentRole !== 'admin' && currentRole !== 'accounting') {
+                alert("خطأ: غير مسموح بتعديل السندات إلا للمدير العام أو المحاسب فقط.");
+                return;
+            }
+
+            document.getElementById('trans-id').value = tx.id;
+            document.getElementById('trans-type').value = tx.type;
+            this.onTransTypeChange(tx.type);
+            document.getElementById('trans-category').value = tx.category;
+            document.getElementById('trans-amount').value = tx.amount;
+            document.getElementById('trans-description').value = tx.description;
+
+            // تعبئة حقل التاريخ من بيانات السند المسجل
+            if (tx.date) {
+                // التاريخ مخزن بصيغة "YYYY-MM-DD HH:MM" أو "YYYY-MM-DD"
+                document.getElementById('trans-date').value = tx.date.substring(0, 10);
+            } else {
+                const today = new Date();
+                const yyyy = today.getFullYear();
+                const mm = String(today.getMonth() + 1).padStart(2, '0');
+                const dd = String(today.getDate()).padStart(2, '0');
+                document.getElementById('trans-date').value = `${yyyy}-${mm}-${dd}`;
+            }
+
+            document.getElementById('trans-modal-title').textContent = `تعديل المستند المالي (${tx.code})`;
+            document.getElementById('transaction-modal').classList.remove('hidden');
+        },
+
+        deleteTransaction: async function(id) {
+            const tx = await MotoDB.getById('transactions', id);
+            if (!tx) return;
+
+            if (currentRole !== 'admin' && currentRole !== 'accounting') {
+                alert("خطأ: غير مسموح بحذف السندات إلا للمدير العام أو المحاسب فقط.");
+                return;
+            }
+
+            if (!await BakryDialogs.confirm(`هل أنت متأكد من حذف السند المالي (${tx.code}) بالكامل من الخزينة؟\nملاحظة: هذا الإجراء لا يمكن التراجع عنه ويؤثر على رصيد الخزينة الإجمالي.`)) {
+                return;
+            }
+
+            try {
+                await MotoDB.delete('transactions', id);
+                App.logActivity("حذف حركة خزينة", `حذف حركة الخزينة رقم (${tx.code}) بقيمة (${tx.amount.toLocaleString('ar-EG')} ج.م)`);
+                await App.saveAutoBackup();
+                this.render();
+            } catch (err) {
+                alert("فشل حذف السند: " + err);
+            }
+        },
+
+        renderSupplierDues: async function() {
+            const searchVal = document.getElementById('supplier-dues-search').value.trim().toLowerCase();
+            const tableBody = document.getElementById('supplier-dues-table-body');
+            tableBody.innerHTML = '';
+
+            try {
+                const dues = await MotoDB.getAll('supplier_dues');
+                const suppliers = await MotoDB.getAll('suppliers');
+
+                let filtered = [];
+                dues.forEach(d => {
+                    const sup = suppliers.find(s => s.id === d.supplierId);
+                    const supName = sup ? sup.name : 'مورد غير معروف';
+                    
+                    if (searchVal) {
+                        if (!supName.toLowerCase().includes(searchVal) && !d.invoiceNo.toLowerCase().includes(searchVal)) {
+                            return;
+                        }
+                    }
+                    filtered.push({ d, supName });
+                });
+
+                if (filtered.length === 0) {
+                    tableBody.innerHTML = `<tr><td colspan="9" class="text-center text-muted">لا يوجد مديونيات أو أقساط موردين مسجلة.</td></tr>`;
+                    return;
+                }
+
+                filtered.sort((a,b) => b.d.id - a.d.id);
+
+                filtered.forEach(item => {
+                    const d = item.d;
+                    const remaining = d.totalAmount - d.paidAmount;
+                    
+                    let statusClass = 'warning';
+                    let statusLbl = 'قيد الانتظار';
+                    if (d.status === 'paid' || remaining <= 0) {
+                        statusClass = 'success';
+                        statusLbl = 'مسدد بالكامل';
+                    } else {
+                        const todayStr = getLocalDateISO();
+                        if (d.dueDate < todayStr) {
+                            statusClass = 'danger';
+                            statusLbl = 'متأخر ومستحق';
+                        } else {
+                            statusClass = 'warning';
+                            statusLbl = 'مستمر (غير مسدد)';
+                        }
+                    }
+
+                    const actionBtn = remaining > 0 ? 
+                        `<button class="btn btn-primary btn-icon-only" onclick="App.Accounting.openPaySupplierModal(${d.id})" title="تسديد دفعة للمورد" data-permission="write">
+                            <i class="fa-solid fa-hand-holding-dollar"></i>
+                        </button>` : 
+                        `<span class="text-emerald text-xs font-bold"><i class="fa-solid fa-circle-check"></i> تم السداد</span>`;
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${item.supName}</strong></td>
+                        <td><span class="text-cyan font-bold">${d.invoiceNo}</span></td>
+                        <td>${d.dueDate}</td>
+                        <td class="font-bold text-orange">${d.totalAmount.toLocaleString('ar-EG')} ج.م</td>
+                        <td class="font-bold text-emerald">${d.paidAmount.toLocaleString('ar-EG')} ج.م</td>
+                        <td class="font-bold text-crimson">${remaining.toLocaleString('ar-EG')} ج.م</td>
+                        <td><span class="badge-status ${statusClass}">${statusLbl}</span></td>
+                        <td><span class="text-xs text-muted">${d.notes || '-'}</span></td>
+                        <td class="actions-col">
+                            <div class="action-buttons">
+                                ${actionBtn}
+                                <button class="btn btn-danger btn-icon-only btn-delete-row allow-acc-delete" onclick="App.Accounting.deleteSupplierDue(${d.id})" title="حذف المديونية" data-permission="delete">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+
+                App.applyPermissions();
+            } catch (err) {
+                console.error("Error rendering supplier dues:", err);
+            }
+        },
+
+        searchSupplierDues: function() {
+            this.renderSupplierDues();
+        },
+
+        openAddSupplierDueModal: async function() {
+            const selectEl = document.getElementById('sup-due-supplier-id');
+            selectEl.innerHTML = '';
+            
+            const suppliers = await MotoDB.getAll('suppliers');
+            if (suppliers.length === 0) {
+                alert("تنبيه: يجب تسجيل مورد واحد على الأقل أولاً لتتمكن من إنشاء مديونيات!");
+                App.switchTab('suppliers');
+                return;
+            }
+
+            suppliers.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = `${s.name} (كود: ${s.code})`;
+                selectEl.appendChild(opt);
+            });
+
+            document.getElementById('supplier-due-form').reset();
+            const todayStr = getLocalDateISO();
+            document.getElementById('sup-due-date').value = todayStr;
+
+            document.getElementById('supplier-due-modal').classList.remove('hidden');
+        },
+
+        closeAddSupplierDueModal: function() {
+            document.getElementById('supplier-due-modal').classList.add('hidden');
+        },
+
+        saveSupplierDue: async function(e) {
+            e.preventDefault();
+
+            const supplierId = Number(document.getElementById('sup-due-supplier-id').value);
+            const invoiceNo = document.getElementById('sup-due-invoice').value.trim();
+            const dueDate = document.getElementById('sup-due-date').value;
+            const totalAmount = Number(document.getElementById('sup-due-total').value);
+            const notes = document.getElementById('sup-due-notes').value.trim();
+
+            if (totalAmount < 0) {
+                alert("يرجى إدخال قيمة صحيحة للفاتورة.");
+                return;
+            }
+
+            const dueObj = {
+                supplierId,
+                invoiceNo,
+                dueDate,
+                totalAmount,
+                paidAmount: 0,
+                status: 'pending',
+                notes
+            };
+
+            try {
+                await MotoDB.add('supplier_dues', dueObj);
+                
+                const suppliers = await MotoDB.getAll('suppliers');
+                const sup = suppliers.find(s => s.id === supplierId);
+                const supName = sup ? sup.name : 'مورد';
+
+                App.logActivity("تسجيل مديونية مورد", `تسجيل فاتورة بالآجل للمورد (${supName}) برقم (${invoiceNo}) وقيمة (${totalAmount.toLocaleString('ar-EG')} ج.م)`);
+                await App.saveAutoBackup();
+                
+                this.closeAddSupplierDueModal();
+                this.switchSubTab('supplier-dues');
+            } catch (err) {
+                alert("فشل الحفظ: " + err);
+            }
+        },
+
+        openPaySupplierModal: async function(dueId) {
+            const d = await MotoDB.getById('supplier_dues', dueId);
+            if (!d) return;
+
+            const suppliers = await MotoDB.getAll('suppliers');
+            const sup = suppliers.find(s => s.id === d.supplierId);
+            const supName = sup ? sup.name : 'مورد غير معروف';
+
+            document.getElementById('pay-sup-due-id').value = dueId;
+            document.getElementById('pay-sup-name').textContent = supName;
+            document.getElementById('pay-sup-invoice').textContent = d.invoiceNo;
+            document.getElementById('pay-sup-due-date-lbl').textContent = d.dueDate;
+            
+            const remaining = d.totalAmount - d.paidAmount;
+            document.getElementById('pay-sup-remaining-lbl').textContent = remaining.toLocaleString('ar-EG') + " ج.م";
+            document.getElementById('pay-sup-actual-amount').value = remaining;
+            document.getElementById('pay-sup-actual-amount').max = remaining;
+            document.getElementById('pay-sup-notes').value = '';
+
+            document.getElementById('pay-supplier-modal').classList.remove('hidden');
+        },
+
+        closePaySupplierModal: function() {
+            document.getElementById('pay-supplier-modal').classList.add('hidden');
+        },
+
+        submitSupplierPayment: async function(e) {
+            e.preventDefault();
+
+            const dueId = Number(document.getElementById('pay-sup-due-id').value);
+            const amountToPay = Number(document.getElementById('pay-sup-actual-amount').value);
+            const payNotes = document.getElementById('pay-sup-notes').value.trim();
+
+            const d = await MotoDB.getById('supplier_dues', dueId);
+            if (!d) return;
+
+            const remaining = d.totalAmount - d.paidAmount;
+            if (amountToPay <= 0 || amountToPay > remaining) {
+                alert("يرجى إدخال مبلغ سداد صحيح لا يتجاوز القيمة المتبقية للمورد.");
+                return;
+            }
+
+            try {
+                d.paidAmount += amountToPay;
+                if (d.paidAmount >= d.totalAmount) {
+                    d.status = 'paid';
+                }
+                await MotoDB.update('supplier_dues', d);
+
+                const suppliers = await MotoDB.getAll('suppliers');
+                const sup = suppliers.find(s => s.id === d.supplierId);
+                const supName = sup ? sup.name : 'مورد';
+
+                const txCode = await MotoDB.generateNextTxCode();
+                const now = new Date();
+                const dateStr = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0') + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+
+                const txObj = {
+                    code: txCode,
+                    date: dateStr,
+                    type: 'صرف',
+                    category: 'شراء بضاعة',
+                    amount: amountToPay,
+                    description: `سداد دفعة مالية للمورد (${supName}) - فاتورة رقم (${d.invoiceNo}) - ملاحظات: ${payNotes}`,
+                    refId: dueId,
+                    user: currentRole === 'admin' ? 'Admin' : 'موظف حسابات',
+                    paymentMethod: document.getElementById('pay-sup-payment-method').value || 'نقدي'
+                };
+                await MotoDB.add('transactions', txObj);
+
+                App.logActivity("تسديد قسط مورد", `سداد دفعة مالية للمورد (${supName}) بقيمة (${amountToPay.toLocaleString('ar-EG')} ج.م) للفاتورة (${d.invoiceNo})`);
+                await App.saveAutoBackup();
+                
+                this.closePaySupplierModal();
+                this.render();
+            } catch (err) {
+                alert("فشل عملية الدفع: " + err);
+            }
+        },
+
+        deleteSupplierDue: async function(dueId) {
+            if (await BakryDialogs.confirm("هل أنت متأكد من رغبتك في حذف مديونية المورد هذه؟ (سيؤدي ذلك لإلغاء القيد دون التأثير على عمليات الصرف السابقة)")) {
+                try {
+                    await MotoDB.delete('supplier_dues', dueId);
+                    App.logActivity("حذف مديونية مورد", `حذف مديونية مورد بالمعرف رقم ${dueId}`);
+                    await App.saveAutoBackup();
+                    this.switchSubTab('supplier-dues');
+                } catch (err) {
+                    alert("فشل الحذف: " + err);
+                }
+            }
+        }
+    };
