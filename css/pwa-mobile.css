@@ -1,0 +1,289 @@
+/* Bakry ERP PWA Mobile Surface v9.3.16
+   These rules intentionally do not depend on viewport-width media queries.
+   Android Chrome's "Desktop site" setting can expose a wide layout viewport
+   even while the installed PWA is running. */
+
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"],
+html.bakry-pwa-mobile-surface {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+  -webkit-text-size-adjust: 100% !important;
+  text-size-adjust: 100% !important;
+}
+
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] body,
+html.bakry-pwa-mobile-surface body {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+  font-size: 14px !important;
+}
+
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .app-container,
+html.bakry-pwa-mobile-surface .app-container {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  min-height: 100dvh !important;
+  overflow-x: clip !important;
+}
+
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .main-content,
+html.bakry-pwa-mobile-surface .main-content {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+}
+
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] #bakry-menu-toggle,
+html.bakry-pwa-mobile-surface #bakry-menu-toggle {
+  display: inline-flex !important;
+  position: relative !important;
+  z-index: 2203 !important;
+  flex: 0 0 44px !important;
+  width: 44px !important;
+  min-width: 44px !important;
+  height: 44px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  touch-action: manipulation !important;
+}
+
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .sidebar,
+html.bakry-pwa-mobile-surface .sidebar {
+  position: fixed !important;
+  inset: 0 0 0 auto !important;
+  left: auto !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: min(88vw, 340px) !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-height: 100vh !important;
+  max-height: 100dvh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  visibility: visible !important;
+  transform: translateX(110%) !important;
+  transition: transform .24s ease !important;
+  z-index: 2202 !important;
+  pointer-events: auto !important;
+}
+
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .sidebar.open,
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] body.sidebar-open .sidebar,
+html.bakry-pwa-mobile-surface .sidebar.open,
+html.bakry-pwa-mobile-surface body.sidebar-open .sidebar {
+  transform: translateX(0) !important;
+}
+
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .sidebar-menu,
+html.bakry-pwa-mobile-surface .sidebar-menu {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
+}
+
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .sidebar .menu-item,
+html.bakry-pwa-mobile-surface .sidebar .menu-item {
+  flex: 0 0 auto !important;
+  min-height: 46px !important;
+  touch-action: manipulation !important;
+  pointer-events: auto !important;
+}
+
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .top-header,
+html.bakry-pwa-mobile-surface .top-header {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 62px !important;
+  height: auto !important;
+  padding: 9px 10px !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 900 !important;
+}
+
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .header-search,
+html.bakry-pwa-mobile-surface .header-search {
+  order: 3 !important;
+  flex: 1 1 100% !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .header-search input,
+html.bakry-pwa-mobile-surface .header-search input {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .header-actions,
+html.bakry-pwa-mobile-surface .header-actions {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .content-wrapper,
+html.bakry-pwa-mobile-surface .content-wrapper {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  padding: 12px !important;
+  overflow-x: clip !important;
+}
+
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .page,
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .page.active,
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .page > *,
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .card,
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .glass-card,
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .metric-card,
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .section-header,
+html.bakry-pwa-mobile-surface .page,
+html.bakry-pwa-mobile-surface .page.active,
+html.bakry-pwa-mobile-surface .page > *,
+html.bakry-pwa-mobile-surface .card,
+html.bakry-pwa-mobile-surface .glass-card,
+html.bakry-pwa-mobile-surface .metric-card,
+html.bakry-pwa-mobile-surface .section-header {
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .metrics-grid,
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .stats-grid,
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .dashboard-grid,
+html.bakry-pwa-mobile-surface .metrics-grid,
+html.bakry-pwa-mobile-surface .stats-grid,
+html.bakry-pwa-mobile-surface .dashboard-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .form-grid,
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .form-row,
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .grid-2,
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .grid-3,
+html.bakry-pwa-mobile-surface .form-grid,
+html.bakry-pwa-mobile-surface .form-row,
+html.bakry-pwa-mobile-surface .grid-2,
+html.bakry-pwa-mobile-surface .grid-3 {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .form-group,
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .form-control,
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .input-group,
+html.bakry-pwa-mobile-surface .form-group,
+html.bakry-pwa-mobile-surface .form-control,
+html.bakry-pwa-mobile-surface .input-group {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] input:not([type=checkbox]):not([type=radio]),
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] select,
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] textarea,
+html.bakry-pwa-mobile-surface input:not([type=checkbox]):not([type=radio]),
+html.bakry-pwa-mobile-surface select,
+html.bakry-pwa-mobile-surface textarea {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  font-size: 16px !important;
+}
+
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .table-responsive,
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .table-container,
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .data-table-wrapper,
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .defaults-table-wrap,
+html.bakry-pwa-mobile-surface .table-responsive,
+html.bakry-pwa-mobile-surface .table-container,
+html.bakry-pwa-mobile-surface .data-table-wrapper,
+html.bakry-pwa-mobile-surface .defaults-table-wrap {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .data-table,
+html.bakry-pwa-mobile-surface .data-table {
+  min-width: 660px !important;
+  width: 100% !important;
+}
+
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .modal-overlay,
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .modal,
+html.bakry-pwa-mobile-surface .modal-overlay,
+html.bakry-pwa-mobile-surface .modal {
+  max-width: 100vw !important;
+  padding: 8px !important;
+}
+
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .modal-content,
+html.bakry-pwa-mobile-surface .modal-content {
+  width: calc(100vw - 16px) !important;
+  max-width: calc(100vw - 16px) !important;
+  max-height: 92dvh !important;
+  overflow: auto !important;
+}
+
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] body.sidebar-open,
+html.bakry-pwa-mobile-surface body.sidebar-open {
+  overflow: hidden !important;
+}
+
+html[data-bakry-surface="pwa"][data-layout-mode="mobile"] body.sidebar-open::after,
+html.bakry-pwa-mobile-surface body.sidebar-open::after {
+  content: "" !important;
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  background: rgba(15, 23, 42, .22) !important;
+  z-index: 2201 !important;
+  pointer-events: auto !important;
+}
+
+@media (max-width: 420px) {
+  html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .metrics-grid,
+  html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .stats-grid,
+  html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .dashboard-grid,
+  html.bakry-pwa-mobile-surface .metrics-grid,
+  html.bakry-pwa-mobile-surface .stats-grid,
+  html.bakry-pwa-mobile-surface .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-bakry-surface="pwa"][data-layout-mode="mobile"] .sidebar,
+  html.bakry-pwa-mobile-surface .sidebar { transition: none !important; }
+}
