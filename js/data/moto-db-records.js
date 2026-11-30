@@ -1,0 +1,209 @@
+/* CRUD, indexed reads, local change queue and record maintenance. */
+window.MotoDB.registerModule('records', {
+async getAll(name) { await this.ensureReady(); return new Promise((resolve,reject)=>{ let r; try { r=this._store(name).getAll(); } catch(e){reject(e);return;} r.onsuccess=()=>resolve(r.result||[]); r.onerror=()=>reject(r.error); }); },
+async getById(name,id) { await this.ensureReady(); return new Promise((resolve,reject)=>{ let r; try { r=this._store(name).get(Number(id)); } catch(e){reject(e);return;} r.onsuccess=()=>resolve(r.result||null); r.onerror=()=>reject(r.error); }); },
+  async getAllByIndex(name,indexName,key) {
+    await this.ensureReady();
+    const store = this._store(name, 'readonly');
+    if (!store.indexNames.contains(indexName)) {
+      const keyPath = ({ bySaleId: 'saleId', byStatus: 'status' })[indexName];
+      const rows = await this.getAll(name);
+      return keyPath ? rows.filter(row => row[keyPath] === key) : [];
+    }
+    return new Promise((resolve,reject)=>{
+      let request;
+      try { request = store.index(indexName).getAll(key); }
+      catch(error) { reject(error); return; }
+      request.onsuccess=()=>resolve(request.result||[]);
+      request.onerror=()=>reject(request.error||new Error('تعذر قراءة سجلات الفهرس المحلي.'));
+    });
+  },
+  async _queueLocalChange(name,action,row) {
+    if (!window.CloudSync || !row) return;
+    try { await window.CloudSync.enqueue(name,action,row); }
+    catch (error) { console.error('تعذر حفظ تغيير محلي في طابور المزامنة:', error); throw error; }
+  },
+  async add(name,item) {
+    await this.ensureReady();
+    const data={...item};
+    data._cloudUuid ||= this.makeRecordUuid();
+    data._cloudRevision = Number(data._cloudRevision)||0;
+    if(data.id===undefined||data.id===null||data.id==='') data.id=this.makeCloudLocalId();
+    return new Promise((resolve,reject)=>{
+      let r; try { r=this._store(name,'readwrite').add(data); } catch(e){reject(e);return;}
+      r.onsuccess=async()=>{ const id=r.result; try { window.App?.invalidateDataSnapshot?.(name); await this._queueLocalChange(name,'put',{...data,id}); resolve(id); } catch(error) { reject(error); } };
+      r.onerror=()=>reject(r.error||new Error('فشل الحفظ المحلي'));
+    });
+  },
+  async update(name,item) {
+    await this.ensureReady();
+    const data={...item};
+    if(item.id===undefined||item.id===null) throw new Error('معرّف السجل غير موجود');
+    data.id=Number(item.id); data._cloudUuid ||= this.makeRecordUuid(); data._cloudRevision=Number(data._cloudRevision)||0;
+    return new Promise((resolve,reject)=>{
+      let r; try { r=this._store(name,'readwrite').put(data); } catch(e){reject(e);return;}
+      r.onsuccess=async()=>{ try { window.App?.invalidateDataSnapshot?.(name); await this._queueLocalChange(name,'put',data); resolve(r.result); } catch(error) { reject(error); } };
+      r.onerror=()=>reject(r.error||new Error('فشل التحديث المحلي'));
+    });
+  },
+  async updateBatch(name,items) {
+    await this.ensureReady();
+    return new Promise((resolve,reject)=>{
+      let tx; const saved=[];
+      try {
+        tx=this.db.transaction(name,'readwrite'); const st=tx.objectStore(name);
+        (items||[]).forEach(item=>{ if(item.id!==undefined&&item.id!==null){const data={...item,id:Number(item.id)};data._cloudUuid ||= this.makeRecordUuid();data._cloudRevision=Number(data._cloudRevision)||0;saved.push(data);st.put(data);} });
+      } catch(e){reject(e);return;}
+      tx.oncomplete=async()=>{ try { if(saved.length) window.App?.invalidateDataSnapshot?.(name); for(const item of saved) await this._queueLocalChange(name,'put',item); resolve(true); } catch(e){reject(e);} };
+      tx.onerror=()=>reject(tx.error||new Error('فشل تحديث البيانات'));
+      tx.onabort=()=>reject(tx.error||new Error('تم إلغاء تحديث البيانات'));
+    });
+  },
+  async delete(name,id) {
+    await this.ensureReady();
+    const prior=await this.getById(name,id);
+    if (prior) { prior._cloudUuid ||= this.makeRecordUuid(); prior._cloudRevision=Number(prior._cloudRevision)||0; }
+    return new Promise((resolve,reject)=>{
+      let r; try { r=this._store(name,'readwrite').delete(Number(id)); } catch(e){reject(e);return;}
+      r.onsuccess=async()=>{ try { if(prior) window.App?.invalidateDataSnapshot?.(name); if(prior) await this._queueLocalChange(name,'delete',prior); resolve(true); } catch(error){ reject(error); } };
+      r.onerror=()=>reject(r.error);
+    });
+  },
+  async clearAll() {
+    await this.ensureReady();
+    return new Promise((resolve,reject)=>{
+      let tx;
+      // Preserve the local audit trail, backup_snapshots/file_handles and the
+      // tenant identity markers. Removing tenant_partition_id/cloud_tenant_id
+      // while audit_logs remain makes the next cloud login treat the correctly
+      // isolated tenant DB as an unowned legacy database and block bootstrap.
+      const clearStores = [...this.stores.filter(name => name !== 'audit_logs'), 'cloud_outbox'];
+      try {
+        tx=this.db.transaction([...clearStores, 'cloud_meta'],'readwrite');
+        clearStores.forEach(name=>tx.objectStore(name).clear());
+        const metaStore=tx.objectStore('cloud_meta');
+        const metaRequest=metaStore.getAll();
+        metaRequest.onsuccess=()=>{
+          const identityKeys=new Set(['tenant_partition_id','cloud_tenant_id']);
+          for(const entry of (metaRequest.result||[])) if(!identityKeys.has(entry?.key)) metaStore.delete(entry.key);
+        };
+        metaRequest.onerror=()=>{ try { tx.abort(); } catch (_) {} };
+      } catch(error){reject(error);return;}
+      tx.oncomplete=()=>{ clearStores.forEach(name => window.App?.invalidateDataSnapshot?.(name)); resolve(true); };
+      tx.onerror=()=>reject(tx.error||new Error('فشل مسح بيانات التشغيل المحلية.'));
+      tx.onabort=()=>reject(tx.error||new Error('تم إلغاء مسح بيانات التشغيل المحلية.'));
+    });
+  },
+
+  // Commit installment(s), treasury transaction(s) and the sale balance in one
+  // IndexedDB transaction. When cloud mode is active, matching outbox operations
+  // are written in the same transaction so a closed tab cannot lose the sync queue.
+  // Call only after the server verified the target tenant-admin credentials and
+  // completed /api/admin/data/clear. The DB name is UUID-scoped; this clears any
+  // stale local rows in that tenant's partition and stamps its identity before
+  // allowing the next login. It never touches the shared/local or another tenant DB.
+  async clearVerifiedTenantPartition(tenantId) {
+    const id = String(tenantId || '').trim().toLowerCase();
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+      throw new Error('معرّف المنشأة غير صالح؛ لم يتم مسح أي قاعدة محلية.');
+    }
+    const targetName = `bakry_erp_local_tenant_${id.replace(/-/g, '')}`;
+    await this._switchDatabaseName(targetName);
+    const existingPartition = await this.getMeta('tenant_partition_id').catch(() => null);
+    const existingCloudTenant = await this.getMeta('cloud_tenant_id').catch(() => null);
+    if ((existingPartition && String(existingPartition).toLowerCase() !== id) ||
+        (existingCloudTenant && String(existingCloudTenant).toLowerCase() !== id)) {
+      throw new Error('قاعدة البيانات المحلية المستهدفة تحمل معرّف منشأة مختلفًا؛ أوقفنا المسح لحماية البيانات.');
+    }
+    await this.clearAll();
+    await this.putMeta('tenant_partition_id', id);
+    await this.putMeta('cloud_tenant_id', id);
+    return { dbName: this.dbName, tenantId: id, clearedAfterServerVerification: true };
+  },
+
+  async applyInstallmentPaymentBatch({ installments = [], sale = null, transactions = [] } = {}) {
+    await this.ensureReady();
+    if (!Array.isArray(installments) || !installments.length) throw new Error('لا توجد أقساط لتحصيلها.');
+    if (!Array.isArray(transactions) || transactions.length !== installments.length) throw new Error('عدد إيصالات التحصيل لا يطابق عدد الأقساط.');
+
+    const preparedInstallments = installments.map(item => {
+      if (!item || !Number.isFinite(Number(item.id)) || Number(item.id) <= 0) throw new Error('معرّف قسط غير صالح.');
+      return { ...item, id: Number(item.id), _cloudUuid: item._cloudUuid || this.makeRecordUuid(), _cloudRevision: Number(item._cloudRevision) || 0 };
+    });
+    const preparedSale = sale ? { ...sale, id: Number(sale.id), _cloudUuid: sale._cloudUuid || this.makeRecordUuid(), _cloudRevision: Number(sale._cloudRevision) || 0 } : null;
+    const preparedTransactions = transactions.map(item => ({
+      ...item,
+      id: item.id === undefined || item.id === null ? this.makeCloudLocalId() : Number(item.id),
+      _cloudUuid: item._cloudUuid || this.makeRecordUuid(),
+      _cloudRevision: Number(item._cloudRevision) || 0
+    }));
+
+    const cloudQueueAvailable = Boolean(window.CloudSync?.isActive?.() || await this.getMeta('cloud_tenant_id').catch(() => null) || window.CloudSync?.tenant?.id);
+    return new Promise((resolve,reject)=>{
+      let tx;
+      const storeNames = ['installments','transactions', ...(preparedSale ? ['sales'] : []), ...(cloudQueueAvailable ? ['cloud_outbox'] : [])];
+      const now = new Date().toISOString();
+      try {
+        tx = this.db.transaction(storeNames,'readwrite');
+        const installmentStore = tx.objectStore('installments');
+        const transactionStore = tx.objectStore('transactions');
+        preparedInstallments.forEach(item => installmentStore.put(item));
+        preparedTransactions.forEach(item => transactionStore.add(item));
+        if (preparedSale) tx.objectStore('sales').put(preparedSale);
+
+        if (cloudQueueAvailable) {
+          const outboxStore = tx.objectStore('cloud_outbox');
+          const readPending = outboxStore.getAll();
+          readPending.onsuccess = () => {
+            const pending = readPending.result || [];
+            const rows = [
+              ...preparedInstallments.map(row => ({ store: 'installments', row })),
+              ...preparedTransactions.map(row => ({ store: 'transactions', row })),
+              ...(preparedSale ? [{ store: 'sales', row: preparedSale }] : [])
+            ];
+            for (const { store, row } of rows) {
+              const recordUuid = row._cloudUuid;
+              const same = pending.filter(op => op.store_name === store && op.record_uuid === recordUuid);
+              const inFlight = window.CloudSync?.inFlight;
+              const existing = same.find(op => !inFlight?.has(op.operation_uuid));
+              const sending = same.find(op => inFlight?.has(op.operation_uuid));
+              const uuid = this.makeRecordUuid();
+              const clean = { ...row };
+              delete clean._cloudUuid; delete clean._cloudRevision;
+              outboxStore.put({
+                operation_uuid: existing?.operation_uuid || uuid,
+                record_uuid: recordUuid,
+                store_name: store,
+                action: 'put',
+                base_revision: existing?.base_revision ?? (sending ? Number(sending.base_revision) + 1 : Number(row._cloudRevision) || 0),
+                created_at: existing?.created_at || now,
+                record_id: Number(row.id),
+                record_data: clean
+              });
+            }
+          };
+          readPending.onerror = () => { try { tx.abort(); } catch (_) {} };
+        }
+      } catch(error){ reject(error); return; }
+      tx.oncomplete=()=>{
+        window.App?.invalidateDataSnapshot?.('installments');
+        window.App?.invalidateDataSnapshot?.('transactions');
+        if(preparedSale) window.App?.invalidateDataSnapshot?.('sales');
+        if(cloudQueueAvailable){
+          Promise.resolve(window.MotoDB.getOutbox()).then(rows=>{
+            window.__bakryPendingCount=rows.length;
+            window.CloudSync?.updateBadge?.();
+            if(window.CloudSync?.isActive?.()) window.CloudSync.schedule?.(300);
+          }).catch(()=>{});
+        }
+        resolve({ installments: preparedInstallments, transactions: preparedTransactions, sale: preparedSale });
+      };
+      tx.onerror=()=>reject(tx.error||new Error('فشل حفظ عملية التحصيل محليًا.'));
+      tx.onabort=()=>reject(tx.error||new Error('تم إلغاء عملية التحصيل؛ لم يتم اعتماد أي إيصال.'));
+    });
+  },
+  async generateNextCode(name,prefix) { const rows=await this.getAll(name); let max=1000; rows.forEach(x=>{const m=String(x.code||'').match(/-(\d+)$/);if(m)max=Math.max(max,Number(m[1]));}); return `${prefix}-${max+1}`; },
+  async generateNextInvoiceNo() { const rows=await this.getAll('sales'); let max=1000; rows.forEach(x=>{const m=String(x.invoiceNo||'').match(/-(\d+)$/);if(m)max=Math.max(max,Number(m[1]));}); return `INV-${max+1}`; },
+  async generateNextTxCode() { return this.generateNextCode('transactions','TX'); },
+  async checkAndSeedData() { await this.ensureReady(); return true; }
+});
