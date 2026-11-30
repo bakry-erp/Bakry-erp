@@ -1,0 +1,36 @@
+Bakry ERP V9.3.17 — Test Results
+Baseline: V9.3.16
+Date: 2026-11-30
+
+Combined Node test suite: tests=145, pass=145, fail=0, skipped=0
+JavaScript syntax checks: PASS (all .js files outside node_modules)
+wrangler.jsonc JSON parse: PASS
+Live browser / Cloudflare Worker / Neon / R2 end-to-end tests: NOT RUN
+
+Important: automated tests and syntax checks do not verify deployment bindings or live storage. Deploy Backend first and verify api_version=9.3.17, config.has_backup_bucket=true, and tenant_data_state_ready=true.
+
+--- npm test log tail ---
+  duration_ms: 0.417367
+  type: 'test'
+  ...
+# Subtest: tenant data clear advances a server generation and invalidates stale device tokens
+ok 144 - tenant data clear advances a server generation and invalidates stale device tokens
+  ---
+  duration_ms: 1.576654
+  type: 'test'
+  ...
+# Subtest: Cloudflare Cron invokes a tenant-scoped private R2 backup runner
+ok 145 - Cloudflare Cron invokes a tenant-scoped private R2 backup runner
+  ---
+  duration_ms: 0.471196
+  type: 'test'
+  ...
+1..145
+# tests 145
+# suites 0
+# pass 145
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 724.198185

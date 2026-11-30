@@ -1,0 +1,65 @@
+{
+  "product": "Bakry ERP",
+  "release": "V9.3.17",
+  "baseline": "V9.3.16",
+  "date": "2026-11-30",
+  "commit_message": "Fix payments, tenant reset and R2 backups",
+  "commit_message_length": 41,
+  "files_replaced": [
+    "README_GITHUB_AR.md",
+    "css/bakry-stability.css",
+    "css/pwa-mobile.css",
+    "independent-api-repository/CLOUDFLARE_DEPLOYMENT_AR.md",
+    "independent-api-repository/README.md",
+    "independent-api-repository/README_AR.md",
+    "independent-api-repository/cloudflare-worker.js",
+    "independent-api-repository/server.js",
+    "independent-api-repository/tests/bakry-v936-regression.test.js",
+    "independent-api-repository/tests/cloud-login-stability.test.js",
+    "independent-api-repository/tests/cloud-restore-regression.test.js",
+    "independent-api-repository/tests/cloud-sync.test.js",
+    "independent-api-repository/tests/initial-tenant-provisioning.test.js",
+    "independent-api-repository/tests/login-ui-regression.test.js",
+    "independent-api-repository/tests/owner-login-release.test.js",
+    "independent-api-repository/tests/owner-tenant-auth-separation.test.js",
+    "independent-api-repository/tests/platform-isolation-v939.test.js",
+    "independent-api-repository/tests/subscription-api-contract.test.js",
+    "independent-api-repository/wrangler.jsonc",
+    "index.html",
+    "js/cloud-sync.js",
+    "js/core/api-config.js",
+    "js/data/moto-db-core.js",
+    "js/data/moto-db-records.js",
+    "js/modules/auth-login-controller.js",
+    "js/modules/auth.js",
+    "js/modules/guarantors.js",
+    "js/modules/installments.js",
+    "js/modules/settings.js",
+    "js/modules/traffic.js",
+    "owner.html",
+    "sw.js"
+  ],
+  "files_new_code": [
+    "independent-api-repository/tests/v9317-payment-clear-r2-regression.test.js"
+  ],
+  "files_deleted": [],
+  "counts": {
+    "replaced": 32,
+    "new": 4,
+    "deleted": 0
+  },
+  "tests": {
+    "tests": 145,
+    "pass": 145,
+    "fail": 0,
+    "skipped": 0
+  },
+  "live_deployment_verified": false,
+  "live_neon_cloudflare_r2_browser_e2e_verified": false,
+  "files_new": [
+    "BAKRY_ERP_V9_3_17_FILE_CHANGE_MANIFEST.json",
+    "BAKRY_ERP_V9_3_17_FIX_REPORT_AR.md",
+    "BAKRY_ERP_V9_3_17_TEST_RESULTS.txt",
+    "independent-api-repository/tests/v9317-payment-clear-r2-regression.test.js"
+  ]
+}
