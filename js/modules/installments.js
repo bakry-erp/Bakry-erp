@@ -1,0 +1,1074 @@
+/* Bakry ERP V9.3.8 — Installments business module. Load after js/app.js. */
+App.Installments = {
+        activeSubTab: 'plans',
+        payingInstallmentId: null,
+        payingSaleId: null,
+        _paymentSubmitting: false,
+        _lastPaymentNotice: null,
+
+        render: async function() {
+            this.switchSubTab(this.activeSubTab);
+        },
+
+        switchSubTab: function(subTabId) {
+            this.activeSubTab = subTabId;
+            
+            document.querySelectorAll('#installments-page .sub-tab').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('data-subtab') === subTabId) btn.classList.add('active');
+            });
+
+            document.querySelectorAll('#installments-page .subtab-content').forEach(div => div.classList.remove('active'));
+            document.getElementById(`${subTabId}-subtab`).classList.add('active');
+
+            if (subTabId === 'plans') {
+                this.searchPlans();
+            } else if (subTabId === 'overdues') {
+                this.renderOverdues();
+            } else if (subTabId === 'due-soon') {
+                this.renderDueSoon();
+            }
+        },
+
+        searchPlans: async function() {
+            const term = document.getElementById('inst-plan-search').value.trim().toLowerCase();
+            const tableBody = document.getElementById('installment-plans-table-body');
+            tableBody.innerHTML = '';
+
+            const sales = await MotoDB.getAll('sales');
+            const instSales = sales.filter(s => s.type === 'installment');
+            const [installments, customers, units, products] = await Promise.all([
+                MotoDB.getAll('installments'), Promise.resolve(allCustomers), Promise.resolve(allUnits), Promise.resolve(allProducts)
+            ]);
+            const customersById = new Map(customers.map(customer => [Number(customer.id), customer]));
+            const unitsById = new Map(units.map(unit => [Number(unit.id), unit]));
+            const productsById = new Map(products.map(product => [Number(product.id), product]));
+            const installmentsBySale = new Map();
+            installments.forEach(inst => {
+                const key = Number(inst.saleId);
+                if (!installmentsBySale.has(key)) installmentsBySale.set(key, []);
+                installmentsBySale.get(key).push(inst);
+            });
+
+            let filtered = [];
+
+            for (let s of instSales) {
+                const cust = customersById.get(Number(s.customerId));
+                const unit = unitsById.get(Number(s.unitId));
+                const prod = unit ? productsById.get(Number(unit.productId)) : null;
+                
+                const custName = cust ? cust.name : 'عميل مجهول';
+                const prodBrand = prod ? prod.brand : 'دراجة نارية';
+                const chassisNo = unit ? unit.chassis : '';
+
+                if (term) {
+                    if (!custName.toLowerCase().includes(term) &&
+                        !s.invoiceNo.toLowerCase().includes(term) &&
+                        !chassisNo.toLowerCase().includes(term)) {
+                        continue;
+                    }
+                }
+
+                filtered.push({ s, cust, prod, unit, custName, prodBrand, chassisNo });
+            }
+
+            if (filtered.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="9" class="text-center text-muted">لا يوجد خطط أقساط مسجلة تطابق التصفية.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const s = item.s;
+                const insts = installmentsBySale.get(Number(s.id)) || [];
+                const paid = insts.filter(i => i.status === 'paid').length;
+                const total = insts.length;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${s.invoiceNo}</strong></td>
+                    <td>${item.custName}</td>
+                    <td>${item.prodBrand} <span class="text-muted text-xs">(${item.chassisNo})</span></td>
+                    <td class="font-bold text-orange">${s.salePrice.toLocaleString('ar-EG')} ج.م</td>
+                    <td>${s.downpayment.toLocaleString('ar-EG')} ج.م</td>
+                    <td class="font-bold text-cyan">${s.remainingAmount.toLocaleString('ar-EG')} ج.م</td>
+                    <td><strong>${paid} / ${total} قسط</strong></td>
+                    <td>
+                        <span class="text-xs text-muted">1: ${s.g1_name}</span><br>
+                        <span class="text-xs text-muted">2: ${s.g2_name}</span>
+                    </td>
+                    <td>
+                        <button class="btn btn-secondary btn-icon-only" onclick="App.Installments.openPlanCard(${s.id})" title="عرض جدول الأقساط الكامل">
+                            <i class="fa-solid fa-list-ol text-cyan"></i>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        },
+
+        renderOverdues: async function() {
+            const tableBody = document.getElementById('overdue-installments-table-body');
+            tableBody.innerHTML = '';
+
+            const [overdueRows, pendingRows, sales] = await Promise.all([
+                MotoDB.getAllByIndex('installments', 'byStatus', 'overdue'),
+                MotoDB.getAllByIndex('installments', 'byStatus', 'pending'),
+                MotoDB.getAll('sales')
+            ]);
+            const salesById = new Map(sales.map(sale => [Number(sale.id), sale]));
+            const customersById = new Map(allCustomers.map(customer => [Number(customer.id), customer]));
+            const todayStr = getLocalDateISO();
+            const overdues = [...overdueRows, ...pendingRows.filter(i => i.dueDate < todayStr)];
+
+            if (overdues.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="9" class="text-center text-emerald font-bold p-8">ممتاز! لا يوجد أي عملاء متأخرين عن السداد حالياً في المعرض.</td></tr>`;
+                return;
+            }
+
+            // Sort by due date ascending (earliest overdue first), then installment number
+            overdues.sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || '') || (a.installmentNumber || 0) - (b.installmentNumber || 0));
+
+            for (const inst of overdues) {
+                const cust = customersById.get(Number(inst.customerId));
+                const sale = salesById.get(Number(inst.saleId));
+                
+                const custName = cust ? cust.name : 'عميل مجهول';
+                const custPhone = cust ? App.Security.decrypt(cust.phone) : 'مجهول';
+                const g1Label = sale ? `${sale.g1_name} (${App.Security.decrypt(sale.g1_phone)})` : 'غير مسجل';
+                const g2Label = sale ? `${sale.g2_name} (${App.Security.decrypt(sale.g2_phone)})` : 'غير مسجل';
+
+                const dueTime = new Date(inst.dueDate).getTime();
+                const nowTime = new Date().getTime();
+                const diffTime = Math.abs(nowTime - dueTime);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                const tr = document.createElement('tr');
+                tr.dataset.installmentId = String(inst.id);
+                tr.innerHTML = `
+                    <td><a href="#" onclick="event.preventDefault(); App.Installments.openPlanCard(${inst.saleId})" class="text-cyan font-bold" style="text-decoration: underline; cursor: pointer;" title="عرض جدول الأقساط الكامل">${custName}</a></td>
+                    <td class="font-bold text-cyan">${custPhone}</td>
+                    <td>القسط رقم ${inst.installmentNumber}</td>
+                    <td class="font-bold text-crimson">${inst.amount.toLocaleString('ar-EG')} ج.م</td>
+                    <td><span class="badge-status danger">${inst.dueDate}</span></td>
+                    <td class="font-bold text-crimson">${diffDays} يوم تأخير</td>
+                    <td><span class="text-xs text-muted">${g1Label}</span></td>
+                    <td><span class="text-xs text-muted">${g2Label}</span></td>
+                    <td>
+                        <button class="btn btn-primary btn-icon-only" onclick="App.Installments.openPayWizard(${inst.id})" title="تحصيل القسط فوراً" data-permission="write">
+                            <i class="fa-solid fa-hand-holding-dollar"></i>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            }
+
+            App.applyPermissions();
+        },
+
+        renderDueSoon: async function() {
+            const tableBody = document.getElementById('due-soon-installments-table-body');
+            tableBody.innerHTML = '';
+
+            const [pendingInstallments, sales] = await Promise.all([
+                MotoDB.getAllByIndex('installments', 'byStatus', 'pending'),
+                MotoDB.getAll('sales')
+            ]);
+            const salesById = new Map(sales.map(sale => [Number(sale.id), sale]));
+            const customersById = new Map(allCustomers.map(customer => [Number(customer.id), customer]));
+            const today = new Date();
+            const todayStr = getLocalDateISO(today);
+            const in7Days = new Date();
+            in7Days.setDate(today.getDate() + 7);
+            const in7DaysStr = in7Days.toISOString().split('T')[0];
+
+            const dueSoon = pendingInstallments.filter(i => i.dueDate >= todayStr && i.dueDate <= in7DaysStr);
+
+            if (dueSoon.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="9" class="text-center text-emerald font-bold p-8">لا يوجد أقساط تستحق اليوم أو خلال الـ 7 أيام القادمة.</td></tr>`;
+                return;
+            }
+
+            // Sort by due date ascending (closest due date first), then installment number
+            dueSoon.sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || '') || (a.installmentNumber || 0) - (b.installmentNumber || 0));
+
+            for (const inst of dueSoon) {
+                const cust = customersById.get(Number(inst.customerId));
+                const sale = salesById.get(Number(inst.saleId));
+                
+                const custName = cust ? cust.name : 'عميل مجهول';
+                const custPhone = cust ? App.Security.decrypt(cust.phone) : 'مجهول';
+                const g1Label = sale ? `${sale.g1_name} (${App.Security.decrypt(sale.g1_phone)})` : 'غير مسجل';
+                const g2Label = sale ? `${sale.g2_name} (${App.Security.decrypt(sale.g2_phone)})` : 'غير مسجل';
+
+                const dueTime = new Date(inst.dueDate).getTime();
+                const nowTime = new Date(todayStr).getTime();
+                const diffTime = dueTime - nowTime;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                
+                let remainingLabel = '';
+                if (diffDays === 0) {
+                    remainingLabel = '<span class="badge-status danger">يستحق اليوم!</span>';
+                } else {
+                    remainingLabel = `خلال ${diffDays} يوم`;
+                }
+
+                const tr = document.createElement('tr');
+                tr.dataset.installmentId = String(inst.id);
+                tr.innerHTML = `
+                    <td><a href="#" onclick="event.preventDefault(); App.Installments.openPlanCard(${inst.saleId})" class="text-cyan font-bold" style="text-decoration: underline; cursor: pointer;" title="عرض جدول الأقساط الكامل">${custName}</a></td>
+                    <td class="font-bold text-cyan">${custPhone}</td>
+                    <td>القسط رقم ${inst.installmentNumber}</td>
+                    <td class="font-bold text-orange">${inst.amount.toLocaleString('ar-EG')} ج.م</td>
+                    <td><span class="badge-status warning">${inst.dueDate}</span></td>
+                    <td><strong class="text-cyan">${remainingLabel}</strong></td>
+                    <td><span class="text-xs text-muted">${g1Label}</span></td>
+                    <td><span class="text-xs text-muted">${g2Label}</span></td>
+                    <td>
+                        <button class="btn btn-primary btn-icon-only" onclick="App.Installments.openPayWizard(${inst.id})" title="تحصيل القسط فوراً" data-permission="write">
+                            <i class="fa-solid fa-hand-holding-dollar"></i>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            }
+
+            App.applyPermissions();
+        },
+
+        openPlanCard: async function(saleId) {
+            const id = Number(saleId);
+            const sale = await MotoDB.getById('sales', id);
+            if (!sale) return;
+
+            const cust = allCustomers.find(c => Number(c.id) === Number(sale.customerId));
+            const unit = allUnits.find(u => Number(u.id) === Number(sale.unitId));
+            const prod = unit ? allProducts.find(p => Number(p.id) === Number(unit.productId)) : null;
+            
+            const saleInsts = (await MotoDB.getAllByIndex('installments', 'bySaleId', id)).sort((a,b) => a.installmentNumber - b.installmentNumber);
+
+            let tableRowsHtml = '';
+            saleInsts.forEach(i => {
+                const badgeColor = i.status === 'paid' ? 'success' : i.status === 'overdue' ? 'danger' : 'warning';
+                const statusLbl = i.status === 'paid' ? 'مسدد بالكامل' : i.status === 'overdue' ? 'متأخر ومستحق' : 'مستحق قادماً';
+                const actionBtn = i.status !== 'paid' ? 
+                    `<div style="display:flex; gap:4px;">
+                        <button class="btn btn-primary btn-icon-only" onclick="App.closeDetailsViewer(); App.Installments.openPayWizard(${i.id})" title="تحصيل القسط" data-permission="write">
+                            <i class="fa-solid fa-hand-holding-dollar"></i>
+                        </button>
+                        ${(currentRole !== 'viewer') ? `
+                        <button class="btn btn-secondary btn-icon-only btn-edit-row allow-acc-edit" onclick="App.closeDetailsViewer(); App.Installments.openEditDueDate(${i.id})" title="تعديل تاريخ الاستحقاق/الملاحظات">
+                            <i class="fa-solid fa-calendar-days text-orange"></i>
+                        </button>
+                        ` : ''}
+                    </div>` : 
+                    `<div style="display:flex; gap:4px;">
+                        <button class="btn btn-secondary btn-icon-only" onclick="App.Installments.printReceipt(${i.id})" title="طباعة الإيصال">
+                            <i class="fa-solid fa-print"></i>
+                        </button>
+                        <button class="btn btn-secondary btn-icon-only btn-edit-row allow-acc-edit" onclick="App.closeDetailsViewer(); App.Installments.openEditPayment(${i.id})" title="تعديل قيمة/تاريخ التحصيل">
+                            <i class="fa-solid fa-pen text-orange"></i>
+                        </button>
+                        <button class="btn btn-danger btn-icon-only btn-delete-row allow-acc-delete" onclick="App.closeDetailsViewer(); App.Installments.deletePayment(${i.id})" title="إلغاء/حذف التحصيل">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>`;
+
+                tableRowsHtml += `
+                    <tr data-installment-id="${i.id}">
+                        <td>${i.status !== 'paid' ? `<input type="checkbox" class="bulk-inst-check" value="${i.id}" aria-label="تحديد القسط ${i.installmentNumber}">` : '<span>—</span>'}</td>
+                        <td>القسط ${i.installmentNumber}</td>
+                        <td class="font-bold">${i.amount.toLocaleString('ar-EG')} ج.م</td>
+                        <td>${i.dueDate}</td>
+                        <td><span class="badge-status ${badgeColor}">${statusLbl}</span></td>
+                        <td>${i.paidDate || '-'}</td>
+                        <td>${i.notes || '-'}</td>
+                        <td>${actionBtn}</td>
+                    </tr>
+                `;
+            });
+
+            // Load collection notes
+            const saleNotes = (await MotoDB.getAllByIndex('collection_notes', 'bySaleId', id)).sort((a,b) => b.id - a.id);
+            
+            let notesRowsHtml = '';
+            if (saleNotes.length === 0) {
+                notesRowsHtml = '<p class="text-muted text-xs p-2 text-center">لا يوجد أي ملاحظات تحصيل مسجلة لهذا العقد بعد.</p>';
+            } else {
+                notesRowsHtml = `
+                    <div style="max-height: 200px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; background: rgba(15,23,42,0.4);">
+                `;
+                saleNotes.forEach(n => {
+                    const deleteBtn = (currentRole === 'admin' || n.user === currentRole) ? 
+                        `<button class="btn btn-danger btn-icon-only text-xs btn-delete-row" style="padding:2px 6px; font-size:10px; height:24px; width:24px; min-width:24px;" onclick="App.Installments.deleteCollectionNote(${n.id}, ${saleId})" title="حذف"><i class="fa-solid fa-trash"></i></button>` : '';
+                    
+                    const editBtn = (currentRole === 'admin' || n.user === currentRole) ? 
+                        `<button class="btn btn-secondary btn-icon-only text-xs btn-edit-row allow-sales-edit" style="padding:2px 6px; font-size:10px; height:24px; width:24px; min-width:24px;" onclick="App.Installments.openEditCollectionNote(${n.id}, ${saleId})" title="تعديل"><i class="fa-solid fa-pen"></i></button>` : '';
+
+                    notesRowsHtml += `
+                        <div style="border-bottom: 1px dashed var(--border-color); padding: 8px 0; display: flex; justify-content: space-between; align-items: flex-start;">
+                            <div style="flex: 1;">
+                                <div style="display: flex; gap: 10px; font-size: 11px; color: var(--text-muted);">
+                                    <span><i class="fa-regular fa-clock"></i> ${n.date}</span>
+                                    <span><i class="fa-solid fa-user"></i> الكاتب: <strong class="text-cyan">${n.user === 'admin' ? 'Admin' : n.user}</strong></span>
+                                </div>
+                                <p style="font-size: 13px; color: var(--text-main); margin-top: 4px; white-space: pre-wrap;">${n.note}</p>
+                            </div>
+                            <div style="display:flex; gap:4px; align-items:center; margin-right:10px;">
+                                ${editBtn}
+                                ${deleteBtn}
+                            </div>
+                        </div>
+                    `;
+                });
+                notesRowsHtml += '</div>';
+            }
+
+            const notesFormHtml = currentRole !== 'viewer' ? `
+                <div class="form-group mt-3" data-permission="write">
+                    <label style="font-size:13px; font-weight:600;"><i class="fa-solid fa-comment-dots"></i> إضافة ملاحظة متابعة جديدة:</label>
+                    <div style="display:flex; gap:10px; margin-top:5px;">
+                        <textarea id="new-collection-note-text" rows="2" placeholder="اكتب تفاصيل الاتصال، وعد السداد، أو موقف العميل..." class="flex-1" style="padding: 8px; border-radius: 6px; background: rgba(15,23,42,0.6); color: #fff; border: 1px solid var(--border-color); font-size: 13px; font-family:'Cairo';"></textarea>
+                        <button type="button" class="btn btn-primary" onclick="App.Installments.saveCollectionNote(${saleId})" style="padding:0 20px; font-size:13px;"><i class="fa-solid fa-paper-plane"></i> إضافة</button>
+                    </div>
+                </div>
+            ` : '';
+
+            const contentHtml = `
+                <div class="details-summary-header">
+                    <h2>جدول أقساط العقد (${sale.invoiceNo}) - العميل: ${cust ? cust.name : 'مجهول'}</h2>
+                    <span class="badge-status success">${sale.months} شهر تقسيط</span>
+                </div>
+                <div class="details-info-table">
+                    <div class="info-cell"><span>المركبة المبيعة:</span><strong>${prod ? prod.brand : 'موتوسيكل'} | شاسيه: ${unit ? unit.chassis : '-'}</strong></div>
+                    <div class="info-cell"><span>سعر بيع التقسيط:</span><strong>${sale.salePrice.toLocaleString('ar-EG')} ج.م</strong></div>
+                    <div class="info-cell"><span>مقدم التعاقد:</span><strong>${sale.downpayment.toLocaleString('ar-EG')} ج.م</strong></div>
+                    <div class="info-cell"><span>المتبقي بالأقساط:</span><strong>${sale.remainingAmount.toLocaleString('ar-EG')} ج.م</strong></div>
+                </div>
+
+                <div class="details-section-title"><i class="fa-solid fa-list-ol"></i> دفعات الأقساط وجدول السداد المستحق</div>
+                <div class="bulk-payment-toolbar"><span>حدد أكثر من قسط لتحصيلهم معاً بالقيمة الكاملة لكل قسط.</span><button type="button" class="btn btn-primary" onclick="App.Installments.paySelectedInstallments(${saleId})" data-permission="write"><i class="fa-solid fa-hand-holding-dollar"></i> تحصيل الأقساط المحددة</button></div>
+                <table class="data-table small-table mt-2">
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" id="bulk-inst-all" aria-label="تحديد كل الأقساط المستحقة" onchange="App.Installments.toggleBulkSelection(this)"></th>
+                            <th>رقم الدفعة</th>
+                            <th>قيمة القسط</th>
+                            <th>تاريخ الاستحقاق</th>
+                            <th>حالة السداد</th>
+                            <th>تاريخ التحصيل</th>
+                            <th>ملاحظات</th>
+                            <th>إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${tableRowsHtml}
+                    </tbody>
+                </table>
+
+                <div class="details-section-title mt-4"><i class="fa-solid fa-comments"></i> سجل متابعة التحصيل والتواصل للعميل</div>
+                ${notesRowsHtml}
+                ${notesFormHtml}
+            `;
+
+            App.openDetailsViewer("خطة الأقساط وجدول السداد الفردي", contentHtml);
+            App.applyPermissions();
+        },
+
+        saveCollectionNote: async function(saleId) {
+            const noteText = document.getElementById('new-collection-note-text').value.trim();
+            if (!noteText) {
+                alert("يرجى كتابة نص الملاحظة أولاً.");
+                return;
+            }
+
+            const now = new Date();
+            const dateStr = now.getFullYear() + '-' + 
+                            String(now.getMonth()+1).padStart(2,'0') + '-' + 
+                            String(now.getDate()).padStart(2,'0') + ' ' + 
+                            String(now.getHours()).padStart(2,'0') + ':' + 
+                            String(now.getMinutes()).padStart(2,'0');
+
+            const noteObj = {
+                saleId: saleId,
+                date: dateStr,
+                user: currentRole,
+                note: noteText
+            };
+
+            try {
+                await MotoDB.add('collection_notes', noteObj);
+                App.logActivity("إضافة ملاحظة تحصيل", `إضافة ملاحظة متابعة جديدة للعقد رقم ${saleId}`);
+                await App.saveAutoBackup();
+                this.openPlanCard(saleId);
+            } catch (err) {
+                alert("فشل إضافة الملاحظة: " + err);
+            }
+        },
+
+        deleteCollectionNote: async function(noteId, saleId) {
+            if (await BakryDialogs.confirm("هل تريد بالتأكيد حذف ملاحظة المتابعة هذه؟")) {
+                try {
+                    await MotoDB.delete('collection_notes', noteId);
+                    App.logActivity("حذف ملاحظة تحصيل", `حذف ملاحظة متابعة للبيع رقم ${saleId}`);
+                    await App.saveAutoBackup();
+                    this.openPlanCard(saleId);
+                } catch (err) {
+                    alert("فشل حذف الملاحظة: " + err);
+                }
+            }
+        },
+
+        openEditCollectionNote: async function(noteId, saleId) {
+            try {
+                const noteObj = await MotoDB.getById('collection_notes', noteId);
+                if (!noteObj) return;
+
+                const newText = prompt("تعديل ملاحظة المتابعة والتحصيل للعميل:", noteObj.note);
+                if (newText !== null) {
+                    const trimmed = newText.trim();
+                    if (!trimmed) {
+                        alert("لا يمكن حفظ ملاحظة فارغة.");
+                        return;
+                    }
+
+                    const now = new Date();
+                    const dateStr = now.getFullYear() + '-' + 
+                                    String(now.getMonth()+1).padStart(2,'0') + '-' + 
+                                    String(now.getDate()).padStart(2,'0') + ' ' + 
+                                    String(now.getHours()).padStart(2,'0') + ':' + 
+                                    String(now.getMinutes()).padStart(2,'0') + ' (معدل)';
+
+                    noteObj.note = trimmed;
+                    noteObj.date = dateStr;
+                    noteObj.user = currentRole;
+
+                    await MotoDB.update('collection_notes', noteObj);
+                    App.logActivity("تعديل ملاحظة تحصيل", `تعديل ملاحظة متابعة للبيع رقم ${saleId}`);
+                    await App.saveAutoBackup();
+                    this.openPlanCard(saleId);
+                }
+            } catch (err) {
+                alert("فشل تعديل الملاحظة: " + err);
+            }
+        },
+
+        toggleBulkSelection: function(master) {
+            document.querySelectorAll('#details-viewer-modal .bulk-inst-check').forEach(cb => { cb.checked = master.checked; });
+        },
+
+        paySelectedInstallments: async function(saleId) {
+            const button = document.querySelector('#viewer-modal-body .bulk-payment-toolbar button');
+            if (this._paymentSubmitting) return;
+            const ids = [...document.querySelectorAll('#details-viewer-modal .bulk-inst-check:checked')].map(x => Number(x.value));
+            if (!ids.length) { alert('حدد قسطاً واحداً على الأقل.'); return; }
+            if (!await BakryDialogs.confirm(`تأكيد تحصيل ${ids.length} قسط/أقساط بالقيمة الكاملة؟`)) return;
+            const date = prompt('تاريخ التحصيل (YYYY-MM-DD):', getLocalDateISO());
+            if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) { alert('تاريخ التحصيل غير صحيح.'); return; }
+            const method = prompt('طريقة الدفع (نقدي / تحويل / فودافون كاش):', 'نقدي') || 'نقدي';
+            this._paymentSubmitting = true;
+            this._setPaymentButtonBusy(button, true, 'جارٍ اعتماد التحصيل…');
+            try {
+                const all = await MotoDB.getAllByIndex('installments', 'bySaleId', Number(saleId));
+                const byId = new Map(all.map(item => [Number(item.id), item]));
+                const selected = ids.map(id => byId.get(id)).filter(x => x && x.status !== 'paid' && Number(x.saleId) === Number(saleId));
+                if (selected.length !== ids.length) throw new Error('تغيرت حالة أحد الأقساط. لم نعتمد أي إيصال؛ أعد فتح الكارت وحاول مرة أخرى.');
+                const sale = await MotoDB.getById('sales', Number(saleId));
+                if (!sale) throw new Error('عقد البيع غير موجود.');
+                const total = selected.reduce((sum, x) => sum + Number(x.amount || 0), 0);
+                const firstCode = await MotoDB.generateNextTxCode();
+                const match = /^(.*?)(\d+)$/.exec(String(firstCode));
+                if (!match) throw new Error('تعذر إنشاء أرقام إيصالات التحصيل.');
+                const firstNumber = Number(match[2]);
+                const customerName = allCustomers.find(c => Number(c.id) === Number(sale.customerId))?.name || 'مجهول';
+                const paidInstallments = selected.map(inst => ({
+                    ...inst,
+                    status: 'paid',
+                    paidAmount: Number(inst.amount),
+                    paidDate: date,
+                    notes: (inst.notes ? inst.notes + ' | ' : '') + 'تحصيل جماعي'
+                }));
+                const transactions = paidInstallments.map((inst, index) => ({
+                    code: `${match[1]}${firstNumber + index}`,
+                    date,
+                    type: 'قبض',
+                    category: 'قسط شهري',
+                    amount: Number(inst.amount),
+                    description: `تحصيل جماعي للقسط رقم (${inst.installmentNumber}) للعميل (${customerName}) - فاتورة (${sale.invoiceNo || ''})`,
+                    user: currentRole === 'admin' ? 'Admin' : 'موظف حسابات',
+                    paymentMethod: method,
+                    refId: inst.id
+                }));
+                const updatedSale = { ...sale, remainingAmount: Math.max(0, Number(sale.remainingAmount || 0) - total) };
+                await MotoDB.applyInstallmentPaymentBatch({ installments: paidInstallments, sale: updatedSale, transactions });
+
+                App.logActivity('تحصيل جماعي للأقساط', `تحصيل ${paidInstallments.length} قسط بمبلغ إجمالي ${total} ج.م للعقد ${sale.invoiceNo || saleId}`);
+                App.saveAutoBackup();
+                this._lastPaymentNotice = `تم تحصيل ${paidInstallments.length} قسط بنجاح — إجمالي ${total.toLocaleString('ar-EG')} ج.م`;
+                try {
+                    await this.openPlanCard(saleId);
+                    this._showPlanPaymentSuccess(this._lastPaymentNotice);
+                } catch (refreshError) {
+                    console.warn('تم اعتماد الأقساط محليًا، وتعذر تحديث كارت العقد فورًا:', refreshError?.message || refreshError);
+                }
+                this._markInstallmentsCollected(paidInstallments);
+            } catch (err) {
+                alert('تعذر إتمام التحصيل الجماعي: ' + (err.message || err));
+            } finally {
+                this._paymentSubmitting = false;
+                this._setPaymentButtonBusy(button, false);
+            }
+        },
+
+        _setPaymentButtonBusy: function(button, busy, label = 'جارٍ الحفظ…') {
+            if (!button) return;
+            if (busy) {
+                button.dataset.originalHtml ||= button.innerHTML;
+                button.disabled = true;
+                button.setAttribute('aria-busy', 'true');
+                button.innerHTML = `<span class="bakry-inline-spinner" aria-hidden="true"></span><span>${label}</span>`;
+            } else {
+                button.disabled = false;
+                button.removeAttribute('aria-busy');
+                if (button.dataset.originalHtml) {
+                    button.innerHTML = button.dataset.originalHtml;
+                    delete button.dataset.originalHtml;
+                }
+            }
+        },
+
+        _markInstallmentsCollected: function(items) {
+            for (const item of items || []) {
+                document.querySelectorAll(`[data-installment-id="${Number(item.id)}"]`).forEach(row => {
+                    const cells = row.querySelectorAll('td');
+                    const actionCell = cells[cells.length - 1];
+                    if (actionCell) actionCell.innerHTML = this._successSvgMarkup('تم التحصيل');
+                    row.classList.add('bakry-payment-confirmed-row');
+                    row.setAttribute('aria-label', `تم تحصيل القسط رقم ${item.installmentNumber}`);
+                    if (row.closest('#overdue-installments-table-body, #due-soon-installments-table-body')) {
+                        setTimeout(() => row.remove(), 1800);
+                    }
+                });
+            }
+        },
+
+        _successSvgMarkup: function(text = 'تم التحصيل بنجاح') {
+            return `<span class="bakry-payment-success"><svg viewBox="0 0 24 24" role="img" aria-label="تم بنجاح" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="m7 12.5 3.2 3.1L17.5 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${text}</span></span>`;
+        },
+
+        _showPlanPaymentSuccess: function(text) {
+            const body = document.getElementById('viewer-modal-body');
+            if (!body) return;
+            body.querySelector('[data-payment-success-banner]')?.remove();
+            const banner = document.createElement('div');
+            banner.dataset.paymentSuccessBanner = 'true';
+            banner.className = 'bakry-payment-success-banner';
+            banner.innerHTML = this._successSvgMarkup(text);
+            body.prepend(banner);
+        },
+
+        openPayWizard: async function(instId) {
+            if (this._paymentSubmitting) return;
+            this.payingInstallmentId = Number(instId);
+            const inst = await MotoDB.getById('installments', this.payingInstallmentId);
+            if (!inst) return;
+            this.payingSaleId = Number(inst.saleId) || null;
+            if (inst.status === 'paid') { alert('هذا القسط مسدد بالفعل.'); return; }
+
+            const cust = allCustomers.find(c => Number(c.id) === Number(inst.customerId));
+            document.getElementById('pay-inst-cust-name').textContent = cust ? cust.name : 'مجهول';
+            document.getElementById('pay-inst-number').textContent = `القسط رقم ${inst.installmentNumber}`;
+            document.getElementById('pay-inst-due-date').textContent = inst.dueDate;
+            document.getElementById('pay-inst-amount').textContent = Number(inst.amount).toLocaleString('ar-EG') + ' ج.م';
+            document.getElementById('pay-actual-amount').value = inst.amount;
+            document.getElementById('pay-actual-date').value = getLocalDateISO();
+            document.getElementById('pay-notes').value = '';
+            const button = document.querySelector('#installment-pay-modal .modal-footer .btn-primary');
+            if (button) { button.disabled = false; button.removeAttribute('aria-busy'); button.innerHTML = '<i class="fa-solid fa-receipt"></i> تأكيد تحصيل القسط'; delete button.dataset.originalHtml; }
+            const result = document.getElementById('pay-installment-result');
+            if (result) { result.classList.add('hidden'); result.innerHTML = ''; }
+            document.getElementById('installment-pay-modal').classList.remove('hidden');
+        },
+
+        closePayModal: function() {
+            if (this._paymentSubmitting) return;
+            document.getElementById('installment-pay-modal')?.classList.add('hidden');
+        },
+
+        submitPayment: async function() {
+            if (this._paymentSubmitting) return;
+            const instId = Number(this.payingInstallmentId);
+            if (!instId) return;
+            const button = document.querySelector('#installment-pay-modal .modal-footer .btn-primary');
+            this._paymentSubmitting = true;
+            this._setPaymentButtonBusy(button, true, 'جارٍ تسجيل التحصيل…');
+            const resultEl = document.getElementById('pay-installment-result');
+            try {
+                const inst = await MotoDB.getById('installments', instId);
+                if (!inst) throw new Error('القسط غير موجود.');
+                if (inst.status === 'paid') throw new Error('هذا القسط مسدد بالفعل؛ لم يتم إنشاء إيصال جديد.');
+                const actualPaid = Number(document.getElementById('pay-actual-amount').value);
+                const notes = document.getElementById('pay-notes').value.trim();
+                if (!Number.isFinite(actualPaid) || actualPaid <= 0) throw new Error('يرجى إدخال مبلغ صحيح مدفوع.');
+                const selectedDateStr = document.getElementById('pay-actual-date').value;
+                if (!selectedDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(selectedDateStr)) throw new Error('يرجى إدخال تاريخ تحصيل صحيح (YYYY-MM-DD).');
+                const sale = await MotoDB.getById('sales', inst.saleId);
+                const cust = allCustomers.find(c => Number(c.id) === Number(inst.customerId));
+                const firstCode = await MotoDB.generateNextTxCode();
+                const timeNow = new Date();
+                const timeStr = selectedDateStr + ' ' + String(timeNow.getHours()).padStart(2,'0') + ':' + String(timeNow.getMinutes()).padStart(2,'0');
+                const paidInstallment = { ...inst, status: 'paid', paidAmount: actualPaid, paidDate: selectedDateStr, notes };
+                const txObj = {
+                    code: firstCode,
+                    date: timeStr,
+                    type: 'قبض',
+                    category: 'قسط شهري',
+                    amount: actualPaid,
+                    description: `تحصيل قسط شهري رقم (${inst.installmentNumber}) للعميل (${cust ? cust.name : 'مجهول'}) - فاتورة (${sale ? sale.invoiceNo : ''})`,
+                    user: currentRole === 'admin' ? 'Admin' : 'موظف حسابات',
+                    paymentMethod: document.getElementById('pay-inst-payment-method').value || 'نقدي',
+                    refId: inst.id
+                };
+                const updatedSale = sale ? { ...sale, remainingAmount: Math.max(0, Number(sale.remainingAmount || 0) - actualPaid) } : null;
+                await MotoDB.applyInstallmentPaymentBatch({ installments: [paidInstallment], sale: updatedSale, transactions: [txObj] });
+
+                App.logActivity('تحصيل قسط شهري', `تحصيل القسط رقم (${inst.installmentNumber}) للعميل (${cust ? cust.name : 'مجهول'}) بمبلغ (${actualPaid.toLocaleString('ar-EG')} ج.م)`);
+                App.saveAutoBackup();
+                this._markInstallmentsCollected([paidInstallment]);
+                if (resultEl) {
+                    resultEl.classList.remove('hidden');
+                    resultEl.innerHTML = this._successSvgMarkup('تم التحصيل بنجاح');
+                }
+                if (button) button.innerHTML = this._successSvgMarkup('تم التحصيل بنجاح');
+                // Keep the user on the same contract card and update its rows
+                // directly from the committed local transaction; never reload the whole page.
+                try {
+                    await this.openPlanCard(inst.saleId);
+                    this._showPlanPaymentSuccess(`تم تحصيل القسط رقم ${inst.installmentNumber} بنجاح`);
+                } catch (refreshError) {
+                    console.warn('تم اعتماد التحصيل محليًا، وتعذر تحديث كارت العقد فورًا:', refreshError?.message || refreshError);
+                }
+                // The local transaction is committed; cloud sync and backup continue asynchronously.
+                setTimeout(() => {
+                    document.getElementById('installment-pay-modal')?.classList.add('hidden');
+                    this._paymentSubmitting = false;
+                    this.payingInstallmentId = null;
+                    this.payingSaleId = null;
+                    if (button) { button.disabled = false; button.removeAttribute('aria-busy'); button.innerHTML = '<i class="fa-solid fa-receipt"></i> تأكيد تحصيل القسط'; delete button.dataset.originalHtml; }
+                }, 520);
+            } catch (err) {
+                if (resultEl) { resultEl.classList.add('hidden'); resultEl.innerHTML = ''; }
+                this._paymentSubmitting = false;
+                this._setPaymentButtonBusy(button, false);
+                alert('حدث خطأ أثناء حفظ عملية التحصيل: ' + (err.message || err));
+            }
+        },
+
+        tafqeet: function(amount) {
+            const num = Number(amount) || 0;
+            if (num === 0) return 'صفر جنيه مصري لا غير';
+
+            const ones = ['', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة', 'عشرة',
+                          'أحد عشر', 'اثنا عشر', 'ثلاثة عشر', 'أربعة عشر', 'خمسة عشر', 'ستة عشر', 'سبعة عشر', 'ثمانية عشر', 'تسعة عشر'];
+            const tens = ['', '', 'عشرون', 'ثلاثون', 'أربعون', 'خمسون', 'ستون', 'سبعون', 'ثمانون', 'تسعون'];
+            const hundreds = ['', 'مائة', 'مائتان', 'ثلاثمائة', 'أربعمائة', 'خمسمائة', 'ستمائة', 'سبعمائة', 'ثمانمائة', 'تسعمائة'];
+
+            function convertGroup(n) {
+                let parts = [];
+                const h = Math.floor(n / 100);
+                const rem = n % 100;
+                if (h > 0) parts.push(hundreds[h]);
+                if (rem > 0) {
+                    if (rem < 20) {
+                        parts.push(ones[rem]);
+                    } else {
+                        const u = rem % 10;
+                        const t = Math.floor(rem / 10);
+                        if (u > 0) parts.push(ones[u] + ' و' + tens[t]);
+                        else parts.push(tens[t]);
+                    }
+                }
+                return parts.join(' و');
+            }
+
+            const intPart = Math.floor(num);
+            const decPart = Math.round((num - intPart) * 100);
+
+            let parts = [];
+            const millions = Math.floor((intPart % 1000000000) / 1000000);
+            const thousands = Math.floor((intPart % 1000000) / 1000);
+            const remainder = intPart % 1000;
+
+            if (millions > 0) {
+                if (millions === 1) parts.push('مليون');
+                else if (millions === 2) parts.push('مليونان');
+                else if (millions >= 3 && millions <= 10) parts.push(convertGroup(millions) + ' ملايين');
+                else parts.push(convertGroup(millions) + ' مليون');
+            }
+            if (thousands > 0) {
+                if (thousands === 1) parts.push('ألف');
+                else if (thousands === 2) parts.push('ألفان');
+                else if (thousands >= 3 && thousands <= 10) parts.push(convertGroup(thousands) + ' آلاف');
+                else parts.push(convertGroup(thousands) + ' ألف');
+            }
+            if (remainder > 0) {
+                parts.push(convertGroup(remainder));
+            }
+
+            let text = parts.join(' و');
+            if (!text) text = 'صفر';
+            let result = 'فقط وقدره ' + text + ' جنيهاً مصرياً';
+            if (decPart > 0) {
+                result += ' و' + convertGroup(decPart) + ' قرشاً';
+            }
+            result += ' لا غير';
+            return result;
+        },
+
+        printReceipt: async function(instId) {
+            const inst = await MotoDB.getById('installments', instId);
+            if (!inst) return;
+
+            const cust = allCustomers.find(c => Number(c.id) === Number(inst.customerId));
+            const sale = await MotoDB.getById('sales', inst.saleId);
+            const unit = sale ? allUnits.find(u => Number(u.id) === Number(sale.unitId)) : null;
+            const prod = unit ? allProducts.find(p => Number(p.id) === Number(unit.productId)) : null;
+
+            // Load all installments for this sale to compute accurate counts
+            const saleInsts = (await MotoDB.getAllByIndex('installments', 'bySaleId', Number(inst.saleId))).sort((a,b) => a.installmentNumber - b.installmentNumber);
+            const totalInsts = saleInsts.length || (sale ? sale.months : 0);
+            const remainingCount = saleInsts.filter(i => i.status !== 'paid' && Number(i.id) !== Number(inst.id)).length;
+            const paidVal = Number(inst.paidAmount || inst.amount || 0);
+            const tafqeetText = this.tafqeet(paidVal);
+
+            // Dynamic @page size for A4 printing (Receipt occupies half A4 height)
+            let printStyle = document.getElementById('receipt-page-style');
+            if (!printStyle) {
+                printStyle = document.createElement('style');
+                printStyle.id = 'receipt-page-style';
+                document.head.appendChild(printStyle);
+            }
+            printStyle.innerHTML = '@media print { @page { size: A4 portrait; margin: 5mm 8mm 5mm 8mm; } }';
+
+            const printBody = document.getElementById('receipt-print-body');
+            printBody.innerHTML = `
+                <div class="installment-receipt-a5">
+                    <!-- Receipt Header -->
+                    <div class="a5-receipt-header">
+                        <div class="a5-header-brand">
+                            <div class="a5-brand-info">
+                                <h2 style="font-family:'Cairo',sans-serif;font-weight:900;color:#17365d;border-bottom:3px double #b88726;padding-bottom:6px;">معرض البكري</h2>
+                                <p>${BRANDING.address ? `العنوان: ${BRANDING.address}` : 'المركز الرئيسي'} ${BRANDING.phone ? `| هاتف: ${BRANDING.phone}` : ''}</p>
+                                ${sale && sale.branch ? `<p>فرع التحصيل: <strong>${sale.branch}</strong></p>` : ''}
+                            </div>
+                        </div>
+                        <div class="a5-header-badge">
+                            <div class="a5-badge-title">إيصال سداد قسط شهري</div>
+                            <div class="a5-badge-no">REC-${inst.id + 1000}</div>
+                            <div class="a5-badge-date">تاريخ السداد: ${inst.paidDate || getLocalDateISO()}</div>
+                        </div>
+                    </div>
+
+                    <!-- Customer & Vehicle Info Box -->
+                    <div class="a5-box">
+                        <div class="a5-box-title"><i class="fa-solid fa-user-check"></i> بيانات العميل والتعاقد والمركبة</div>
+                        <div class="a5-grid">
+                            <div class="a5-grid-item"><span class="a5-lbl">اسم العميل:</span><strong class="a5-val">${cust ? cust.name : 'غير مسجل'}</strong></div>
+                            <div class="a5-grid-item"><span class="a5-lbl">رقم الفاتورة/العقد:</span><strong class="a5-val text-primary">${sale ? sale.invoiceNo : '-'}</strong></div>
+                            <div class="a5-grid-item"><span class="a5-lbl">المركبة المباعة:</span><strong class="a5-val">${prod ? prod.brand : 'موتوسيكل'} ${prod && prod.model ? `(${prod.model})` : ''}</strong></div>
+                            <div class="a5-grid-item"><span class="a5-lbl">رقم الهاتف:</span><strong class="a5-val" dir="ltr">${cust ? (cust.phone || '-') : '-'}</strong></div>
+                            <div class="a5-grid-item"><span class="a5-lbl">الرقم القومي:</span><strong class="a5-val" style="font-family:monospace;">${cust ? (cust.nid || '-') : '-'}</strong></div>
+                            <div class="a5-grid-item"><span class="a5-lbl">اللون والشاسيه:</span><strong class="a5-val">${unit ? unit.color : '-'} | <span style="font-family:monospace;">${unit ? unit.chassis : '-'}</span></strong></div>
+                        </div>
+                    </div>
+
+                    <!-- Installment Details Table Box -->
+                    <div class="a5-box">
+                        <div class="a5-box-title"><i class="fa-solid fa-file-invoice-dollar"></i> تفاصيل القسط والمبلغ المحصل</div>
+                        <table class="a5-table">
+                            <thead>
+                                <tr>
+                                    <th>بيان الدفعة</th>
+                                    <th>رقم القسط</th>
+                                    <th>تاريخ الاستحقاق</th>
+                                    <th>المبلغ المحصل</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>سداد دفعة قسط شهري</strong></td>
+                                    <td>قسط (${inst.installmentNumber}) من أصل (${totalInsts})</td>
+                                    <td>${inst.dueDate || '-'}</td>
+                                    <td class="a5-amount-cell">${paidVal.toLocaleString('ar-EG')} ج.م</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="a5-tafqeet">
+                            <span class="a5-tafqeet-lbl">المبلغ بالحروف:</span>
+                            <strong class="a5-tafqeet-val">${tafqeetText}</strong>
+                        </div>
+                    </div>
+
+                    <!-- Financial Summary Matrix -->
+                    <div class="a5-summary-grid">
+                        <div class="a5-summary-cell">
+                            <span class="s-lbl">إجمالي العقد</span>
+                            <span class="s-val">${sale ? sale.salePrice.toLocaleString('ar-EG') : 0} ج.م</span>
+                        </div>
+                        <div class="a5-summary-cell highlight-paid">
+                            <span class="s-lbl">المسدد بالإيصال</span>
+                            <span class="s-val">${paidVal.toLocaleString('ar-EG')} ج.م</span>
+                        </div>
+                        <div class="a5-summary-cell highlight-rem">
+                            <span class="s-lbl">المتبقي من العقد</span>
+                            <span class="s-val">${sale ? sale.remainingAmount.toLocaleString('ar-EG') : 0} ج.م</span>
+                        </div>
+                        <div class="a5-summary-cell">
+                            <span class="s-lbl">الأقساط المتبقية</span>
+                            <span class="s-val">${remainingCount} قسط</span>
+                        </div>
+                    </div>
+
+                    ${inst.notes ? `
+                    <div class="a5-notes-box">
+                        <strong>ملاحظات:</strong> ${inst.notes}
+                    </div>` : ''}
+
+                    <!-- Signatures -->
+                    <div class="a5-signatures-row">
+                        <div class="a5-sig-box">
+                            <div class="a5-sig-title">توقيع المستلم (الخزينة)</div>
+                            <div class="a5-sig-line">التوقيع والختم</div>
+                        </div>
+                        <div class="a5-sig-box">
+                            <div class="a5-sig-title">توقيع العميل المسدد</div>
+                            <div class="a5-sig-line">الاسم والتوقيع</div>
+                        </div>
+                    </div>
+
+                    <!-- Receipt Footer Notes -->
+                    <div class="a5-footer">
+                        ${BRANDING.receiptFooter ? `<div class="a5-footer-custom">${BRANDING.receiptFooter}</div>` : ''}
+                        <div class="a5-footer-sys">
+                            <span>المستخدم: ${currentRole === 'admin' ? 'الإدارة' : currentRole}</span>
+                            <span>وقت الطباعة: ${new Date().toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'})}</span>
+                            <span>نظام Moto_ERP | Hossam Hamaki</span>
+                        </div>
+                    </div>
+
+                    <!-- Cutting Guide Line for Half-A4 Page -->
+                    <div class="a5-cut-guide">
+                        <span>✂</span> <span>خط قص الورقة (منتصف صفحة A4)</span> <span>✂</span>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('receipt-modal-title-lbl').textContent = `عرض وطباعة إيصال سداد القسط المالي (REC-${inst.id + 1000})`;
+            document.getElementById('receipt-print-modal').classList.remove('hidden');
+        },
+
+        deletePayment: async function(instId) {
+            const inst = await MotoDB.getById('installments', instId);
+            if (!inst) return;
+
+            if (currentRole !== 'admin' && currentRole !== 'accounting') {
+                alert("خطأ: غير مسموح بإلغاء التحصيلات إلا لمدير النظام أو المحاسب فقط.");
+                return;
+            }
+
+            if (!await BakryDialogs.confirm("هل أنت متأكد من إلغاء وحذف عملية تحصيل هذا القسط؟\nسيتم إرجاع حالة القسط إلى 'معلق' وحذف حركة الخزينة المرتبطة به.")) {
+                return;
+            }
+
+            try {
+                const sale = await MotoDB.getById('sales', inst.saleId);
+                const cust = allCustomers.find(c => c.id === inst.customerId);
+
+                // Find and delete the transaction
+                const txs = await MotoDB.getAll('transactions');
+                const tx = txs.find(t => t.category === 'قسط شهري' && t.description.includes(`قسط شهري رقم (${inst.installmentNumber})`) && t.description.includes(`فاتورة (${sale ? sale.invoiceNo : ''})`));
+                
+                if (tx) {
+                    await MotoDB.delete('transactions', tx.id);
+                }
+
+                // Update sale remainingAmount
+                if (sale) {
+                    sale.remainingAmount = sale.remainingAmount + (inst.paidAmount || inst.amount);
+                    await MotoDB.update('sales', sale);
+                }
+
+                // Reset installment status
+                inst.status = 'pending';
+                inst.paidAmount = 0;
+                inst.paidDate = null;
+                inst.notes = '';
+                await MotoDB.update('installments', inst);
+
+                App.logActivity("إلغاء تحصيل قسط", `إلغاء تحصيل القسط رقم (${inst.installmentNumber}) للعميل (${cust ? cust.name : 'مجهول'})`);
+                await App.saveAutoBackup();
+
+                this.openPlanCard(inst.saleId);
+                if (typeof this.render === 'function') this.render();
+            } catch (err) {
+                alert("فشل إلغاء التحصيل: " + err);
+            }
+        },
+
+        openEditPayment: async function(instId) {
+            const inst = await MotoDB.getById('installments', instId);
+            if (!inst) return;
+
+            if (currentRole !== 'admin' && currentRole !== 'accounting' && currentRole !== 'sales') {
+                alert("خطأ: غير مسموح بتعديل التحصيلات.");
+                return;
+            }
+
+            const sale = await MotoDB.getById('sales', inst.saleId);
+            const cust = allCustomers.find(c => c.id === inst.customerId);
+
+            const newAmountStr = prompt("أدخل قيمة المبلغ المحصل الجديد (ج.م):", inst.paidAmount || inst.amount);
+            if (newAmountStr === null) return;
+            const newAmount = Number(newAmountStr);
+            if (isNaN(newAmount) || newAmount <= 0) {
+                alert("يرجى إدخال مبلغ صحيح.");
+                return;
+            }
+
+            const newDate = prompt("أدخل تاريخ التحصيل الجديد (YYYY-MM-DD):", inst.paidDate || new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0') + '-' + String(new Date().getDate()).padStart(2, '0'));
+            if (newDate === null) return;
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(newDate)) {
+                alert("تنسيق التاريخ غير صحيح. يجب أن يكون YYYY-MM-DD");
+                return;
+            }
+
+            const newNotes = prompt("أدخل ملاحظات التحصيل الجديدة:", inst.notes || '');
+            if (newNotes === null) return;
+
+            try {
+                const oldPaid = inst.paidAmount || inst.amount;
+                const diff = newAmount - oldPaid;
+
+                // Update sale remainingAmount
+                if (sale) {
+                    sale.remainingAmount = Math.max(0, sale.remainingAmount - diff);
+                    await MotoDB.update('sales', sale);
+                }
+
+                // Find and update the transaction
+                const txs = await MotoDB.getAll('transactions');
+                const tx = txs.find(t => t.category === 'قسط شهري' && t.description.includes(`قسط شهري رقم (${inst.installmentNumber})`) && t.description.includes(`فاتورة (${sale ? sale.invoiceNo : ''})`));
+                if (tx) {
+                    tx.amount = newAmount;
+                    tx.date = newDate + ' ' + (tx.date.split(' ')[1] || '00:00');
+                    await MotoDB.update('transactions', tx);
+                }
+
+                // Update installment and propagate due date shift to remaining unpaid installments
+                inst.paidAmount = newAmount;
+                inst.paidDate = newDate;
+                inst.notes = newNotes;
+
+                const installments = await MotoDB.getAll('installments');
+                const saleInsts = installments.filter(i => i.saleId === inst.saleId).sort((a,b) => a.installmentNumber - b.installmentNumber);
+
+                const modifiedInsts = [inst];
+                const dateParts = newDate.split('-');
+                const baseDate = new Date(Number(dateParts[0]), Number(dateParts[1]) - 1, Number(dateParts[2]));
+
+                for (let other of saleInsts) {
+                    if (other.installmentNumber > inst.installmentNumber && other.status !== 'paid') {
+                        const diffMonths = other.installmentNumber - inst.installmentNumber;
+                        const targetMonth = baseDate.getMonth() + diffMonths;
+                        
+                        const testDate = new Date(baseDate.getFullYear(), targetMonth, 1);
+                        const lastDayOfTargetMonth = new Date(testDate.getFullYear(), testDate.getMonth() + 1, 0).getDate();
+                        const targetDay = Math.min(baseDate.getDate(), lastDayOfTargetMonth);
+                        
+                        const calculatedDate = new Date(baseDate.getFullYear(), targetMonth, targetDay);
+                        const yyyy = calculatedDate.getFullYear();
+                        const mm = String(calculatedDate.getMonth() + 1).padStart(2, '0');
+                        const dd = String(calculatedDate.getDate()).padStart(2, '0');
+                        other.dueDate = `${yyyy}-${mm}-${dd}`;
+                        modifiedInsts.push(other);
+                    }
+                }
+
+                await MotoDB.updateBatch('installments', modifiedInsts);
+
+                App.logActivity("تعديل تحصيل قسط", `تعديل تفاصيل تحصيل القسط رقم (${inst.installmentNumber}) وما يليه للعميل (${cust ? cust.name : 'مجهول'}) لتصبح بقيمة (${newAmount.toLocaleString('ar-EG')} ج.م) وتاريخ سداد جديد`);
+                await App.saveAutoBackup();
+
+                this.openPlanCard(inst.saleId);
+                if (typeof this.render === 'function') this.render();
+            } catch (err) {
+                alert("فشل تعديل التحصيل: " + err);
+            }
+        },
+
+        openEditDueDate: async function(instId) {
+            const inst = await MotoDB.getById('installments', instId);
+            if (!inst) return;
+
+            if (currentRole === 'viewer') {
+                alert("خطأ: غير مسموح بتعديل تواريخ استحقاق الأقساط لصلاحية العرض فقط.");
+                return;
+            }
+
+            const sale = await MotoDB.getById('sales', inst.saleId);
+            const cust = allCustomers.find(c => c.id === inst.customerId);
+
+            const newDate = prompt("أدخل تاريخ الاستحقاق الجديد للقسط (YYYY-MM-DD):", inst.dueDate);
+            if (newDate === null) return;
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(newDate)) {
+                alert("تنسيق التاريخ غير صحيح. يجب أن يكون YYYY-MM-DD");
+                return;
+            }
+
+            const newNotes = prompt("أدخل ملاحظات الاستحقاق/التحصيل لهذا القسط (اختياري):", inst.notes || '');
+            if (newNotes === null) return;
+
+            try {
+                // Fetch all installments for this sale
+                const installments = await MotoDB.getAll('installments');
+                const saleInsts = installments.filter(i => i.saleId === inst.saleId).sort((a,b) => a.installmentNumber - b.installmentNumber);
+
+                const modifiedInsts = [];
+                const dateParts = newDate.split('-');
+                const baseDate = new Date(Number(dateParts[0]), Number(dateParts[1]) - 1, Number(dateParts[2]));
+
+                for (let other of saleInsts) {
+                    if (other.id === inst.id) {
+                        other.dueDate = newDate;
+                        other.notes = newNotes;
+                        modifiedInsts.push(other);
+                    } else if (other.installmentNumber > inst.installmentNumber && other.status !== 'paid') {
+                        const diffMonths = other.installmentNumber - inst.installmentNumber;
+                        const targetMonth = baseDate.getMonth() + diffMonths;
+                        
+                        // Handle calendar differences between months safely
+                        const testDate = new Date(baseDate.getFullYear(), targetMonth, 1);
+                        const lastDayOfTargetMonth = new Date(testDate.getFullYear(), testDate.getMonth() + 1, 0).getDate();
+                        const targetDay = Math.min(baseDate.getDate(), lastDayOfTargetMonth);
+                        
+                        const calculatedDate = new Date(baseDate.getFullYear(), targetMonth, targetDay);
+                        const yyyy = calculatedDate.getFullYear();
+                        const mm = String(calculatedDate.getMonth() + 1).padStart(2, '0');
+                        const dd = String(calculatedDate.getDate()).padStart(2, '0');
+                        other.dueDate = `${yyyy}-${mm}-${dd}`;
+                        modifiedInsts.push(other);
+                    }
+                }
+
+                // Batch update
+                await MotoDB.updateBatch('installments', modifiedInsts);
+
+                App.logActivity("تعديل تاريخ استحقاق أقساط", `تعديل تاريخ القسط رقم (${inst.installmentNumber}) وما يليه للعميل (${cust ? cust.name : 'مجهول'}) لتصبح من تاريخ (${newDate})`);
+                await App.saveAutoBackup();
+
+                this.openPlanCard(inst.saleId);
+                if (typeof this.render === 'function') this.render();
+            } catch (err) {
+                alert("فشل تعديل التاريخ: " + err);
+            }
+        }
+    };
