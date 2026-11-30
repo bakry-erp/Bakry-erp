@@ -1,0 +1,29 @@
+Bakry ERP V9.3.16 — Test Results
+Date: 2026-11-30
+Base: V9.3.15
+
+Combined automated test suite:
+Command: cd independent-api-repository && npm run test:combined
+Result: 137 tests passed, 0 failed, 0 skipped.
+
+JavaScript syntax validation:
+Command: find . -path '*/node_modules' -prune -o -type f -name '*.js' -print0 | xargs -0 -n1 node --check
+Plus: node --check independent-api-repository/server.js
+Result: Passed.
+
+Coverage added/updated:
+- UUID-specific IndexedDB partition selection for each tenant.
+- Do not import legacy shared V9.3.15 database automatically.
+- Block unmarked rows in a tenant partition and prevent CloudSync adoption before partition identity is verified.
+- Return to a safe local/offline database without exposing a tenant partition.
+- Compare latest subscription using deterministic created_at DESC, id DESC ordering.
+- Show effective subscription status separately from tenant status in owner console.
+- Return more specific facility/subscription inactive reasons.
+- PWA desktop/mobile auto-detection and independent preferences.
+- Cache and invalidation of the main data snapshot during navigation.
+- Reduced full-screen modal backdrop effects.
+
+Not performed:
+- No live Neon database query or data migration.
+- No deployment to Cloudflare Worker or GitHub Pages.
+- No real-device performance benchmark after deployment.
