@@ -1,0 +1,39 @@
+{
+  "project": "Bakry ERP",
+  "release": "V9.3.24",
+  "base_release": "V9.3.23",
+  "scope": "Cross-tab JSON import and cloud sync coordination",
+  "commit_message": "Serialize import and sync across tabs",
+  "modified_files": [
+    "index.html",
+    "sw.js",
+    "js/cloud-sync.js",
+    "js/modules/settings.js",
+    "independent-api-repository/tests/bakry-v936-regression.test.js",
+    "independent-api-repository/tests/cloud-login-stability.test.js",
+    "independent-api-repository/tests/cloud-restore-regression.test.js",
+    "independent-api-repository/tests/login-ui-regression.test.js",
+    "independent-api-repository/tests/owner-login-release.test.js",
+    "independent-api-repository/tests/platform-isolation-v939.test.js",
+    "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js"
+  ],
+  "new_files": [
+    "BAKRY_ERP_V9_3_24_FILE_CHANGE_MANIFEST.json",
+    "BAKRY_ERP_V9_3_24_FIX_REPORT_AR.md",
+    "BAKRY_ERP_V9_3_24_TEST_RESULTS.txt",
+    "COMMIT_V9_3_24.txt",
+    "independent-api-repository/tests/v9324-multitab-import-sync-coordination.test.js"
+  ],
+  "deleted_files": [],
+  "database_schema_changes": false,
+  "cloudflare_worker_changes": false,
+  "neon_sql_changes": false,
+  "r2_changes": false,
+  "tests": {
+    "total": 204,
+    "passed": 204,
+    "failed": 0,
+    "skipped": 0
+  },
+  "deployment_status": "not_deployed"
+}

@@ -1,0 +1,33 @@
+Bakry ERP V9.3.24 - Local Test Results
+
+npm test
+  tests: 204
+  passed: 204
+  failed: 0
+  skipped: 0
+  cancelled: 0
+
+Syntax checks
+  js/cloud-sync.js: PASS
+  js/modules/settings.js: PASS
+  sw.js: PASS
+  tests/v9324-multitab-import-sync-coordination.test.js: PASS
+
+New regression coverage
+  shared import/sync cross-tab exclusive lock: PASS
+  sync defers while import owns lock: PASS
+  bootstrap and cloud restore use shared lock: PASS
+  JSON import reconciles cloud before merge: PASS
+  backup cloud revision metadata is not reused: PASS
+  PWA/browser assets and Service Worker cache are version-aligned: PASS
+
+Not performed
+  Live browser multi-tab/PWA interaction test: NOT RUN
+  GitHub Pages deployment: NOT RUN
+  Cloudflare Worker deployment: NOT REQUIRED / NOT RUN
+  Neon SQL changes: NONE
+  Cloudflare R2 changes: NONE
+
+Archive validation
+  unzip -t: PASS
+  npm test after extracting final ZIP: 204 passed, 0 failed
