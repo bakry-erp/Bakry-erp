@@ -1,0 +1,51 @@
+{
+  "release": "9.3.22",
+  "baseline": "9.3.21",
+  "changed_files": [
+    "css/owner.css",
+    "independent-api-repository/package.json",
+    "independent-api-repository/server.js",
+    "independent-api-repository/tests/bakry-v936-regression.test.js",
+    "independent-api-repository/tests/cloud-login-stability.test.js",
+    "independent-api-repository/tests/cloud-restore-regression.test.js",
+    "independent-api-repository/tests/cloud-sync.test.js",
+    "independent-api-repository/tests/initial-tenant-provisioning.test.js",
+    "independent-api-repository/tests/login-ui-regression.test.js",
+    "independent-api-repository/tests/modular-architecture.test.js",
+    "independent-api-repository/tests/owner-login-release.test.js",
+    "independent-api-repository/tests/platform-isolation-v939.test.js",
+    "independent-api-repository/tests/subscription-api-contract.test.js",
+    "independent-api-repository/tests/v9317-payment-clear-r2-regression.test.js",
+    "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+    "independent-api-repository/tests/v9319-background-sync-trial-finance.test.js",
+    "index.html",
+    "js/cloud-sync.js",
+    "js/core/api-config.js",
+    "js/data/moto-db-core.js",
+    "js/data/moto-db-records.js",
+    "js/modules/auth.js",
+    "js/modules/settings.js",
+    "js/owner/api-client.js",
+    "js/owner/bootstrap.js",
+    "js/owner/subscriptions-controller.js",
+    "owner.html",
+    "sw.js"
+  ],
+  "new_files": [
+    "BAKRY_ERP_V9_3_22_FILE_CHANGE_MANIFEST.json",
+    "BAKRY_ERP_V9_3_22_FIX_REPORT_AR.md",
+    "BAKRY_ERP_V9_3_22_TEST_RESULTS.txt",
+    "COMMIT_V9_3_22.txt",
+    "independent-api-repository/tests/api-endpoint-lock.test.js",
+    "independent-api-repository/tests/v9322-tenant-provisioning-reset.test.js"
+  ],
+  "deleted_files": [],
+  "tests": {
+    "total": 197,
+    "passed": 197,
+    "failed": 0
+  },
+  "live_deploy_performed": false,
+  "neon_or_r2_data_changed": false,
+  "commit": "Fix tenant login and provisioning flow"
+}
