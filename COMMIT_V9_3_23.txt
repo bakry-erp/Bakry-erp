@@ -1,0 +1,1 @@
+Fix tenant login subscription query

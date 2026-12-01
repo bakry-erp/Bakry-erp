@@ -1,0 +1,32 @@
+{
+  "release": "9.3.23",
+  "baseline": "9.3.22",
+  "root_cause": "tenant-login selected s.duration_code from a LATERAL subquery that did not project duration_code; PostgreSQL raised 42703 and the API surfaced subscription_schema_not_migrated.",
+  "changed_files": [
+    "independent-api-repository/package.json",
+    "independent-api-repository/server.js",
+    "independent-api-repository/tests/initial-tenant-provisioning.test.js",
+    "independent-api-repository/tests/subscription-api-contract.test.js",
+    "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+    "independent-api-repository/tests/v9319-background-sync-trial-finance.test.js"
+  ],
+  "new_files": [
+    "BAKRY_ERP_V9_3_23_FILE_CHANGE_MANIFEST.json",
+    "BAKRY_ERP_V9_3_23_LOGIN_ROOT_CAUSE_FIX_AR.md",
+    "BAKRY_ERP_V9_3_23_TEST_RESULTS.txt",
+    "COMMIT_V9_3_23.txt",
+    "independent-api-repository/tests/v9323-tenant-login-duration-projection.test.js"
+  ],
+  "deleted_files": [],
+  "tests": {
+    "total": 198,
+    "passed": 198,
+    "failed": 0,
+    "skipped": 0,
+    "javascript_syntax_check": "passed"
+  },
+  "live_worker_deployed": false,
+  "neon_sql_executed": false,
+  "production_data_changed": false,
+  "commit": "Fix tenant login subscription query"
+}
