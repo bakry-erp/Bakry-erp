@@ -1,0 +1,27 @@
+Bakry ERP V9.3.20 — Test Results
+Date: 2026-12-01
+
+Targeted regression suite:
+92 tests, 92 passed, 0 failed.
+
+Full suite on V9.3.20:
+176 tests, 169 passed, 7 failed.
+
+Baseline full suite on the supplied V9.3.19 ZIP:
+168 tests, 161 passed, 7 failed.
+
+The same seven tests failed on both baseline and V9.3.20:
+1. switching from local to cloud automatically uploads legacy local records
+2. unassigned local records are blocked from automatic adoption into a tenant database
+3. a legacy local delete is translated to the matching cloud record before upload
+4. legacy ID collision is rejected before changing or queuing local rows
+5. an unexpectedly empty server table never deletes confirmed local records
+6. installment receipts, installment status, sale balance and cloud outbox use one IndexedDB transaction
+7. tenant data clear advances a server generation and invalidates stale device tokens
+
+Additional checks:
+- node --check passed for all modified JavaScript files.
+- wrangler.jsonc parsed successfully as JSON.
+- Wrangler deploy/dry-run was not run because Wrangler CLI is not installed in this environment.
+- No live Neon SQL migration and no Cloudflare Worker deployment were executed.
+- No live Android/desktop browser QA was performed.
