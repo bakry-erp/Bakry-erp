@@ -1,0 +1,22 @@
+Bakry ERP V9.3.25 - Local Test Results
+=====================================
+
+Node test suite:
+  Total:   214
+  Passed:  214
+  Failed:  0
+  Skipped: 0
+
+Additional checks:
+  - node --check on changed runtime JavaScript files: PASS
+  - node --check on test JavaScript files: PASS
+  - source ZIP archive integrity: PASS
+  - primary/cloud-only device model regression tests: PASS
+  - local-only secondary partition isolation tests: PASS
+  - shared/exclusive write barrier assertions: PASS
+  - outbox upload acknowledgement barrier assertions: PASS
+  - idempotent Neon migration safety assertions: PASS
+
+These are local source-level/unit tests. No live Cloudflare Worker deployment,
+Neon connection, production SQL execution, or real multi-device browser test
+was performed in this environment.

@@ -1,0 +1,58 @@
+{
+  "project": "Bakry ERP",
+  "release": "V9.3.25",
+  "baseline": "V9.3.24",
+  "comparison_source": "Bakry_ERP_V9_3_24_Multitab_Import_Sync_Fix.zip",
+  "summary": {
+    "modified_files": 23,
+    "new_files": 6,
+    "deleted_files": 0
+  },
+  "modified_files": [
+    "independent-api-repository/package.json",
+    "independent-api-repository/server.js",
+    "independent-api-repository/tests/bakry-v936-regression.test.js",
+    "independent-api-repository/tests/cloud-login-stability.test.js",
+    "independent-api-repository/tests/cloud-restore-regression.test.js",
+    "independent-api-repository/tests/cloud-sync.test.js",
+    "independent-api-repository/tests/initial-tenant-provisioning.test.js",
+    "independent-api-repository/tests/login-ui-regression.test.js",
+    "independent-api-repository/tests/owner-login-release.test.js",
+    "independent-api-repository/tests/platform-isolation-v939.test.js",
+    "independent-api-repository/tests/subscription-api-contract.test.js",
+    "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+    "independent-api-repository/tests/v9319-background-sync-trial-finance.test.js",
+    "independent-api-repository/tests/v9324-multitab-import-sync-coordination.test.js",
+    "index.html",
+    "js/cloud-sync.js",
+    "js/data/moto-db-records.js",
+    "js/data/moto-db-sync.js",
+    "js/modules/auth-login-controller.js",
+    "js/modules/auth.js",
+    "js/modules/settings.js",
+    "js/platform/service-worker-registration.js",
+    "sw.js"
+  ],
+  "new_files": [
+    "BAKRY_ERP_V9_3_25_FILE_CHANGE_MANIFEST.json",
+    "BAKRY_ERP_V9_3_25_FIX_REPORT_AR.md",
+    "BAKRY_ERP_V9_3_25_TEST_RESULTS.txt",
+    "COMMIT_V9_3_25.txt",
+    "database/neon/004_v9_3_25_primary_cloudonly_devices.sql",
+    "independent-api-repository/tests/v9325-primary-cloudonly-device-model.test.js"
+  ],
+  "deleted_files": [],
+  "commit_message": "Separate primary and cloud-only device sync",
+  "tests": {
+    "total": 214,
+    "passed": 214,
+    "failed": 0,
+    "skipped": 0
+  },
+  "deployment": {
+    "github_pages": "not deployed",
+    "cloudflare_worker": "not deployed",
+    "neon_sql": "not executed",
+    "r2": "not changed"
+  }
+}
