@@ -1,0 +1,40 @@
+Bakry ERP V9.3.18 — Test Results
+Base: V9.3.17
+Date: 2026-12-01
+
+1) npm test
+   Passed: 81
+   Failed: 0
+   Skipped: 0
+
+2) npm run test:combined
+   Passed: 154
+   Failed: 0
+   Skipped: 0
+
+3) JavaScript syntax checks
+   Files checked: 95
+   Syntax errors: 0
+
+4) Wrangler configuration syntax
+   wrangler.jsonc: valid JSON syntax
+
+5) Scope of automated tests added/updated
+   - Cloud login conflict classification and local recovery flow
+   - Explicit server tombstone reconciliation
+   - Tenant hard-delete owner authorization and confirmation
+   - Tenant-scoped Neon child row deletion
+   - Tenant-scoped R2 prefix listing and deletion
+   - Tenant display-name uniqueness on activation and rename
+   - Hiding stale first-tenant warning and localStorage identity card
+   - Frontend cache version alignment
+
+Not executed / requires deployment and the user's live environment:
+- Live Neon connection and real tenant deletion transaction
+- Live Cloudflare R2 object listing/deletion
+- Cloudflare Worker deployment/runtime test
+- GitHub Pages browser test on desktop/mobile
+- Real browser IndexedDB conflict recovery
+- Live verification that a reused tenant name becomes available after all duplicate-name tenants are deleted
+
+Important: Passing automated tests does not mean the Worker has been deployed or that live Neon/R2 data has been changed.
