@@ -1,0 +1,50 @@
+{
+  "product": "Bakry ERP",
+  "release": "V9.3.21",
+  "baseline": "V9.3.20 uploaded ZIP",
+  "scope": [
+    "Custom installment schedule only",
+    "Unified date input/display",
+    "Permanent branch identity"
+  ],
+  "excluded_scope": [
+    "Cloud login and APP_ORIGIN",
+    "Data clearing and tenant purge"
+  ],
+  "modified_files": [
+    "independent-api-repository/tests/bakry-v936-regression.test.js",
+    "independent-api-repository/tests/cloud-login-stability.test.js",
+    "independent-api-repository/tests/cloud-restore-regression.test.js",
+    "independent-api-repository/tests/login-ui-regression.test.js",
+    "independent-api-repository/tests/owner-login-release.test.js",
+    "independent-api-repository/tests/platform-isolation-v939.test.js",
+    "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+    "index.html",
+    "js/core/installment-engine.js",
+    "js/modules/products.js",
+    "js/modules/sales.js",
+    "js/modules/settings.js",
+    "js/ui/date-fields.js",
+    "sw.js"
+  ],
+  "new_files": [
+    "BAKRY_ERP_V9_3_21_FIX_REPORT_AR.md",
+    "BAKRY_ERP_V9_3_21_TEST_RESULTS.txt",
+    "COMMIT_V9_3_21.txt",
+    "independent-api-repository/tests/v9321-branch-identity.test.js",
+    "independent-api-repository/tests/v9321-custom-first-installment.test.js",
+    "independent-api-repository/tests/v9321-date-entry.test.js",
+    "js/core/branch-identity.js",
+    "BAKRY_ERP_V9_3_21_FILE_CHANGE_MANIFEST.json"
+  ],
+  "deleted_files": [],
+  "counts": {
+    "modified": 14,
+    "new": 8,
+    "deleted": 0
+  },
+  "notes": [
+    "No Neon SQL migration added. Existing branches store and CloudSync branch store are used.",
+    "No live deployment performed."
+  ]
+}

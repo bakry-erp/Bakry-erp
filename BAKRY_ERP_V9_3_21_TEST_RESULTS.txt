@@ -1,0 +1,34 @@
+Bakry ERP V9.3.21 - Final Test Results
+
+Focused feature tests:
+Command:
+node --test tests/v9320-config-dates-installments.test.js tests/v9321-custom-first-installment.test.js tests/v9321-date-entry.test.js tests/v9321-branch-identity.test.js
+Result: 17 passed, 0 failed.
+
+Full API repository regression suite:
+Command:
+node --test tests/*.test.js
+Result: 181 passed, 7 failed, 188 total.
+
+Baseline comparison (original uploaded V9.3.20 ZIP):
+Result: 169 passed, 7 failed, 176 total.
+The same 7 baseline test cases failed in both versions; no additional full-suite failure was introduced.
+Baseline failing tests:
+- cloud-sync.test.js: switching from local to cloud automatically uploads legacy local records
+- cloud-sync.test.js: unassigned local records are blocked from automatic adoption into a tenant database
+- cloud-sync.test.js: a legacy local delete is translated to the matching cloud record before upload
+- cloud-sync.test.js: legacy ID collision is rejected before changing or queuing local rows
+- cloud-sync.test.js: an unexpectedly empty server table never deletes confirmed local records
+- v9317-payment-clear-r2-regression.test.js: installment receipts, installment status, sale balance and cloud outbox use one IndexedDB transaction
+- v9317-payment-clear-r2-regression.test.js: tenant data clear advances a server generation and invalidates stale device tokens
+
+JavaScript syntax checks:
+node --check passed for:
+- js/core/branch-identity.js
+- js/core/installment-engine.js
+- js/ui/date-fields.js
+- js/modules/sales.js
+- js/modules/products.js
+- js/modules/settings.js
+
+No browser-based end-to-end session or live Neon/Cloudflare/GitHub Pages deployment was performed.
