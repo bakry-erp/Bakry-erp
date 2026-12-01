@@ -1,0 +1,299 @@
+Bakry ERP V9.3.19 — نتائج الفحص الآلي
+
+عدد ملفات JavaScript المفحوصة: 98
+أخطاء الصياغة: 0
+نتيجة Node tests exit code: 1
+
+أخطاء الصياغة:
+- لا توجد
+
+مخرجات الاختبارات (آخر 16000 حرف):
+ }
+              if(remoteItem.deleted_at){
+                if(local && local._cloudUuid===remoteItem.record_uuid) deletes.push(id);
+                else if(local) { const error=new Error(`حماية البيانات: يوجد سجل محلي غير مرتبط بنفس معرّف الحذف في ${store} رقم ${id}. لم نحذفه.`); error.code='cloud_sync_conflict_tombstone_uuid_collision'; error.diagnostics={conflict_type:'tombstone_uuid_collision',store_name:store,record_id:id,local_revision:Number(local._cloudRevision)||0,server_revision:Number(remoteItem.revision)||0,pending_count:pending.size}; throw error; }
+                continue;
+              }
+              if(pending.has(`${store}:${remoteItem.record_uuid}`))continue;
+              const incoming={...data,id,_cloudUuid:remoteItem.record_uuid,_cloudRevision:Number(remoteItem.revision)||1};
+              if(local && local._cloudUuid===remoteItem.record_uuid && Number(local._cloudRevision||0)>=Number(remoteItem.revision||0) && this.stableRecord(local)!==this.stableRecord(incoming)){
+                const rebased={...local,_cloudRevision:Number(remoteItem.revision)||0};
+                await MotoDB.rawPut(store,rebased);
+                await this.enqueue(store,'put',rebased);
+                pending.add(`${store}:${remoteItem.record_uuid}`);
+                window.BakryLoginDiagnostics?.record('cloud_local_edit_rebased',{store_name:store,record_id:id,local_revision:Number(local._cloudRevision)||0,server_revision:Number(remoteItem.revision)||0});
+                continue;
+              }
+              puts.push(incoming);
+            }
+            if(typeof MotoDB.rawApplyRemoteBatch==='function') await MotoDB.rawApplyRemoteBatch(store,puts,deletes);
+            else {
+              for(const id of deletes) await MotoDB.rawDelete(store,id).catch(()=>{});
+              for(const row of puts) await MotoDB.rawPut(store,row);
+            }
+            const local=await MotoDB.getAll(store);
+            for(const row of local){
+              if(!row._cloudUuid) continue;
+              if(pending.has(`${store}:${row._cloudUuid}`)) continue;
+              if(!activeUuids.has(row._cloudUuid)) {
+                const serverIdOwner=items.find(item=>Number(item.record_data?.id)===Number(row.id));
+                if(serverIdOwner && serverIdOwner.record_uuid!==row._cloudUuid){
+                  const error=new Error(`حماية البيانات: السجل ${store} رقم ${row.id} له معرّف مختلف على السيرفر. احتفظنا بالنسخة المحلية ولم ندمجها.`); error.code='cloud_sync_conflict_server_record_id_collision'; error.diagnostics={conflict_type:'server_record_id_collision',store_name:store,record_id:Number(row.id)||0,local_revision:Number(row._cloudRevision)||0,server_revision:Number(serverIdOwner.revision)||0,pending_count:pending.size}; throw error;
+                }
+                // A physically missing row without an explicit tombstone is not a deletion.
+                // The authenticated tenant generation already matched; restore this local row
+                // as a new insert (base revision 0) so other devices can receive it.
+                const recovered={...row,_cloudRevision:0};
+                await MotoDB.rawPut(store,recovered);
+                await this.enqueue(store,'put',recovered);
+                pending.add(`${store}:${row._cloudUuid}`);
+                window.BakryLoginDiagnostics?.record('cloud_orphan_record_requeued',{store_name:store,record_id:Number(row.id)||0,prior_revision:Number(row._cloudRevision)||0});
+                continue;
+              }
+            }
+          }
+        },
+        async flushOutbox(){
+          const operations=(await MotoDB.getOutbox()).sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));
+          const writable=new Set(WRITABLE[this.user?.role]||[]);
+          const blocked=operations.filter(op=>!writable.has(op.store_name));
+          if(blocked.length) throw new Error(`توجد ${blocked.length} تغييرات محلية معلقة في جداول لا تسمح صلاحية هذا المستخدم برفعها. سجّل الدخول بحساب مدير المنشأة لمزامنة كل التغييرات.`);
+          for(let offset=0;offset<operations.length;offset+=200){
+            const chunk=operations.slice(offset,offset+200);
+            chunk.forEach(op=>this.inFlight.add(op.operation_uuid));
+            try{
+              await this.request('/api/sync/batch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({operations:chunk})});
+              for(const op of chunk){
+                await MotoDB.deleteOutbox(op.operation_uuid);
+                if(op.action==='put'){
+                  const id=Number(op.record_data?.id);
+                  if(Number.isFinite(id)&&id>0){
+                    const current=await MotoDB.getById(op.store_name,id);
+                    if(current&&current._cloudUuid===op.record_uuid){current._cloudRevision=op.base_revision+1;await MotoDB.rawPut(op.store_name,current);}
+                  }
+                }
+              }
+            } finally { chunk.forEach(op=>this.inFlight.delete(op.operation_uuid)); }
+          }
+        },
+        async sync(){
+          if(!this.isActive()||!navigator.onLine)return false;
+          if(this.running){this.needsSync=true;return false;}
+          const execute=()=>this._syncExclusive();
+          // Serialize sync across tabs on the same browser profile. Separate devices still
+          // coordinate through server revisions and operation UUIDs.
+          if(navigator.locks?.request){
+            return navigator.locks.request('bakry-erp-cloud-sync',{mode:'exclusive',ifAvailable:true},async lock=>{
+              if(!lock){this.schedule(1200);return false;}
+              return execute();
+            });
+          }
+          return execute();
+        },
+        async _syncExclusive(){
+          if(this.running){this.needsSync=true;return false;}
+          this.running=true; this.needsSync=false;
+          try{
+            await this.flushOutbox();
+            let cursorValue=await MotoDB.getMeta('cloud_sync_cursor').catch(()=>null);
+            if(!cursorValue){
+              const remote=await this.fetchAll();
+              await this.applyRemote(remote);
+              await this.flushOutbox();
+              const verified=await this.fetchAll();
+              await this.applyRemote(verified);
+              const initialCursor=verified.__syncCursor||remote.__syncCursor;
+              if(initialCursor){cursorValue=JSON.stringify(initialCursor);await MotoDB.putMeta('cloud_sync_cursor',cursorValue);}
+            } else {
+              let cursor=typeof cursorValue==='string'?JSON.parse(cursorValue):cursorValue;
+              let pageCount=0; let hasMore=true;
+              while(hasMore && pageCount<12){
+                const page=await this.fetchChanges(cursor);
+                await this.applyRemoteDelta(page.items||[]);
+                if(page.cursor){cursor=page.cursor;await MotoDB.putMeta('cloud_sync_cursor',JSON.stringify(cursor));}
+                hasMore=page.has_more===true;pageCount++;
+              }
+              if(hasMore)this.schedule(250);
+            }
+            await MotoDB.putMeta('cloud_last_snapshot_at',new Date().toISOString());
+            this.lastSyncedAt=new Date(); this.lastError='';
+            const remaining=await MotoDB.getOutbox(); window.__bakryPendingCount=remaining.length;
+            this.updateBadge(); return true;
+          }catch(e){ this.setError(e.message); throw e; }
+          finally {
+            this.running=false;
+            const remaining=await MotoDB.getOutbox().catch(()=>[]);
+            window.__bakryPendingCount=remaining.length;
+            if(this.isActive() && this.needsSync) { this.needsSync=false; this.schedule(250); }
+          }
+        },
+        async bootstrap(){
+          if(!this.isActive())throw new Error('لا توجد جلسة سحابية موثقة لبدء المزامنة.');
+          if(this.bootstrapping)return this._bootstrapPromise;
+          this.bootstrapping=true;
+          this._bootstrapPromise=(async()=>{
+            const partition=await MotoDB.getMeta('tenant_partition_id');
+            const cloudTenant=await MotoDB.getMeta('cloud_tenant_id');
+            if(String(partition||'').toLowerCase()!==String(this.tenant?.id||'').toLowerCase() || (cloudTenant && String(cloudTenant).toLowerCase()!==String(this.tenant?.id||'').toLowerCase()))
+              throw new Error('رفضنا بدء المزامنة لأن قاعدة البيانات المحلية لا تطابق UUID المنشأة الموثق.');
+            // Phase 1: reconcile the current local replica against one complete remote snapshot.
+            const remote=await this.fetchAll();
+            await this.applyRemote(remote);
+            // Any verified local records missing from Neon are queued as new revision-0 inserts.
+            // Flush those records, then read once more to confirm the server accepted them.
+            await this.flushOutbox();
+            const verified=await this.fetchAll();
+            await this.applyRemote(verified);
+            if(verified.__syncCursor)await MotoDB.putMeta('cloud_sync_cursor',JSON.stringify(verified.__syncCursor));
+            else if(remote.__syncCursor)await MotoDB.putMeta('cloud_sync_cursor',JSON.stringify(remote.__syncCursor));
+            await MotoDB.putMeta('cloud_last_snapshot_at',new Date().toISOString());
+            await MotoDB.putMeta('cloud_data_generation',String(this.tenant?.data_generation||this.tenant?.dataGeneration||1));
+            this.lastSyncedAt=new Date();this.lastError='';
+            const remaining=await MotoDB.getOutbox();window.__bakryPendingCount=remaining.length;
+            this.updateBadge();
+            return {ok:true,pending:remaining.length};
+          })().finally(()=>{
+            this.bootstrapping=false;this._bootstrapPromise=null;
+            MotoDB.getOutbox().then(rows=>{window.__bakryPendingCount=rows.length;this.updateBadge();if(rows.length&&this.isActive())this.schedule(300);}).catch(()=>{});
+          });
+          return this._bootstrapPromise;
+        },
+        startPolling(){
+          clearInterval(this.timer);
+          this.timer=setInterval(()=>{ if(document.visibilityState==='visible')this.sync().catch(()=>{}); },6000);
+          clearInterval(this._trialTimer); this._trialTimer=setInterval(()=>this.updateTrialBanner(),60000);
+          window.addEventListener('online',this._onlineHandler ||= (()=>{ if(this.isActive()) this.sync().catch(()=>{}); else if(this._pairedTenantId) this._pairedRetryHandler?.(); }));
+          window.addEventListener('focus',this._focusHandler ||= (()=>this.schedule(100)));
+          document.addEventListener('visibilitychange',this._visibilityHandler ||= (()=>{if(document.visibilityState==='visible')this.schedule(100);}));
+          window.addEventListener('beforeunload',()=>clearInterval(this.timer),{once:true});
+        },
+        stop(){ this.active=false;this.token='';this.user=null;this.tenant=null;clearInterval(this.timer);clearInterval(this._trialTimer);clearInterval(this._pairedRetryTimer);clearTimeout(this._scheduleTimer);if(this._pairedRetryHandler)window.removeEventListener('online',this._pairedRetryHandler);this._pairedRetryHandler=null;this._pairedRetryTimer=null;this._pairedTenantId=null;this._pairedExpectedRole=null;this.timer=null;this._trialTimer=null;this.updateTrialBanner();this.updateBadge(); }
+      };
+      window.CloudSync=CloudSync;
+    })();
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/bakry_v9319_work/independent-api-repository/tests/v9317-payment-clear-r2-regression.test.js:91:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Cloudflare Cron invokes a tenant-scoped private R2 backup runner
+ok 152 - Cloudflare Cron invokes a tenant-scoped private R2 backup runner
+  ---
+  duration_ms: 0.412716
+  type: 'test'
+  ...
+# Subtest: release reports V9.3.19 and accepts DELETE CORS preflight
+ok 153 - release reports V9.3.19 and accepts DELETE CORS preflight
+  ---
+  duration_ms: 0.797421
+  type: 'test'
+  ...
+# Subtest: owner tenant hard deletion requires owner session, tenant code, manager username and explicit phrase
+ok 154 - owner tenant hard deletion requires owner session, tenant code, manager username and explicit phrase
+  ---
+  duration_ms: 0.229877
+  type: 'test'
+  ...
+# Subtest: tenant delete removes only the tenant-owned Neon rows and its exact R2 UUID prefix
+ok 155 - tenant delete removes only the tenant-owned Neon rows and its exact R2 UUID prefix
+  ---
+  duration_ms: 0.348331
+  type: 'test'
+  ...
+# Subtest: tenant display names are serialized and uniqueness is checked on activation and rename
+ok 156 - tenant display names are serialized and uniqueness is checked on activation and rename
+  ---
+  duration_ms: 0.136771
+  type: 'test'
+  ...
+# Subtest: authoritative server tombstones no longer prevent a valid cloud login
+ok 157 - authoritative server tombstones no longer prevent a valid cloud login
+  ---
+  duration_ms: 0.182678
+  type: 'test'
+  ...
+# Subtest: cloud conflict recovery downloads a local rescue copy before replacing only the tenant replica
+ok 158 - cloud conflict recovery downloads a local rescue copy before replacing only the tenant replica
+  ---
+  duration_ms: 0.113096
+  type: 'test'
+  ...
+# Subtest: initial Neon warnings and the stale prepared-identity card are hidden after provisioning
+ok 159 - initial Neon warnings and the stale prepared-identity card are hidden after provisioning
+  ---
+  duration_ms: 0.268384
+  type: 'test'
+  ...
+# Subtest: owner UI identifies legacy duplicate names but does not silently delete them
+ok 160 - owner UI identifies legacy duplicate names but does not silently delete them
+  ---
+  duration_ms: 0.107138
+  type: 'test'
+  ...
+# Subtest: modified frontend files are cache-busted as V9.3.19
+ok 161 - modified frontend files are cache-busted as V9.3.19
+  ---
+  duration_ms: 0.431884
+  type: 'test'
+  ...
+# Subtest: release is V9.3.19 and the API supports tenant refresh sessions
+ok 162 - release is V9.3.19 and the API supports tenant refresh sessions
+  ---
+  duration_ms: 0.781227
+  type: 'test'
+  ...
+# Subtest: local login reopens the paired tenant partition and syncs after local authentication
+ok 163 - local login reopens the paired tenant partition and syncs after local authentication
+  ---
+  duration_ms: 0.234214
+  type: 'test'
+  ...
+# Subtest: cross-device updates use incremental tenant-scoped polling instead of downloading every store each time
+ok 164 - cross-device updates use incremental tenant-scoped polling instead of downloading every store each time
+  ---
+  duration_ms: 0.232842
+  type: 'test'
+  ...
+# Subtest: local automatic backups keep one IndexedDB snapshot and one stable chosen-folder file
+ok 165 - local automatic backups keep one IndexedDB snapshot and one stable chosen-folder file
+  ---
+  duration_ms: 0.151953
+  type: 'test'
+  ...
+# Subtest: R2 keeps one latest object per tenant and removes legacy timestamp objects after successful upload
+ok 166 - R2 keeps one latest object per tenant and removes legacy timestamp objects after successful upload
+  ---
+  duration_ms: 0.105745
+  type: 'test'
+  ...
+# Subtest: two-day trial registration is owner-only and asks owner to choose admin credentials
+ok 167 - two-day trial registration is owner-only and asks owner to choose admin credentials
+  ---
+  duration_ms: 2.31576
+  type: 'test'
+  ...
+# Subtest: installment payment uses exact money, partial paid state, idempotent batch persistence and read-only audit
+ok 168 - installment payment uses exact money, partial paid state, idempotent batch persistence and read-only audit
+  ---
+  duration_ms: 0.216428
+  type: 'test'
+  ...
+1..168
+# tests 168
+# suites 0
+# pass 161
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 639.44904
+
+
+
+لم يتم اختبار Neon أو R2 الحيين، ولم يتم نشر Worker أو GitHub Pages من هذه البيئة.

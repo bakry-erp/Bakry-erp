@@ -8,7 +8,7 @@
   <title>إدارة اشتراكات Bakry ERP</title>
   <link rel="stylesheet" href="css/cairo.css">
   <link rel="stylesheet" href="css/all.min.css">
-  <link rel="stylesheet" href="css/owner.css?v=9.3.18">
+  <link rel="stylesheet" href="css/owner.css?v=9.3.19">
 </head>
 <body>
   <main class="owner-shell">
@@ -21,7 +21,7 @@
     <section id="login-panel" class="panel login-panel">
       <h2><i class="fa-solid fa-shield-halved"></i> دخول مالك النظام</h2>
       <p class="muted">يتم التحقق من كلمة مرور مالك النظام مباشرة عبر اتصال HTTPS. لا تشارك كلمة المرور مع أي مستخدم آخر.</p>
-      <form id="owner-login-form" name="bakry_system_owner_login_form" class="form-grid" autocomplete="off" data-credential-scope="system-owner">
+      <form id="owner-login-form" name="bakry_system_owner_login_form" class="form-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;" autocomplete="off" data-credential-scope="system-owner">
         <div class="credential-decoys" aria-hidden="true">
           <input type="text" name="bakry_owner_decoy_user" autocomplete="username" tabindex="-1" value="owner-console">
           <input type="password" name="bakry_owner_decoy_password" autocomplete="current-password" tabindex="-1" value="not-a-real-password">
@@ -81,6 +81,29 @@
 
 
 
+      <section class="panel trial-panel">
+        <h2><i class="fa-solid fa-flask"></i> تسجيل تجريبي — يومان</h2>
+        <p class="muted">أنشئ حسابًا تجريبيًا مستقلًا. أنت تحدد اسم المستخدم وكلمة المرور، وتنتهي صلاحيته تلقائيًا بعد 48 ساعة من الإنشاء.</p>
+        <form id="trial-form" class="form-grid">
+          <label>اسم المنشأة التجريبية
+            <input id="trial-tenant-name" type="text" minlength="2" maxlength="120" required>
+          </label>
+          <label>كود المنشأة
+            <input id="trial-tenant-slug" type="text" minlength="3" maxlength="48" dir="ltr" autocapitalize="none" pattern="[a-z0-9][a-z0-9-]{1,46}[a-z0-9]" required>
+          </label>
+          <label>اسم مستخدم المدير
+            <input id="trial-admin-username" type="text" value="admin" minlength="3" maxlength="64" dir="ltr" autocomplete="off" required>
+          </label>
+          <label>كلمة مرور المدير
+            <input id="trial-admin-password" type="password" minlength="10" maxlength="256" autocomplete="new-password" required>
+          </label>
+          <label>عدد المستخدمين
+            <select id="trial-user-limit"><option value="1">مستخدم واحد</option><option value="5" selected>5 مستخدمين</option><option value="10">10 مستخدمين</option></select>
+          </label>
+          <div class="wide"><button class="btn btn-primary" type="submit"><i class="fa-solid fa-flask"></i> إنشاء حساب تجريبي لمدة يومين</button></div>
+        </form>
+      </section>
+
       <section class="panel">
         <h2><i class="fa-solid fa-ticket"></i> إنشاء كود تفعيل جديد</h2>
         <form id="code-form" class="form-grid">
@@ -123,13 +146,13 @@
     </section>
     <footer>لوحة المالك لا تحتوي على بيانات دخول افتراضية. فعّل HTTPS، واحفظ أسرار الخادم في متغيرات البيئة فقط.</footer>
   </main>
-  <script src="js/core/api-config.js?v=9.3.18"></script>
-  <script src="js/owner/shared.js?v=9.3.18"></script>
-  <script src="js/owner/api-client.js?v=9.3.18"></script>
-  <script src="js/owner/auth-controller.js?v=9.3.18"></script>
-  <script src="js/owner/tenant-provisioning-controller.js?v=9.3.18"></script>
-  <script src="js/owner/subscriptions-controller.js?v=9.3.18"></script>
-  <script src="js/owner/bootstrap.js?v=9.3.18"></script>
-  <script src="js/owner.js?v=9.3.18"></script>
+  <script src="js/core/api-config.js?v=9.3.19"></script>
+  <script src="js/owner/shared.js?v=9.3.19"></script>
+  <script src="js/owner/api-client.js?v=9.3.19"></script>
+  <script src="js/owner/auth-controller.js?v=9.3.19"></script>
+  <script src="js/owner/tenant-provisioning-controller.js?v=9.3.19"></script>
+  <script src="js/owner/subscriptions-controller.js?v=9.3.19"></script>
+  <script src="js/owner/bootstrap.js?v=9.3.19"></script>
+  <script src="js/owner.js?v=9.3.19"></script>
 </body>
 </html>
