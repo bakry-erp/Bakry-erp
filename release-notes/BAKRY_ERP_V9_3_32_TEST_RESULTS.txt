@@ -1,0 +1,21 @@
+Bakry ERP V9.3.32 — Test Results
+
+Baseline V9.3.31 extracted and inspected.
+
+Automated tests:
+Command: node --test tests/*.test.js
+Result: 249 passed, 0 failed, 0 cancelled, 0 skipped.
+
+Syntax checks:
+- node --check independent-api-repository/server.js: PASS
+- node --check js/cloud-sync.js: PASS
+- node --check sw.js: PASS
+- node --check independent-api-repository/tests/v9332-secondary-realtime-conflict-isolation.test.js: PASS
+
+Not tested:
+- Live Neon database / Cloudflare Worker deployment.
+- Real Android, iPhone, Windows, Chrome, Opera or installed PWA sessions.
+- Production network latency or multi-device race tests against live PostgreSQL.
+- Real server-push delivery; this release uses same-origin BroadcastChannel hints and 2.5-second visible-page incremental polling.
+
+No SQL executed. No production deployment. No login/JWT/refresh-token code changes.
