@@ -1,0 +1,28 @@
+Bakry ERP V9.3.26 — Stage 2 local verification
+Date: 2026-12-02
+Baseline: V9.3.25
+
+Automated tests:
+  Command: npm test
+  Total:   221
+  Passed:  221
+  Failed:  0
+  Skipped: 0
+
+JavaScript syntax:
+  Command: node --check (each *.js file in project)
+  Checked: 110
+  Failed:  0
+
+Configuration parsing:
+  manifest.webmanifest: valid JSON
+  independent-api-repository/package.json: valid JSON
+  independent-api-repository/wrangler.jsonc: valid strict JSON
+
+Not performed:
+  - Live Neon/PostgreSQL integration test
+  - Cloudflare Worker dry-run or deployment
+  - Production sign-in / new-tenant end-to-end test
+  - Full cloud_outbox ownership audit (next stage)
+
+Full npm test output was captured during build at /mnt/data/bakry_stage2_npm_test.log.

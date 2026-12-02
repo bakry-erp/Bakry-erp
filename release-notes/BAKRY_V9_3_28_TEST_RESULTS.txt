@@ -1,0 +1,1401 @@
+
+> bakry-erp-api@9.3.28 test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: Render and obsolete external API addresses are migrated to the single Cloudflare Worker
+ok 1 - Render and obsolete external API addresses are migrated to the single Cloudflare Worker
+  ---
+  duration_ms: 3.193501
+  type: 'test'
+  ...
+# Subtest: an arbitrary saved external endpoint is never used for production API calls
+ok 2 - an arbitrary saved external endpoint is never used for production API calls
+  ---
+  duration_ms: 0.574926
+  type: 'test'
+  ...
+# Subtest: explicit localhost development endpoints remain available and tenant/owner share the same policy
+ok 3 - explicit localhost development endpoints remain available and tenant/owner share the same policy
+  ---
+  duration_ms: 0.535527
+  type: 'test'
+  ...
+# Subtest: valid local and cloud sessions enter the pending state before first paint
+ok 4 - valid local and cloud sessions enter the pending state before first paint
+  ---
+  duration_ms: 2.011871
+  type: 'test'
+  ...
+# Subtest: a tab without a valid saved session keeps the login screen available
+ok 5 - a tab without a valid saved session keeps the login screen available
+  ---
+  duration_ms: 2.475589
+  type: 'test'
+  ...
+# Subtest: same account can hold multiple independently issued sessions
+ok 6 - same account can hold multiple independently issued sessions
+  ---
+  duration_ms: 1.721073
+  type: 'test'
+  ...
+# Subtest: a session expires independently at its own expiration time
+ok 7 - a session expires independently at its own expiration time
+  ---
+  duration_ms: 0.289616
+  type: 'test'
+  ...
+# Subtest: tampered session tokens are rejected
+ok 8 - tampered session tokens are rejected
+  ---
+  duration_ms: 0.231128
+  type: 'test'
+  ...
+# Subtest: accepts the uploaded legacy MotoMax shape without _meta
+ok 9 - accepts the uploaded legacy MotoMax shape without _meta
+  ---
+  duration_ms: 2.904045
+  type: 'test'
+  ...
+# Subtest: accepts current metadata backup and known tables
+ok 10 - accepts current metadata backup and known tables
+  ---
+  duration_ms: 0.600595
+  type: 'test'
+  ...
+# Subtest: rejects unrelated JSON and malformed table rows before import
+ok 11 - rejects unrelated JSON and malformed table rows before import
+  ---
+  duration_ms: 0.210267
+  type: 'test'
+  ...
+# Subtest: JSON import reports file-read and merge progress without destructive replacement
+ok 12 - JSON import reports file-read and merge progress without destructive replacement
+  ---
+  duration_ms: 8.010206
+  type: 'test'
+  ...
+# Subtest: local clear preserves application audit records and backup stores
+ok 13 - local clear preserves application audit records and backup stores
+  ---
+  duration_ms: 0.440573
+  type: 'test'
+  ...
+# Subtest: branch configuration is user-defined and available in cloud sync for sales users
+ok 14 - branch configuration is user-defined and available in cloud sync for sales users
+  ---
+  duration_ms: 0.25885
+  type: 'test'
+  ...
+# Subtest: installment rendering avoids repeated per-sale and per-installment database lookups
+ok 15 - installment rendering avoids repeated per-sale and per-installment database lookups
+  ---
+  duration_ms: 0.923851
+  type: 'test'
+  ...
+# Subtest: selected backup folder is stored locally and browser cache references the new build
+ok 16 - selected backup folder is stored locally and browser cache references the new build
+  ---
+  duration_ms: 0.78975
+  type: 'test'
+  ...
+# Subtest: invoice branch label can be changed without moving the stock branch
+ok 17 - invoice branch label can be changed without moving the stock branch
+  ---
+  duration_ms: 0.597099
+  type: 'test'
+  ...
+# Subtest: cloud login keeps bounded waits while internal progress stages remain visually silent
+ok 18 - cloud login keeps bounded waits while internal progress stages remain visually silent
+  ---
+  duration_ms: 0.890561
+  type: 'test'
+  ...
+# Subtest: automatic backup no longer blocks cloud login completion
+ok 19 - automatic backup no longer blocks cloud login completion
+  ---
+  duration_ms: 0.218219
+  type: 'test'
+  ...
+# Subtest: CloudSync requests have a finite timeout and report the failed API path
+ok 20 - CloudSync requests have a finite timeout and report the failed API path
+  ---
+  duration_ms: 0.184498
+  type: 'test'
+  ...
+# Subtest: new frontend cache versions are referenced
+ok 21 - new frontend cache versions are referenced
+  ---
+  duration_ms: 0.230858
+  type: 'test'
+  ...
+# Subtest: cloud backup requests are gated by explicit opt-in and completed destination settings
+ok 22 - cloud backup requests are gated by explicit opt-in and completed destination settings
+  ---
+  duration_ms: 0.386322
+  type: 'test'
+  ...
+# Subtest: cloud session restore has bounded stages and backup is non-blocking
+ok 23 - cloud session restore has bounded stages and backup is non-blocking
+  ---
+  duration_ms: 0.755038
+  type: 'test'
+  ...
+# Subtest: cloud login internal errors expose a safe correlation id to the UI
+ok 24 - cloud login internal errors expose a safe correlation id to the UI
+  ---
+  duration_ms: 0.217057
+  type: 'test'
+  ...
+# Subtest: frontend and service worker cache versions are advanced together
+ok 25 - frontend and service worker cache versions are advanced together
+  ---
+  duration_ms: 0.15256
+  type: 'test'
+  ...
+# Subtest: all CloudSync internal errors identify the failed API path and correlation id
+ok 26 - all CloudSync internal errors identify the failed API path and correlation id
+  ---
+  duration_ms: 6.182604
+  type: 'test'
+  ...
+# Subtest: backend uses the same request id for API trace and error diagnostics
+ok 27 - backend uses the same request id for API trace and error diagnostics
+  ---
+  duration_ms: 0.305059
+  type: 'test'
+  ...
+# Subtest: local session restoration has a bounded IndexedDB open
+ok 28 - local session restoration has a bounded IndexedDB open
+  ---
+  duration_ms: 0.105349
+  type: 'test'
+  ...
+# Subtest: cloud backups remain opt-in and require a complete destination
+ok 29 - cloud backups remain opt-in and require a complete destination
+  ---
+  duration_ms: 0.306922
+  type: 'test'
+  ...
+# Subtest: subscription activation does not wait for a backup destination or R2 setup
+ok 30 - subscription activation does not wait for a backup destination or R2 setup
+  ---
+  duration_ms: 0.098268
+  type: 'test'
+  ...
+# Subtest: health schema readiness checks columns used by tenant login and cloud bootstrap
+ok 31 - health schema readiness checks columns used by tenant login and cloud bootstrap
+  ---
+  duration_ms: 0.288244
+  type: 'test'
+  ...
+# Subtest: server URL normalization avoids double slashes at the API root
+ok 32 - server URL normalization avoids double slashes at the API root
+  ---
+  duration_ms: 4.136441
+  type: 'test'
+  ...
+# Subtest: an edit made while a row operation is in flight advances to the next server revision
+ok 33 - an edit made while a row operation is in flight advances to the next server revision
+  ---
+  duration_ms: 2.104941
+  type: 'test'
+  ...
+# Subtest: unsent edits coalesce without losing their original base revision
+ok 34 - unsent edits coalesce without losing their original base revision
+  ---
+  duration_ms: 0.938194
+  type: 'test'
+  ...
+# Subtest: local-mode edits are kept in the outbox even while cloud mode is inactive
+ok 35 - local-mode edits are kept in the outbox even while cloud mode is inactive
+  ---
+  duration_ms: 0.872574
+  type: 'test'
+  ...
+# Subtest: offline outbox ownership is derived from the tenant partition without cloud_tenant_id
+ok 36 - offline outbox ownership is derived from the tenant partition without cloud_tenant_id
+  ---
+  duration_ms: 1.481902
+  type: 'test'
+  ...
+# Subtest: refreshing a demoted device persists the latest server device mode
+ok 37 - refreshing a demoted device persists the latest server device mode
+  ---
+  duration_ms: 1.335342
+  type: 'test'
+  ...
+# Subtest: switching an already tenant-partitioned local database uploads its verified records
+ok 38 - switching an already tenant-partitioned local database uploads its verified records
+  ---
+  duration_ms: 8.33128
+  type: 'test'
+  ...
+# Subtest: unassigned local records are blocked from automatic adoption into a tenant database
+ok 39 - unassigned local records are blocked from automatic adoption into a tenant database
+  ---
+  duration_ms: 1.61343
+  type: 'test'
+  ...
+# Subtest: a local-mode edit to a previously synced row is uploaded before the cloud snapshot is applied
+ok 40 - a local-mode edit to a previously synced row is uploaded before the cloud snapshot is applied
+  ---
+  duration_ms: 4.619819
+  type: 'test'
+  ...
+# Subtest: a legacy local delete is translated to the matching cloud record before upload
+ok 41 - a legacy local delete is translated to the matching cloud record before upload
+  ---
+  duration_ms: 18.009779
+  type: 'test'
+  ...
+# Subtest: legacy ID collision is rejected before changing or queuing local rows
+ok 42 - legacy ID collision is rejected before changing or queuing local rows
+  ---
+  duration_ms: 3.634344
+  type: 'test'
+  ...
+# Subtest: an unexpectedly empty server table never deletes confirmed local records
+ok 43 - an unexpectedly empty server table never deletes confirmed local records
+  ---
+  duration_ms: 2.227856
+  type: 'test'
+  ...
+# Subtest: an unsent local record missing from the server is re-queued instead of discarded
+ok 44 - an unsent local record missing from the server is re-queued instead of discarded
+  ---
+  duration_ms: 6.721275
+  type: 'test'
+  ...
+# Subtest: remote snapshot rows are applied through a single store batch operation
+ok 45 - remote snapshot rows are applied through a single store batch operation
+  ---
+  duration_ms: 1.816346
+  type: 'test'
+  ...
+# Subtest: server prewarm checks the health route without sending credentials
+ok 46 - server prewarm checks the health route without sending credentials
+  ---
+  duration_ms: 3.192069
+  type: 'test'
+  ...
+# Subtest: remote tombstone cannot delete a different local record with the same numeric id
+ok 47 - remote tombstone cannot delete a different local record with the same numeric id
+  ---
+  duration_ms: 1.092515
+  type: 'test'
+  ...
+# Subtest: outbox flush sends only operations bound to the active tenant and device
+ok 48 - outbox flush sends only operations bound to the active tenant and device
+  ---
+  duration_ms: 7.62072
+  type: 'test'
+  ...
+# Subtest: cloud-only flush cannot upload primary or another device queue entries
+ok 49 - cloud-only flush cannot upload primary or another device queue entries
+  ---
+  duration_ms: 2.376489
+  type: 'test'
+  ...
+# Subtest: tenant partition mismatch stops upload and preserves every queued operation
+ok 50 - tenant partition mismatch stops upload and preserves every queued operation
+  ---
+  duration_ms: 1.831749
+  type: 'test'
+  ...
+# Subtest: Worker global scope imports only the inert Cloudflare bridge
+ok 51 - Worker global scope imports only the inert Cloudflare bridge
+  ---
+  duration_ms: 1.291055
+  type: 'test'
+  ...
+# Subtest: Express, pg, and server initialize only on first request
+ok 52 - Express, pg, and server initialize only on first request
+  ---
+  duration_ms: 0.223526
+  type: 'test'
+  ...
+# Subtest: Hyperdrive connection is resolved inside a database operation
+ok 53 - Hyperdrive connection is resolved inside a database operation
+  ---
+  duration_ms: 0.115384
+  type: 'test'
+  ...
+# Subtest: Wrangler config binds Neon Hyperdrive and private R2 storage
+ok 54 - Wrangler config binds Neon Hyperdrive and private R2 storage
+  ---
+  duration_ms: 0.205059
+  type: 'test'
+  ...
+# Subtest: Cloudflare deploy dependencies retain the known stream compatibility pin
+ok 55 - Cloudflare deploy dependencies retain the known stream compatibility pin
+  ---
+  duration_ms: 0.157307
+  type: 'test'
+  ...
+# Subtest: CORS allow-list normalizes GitHub Pages paths and trailing slashes to the origin
+ok 56 - CORS allow-list normalizes GitHub Pages paths and trailing slashes to the origin
+  ---
+  duration_ms: 0.92962
+  type: 'test'
+  ...
+# Subtest: CORS allow-list ignores malformed, credentialed and insecure remote origins
+ok 57 - CORS allow-list ignores malformed, credentialed and insecure remote origins
+  ---
+  duration_ms: 0.208073
+  type: 'test'
+  ...
+# Subtest: calendar-month arithmetic clamps at the last day of the destination month
+ok 58 - calendar-month arithmetic clamps at the last day of the destination month
+  ---
+  duration_ms: 1.16805
+  type: 'test'
+  ...
+# Subtest: 30-day plan is a fixed duration and calendar-month plan follows calendar dates
+ok 59 - 30-day plan is a fixed duration and calendar-month plan follows calendar dates
+  ---
+  duration_ms: 0.189626
+  type: 'test'
+  ...
+# Subtest: multi-month, annual and lifetime durations are handled explicitly
+ok 60 - multi-month, annual and lifetime durations are handled explicitly
+  ---
+  duration_ms: 0.116335
+  type: 'test'
+  ...
+# Subtest: monthly subscriptions refuse an unspecified month rule
+ok 61 - monthly subscriptions refuse an unspecified month rule
+  ---
+  duration_ms: 0.519914
+  type: 'test'
+  ...
+# Subtest: initial tenant setup is only available through owner-authenticated routes
+ok 62 - initial tenant setup is only available through owner-authenticated routes
+  ---
+  duration_ms: 0.765333
+  type: 'test'
+  ...
+# Subtest: initial tenant setup refuses weak credentials and requires explicit confirmation
+ok 63 - initial tenant setup refuses weak credentials and requires explicit confirmation
+  ---
+  duration_ms: 0.117006
+  type: 'test'
+  ...
+# Subtest: initial tenant setup is serialized and blocked when Neon contains tenants or business data
+ok 64 - initial tenant setup is serialized and blocked when Neon contains tenants or business data
+  ---
+  duration_ms: 0.321765
+  type: 'test'
+  ...
+# Subtest: tenant, active subscription, and scrypt admin are inserted atomically with an audit event
+ok 65 - tenant, active subscription, and scrypt admin are inserted atomically with an audit event
+  ---
+  duration_ms: 0.21182
+  type: 'test'
+  ...
+# Subtest: owner UI creates standard tenants from one form and keeps legacy initial provisioning out of the page
+ok 66 - owner UI creates standard tenants from one form and keeps legacy initial provisioning out of the page
+  ---
+  duration_ms: 0.231729
+  type: 'test'
+  ...
+# Subtest: API release version is centralized and reports V9.3.28 consistently
+ok 67 - API release version is centralized and reports V9.3.28 consistently
+  ---
+  duration_ms: 0.197077
+  type: 'test'
+  ...
+# Subtest: monthly amount to months keeps 47,000 exact: 18 x 2,500 + 2,000 = 19 payments
+ok 68 - monthly amount to months keeps 47,000 exact: 18 x 2,500 + 2,000 = 19 payments
+  ---
+  duration_ms: 1.728283
+  type: 'test'
+  ...
+# Subtest: months to amount uses exact piastres and the final installment absorbs the remainder
+ok 69 - months to amount uses exact piastres and the final installment absorbs the remainder
+  ---
+  duration_ms: 0.733585
+  type: 'test'
+  ...
+# Subtest: the 13th and 16th installment balance examples are correct
+ok 70 - the 13th and 16th installment balance examples are correct
+  ---
+  duration_ms: 0.654175
+  type: 'test'
+  ...
+# Subtest: partial payment keeps the unpaid amount and does not mark installment fully paid
+ok 71 - partial payment keeps the unpaid amount and does not mark installment fully paid
+  ---
+  duration_ms: 0.271168
+  type: 'test'
+  ...
+# Subtest: custom schedules reject totals that do not exactly equal the remaining debt
+ok 72 - custom schedules reject totals that do not exactly equal the remaining debt
+  ---
+  duration_ms: 13.675501
+  type: 'test'
+  ...
+# Subtest: money rounding and month-end dates are deterministic
+ok 73 - money rounding and month-end dates are deterministic
+  ---
+  duration_ms: 0.201273
+  type: 'test'
+  ...
+# Subtest: audit detects stored remaining balance mismatch without mutating the invoice
+ok 74 - audit detects stored remaining balance mismatch without mutating the invoice
+  ---
+  duration_ms: 0.652072
+  type: 'test'
+  ...
+# Subtest: locked installments are preserved while only unlocked installments are redistributed
+ok 75 - locked installments are preserved while only unlocked installments are redistributed
+  ---
+  duration_ms: 1.839481
+  type: 'test'
+  ...
+# Subtest: installment schedule rejects impossible calendar dates
+ok 76 - installment schedule rejects impossible calendar dates
+  ---
+  duration_ms: 0.355766
+  type: 'test'
+  ...
+# تحديث/فتح قاعدة بيانات Bakry ERP ينتظر إغلاق تبويب أقدم.
+# Subtest: local database initialization creates missing stores and shares one in-flight open
+ok 77 - local database initialization creates missing stores and shares one in-flight open
+  ---
+  duration_ms: 3.99618
+  type: 'test'
+  ...
+# Subtest: a blocked database open clears the failed promise so the user can retry
+ok 78 - a blocked database open clears the failed promise so the user can retry
+  ---
+  duration_ms: 4.927212
+  type: 'test'
+  ...
+# Subtest: remote batch apply uses one IndexedDB write transaction and filters invalid ids
+ok 79 - remote batch apply uses one IndexedDB write transaction and filters invalid ids
+  ---
+  duration_ms: 1.788454
+  type: 'test'
+  ...
+# Subtest: manual login shows a spinner only while processing and restores the original button afterward
+ok 80 - manual login shows a spinner only while processing and restores the original button afterward
+  ---
+  duration_ms: 1.185997
+  type: 'test'
+  ...
+# Subtest: login screen has no informational storage and input guidance, while retaining an error region
+ok 81 - login screen has no informational storage and input guidance, while retaining an error region
+  ---
+  duration_ms: 0.516428
+  type: 'test'
+  ...
+# Subtest: startup session restore overlay is spinner-only
+ok 82 - startup session restore overlay is spinner-only
+  ---
+  duration_ms: 0.246692
+  type: 'test'
+  ...
+# Subtest: PWA launch uses a stable app id and an explicit mobile-surface marker
+ok 83 - PWA launch uses a stable app id and an explicit mobile-surface marker
+  ---
+  duration_ms: 0.249065
+  type: 'test'
+  ...
+# Subtest: installed PWA selects layout by device while browser settings stay isolated
+ok 84 - installed PWA selects layout by device while browser settings stay isolated
+  ---
+  duration_ms: 0.43837
+  type: 'test'
+  ...
+# Subtest: login diagnostics never records credential fields and exposes a failure-only export action
+ok 85 - login diagnostics never records credential fields and exposes a failure-only export action
+  ---
+  duration_ms: 0.272491
+  type: 'test'
+  ...
+# Subtest: cloud login prewarms Cloudflare Worker without waiting for the health probe
+ok 86 - cloud login prewarms Cloudflare Worker without waiting for the health probe
+  ---
+  duration_ms: 0.995009
+  type: 'test'
+  ...
+# Subtest: wrong cloud password receives a dedicated error while unknown account remains generic
+ok 87 - wrong cloud password receives a dedicated error while unknown account remains generic
+  ---
+  duration_ms: 2.972138
+  type: 'test'
+  ...
+# Subtest: client login diagnostics retain timing and status but never persist submitted secrets
+ok 88 - client login diagnostics retain timing and status but never persist submitted secrets
+  ---
+  duration_ms: 3.196515
+  type: 'test'
+  ...
+# Subtest: Cloudflare Worker is the primary API default for cloud login
+ok 89 - Cloudflare Worker is the primary API default for cloud login
+  ---
+  duration_ms: 0.885253
+  type: 'test'
+  ...
+# Subtest: cloud login keeps the API endpoint internal and hidden on every screen size
+ok 90 - cloud login keeps the API endpoint internal and hidden on every screen size
+  ---
+  duration_ms: 0.753775
+  type: 'test'
+  ...
+# Subtest: login feedback is placed after the activation button and has an accessible alert region
+ok 91 - login feedback is placed after the activation button and has an accessible alert region
+  ---
+  duration_ms: 0.198849
+  type: 'test'
+  ...
+# Subtest: cloud login gives clear password and connectivity errors without mentioning Render
+ok 92 - cloud login gives clear password and connectivity errors without mentioning Render
+  ---
+  duration_ms: 0.277678
+  type: 'test'
+  ...
+# Subtest: login UI and service worker cache versions are bumped together
+ok 93 - login UI and service worker cache versions are bumped together
+  ---
+  duration_ms: 0.220472
+  type: 'test'
+  ...
+# Subtest: subscription activation keeps the API URL internal on mobile and desktop
+ok 94 - subscription activation keeps the API URL internal on mobile and desktop
+  ---
+  duration_ms: 0.416497
+  type: 'test'
+  ...
+# Subtest: app.js and db.js remain small compatibility entry points; index has no inline JavaScript
+ok 95 - app.js and db.js remain small compatibility entry points; index has no inline JavaScript
+  ---
+  duration_ms: 4.044182
+  type: 'test'
+  ...
+# Subtest: app core, storage, and UI responsibilities are physically separated and linked
+ok 96 - app core, storage, and UI responsibilities are physically separated and linked
+  ---
+  duration_ms: 3.693535
+  type: 'test'
+  ...
+# Subtest: script order creates shared namespaces before modules that extend them
+ok 97 - script order creates shared namespaces before modules that extend them
+  ---
+  duration_ms: 4.300859
+  type: 'test'
+  ...
+# Subtest: all business modules attach to App without replacing the shared object
+ok 98 - all business modules attach to App without replacing the shared object
+  ---
+  duration_ms: 14.482957
+  type: 'test'
+  ...
+# Subtest: owner console is decomposed into API, auth, provisioning, subscriptions and bootstrap modules
+ok 99 - owner console is decomposed into API, auth, provisioning, subscriptions and bootstrap modules
+  ---
+  duration_ms: 0.442376
+  type: 'test'
+  ...
+# Subtest: module documentation records the separate authentication and storage boundaries
+ok 100 - module documentation records the separate authentication and storage boundaries
+  ---
+  duration_ms: 0.29224
+  type: 'test'
+  ...
+# Subtest: legacy JSON maps activity_log to audit_logs and excludes local license/config secrets
+ok 101 - legacy JSON maps activity_log to audit_logs and excludes local license/config secrets
+  ---
+  duration_ms: 1.830638
+  type: 'test'
+  ...
+# Subtest: record UUIDs are stable per tenant, store and legacy ID, and isolated across tenants
+ok 102 - record UUIDs are stable per tenant, store and legacy ID, and isolated across tenants
+  ---
+  duration_ms: 0.669078
+  type: 'test'
+  ...
+# Subtest: import plan preserves orphan references as warnings instead of rewriting data
+ok 103 - import plan preserves orphan references as warnings instead of rewriting data
+  ---
+  duration_ms: 0.384239
+  type: 'test'
+  ...
+# Subtest: invalid rows, duplicate IDs and malformed payloads are rejected before database use
+ok 104 - invalid rows, duplicate IDs and malformed payloads are rejected before database use
+  ---
+  duration_ms: 0.449467
+  type: 'test'
+  ...
+# Subtest: Backend publishes a no-store owner login status route for V9.3
+ok 105 - Backend publishes a no-store owner login status route for V9.3
+  ---
+  duration_ms: 0.767356
+  type: 'test'
+  ...
+# Subtest: all owner-login aliases share one handler and common rate limiting
+ok 106 - all owner-login aliases share one handler and common rate limiting
+  ---
+  duration_ms: 0.390728
+  type: 'test'
+  ...
+# Subtest: owner page retries supported paths and no longer emits the obsolete V7 warning
+ok 107 - owner page retries supported paths and no longer emits the obsolete V7 warning
+  ---
+  duration_ms: 0.162154
+  type: 'test'
+  ...
+# Subtest: service worker fetches owner.html network-first instead of stale cache-first
+ok 108 - service worker fetches owner.html network-first instead of stale cache-first
+  ---
+  duration_ms: 0.121523
+  type: 'test'
+  ...
+# Subtest: app registers the versioned service worker on HTTPS deployments
+ok 109 - app registers the versioned service worker on HTTPS deployments
+  ---
+  duration_ms: 0.25914
+  type: 'test'
+  ...
+# Subtest: request tracing runs before CORS so OPTIONS preflights and rejected origins are logged
+ok 110 - request tracing runs before CORS so OPTIONS preflights and rejected origins are logged
+  ---
+  duration_ms: 0.154373
+  type: 'test'
+  ...
+# Subtest: tenant identity can be edited through an owner-only PATCH route
+ok 111 - tenant identity can be edited through an owner-only PATCH route
+  ---
+  duration_ms: 0.248915
+  type: 'test'
+  ...
+# Subtest: storage controls no longer call the missing legacy database endpoints
+ok 112 - storage controls no longer call the missing legacy database endpoints
+  ---
+  duration_ms: 10.916204
+  type: 'test'
+  ...
+# Subtest: storage settings CORS allows the PUT method used by the settings UI
+ok 113 - storage settings CORS allows the PUT method used by the settings UI
+  ---
+  duration_ms: 0.31909
+  type: 'test'
+  ...
+# Subtest: cloud backup upload network failures return controlled gateway errors
+ok 114 - cloud backup upload network failures return controlled gateway errors
+  ---
+  duration_ms: 0.346632
+  type: 'test'
+  ...
+# Subtest: storage secrets are encrypted and are not returned as plaintext
+ok 115 - storage secrets are encrypted and are not returned as plaintext
+  ---
+  duration_ms: 0.206811
+  type: 'test'
+  ...
+# Subtest: local administrator login and restore schedule backups without blocking login
+ok 116 - local administrator login and restore schedule backups without blocking login
+  ---
+  duration_ms: 2.626396
+  type: 'test'
+  ...
+# Subtest: storage UI reports the actual active database engine separately from the saved preference
+ok 117 - storage UI reports the actual active database engine separately from the saved preference
+  ---
+  duration_ms: 3.314382
+  type: 'test'
+  ...
+# Subtest: owner login is locked to Cloudflare Worker outside explicit local development
+ok 118 - owner login is locked to Cloudflare Worker outside explicit local development
+  ---
+  duration_ms: 0.138528
+  type: 'test'
+  ...
+# Subtest: owner login uses system ADMIN credentials and never calls tenant login
+ok 119 - owner login uses system ADMIN credentials and never calls tenant login
+  ---
+  duration_ms: 0.897572
+  type: 'test'
+  ...
+# Subtest: tenant login uses tenant credentials and tenant-only session storage
+ok 120 - tenant login uses tenant credentials and tenant-only session storage
+  ---
+  duration_ms: 0.231308
+  type: 'test'
+  ...
+# Subtest: owner page defaults only the owner username to admin and does not expose API URL
+ok 121 - owner page defaults only the owner username to admin and does not expose API URL
+  ---
+  duration_ms: 0.19934
+  type: 'test'
+  ...
+# Subtest: tenant page uses independent credential names and hides the service URL
+ok 122 - tenant page uses independent credential names and hides the service URL
+  ---
+  duration_ms: 0.439392
+  type: 'test'
+  ...
+# Subtest: owner and tenant API destinations share one internal config but use separate storage keys
+ok 123 - owner and tenant API destinations share one internal config but use separate storage keys
+  ---
+  duration_ms: 0.283757
+  type: 'test'
+  ...
+# Subtest: each cloud tenant selects a UUID-specific local database and blocks unmarked legacy rows
+ok 124 - each cloud tenant selects a UUID-specific local database and blocks unmarked legacy rows
+  ---
+  duration_ms: 0.436978
+  type: 'test'
+  ...
+# Subtest: local login restores only the previously paired tenant partition and validates the refresh session
+ok 125 - local login restores only the previously paired tenant partition and validates the refresh session
+  ---
+  duration_ms: 1.409603
+  type: 'test'
+  ...
+# Subtest: local-only mode returns to the unassigned local database and isolates it from tenant data
+ok 126 - local-only mode returns to the unassigned local database and isolates it from tenant data
+  ---
+  duration_ms: 0.214203
+  type: 'test'
+  ...
+# Subtest: installed PWA on a desktop computer uses the desktop layout
+ok 127 - installed PWA on a desktop computer uses the desktop layout
+  ---
+  duration_ms: 4.072555
+  type: 'test'
+  ...
+# Subtest: installed PWA on an Android phone remains in mobile layout automatically
+ok 128 - installed PWA on an Android phone remains in mobile layout automatically
+  ---
+  duration_ms: 1.002109
+  type: 'test'
+  ...
+# Subtest: browser Desktop Site remains a browser surface and does not become PWA
+ok 129 - browser Desktop Site remains a browser surface and does not become PWA
+  ---
+  duration_ms: 0.866204
+  type: 'test'
+  ...
+# Subtest: browser layout and PWA layout preferences stay in separate storage records
+ok 130 - browser layout and PWA layout preferences stay in separate storage records
+  ---
+  duration_ms: 1.967303
+  type: 'test'
+  ...
+# Subtest: manifest launch marker is consumed and remains scoped to the PWA tab session
+ok 131 - manifest launch marker is consumed and remains scoped to the PWA tab session
+  ---
+  duration_ms: 2.092993
+  type: 'test'
+  ...
+# Subtest: PWA lock stylesheet overrides desktop sidebar/media-query behavior independent of viewport width
+ok 132 - PWA lock stylesheet overrides desktop sidebar/media-query behavior independent of viewport width
+  ---
+  duration_ms: 1.674463
+  type: 'test'
+  ...
+# Subtest: Service Worker precaches all platform engines and the PWA lock stylesheet
+ok 133 - Service Worker precaches all platform engines and the PWA lock stylesheet
+  ---
+  duration_ms: 0.223908
+  type: 'test'
+  ...
+# Subtest: tenant identity normalization validates and normalizes a usable facility code
+ok 134 - tenant identity normalization validates and normalizes a usable facility code
+  ---
+  duration_ms: 1.990428
+  type: 'test'
+  ...
+# Subtest: sensitive settings are authenticated-encrypted and round-trip correctly
+ok 135 - sensitive settings are authenticated-encrypted and round-trip correctly
+  ---
+  duration_ms: 2.404612
+  type: 'test'
+  ...
+# Subtest: webhook URL validation blocks non-HTTPS and private destinations
+ok 136 - webhook URL validation blocks non-HTTPS and private destinations
+  ---
+  duration_ms: 6.196904
+  type: 'test'
+  ...
+# Subtest: S3 compatible backup upload signs a gzip PUT without exposing secret in response
+ok 137 - S3 compatible backup upload signs a gzip PUT without exposing secret in response
+  ---
+  duration_ms: 3.152369
+  type: 'test'
+  ...
+# Subtest: Webhook upload transmits a compressed backup only to validated public HTTPS URL
+ok 138 - Webhook upload transmits a compressed backup only to validated public HTTPS URL
+  ---
+  duration_ms: 0.815208
+  type: 'test'
+  ...
+# Subtest: cloud backup pins the validated public IP for the HTTPS request
+ok 139 - cloud backup pins the validated public IP for the HTTPS request
+  ---
+  duration_ms: 0.726985
+  type: 'test'
+  ...
+# Subtest: cloud backup sanitizes failed HTTP responses and network errors
+ok 140 - cloud backup sanitizes failed HTTP responses and network errors
+  ---
+  duration_ms: 1.082821
+  type: 'test'
+  ...
+# Subtest: native Cloudflare R2 binding replaces the single tenant latest backup and prunes old timestamp keys
+ok 141 - native Cloudflare R2 binding replaces the single tenant latest backup and prunes old timestamp keys
+  ---
+  duration_ms: 0.932074
+  type: 'test'
+  ...
+# Subtest: native Cloudflare R2 upload refuses to run without a bucket binding
+ok 142 - native Cloudflare R2 upload refuses to run without a bucket binding
+  ---
+  duration_ms: 0.720896
+  type: 'test'
+  ...
+# Subtest: API exposes all owner subscription and licensing operations
+ok 143 - API exposes all owner subscription and licensing operations
+  ---
+  duration_ms: 1.63959
+  type: 'test'
+  ...
+# Subtest: subscription schema is additive and protects existing unassigned records
+ok 144 - subscription schema is additive and protects existing unassigned records
+  ---
+  duration_ms: 0.376637
+  type: 'test'
+  ...
+# Subtest: Worker has required Neon and optional private R2 bindings without embedding secrets
+ok 145 - Worker has required Neon and optional private R2 bindings without embedding secrets
+  ---
+  duration_ms: 0.244228
+  type: 'test'
+  ...
+# Subtest: health responses identify this release and expose subscription schema readiness
+ok 146 - health responses identify this release and expose subscription schema readiness
+  ---
+  duration_ms: 0.179611
+  type: 'test'
+  ...
+# Subtest: tenant session validation uses the same deterministic latest-subscription rule as login
+ok 147 - tenant session validation uses the same deterministic latest-subscription rule as login
+  ---
+  duration_ms: 0.165289
+  type: 'test'
+  ...
+# Subtest: owner tenant list exposes effective subscription state separately from tenant state
+ok 148 - owner tenant list exposes effective subscription state separately from tenant state
+  ---
+  duration_ms: 0.190827
+  type: 'test'
+  ...
+# Subtest: tenant login and restored sessions return the actual subscription or facility block reason
+ok 149 - tenant login and restored sessions return the actual subscription or facility block reason
+  ---
+  duration_ms: 0.123065
+  type: 'test'
+  ...
+# Subtest: health returns the exact missing auth schema elements for database repair
+ok 150 - health returns the exact missing auth schema elements for database repair
+  ---
+  duration_ms: 0.183856
+  type: 'test'
+  ...
+# Subtest: browser and installed PWA keep independent visual preferences
+ok 151 - browser and installed PWA keep independent visual preferences
+  ---
+  duration_ms: 4.504536
+  type: 'test'
+  ...
+# Subtest: a legacy showroom theme never overrides the default white theme
+ok 152 - a legacy showroom theme never overrides the default white theme
+  ---
+  duration_ms: 0.84301
+  type: 'test'
+  ...
+# Subtest: installed PWA on a computer defaults to desktop and allows manual layout choice
+ok 153 - installed PWA on a computer defaults to desktop and allows manual layout choice
+  ---
+  duration_ms: 0.886586
+  type: 'test'
+  ...
+# Subtest: visual preferences do not overwrite shared business branding data
+ok 154 - visual preferences do not overwrite shared business branding data
+  ---
+  duration_ms: 0.759735
+  type: 'test'
+  ...
+# Subtest: PWA fallback launch marker is removed from the address and scoped to the app session
+ok 155 - PWA fallback launch marker is removed from the address and scoped to the app session
+  ---
+  duration_ms: 1.577616
+  type: 'test'
+  ...
+# Subtest: ordinary browser tabs remain browser surfaces and retain their own desktop setting
+ok 156 - ordinary browser tabs remain browser surfaces and retain their own desktop setting
+  ---
+  duration_ms: 0.871893
+  type: 'test'
+  ...
+# Subtest: local clear preserves the tenant partition markers while retaining the audit trail
+ok 157 - local clear preserves the tenant partition markers while retaining the audit trail
+  ---
+  duration_ms: 5.226403
+  type: 'test'
+  ...
+# Subtest: installment receipts, installment status, sale balance and cloud outbox use one IndexedDB transaction
+ok 158 - installment receipts, installment status, sale balance and cloud outbox use one IndexedDB transaction
+  ---
+  duration_ms: 2.11762
+  type: 'test'
+  ...
+# Subtest: all external API hostnames are restricted to the current Cloudflare Worker
+ok 159 - all external API hostnames are restricted to the current Cloudflare Worker
+  ---
+  duration_ms: 0.348645
+  type: 'test'
+  ...
+# Subtest: server data clear asks for tenant code and admin username, logs into that tenant, and scopes deletion by JWT
+ok 160 - server data clear asks for tenant code and admin username, logs into that tenant, and scopes deletion by JWT
+  ---
+  duration_ms: 2.261667
+  type: 'test'
+  ...
+# Subtest: cloud restore does not discard a validated tenant token after a bootstrap failure
+ok 161 - cloud restore does not discard a validated tenant token after a bootstrap failure
+  ---
+  duration_ms: 0.299641
+  type: 'test'
+  ...
+# Subtest: guarantor and traffic pages use lookup maps and bounded DOM pagination
+ok 162 - guarantor and traffic pages use lookup maps and bounded DOM pagination
+  ---
+  duration_ms: 0.370739
+  type: 'test'
+  ...
+# Subtest: tenant data clear advances a server generation and invalidates stale device tokens
+ok 163 - tenant data clear advances a server generation and invalidates stale device tokens
+  ---
+  duration_ms: 2.112151
+  type: 'test'
+  ...
+# Subtest: Cloudflare Cron invokes a tenant-scoped private R2 backup runner
+ok 164 - Cloudflare Cron invokes a tenant-scoped private R2 backup runner
+  ---
+  duration_ms: 0.897792
+  type: 'test'
+  ...
+# Subtest: release reports V9.3.28 and accepts DELETE CORS preflight
+ok 165 - release reports V9.3.28 and accepts DELETE CORS preflight
+  ---
+  duration_ms: 0.865364
+  type: 'test'
+  ...
+# Subtest: owner tenant hard deletion requires owner session, tenant code, manager username and explicit phrase
+ok 166 - owner tenant hard deletion requires owner session, tenant code, manager username and explicit phrase
+  ---
+  duration_ms: 0.299281
+  type: 'test'
+  ...
+# Subtest: tenant delete removes only the tenant-owned Neon rows and its exact R2 UUID prefix
+ok 167 - tenant delete removes only the tenant-owned Neon rows and its exact R2 UUID prefix
+  ---
+  duration_ms: 0.453824
+  type: 'test'
+  ...
+# Subtest: tenant display names are serialized and uniqueness is checked on activation and rename
+ok 168 - tenant display names are serialized and uniqueness is checked on activation and rename
+  ---
+  duration_ms: 0.182395
+  type: 'test'
+  ...
+# Subtest: authoritative server tombstones no longer prevent a valid cloud login
+ok 169 - authoritative server tombstones no longer prevent a valid cloud login
+  ---
+  duration_ms: 0.237518
+  type: 'test'
+  ...
+# Subtest: cloud conflict recovery downloads a local rescue copy before replacing only the tenant replica
+ok 170 - cloud conflict recovery downloads a local rescue copy before replacing only the tenant replica
+  ---
+  duration_ms: 0.187071
+  type: 'test'
+  ...
+# Subtest: initial Neon warnings and the stale prepared-identity card are hidden after provisioning
+ok 171 - initial Neon warnings and the stale prepared-identity card are hidden after provisioning
+  ---
+  duration_ms: 0.239331
+  type: 'test'
+  ...
+# Subtest: owner UI identifies legacy duplicate names but does not silently delete them
+ok 172 - owner UI identifies legacy duplicate names but does not silently delete them
+  ---
+  duration_ms: 0.101332
+  type: 'test'
+  ...
+# Subtest: modified frontend files are cache-busted for V9.3.28
+ok 173 - modified frontend files are cache-busted for V9.3.28
+  ---
+  duration_ms: 0.602658
+  type: 'test'
+  ...
+# Subtest: release is V9.3.28 and the API supports tenant refresh sessions
+ok 174 - release is V9.3.28 and the API supports tenant refresh sessions
+  ---
+  duration_ms: 2.016668
+  type: 'test'
+  ...
+# Subtest: local login reopens the paired tenant partition and syncs after local authentication
+ok 175 - local login reopens the paired tenant partition and syncs after local authentication
+  ---
+  duration_ms: 0.202565
+  type: 'test'
+  ...
+# Subtest: cross-device updates use incremental tenant-scoped polling instead of downloading every store each time
+ok 176 - cross-device updates use incremental tenant-scoped polling instead of downloading every store each time
+  ---
+  duration_ms: 0.262074
+  type: 'test'
+  ...
+# Subtest: local automatic backups keep one IndexedDB snapshot and one stable chosen-folder file
+ok 177 - local automatic backups keep one IndexedDB snapshot and one stable chosen-folder file
+  ---
+  duration_ms: 0.41763
+  type: 'test'
+  ...
+# Subtest: R2 keeps one latest object per tenant and removes legacy timestamp objects after successful upload
+ok 178 - R2 keeps one latest object per tenant and removes legacy timestamp objects after successful upload
+  ---
+  duration_ms: 0.121834
+  type: 'test'
+  ...
+# Subtest: two-day trial registration is owner-only and asks owner to choose admin credentials
+ok 179 - two-day trial registration is owner-only and asks owner to choose admin credentials
+  ---
+  duration_ms: 1.899902
+  type: 'test'
+  ...
+# Subtest: installment payment uses exact money, partial paid state, idempotent batch persistence and read-only audit
+ok 180 - installment payment uses exact money, partial paid state, idempotent batch persistence and read-only audit
+  ---
+  duration_ms: 0.269936
+  type: 'test'
+  ...
+# Subtest: Wrangler keeps the public APP_ORIGIN in its single deployment config
+ok 181 - Wrangler keeps the public APP_ORIGIN in its single deployment config
+  ---
+  duration_ms: 1.953242
+  type: 'test'
+  ...
+# Subtest: date parser accepts D/M/YYYY and rejects impossible calendar dates
+ok 182 - date parser accepts D/M/YYYY and rejects impossible calendar dates
+  ---
+  duration_ms: 2.257451
+  type: 'test'
+  ...
+# Subtest: date controls observe late-created date inputs and installment editor explicitly installs them
+ok 183 - date controls observe late-created date inputs and installment editor explicitly installs them
+  ---
+  duration_ms: 1.2945
+  type: 'test'
+  ...
+# Subtest: custom installment redistribution preserves locked rows and matches total to the piastre
+ok 184 - custom installment redistribution preserves locked rows and matches total to the piastre
+  ---
+  duration_ms: 2.236384
+  type: 'test'
+  ...
+# Subtest: installment date validation rejects impossible dates and retains month-end safety
+ok 185 - installment date validation rejects impossible dates and retains month-end safety
+  ---
+  duration_ms: 0.870681
+  type: 'test'
+  ...
+# Subtest: legacy branch rows get a stable UUID and historical sales/units receive the same association
+ok 186 - legacy branch rows get a stable UUID and historical sales/units receive the same association
+  ---
+  duration_ms: 4.352496
+  type: 'test'
+  ...
+# Subtest: rename keeps branch UUID and updates sale/inventory links, while deactivate preserves the row
+ok 187 - rename keeps branch UUID and updates sale/inventory links, while deactivate preserves the row
+  ---
+  duration_ms: 1.286628
+  type: 'test'
+  ...
+# Subtest: load does not interpret an empty active branch list as permission to erase inactive branch identities
+ok 188 - load does not interpret an empty active branch list as permission to erase inactive branch identities
+  ---
+  duration_ms: 0.741648
+  type: 'test'
+  ...
+# Subtest: non-admin client keeps its existing local branch view while canonical branch rows have not arrived
+ok 189 - non-admin client keeps its existing local branch view while canonical branch rows have not arrived
+  ---
+  duration_ms: 0.775318
+  type: 'test'
+  ...
+# Subtest: inactive branch can be explicitly reactivated without changing its UUID
+ok 190 - inactive branch can be explicitly reactivated without changing its UUID
+  ---
+  duration_ms: 1.589635
+  type: 'test'
+  ...
+# Subtest: custom-only first installment drives the later installments and leaves the exact remainder to the last
+ok 191 - custom-only first installment drives the later installments and leaves the exact remainder to the last
+  ---
+  duration_ms: 3.596217
+  type: 'test'
+  ...
+# Subtest: custom first payment rejects a non-positive final installment and preserves additional locked rows
+ok 192 - custom first payment rejects a non-positive final installment and preserves additional locked rows
+  ---
+  duration_ms: 1.150744
+  type: 'test'
+  ...
+# Subtest: normal and reverse calculation modes remain independent from custom first-payment behavior
+ok 193 - normal and reverse calculation modes remain independent from custom first-payment behavior
+  ---
+  duration_ms: 0.956501
+  type: 'test'
+  ...
+# Subtest: custom rebalance keeps first amount for unlocked rows and leaves exact remainder last
+ok 194 - custom rebalance keeps first amount for unlocked rows and leaves exact remainder last
+  ---
+  duration_ms: 1.841634
+  type: 'test'
+  ...
+# Subtest: date entry adds the first and second separators for two-digit day and one-digit month
+ok 195 - date entry adds the first and second separators for two-digit day and one-digit month
+  ---
+  duration_ms: 3.496747
+  type: 'test'
+  ...
+# Subtest: date entry supports one-digit day, two-digit month, and Arabic digits
+ok 196 - date entry supports one-digit day, two-digit month, and Arabic digits
+  ---
+  duration_ms: 1.298556
+  type: 'test'
+  ...
+# Subtest: timestamps and old ISO dates display by calendar date without UTC day shifting
+ok 197 - timestamps and old ISO dates display by calendar date without UTC day shifting
+  ---
+  duration_ms: 0.818493
+  type: 'test'
+  ...
+# Subtest: owner page has one unified tenant creation form with the two-day trial as a duration option
+ok 198 - owner page has one unified tenant creation form with the two-day trial as a duration option
+  ---
+  duration_ms: 2.195286
+  type: 'test'
+  ...
+# Subtest: owner provisioning route supports additional tenants, normal durations and two-day trial atomically
+ok 199 - owner provisioning route supports additional tenants, normal durations and two-day trial atomically
+  ---
+  duration_ms: 0.971574
+  type: 'test'
+  ...
+# Subtest: tenant login and all tenant record paths bind account identity and records to the same tenant UUID
+ok 200 - tenant login and all tenant record paths bind account identity and records to the same tenant UUID
+  ---
+  duration_ms: 0.620144
+  type: 'test'
+  ...
+# Subtest: login schema failures include a safe request identifier and schema object hint
+ok 201 - login schema failures include a safe request identifier and schema object hint
+  ---
+  duration_ms: 0.70999
+  type: 'test'
+  ...
+# Subtest: verified remote tenant reset clears only the matching local partition when generation increases
+ok 202 - verified remote tenant reset clears only the matching local partition when generation increases
+  ---
+  duration_ms: 2.288507
+  type: 'test'
+  ...
+# Subtest: duplicate tenant names never instruct the owner to delete an existing tenant
+ok 203 - duplicate tenant names never instruct the owner to delete an existing tenant
+  ---
+  duration_ms: 0.503419
+  type: 'test'
+  ...
+# Subtest: tenant login exposes duration_code from its LATERAL subscription projection
+ok 204 - tenant login exposes duration_code from its LATERAL subscription projection
+  ---
+  duration_ms: 0.715858
+  type: 'test'
+  ...
+# Subtest: same-origin import and cloud sync share one exclusive cross-tab lock
+ok 205 - same-origin import and cloud sync share one exclusive cross-tab lock
+  ---
+  duration_ms: 20.470296
+  type: 'test'
+  ...
+# Subtest: periodic sync uses the shared exclusive lock and retries when another tab owns it
+ok 206 - periodic sync uses the shared exclusive lock and retries when another tab owns it
+  ---
+  duration_ms: 1.261876
+  type: 'test'
+  ...
+# Subtest: JSON import is serialized, reconciles cloud first and never trusts backup revision metadata
+ok 207 - JSON import is serialized, reconciles cloud first and never trusts backup revision metadata
+  ---
+  duration_ms: 0.298379
+  type: 'test'
+  ...
+# Subtest: PWA and browser request the same updated sync/import assets
+ok 208 - PWA and browser request the same updated sync/import assets
+  ---
+  duration_ms: 0.171819
+  type: 'test'
+  ...
+# Subtest: sync waits instead of starting a second writer while the import tab owns the lock
+ok 209 - sync waits instead of starting a second writer while the import tab owns the lock
+  ---
+  duration_ms: 0.832815
+  type: 'test'
+  ...
+# Subtest: cloud bootstrap and restore also use the same lock to avoid racing with JSON imports
+ok 210 - cloud bootstrap and restore also use the same lock to avoid racing with JSON imports
+  ---
+  duration_ms: 0.231158
+  type: 'test'
+  ...
+# Subtest: server assigns at most one primary device per tenant and supports an explicit safe transfer
+ok 211 - server assigns at most one primary device per tenant and supports an explicit safe transfer
+  ---
+  duration_ms: 0.789159
+  type: 'test'
+  ...
+# Subtest: primary device uses local plus cloud while secondary cloud devices bootstrap from paginated changes
+ok 212 - primary device uses local plus cloud while secondary cloud devices bootstrap from paginated changes
+  ---
+  duration_ms: 0.3252
+  type: 'test'
+  ...
+# Subtest: cloud-only writes require initial download and online connection; primary can work during initial snapshot fetch
+ok 213 - cloud-only writes require initial download and online connection; primary can work during initial snapshot fetch
+  ---
+  duration_ms: 0.133561
+  type: 'test'
+  ...
+# Subtest: all public business mutations share the database-partition scoped lock with JSON import
+ok 214 - all public business mutations share the database-partition scoped lock with JSON import
+  ---
+  duration_ms: 0.247443
+  type: 'test'
+  ...
+# Subtest: local login on a demoted secondary switches to the independent local workspace
+ok 215 - local login on a demoted secondary switches to the independent local workspace
+  ---
+  duration_ms: 0.141524
+  type: 'test'
+  ...
+# Subtest: shared backup import is primary-only, while cache busting updates browser and PWA together
+ok 216 - shared backup import is primary-only, while cache busting updates browser and PWA together
+  ---
+  duration_ms: 0.193391
+  type: 'test'
+  ...
+# Subtest: normal edits share a read-compatible data lock while remote merges and imports take the exclusive data lock
+ok 217 - normal edits share a read-compatible data lock while remote merges and imports take the exclusive data lock
+  ---
+  duration_ms: 0.227182
+  type: 'test'
+  ...
+# Subtest: secondary local workspaces do not restore or reuse the tenant cloud partition
+ok 218 - secondary local workspaces do not restore or reuse the tenant cloud partition
+  ---
+  duration_ms: 0.104307
+  type: 'test'
+  ...
+# Subtest: outbox upload and acknowledgement are protected from concurrent cross-tab row edits
+ok 219 - outbox upload and acknowledgement are protected from concurrent cross-tab row edits
+  ---
+  duration_ms: 0.387734
+  type: 'test'
+  ...
+# Subtest: Neon migration is idempotent and only adds device registry metadata without deleting business data
+ok 220 - Neon migration is idempotent and only adds device registry metadata without deleting business data
+  ---
+  duration_ms: 7.445736
+  type: 'test'
+  ...
+# Subtest: tenant preference keys are namespaced by the authenticated IndexedDB partition
+ok 221 - tenant preference keys are namespaced by the authenticated IndexedDB partition
+  ---
+  duration_ms: 3.183365
+  type: 'test'
+  ...
+# Subtest: tenant branch bootstrap never imports unscoped legacy branches into a new tenant partition
+ok 222 - tenant branch bootstrap never imports unscoped legacy branches into a new tenant partition
+  ---
+  duration_ms: 2.161927
+  type: 'test'
+  ...
+# Subtest: new tenant branding defaults to its own display name and not a previous showroom identity
+ok 223 - new tenant branding defaults to its own display name and not a previous showroom identity
+  ---
+  duration_ms: 5.518462
+  type: 'test'
+  ...
+# Subtest: server provisions tenant-owned default branch and business settings transactionally and idempotently
+ok 224 - server provisions tenant-owned default branch and business settings transactionally and idempotently
+  ---
+  duration_ms: 1.210113
+  type: 'test'
+  ...
+# Subtest: PWA manifest and runtime branding do not hardcode the previous showroom identity
+ok 225 - PWA manifest and runtime branding do not hardcode the previous showroom identity
+  ---
+  duration_ms: 4.891889
+  type: 'test'
+  ...
+# Subtest: existing tenant data is reconciled before missing defaults are seeded
+ok 226 - existing tenant data is reconciled before missing defaults are seeded
+  ---
+  duration_ms: 1.200308
+  type: 'test'
+  ...
+# Subtest: new outbox operations carry tenant, device and mode ownership
+ok 227 - new outbox operations carry tenant, device and mode ownership
+  ---
+  duration_ms: 0.948339
+  type: 'test'
+  ...
+# Subtest: client verifies the selected tenant partition before any outbox upload
+ok 228 - client verifies the selected tenant partition before any outbox upload
+  ---
+  duration_ms: 0.253502
+  type: 'test'
+  ...
+# Subtest: unowned, cross-tenant and cross-device outbox rows remain blocked
+ok 229 - unowned, cross-tenant and cross-device outbox rows remain blocked
+  ---
+  duration_ms: 0.186812
+  type: 'test'
+  ...
+# Subtest: emergency API hotfix preserves the previously working authenticated sync route
+ok 230 - emergency API hotfix preserves the previously working authenticated sync route
+  ---
+  duration_ms: 0.257729
+  type: 'test'
+  ...
+# Subtest: only modified sync scripts receive new cache-busting versions
+ok 231 - only modified sync scripts receive new cache-busting versions
+  ---
+  duration_ms: 0.486493
+  type: 'test'
+  ...
+1..231
+# tests 231
+# suites 0
+# pass 231
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 987.774317

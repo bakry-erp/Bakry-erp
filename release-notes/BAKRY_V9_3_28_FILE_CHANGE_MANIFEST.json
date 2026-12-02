@@ -1,0 +1,27 @@
+{
+  "baseline": "V9.3.27",
+  "release": "V9.3.28",
+  "replaced": [
+    "independent-api-repository/package.json",
+    "independent-api-repository/server.js",
+    "independent-api-repository/tests/cloud-sync.test.js",
+    "independent-api-repository/tests/initial-tenant-provisioning.test.js",
+    "independent-api-repository/tests/subscription-api-contract.test.js",
+    "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+    "independent-api-repository/tests/v9319-background-sync-trial-finance.test.js",
+    "independent-api-repository/tests/v9327-outbox-ownership.test.js",
+    "index.html",
+    "sw.js"
+  ],
+  "new": [
+    "release-notes/BAKRY_V9_3_28_FILE_CHANGE_MANIFEST.txt",
+    "release-notes/BAKRY_V9_3_28_HOTFIX_REPORT_AR.md",
+    "release-notes/BAKRY_V9_3_28_TEST_RESULTS.txt"
+  ],
+  "deleted": [],
+  "counts": {
+    "replaced": 10,
+    "new": 3,
+    "deleted": 0
+  }
+}

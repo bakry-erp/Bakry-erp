@@ -1,0 +1,1 @@
+Isolate tenant branding and defaults

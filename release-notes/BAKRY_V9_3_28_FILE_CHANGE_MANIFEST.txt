@@ -1,0 +1,9 @@
+Compared with V9.3.27:
+Replaced:
+- independent-api-repository/server.js
+- independent-api-repository/package.json
+- independent-api-repository/tests/v9327-outbox-ownership.test.js
+New:
+- release-notes/BAKRY_V9_3_28_HOTFIX_REPORT_AR.md
+- release-notes/BAKRY_V9_3_28_FILE_CHANGE_MANIFEST.txt
+Deleted: none

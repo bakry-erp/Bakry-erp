@@ -1,0 +1,195 @@
+{
+  "release": "Bakry ERP V9.3.26",
+  "stage": "Stage 2 — tenant identity and defaults isolation",
+  "date": "2026-12-02",
+  "baseline": {
+    "version": "V9.3.25",
+    "archive": "Bakry_ERP_V9_3_25_Primary_CloudOnly_Device_Sync_Fix.zip",
+    "sha256": "29a08a1a77899f6957d3dd3a06abf422c6dc3b9ae16dd4b58564460c1a3c70c6"
+  },
+  "source_changes": {
+    "modified_count": 33,
+    "new_count": 2,
+    "deleted_count": 0,
+    "modified": [
+      {
+        "path": "independent-api-repository/package.json",
+        "status": "modified"
+      },
+      {
+        "path": "independent-api-repository/server.js",
+        "status": "modified"
+      },
+      {
+        "path": "independent-api-repository/tests/bakry-v936-regression.test.js",
+        "status": "modified"
+      },
+      {
+        "path": "independent-api-repository/tests/cloud-login-stability.test.js",
+        "status": "modified"
+      },
+      {
+        "path": "independent-api-repository/tests/cloud-restore-regression.test.js",
+        "status": "modified"
+      },
+      {
+        "path": "independent-api-repository/tests/cloud-sync.test.js",
+        "status": "modified"
+      },
+      {
+        "path": "independent-api-repository/tests/initial-tenant-provisioning.test.js",
+        "status": "modified"
+      },
+      {
+        "path": "independent-api-repository/tests/login-ui-regression.test.js",
+        "status": "modified"
+      },
+      {
+        "path": "independent-api-repository/tests/owner-login-release.test.js",
+        "status": "modified"
+      },
+      {
+        "path": "independent-api-repository/tests/platform-isolation-v939.test.js",
+        "status": "modified"
+      },
+      {
+        "path": "independent-api-repository/tests/subscription-api-contract.test.js",
+        "status": "modified"
+      },
+      {
+        "path": "independent-api-repository/tests/ui-preferences.test.js",
+        "status": "modified"
+      },
+      {
+        "path": "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+        "status": "modified"
+      },
+      {
+        "path": "independent-api-repository/tests/v9319-background-sync-trial-finance.test.js",
+        "status": "modified"
+      },
+      {
+        "path": "independent-api-repository/tests/v9324-multitab-import-sync-coordination.test.js",
+        "status": "modified"
+      },
+      {
+        "path": "independent-api-repository/tests/v9325-primary-cloudonly-device-model.test.js",
+        "status": "modified"
+      },
+      {
+        "path": "index.html",
+        "status": "modified"
+      },
+      {
+        "path": "js/cloud-sync.js",
+        "status": "modified"
+      },
+      {
+        "path": "js/core/app-data.js",
+        "status": "modified"
+      },
+      {
+        "path": "js/core/app-state.js",
+        "status": "modified"
+      },
+      {
+        "path": "js/core/branch-identity.js",
+        "status": "modified"
+      },
+      {
+        "path": "js/excel-export-worker.js",
+        "status": "modified"
+      },
+      {
+        "path": "js/modules/calculator.js",
+        "status": "modified"
+      },
+      {
+        "path": "js/modules/installments.js",
+        "status": "modified"
+      },
+      {
+        "path": "js/modules/products.js",
+        "status": "modified"
+      },
+      {
+        "path": "js/modules/reports.js",
+        "status": "modified"
+      },
+      {
+        "path": "js/modules/sales.js",
+        "status": "modified"
+      },
+      {
+        "path": "js/modules/settings.js",
+        "status": "modified"
+      },
+      {
+        "path": "js/ui-preferences.js",
+        "status": "modified"
+      },
+      {
+        "path": "js/ui/brand-and-interactions.js",
+        "status": "modified"
+      },
+      {
+        "path": "js/ui/dialogs.js",
+        "status": "modified"
+      },
+      {
+        "path": "manifest.webmanifest",
+        "status": "modified"
+      },
+      {
+        "path": "sw.js",
+        "status": "modified"
+      }
+    ],
+    "new": [
+      {
+        "path": "independent-api-repository/tests/v9326-tenant-defaults-isolation.test.js",
+        "status": "new"
+      },
+      {
+        "path": "js/core/tenant-storage.js",
+        "status": "new"
+      }
+    ],
+    "deleted": []
+  },
+  "carryover_documents": [
+    {
+      "path": "BAKRY_STAGE1_DIAGNOSTIC_AND_STAGE2_HANDOFF_AR.md",
+      "status": "included from stage 1"
+    }
+  ],
+  "release_documents": [
+    "release-notes/BAKRY_V9_3_26_PHASE2_REPORT_AR.md",
+    "release-notes/BAKRY_STAGE2_COMPLETION_AND_STAGE3_HANDOFF_AR.md",
+    "release-notes/BAKRY_V9_3_26_TEST_RESULTS.txt",
+    "release-notes/COMMIT_V9_3_26.txt",
+    "release-notes/BAKRY_V9_3_26_FILE_CHANGE_MANIFEST.json"
+  ],
+  "verification": {
+    "npm_test": {
+      "total": 221,
+      "passed": 221,
+      "failed": 0,
+      "skipped": 0
+    },
+    "javascript_syntax": {
+      "checked": 110,
+      "failed": 0,
+      "failures": []
+    },
+    "parsed_configs": [
+      "manifest.webmanifest",
+      "independent-api-repository/package.json",
+      "independent-api-repository/wrangler.jsonc"
+    ],
+    "production_neon_test": false,
+    "cloudflare_worker_deployment": false,
+    "cloud_outbox_full_audit": false
+  },
+  "commit_message": "Isolate tenant branding and defaults"
+}

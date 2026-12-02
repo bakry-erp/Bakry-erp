@@ -1,0 +1,1 @@
+Restore known-good API sync route
