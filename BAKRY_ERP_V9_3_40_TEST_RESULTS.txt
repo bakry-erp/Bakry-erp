@@ -1,0 +1,11 @@
+Bakry ERP V9.3.40 — نتائج التحقق الفعلية
+
+PASS: node --check independent-api-repository/server.js
+PASS: node --check independent-api-repository/auth-diagnostics.js
+PASS: node --check js/login-diagnostics.js
+PASS: node --check js/modules/auth-login-controller.js
+PASS: node --check independent-api-repository/tests/v9340-tenant-login-diagnostic-stage.test.js
+PASS: 283/283 Node regression tests across independent-api-repository/tests, excluding hyperdrive-diagnostic-probe.test.js.
+BLOCKED: hyperdrive-diagnostic-probe.test.js was not run because the execution environment has no installed 'express' dependency.
+NOT RUN: npm install, full dependency-backed npm test, wrangler deploy, live Cloudflare Worker test, live Neon connectivity test.
+No production deployment or database mutations were performed.

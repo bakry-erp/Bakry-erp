@@ -1,0 +1,122 @@
+{
+  "release": "9.3.40",
+  "base_archive": "Bakry_ERP_V9_3_39_Complete_Project.zip",
+  "scope": "Safe backend failure-stage diagnostics surfaced in the mobile login diagnostic report; no database changes",
+  "replaced": [
+    {
+      "path": "independent-api-repository/server.js",
+      "change": "Attach allowlisted tenant-login failure stage and sanitized diagnostic code to error responses"
+    },
+    {
+      "path": "independent-api-repository/package.json",
+      "change": "API package version set to 9.3.40"
+    },
+    {
+      "path": "js/login-diagnostics.js",
+      "change": "Capture safe backend failure_stage and diagnostic_code; report version 2"
+    },
+    {
+      "path": "js/modules/auth-login-controller.js",
+      "change": "Capture safe diagnostic fields returned by tenant-login"
+    },
+    {
+      "path": "index.html",
+      "change": "Update login diagnostic and login controller cache-busting references"
+    },
+    {
+      "path": "sw.js",
+      "change": "Update changed asset references and local cache revision to v64"
+    },
+    {
+      "path": "independent-api-repository/tests/bakry-v936-regression.test.js",
+      "change": "Update service-worker cache revision assertion"
+    },
+    {
+      "path": "independent-api-repository/tests/cloud-login-stability.test.js",
+      "change": "Update service-worker cache revision assertion"
+    },
+    {
+      "path": "independent-api-repository/tests/cloud-restore-regression.test.js",
+      "change": "Update optional error diagnostics and service-worker cache assertions"
+    },
+    {
+      "path": "independent-api-repository/tests/login-ui-regression.test.js",
+      "change": "Update changed login asset and service-worker cache assertions"
+    },
+    {
+      "path": "independent-api-repository/tests/owner-login-release.test.js",
+      "change": "Update service-worker cache revision assertion"
+    },
+    {
+      "path": "independent-api-repository/tests/platform-isolation-v939.test.js",
+      "change": "Update service-worker cache revision assertion"
+    },
+    {
+      "path": "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+      "change": "Update current release and changed login asset cache assertions"
+    },
+    {
+      "path": "independent-api-repository/tests/v9324-multitab-import-sync-coordination.test.js",
+      "change": "Update service-worker cache revision assertion"
+    },
+    {
+      "path": "independent-api-repository/tests/v9325-primary-cloudonly-device-model.test.js",
+      "change": "Update service-worker cache revision assertion"
+    },
+    {
+      "path": "independent-api-repository/tests/v9327-outbox-ownership.test.js",
+      "change": "Update current API release, unchanged sync asset and service-worker cache assertions"
+    },
+    {
+      "path": "independent-api-repository/tests/v9330-shared-session-idle.test.js",
+      "change": "Update service-worker cache revision assertion"
+    },
+    {
+      "path": "independent-api-repository/tests/v9332-secondary-realtime-conflict-isolation.test.js",
+      "change": "Update current API release, unchanged sync asset and service-worker cache assertions"
+    },
+    {
+      "path": "independent-api-repository/tests/v9333_import_batch_and_deadline.test.js",
+      "change": "Update service-worker cache revision assertion"
+    },
+    {
+      "path": "independent-api-repository/tests/v9335-cloud-connection-regression.test.js",
+      "change": "Update service-worker cache revision assertion"
+    },
+    {
+      "path": "independent-api-repository/tests/v9338-cloud-login-branding-hardening.test.js",
+      "change": "Update diagnostic helper and current API version assertions"
+    },
+    {
+      "path": "independent-api-repository/tests/initial-tenant-provisioning.test.js",
+      "change": "Update current API version and version-reference count assertions"
+    },
+    {
+      "path": "independent-api-repository/tests/subscription-api-contract.test.js",
+      "change": "Update current API version and version-reference count assertions"
+    },
+    {
+      "path": "independent-api-repository/tests/v9319-background-sync-trial-finance.test.js",
+      "change": "Update current API version assertion"
+    },
+    {
+      "path": "independent-api-repository/tests/v9322-tenant-provisioning-reset.test.js",
+      "change": "Update login schema error response contract assertion"
+    },
+    {
+      "path": "independent-api-repository/tests/v9334-cloud-backup-dirty-refresh.test.js",
+      "change": "Update current API/package version assertions"
+    }
+  ],
+  "added": [
+    "independent-api-repository/auth-diagnostics.js",
+    "independent-api-repository/tests/v9340-tenant-login-diagnostic-stage.test.js",
+    "BAKRY_ERP_V9_3_40_FIX_REPORT_AR.md",
+    "BAKRY_ERP_V9_3_40_TEST_RESULTS.txt",
+    "BAKRY_ERP_V9_3_40_FILE_CHANGE_MANIFEST.json",
+    "BAKRY_ERP_V9_3_40_NEXT_PHASE_HANDOFF_AR.md"
+  ],
+  "deleted": [],
+  "deployment_performed": false,
+  "database_mutations": false
+}
