@@ -1,0 +1,9 @@
+Bakry ERP V9.3.39 — نتائج التحقق
+
+PASS: node --check independent-api-repository/server.js
+PASS: node --check independent-api-repository/tests/hyperdrive-diagnostic-probe.test.js
+BLOCKED: node --test tests/hyperdrive-diagnostic-probe.test.js
+Reason: dependency 'express' is not installed in the execution environment (ERR_MODULE_NOT_FOUND).
+NOT RUN: complete API test suite (dependencies unavailable).
+NOT RUN: npm install, wrangler deploy, live Cloudflare/Neon connectivity test.
+No production deployment or database changes were performed.
