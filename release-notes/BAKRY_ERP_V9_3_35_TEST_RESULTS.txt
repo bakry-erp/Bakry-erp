@@ -1,0 +1,35 @@
+Bakry ERP V9.3.35 local verification
+===================================
+
+Node.js: v22.16.0
+
+npm test:
+  tests: 270
+  passed: 270
+  failed: 0
+  cancelled: 0
+  skipped: 0
+
+Syntax checks:
+  independent-api-repository/cloudflare-worker.js: PASS
+  independent-api-repository/worker-cors.js: PASS
+  independent-api-repository/server.js: PASS
+  js/cloud-sync.js: PASS
+  js/modules/settings.js: PASS
+
+Protected paths compared with V9.3.34 baseline:
+  js/modules/auth.js: UNCHANGED
+  js/modules/auth-login-controller.js: UNCHANGED
+  js/owner/api-client.js: UNCHANGED
+  js/owner/auth-controller.js: UNCHANGED
+  js/data/moto-db-records.js: UNCHANGED
+  js/backup-import-compat.js: UNCHANGED
+  js/modules/settings.js: one confirmation-message text line changed only; import logic unchanged
+
+Deployment/integration:
+  Cloudflare Worker deployment: NOT PERFORMED
+  Live Neon connection test: NOT PERFORMED
+  Live R2 upload test: NOT PERFORMED
+  GitHub Pages deployment: NOT PERFORMED
+
+Important: local automated tests do not replace live verification after deployment.
