@@ -1,0 +1,52 @@
+{
+  "product": "Bakry ERP",
+  "release": "V9.3.30",
+  "baseline": "V9.3.28 user-provided archive",
+  "scope": "Phase A: shared same-origin cloud session across browser tabs and installed PWA, 60-minute inactivity timeout, serialized refresh-token rotation, server-side logout revocation",
+  "counts": {
+    "replaced": 22,
+    "new": 7,
+    "deleted": 0
+  },
+  "replaced_files": [
+    "independent-api-repository/server.js",
+    "independent-api-repository/tests/auth-bootstrap.test.js",
+    "independent-api-repository/tests/bakry-v936-regression.test.js",
+    "independent-api-repository/tests/cloud-login-stability.test.js",
+    "independent-api-repository/tests/cloud-restore-regression.test.js",
+    "independent-api-repository/tests/initial-tenant-provisioning.test.js",
+    "independent-api-repository/tests/login-ui-regression.test.js",
+    "independent-api-repository/tests/owner-login-release.test.js",
+    "independent-api-repository/tests/platform-isolation-v939.test.js",
+    "independent-api-repository/tests/subscription-api-contract.test.js",
+    "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+    "independent-api-repository/tests/v9319-background-sync-trial-finance.test.js",
+    "independent-api-repository/tests/v9324-multitab-import-sync-coordination.test.js",
+    "independent-api-repository/tests/v9325-primary-cloudonly-device-model.test.js",
+    "independent-api-repository/tests/v9327-outbox-ownership.test.js",
+    "index.html",
+    "js/cloud-sync.js",
+    "js/modules/MODULES_AR.md",
+    "js/modules/auth-login-controller.js",
+    "js/modules/auth.js",
+    "js/platform/auth-state-bootstrap.js",
+    "sw.js"
+  ],
+  "new_files": [
+    "independent-api-repository/tests/v9330-shared-session-idle.test.js",
+    "js/platform/auth-session-coordinator.js",
+    "release-notes/BAKRY_STAGE_A_COMPLETION_AND_STAGE_B_HANDOFF_AR.md",
+    "release-notes/BAKRY_V9_3_30_FILE_CHANGE_MANIFEST.json",
+    "release-notes/BAKRY_V9_3_30_PHASE_A_SESSION_IDLE_REPORT_AR.md",
+    "release-notes/BAKRY_V9_3_30_TEST_RESULTS.txt",
+    "release-notes/COMMIT_V9_3_30.txt"
+  ],
+  "deleted_files": [],
+  "notes": [
+    "The manifest includes its own path in new_files; its content hash is intentionally not embedded in itself.",
+    "No source files were deleted.",
+    "Cloudflare Worker, GitHub Pages, and live Neon were not deployed or modified.",
+    "The Worker adds last_activity_at idempotently at runtime using ALTER TABLE ADD COLUMN IF NOT EXISTS; no SQL was manually run in Neon.",
+    "The device-primary transfer UI and intelligent multi-device business-data merge are not part of this phase; see Stage B handoff."
+  ]
+}

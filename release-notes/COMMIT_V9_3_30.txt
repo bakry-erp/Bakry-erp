@@ -1,0 +1,1 @@
+Share sessions across tabs with idle timeout

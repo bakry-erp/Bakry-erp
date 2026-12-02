@@ -1,0 +1,30 @@
+Bakry ERP V9.3.30 - Phase A test results
+Baseline: user-provided V9.3.28 ZIP
+
+Command:
+  node --test independent-api-repository/tests/*.test.js
+
+Result:
+  tests 241
+  pass 241
+  fail 0
+  cancelled 0
+  skipped 0
+  todo 0
+
+Syntax checks (node --check):
+  js/cloud-sync.js                                  PASS
+  js/platform/auth-session-coordinator.js           PASS
+  js/platform/auth-state-bootstrap.js               PASS
+  js/modules/auth.js                                PASS
+  js/modules/auth-login-controller.js               PASS
+  independent-api-repository/server.js              PASS
+
+Runtime simulation:
+  Two same-origin tabs share activity and logout: PASS
+  One-hour inactivity expires both coordinated tabs: PASS
+
+Coverage note:
+These are local automated tests, browser-coordinator runtime simulations, and syntax
+checks. No live Neon, Cloudflare Worker, GitHub Pages, physical Chrome/PWA,
+cross-browser, or multi-device integration test was executed during this build.
