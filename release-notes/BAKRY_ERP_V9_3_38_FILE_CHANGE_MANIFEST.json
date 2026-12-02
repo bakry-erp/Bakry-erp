@@ -1,0 +1,43 @@
+{
+  "release": "V9.3.38",
+  "source": "Bakry_ERP_V9_3_37_Cloud_Sync_Root_Cause_Fix-1.zip",
+  "replaced_files": [
+    "index.html",
+    "independent-api-repository/server.js",
+    "independent-api-repository/tests/v9327-outbox-ownership.test.js",
+    "independent-api-repository/tests/initial-tenant-provisioning.test.js",
+    "independent-api-repository/tests/v9325-primary-cloudonly-device-model.test.js",
+    "independent-api-repository/tests/v9334-cloud-backup-dirty-refresh.test.js",
+    "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+    "independent-api-repository/tests/v9335-cloud-connection-regression.test.js",
+    "independent-api-repository/tests/v9330-shared-session-idle.test.js",
+    "independent-api-repository/tests/cloud-login-stability.test.js",
+    "independent-api-repository/tests/v9319-background-sync-trial-finance.test.js",
+    "independent-api-repository/tests/subscription-api-contract.test.js",
+    "independent-api-repository/tests/v9332-secondary-realtime-conflict-isolation.test.js",
+    "independent-api-repository/tests/v9337-sync-root-cause-fix.test.js",
+    "independent-api-repository/tests/bakry-v936-regression.test.js",
+    "independent-api-repository/tests/v9324-multitab-import-sync-coordination.test.js",
+    "independent-api-repository/package.json",
+    "sw.js"
+  ],
+  "new_files": [
+    "independent-api-repository/tests/v9338-cloud-login-branding-hardening.test.js",
+    "release-notes/BAKRY_ERP_V9_3_38_FIX_REPORT_AR.md",
+    "release-notes/BAKRY_ERP_V9_3_38_NEXT_PHASE_HANDOFF_AR.md",
+    "release-notes/BAKRY_ERP_V9_3_38_TEST_RESULTS.txt",
+    "release-notes/BAKRY_ERP_V9_3_38_FILE_CHANGE_MANIFEST.json",
+    "release-notes/COMMIT_V9_3_38.txt",
+    "README_APPLY_V9_3_38_AR.md"
+  ],
+  "deleted_files": [],
+  "tests": {
+    "total": 280,
+    "passed": 280,
+    "failed": 0
+  },
+  "commit": "fix: harden tenant auth and branding",
+  "production_verified": false,
+  "json_import_files_changed": false,
+  "login_frontend_files_changed": false
+}

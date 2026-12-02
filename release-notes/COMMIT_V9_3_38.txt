@@ -1,0 +1,1 @@
+fix: harden tenant auth and branding
