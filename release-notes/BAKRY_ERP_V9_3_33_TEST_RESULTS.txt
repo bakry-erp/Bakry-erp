@@ -1,0 +1,29 @@
+Bakry ERP V9.3.33 — Phase D1 Import Safety
+
+Automated tests:
+Command: cd independent-api-repository && npm test
+Result: 255 passed, 0 failed, 0 cancelled, 0 skipped.
+
+Syntax checks:
+- node --check js/cloud-sync.js: PASS
+- node --check js/modules/settings.js: PASS
+- node --check js/data/moto-db-records.js: PASS
+- node --check sw.js: PASS
+- node --check independent-api-repository/tests/v9333_import_batch_and_deadline.test.js: PASS
+
+Coverage added:
+- JSON import cloud-reconciliation progress callbacks.
+- Request deadline remains active through response.json() body consumption.
+- 100-record IndexedDB import batches use unlocked internal write path under the existing import lock.
+- Fresh import UUIDs avoid repeated full Outbox scans.
+- Duplicate numeric IDs and natural keys are skipped non-destructively.
+- Browser/PWA cache versions include modified import modules.
+- Authentication token signing/verification and refresh-session code remain present and untouched.
+
+Not tested:
+- Physical Android/iPhone/Windows import of a 16 MB / 45,000-row file.
+- Live Neon and Cloudflare Worker behavior.
+- WebSocket/Cloudflare Durable Objects push delivery (not part of this D1 release yet).
+- Real multi-device concurrency under production network conditions.
+
+No SQL executed. No production deployment. No production data changed.

@@ -1,0 +1,37 @@
+{
+  "release": "Bakry ERP V9.3.33 Phase D1 Import Safety",
+  "baseline": "Bakry ERP V9.3.32 Phase C Smart Sync",
+  "changed_files": [
+    "index.html",
+    "sw.js",
+    "js/cloud-sync.js",
+    "js/modules/settings.js",
+    "js/data/moto-db-records.js",
+    "independent-api-repository/tests/bakry-v936-regression.test.js",
+    "independent-api-repository/tests/cloud-login-stability.test.js",
+    "independent-api-repository/tests/cloud-restore-regression.test.js",
+    "independent-api-repository/tests/login-ui-regression.test.js",
+    "independent-api-repository/tests/owner-login-release.test.js",
+    "independent-api-repository/tests/platform-isolation-v939.test.js",
+    "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+    "independent-api-repository/tests/v9324-multitab-import-sync-coordination.test.js",
+    "independent-api-repository/tests/v9325-primary-cloudonly-device-model.test.js",
+    "independent-api-repository/tests/v9327-outbox-ownership.test.js",
+    "independent-api-repository/tests/v9330-shared-session-idle.test.js",
+    "independent-api-repository/tests/v9332-secondary-realtime-conflict-isolation.test.js"
+  ],
+  "new_files": [
+    "independent-api-repository/tests/v9333_import_batch_and_deadline.test.js",
+    "release-notes/BAKRY_ERP_V9_3_33_PHASE_D1_IMPORT_SAFETY_REPORT_AR.md",
+    "release-notes/BAKRY_ERP_V9_3_33_TEST_RESULTS.txt",
+    "release-notes/BAKRY_STAGE_D1_COMPLETION_AND_D2_HANDOFF_AR.md",
+    "release-notes/BAKRY_ERP_V9_3_33_FILE_CHANGE_MANIFEST.json",
+    "release-notes/COMMIT_V9_3_33.txt"
+  ],
+  "deleted_files": [],
+  "commit": "fix: batch large JSON imports safely",
+  "tests": {"passed": 255, "failed": 0, "cancelled": 0, "skipped": 0},
+  "database_migrations": [],
+  "production_deployments": [],
+  "production_data_changed": false
+}
