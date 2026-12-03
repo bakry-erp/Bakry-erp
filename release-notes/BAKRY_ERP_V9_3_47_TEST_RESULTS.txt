@@ -1,0 +1,29 @@
+Bakry ERP V9.3.47 test results
+
+Node test suite:
+  Total:   348
+  Passed:  346
+  Failed:  0
+  Skipped: 2
+
+Skipped tests:
+  - Hyperdrive read-only probe success
+  - Hyperdrive sanitized 503 failure
+Reason: server HTTP test dependencies are not installed in this environment.
+
+Static checks:
+  - node --check for all JavaScript files under js/: PASS
+  - node --check independent-api-repository/server.js: PASS
+  - node --check independent-api-repository/cloudflare-worker.js: PASS
+  - node --check sw.js: PASS
+  - HTML IDs: 616; duplicates: 0
+  - ZIP integrity: PASS — final archive verified with unzip -t
+
+Browser visual test:
+  NOT RUN. Chromium navigation was blocked by the execution environment with ERR_BLOCKED_BY_ADMINISTRATOR.
+
+Live local/cloud login test:
+  NOT RUN. No live showroom credentials or production deployment were used.
+
+Neon migration and Cloudflare deployment:
+  NOT RUN. Migration SQL is included for controlled manual application.

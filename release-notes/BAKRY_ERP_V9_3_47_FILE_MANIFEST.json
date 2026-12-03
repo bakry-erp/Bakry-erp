@@ -1,0 +1,433 @@
+{
+  "release": "Bakry ERP V9.3.47",
+  "baseline": "Bakry ERP V9.3.46",
+  "counts": {
+    "replaced": 50,
+    "new": 11,
+    "deleted": 0
+  },
+  "deleted_files": [],
+  "files": [
+    {
+      "path": "independent-api-repository/package.json",
+      "change": "مستبدل",
+      "size_bytes": 695,
+      "sha256": "40428955deb71230ff89703a453552ae084b16eb357b7602120e1bda6f31af59",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "independent-api-repository/schema.sql",
+      "change": "مستبدل",
+      "size_bytes": 1145,
+      "sha256": "05535eeae3b961d01fe58b985160e6c93a9feeee5eef2934784cef0943be8f6e",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "independent-api-repository/schema_subscription_v1.sql",
+      "change": "مستبدل",
+      "size_bytes": 6090,
+      "sha256": "7ec3bb67dd455a9201d16912c6901c2b7ebbc86a68c1501da1dbf2d91555353d",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "independent-api-repository/server.js",
+      "change": "مستبدل",
+      "size_bytes": 125620,
+      "sha256": "807751da2d4c2a0cfa9d57ce472401fe94095e13850c10ce78339ac2a5fd24f3",
+      "purpose": "السماح بمخزن outgoing_records في API وتحديث إصدار API."
+    },
+    {
+      "path": "independent-api-repository/tests/bakry-v936-regression.test.js",
+      "change": "مستبدل",
+      "size_bytes": 5402,
+      "sha256": "266b6cd63473e7fd90af38fbb7b317e9de3532b3ecec953e34565861b34fc920",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "independent-api-repository/tests/cloud-login-stability.test.js",
+      "change": "مستبدل",
+      "size_bytes": 2366,
+      "sha256": "6f2bf37d3020631046b5bbfb31be707f0dc18cbfe121bde37ac98e8c3f3dd97f",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "independent-api-repository/tests/cloud-restore-regression.test.js",
+      "change": "مستبدل",
+      "size_bytes": 4474,
+      "sha256": "339c4375aa485ab4985c2c8327476faa52e5e59107450d8ab358137729c6c562",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "independent-api-repository/tests/initial-tenant-provisioning.test.js",
+      "change": "مستبدل",
+      "size_bytes": 4231,
+      "sha256": "e2eb9b83dd28c581bde24e33e83df479cede5599d813b790caed695ea0f9a426",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "independent-api-repository/tests/login-ui-regression.test.js",
+      "change": "مستبدل",
+      "size_bytes": 8804,
+      "sha256": "61f530fa8321940a1ddfb48d5980205eeb427040269ea868a6dd23964e5e2728",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "independent-api-repository/tests/owner-login-release.test.js",
+      "change": "مستبدل",
+      "size_bytes": 7730,
+      "sha256": "3fdeacad6d0918cd6e978eed29f964e5cede475aa5e21e49fcf9e8c5969ce4d1",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "independent-api-repository/tests/platform-isolation-v939.test.js",
+      "change": "مستبدل",
+      "size_bytes": 6983,
+      "sha256": "b48a8bc0664f0b04273f2522c11c7453826d5b820f40d01153f5651409b29b97",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "independent-api-repository/tests/subscription-api-contract.test.js",
+      "change": "مستبدل",
+      "size_bytes": 3968,
+      "sha256": "41c0c50900b3dd9c01c172bdaa82eebb11e52379cdba4caeb4499ddea72809a0",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "independent-api-repository/tests/v9317-payment-clear-r2-regression.test.js",
+      "change": "مستبدل",
+      "size_bytes": 6404,
+      "sha256": "f80492e21bc7bd097e657fbd2dea07b0253d9177f37dc2c3a419d40868f94ba1",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+      "change": "مستبدل",
+      "size_bytes": 5647,
+      "sha256": "5f50dce223435d3d10555eb628df3804524927a28875648d1eed04464f67266f",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "independent-api-repository/tests/v9319-background-sync-trial-finance.test.js",
+      "change": "مستبدل",
+      "size_bytes": 5334,
+      "sha256": "9416a381d939996cc65d1e68974cac04f2468aaaf824078a70335946c9471bb3",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "independent-api-repository/tests/v9324-multitab-import-sync-coordination.test.js",
+      "change": "مستبدل",
+      "size_bytes": 5327,
+      "sha256": "e2dfaca2d867480b26b850264a86d18e086d811f6e62732938d187ac26067c0b",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "independent-api-repository/tests/v9325-primary-cloudonly-device-model.test.js",
+      "change": "مستبدل",
+      "size_bytes": 8321,
+      "sha256": "4300321cb06b1cb571418c7e24c15aecd1672698774be3ee754d911f68720cc0",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "independent-api-repository/tests/v9327-outbox-ownership.test.js",
+      "change": "مستبدل",
+      "size_bytes": 2482,
+      "sha256": "d1363c02a2f0faf4880c350030d55444c4bd13d11a6cafc6103068db62df9ebe",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "independent-api-repository/tests/v9330-shared-session-idle.test.js",
+      "change": "مستبدل",
+      "size_bytes": 9145,
+      "sha256": "2ac5dd1ffd2e46140e555a44d4d1d3006c14fe0ef6b8600826486fc6b379a279",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "independent-api-repository/tests/v9332-secondary-realtime-conflict-isolation.test.js",
+      "change": "مستبدل",
+      "size_bytes": 3365,
+      "sha256": "1f581a6b54065d0a8ef7e75fc37030507f8f79678d67516bb01e614f454fd3a1",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "independent-api-repository/tests/v9333_import_batch_and_deadline.test.js",
+      "change": "مستبدل",
+      "size_bytes": 3605,
+      "sha256": "ed0842ed8bfa991749b9d2ed135a20c9a90e2abfee2f443d89a0308961af9490",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "independent-api-repository/tests/v9334-cloud-backup-dirty-refresh.test.js",
+      "change": "مستبدل",
+      "size_bytes": 3708,
+      "sha256": "9d6e4cef757a77c529773b1558ff1a5cd59e4c6221ad325da1932b7d45ca3652",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "independent-api-repository/tests/v9335-cloud-connection-regression.test.js",
+      "change": "مستبدل",
+      "size_bytes": 2005,
+      "sha256": "71a50eaa5a9be4c18787b6100f5a18f5fd7eb33f682f62161a01b38c5044b7aa",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "independent-api-repository/tests/v9338-cloud-login-branding-hardening.test.js",
+      "change": "مستبدل",
+      "size_bytes": 4212,
+      "sha256": "6e9db1be80795a0453cfc716529f5017a50cd33a7ed396cc8fd8fbcb0c97b497",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "independent-api-repository/tests/v9340-tenant-login-diagnostic-stage.test.js",
+      "change": "مستبدل",
+      "size_bytes": 2974,
+      "sha256": "ae755607f7ffa143143a81a918cd6b496f791e8c591a9329ff0e2896856dc671",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "independent-api-repository/tests/v9345-local-audit-storage.test.js",
+      "change": "مستبدل",
+      "size_bytes": 8305,
+      "sha256": "5e70bc126b2d8e16fff4aaa68ab9f1e171590046f65872d19cf9958a9665807a",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "index.html",
+      "change": "مستبدل",
+      "size_bytes": 360876,
+      "sha256": "8e92a1ef1e4cac4a1e47d82355964c5d410a97e52690aa0383a7cf9513a883c7",
+      "purpose": "ربط الصفحتين الجديدتين وأدوات التنقل والتقسيم وملفات الإصدار."
+    },
+    {
+      "path": "js/cloud-sync.js",
+      "change": "مستبدل",
+      "size_bytes": 87736,
+      "sha256": "682d4c32d0ac8c3f1561da21893323b89f17ce201c06b2427cbcd844bc7a7b86",
+      "purpose": "إضافة outgoing_records إلى قوائم المزامنة والصلاحيات السحابية."
+    },
+    {
+      "path": "js/core/app-navigation.js",
+      "change": "مستبدل",
+      "size_bytes": 6830,
+      "sha256": "e42758ff15b154b093de4a2ae9ee75bc7e1e4fe84b4a109f91214449aab19857",
+      "purpose": "إضافة مسارات الصفحات الجديدة وتحديث قائمة الصلاحيات والتنقل."
+    },
+    {
+      "path": "js/core/app-permissions.js",
+      "change": "مستبدل",
+      "size_bytes": 3259,
+      "sha256": "dd299d92b9f9660ae86f004b9dbbebdc4f6a94643b46dc37fb6a2a4e1596ae53",
+      "purpose": "السماح للمدير والحسابات بالوصول للصفحتين الجديدتين."
+    },
+    {
+      "path": "js/data/moto-db-core.js",
+      "change": "مستبدل",
+      "size_bytes": 14559,
+      "sha256": "40dc30c99b6256857cf5d7be41a7e6152a96838d671a6289b019ee23a564786d",
+      "purpose": "ترقية IndexedDB إلى الإصدار 8 وإضافة مخزن outgoing_records."
+    },
+    {
+      "path": "js/db.js",
+      "change": "مستبدل",
+      "size_bytes": 1317,
+      "sha256": "88c4e9d44d6c70e059e3681569211114fe4f5d8c9c25edea3280c7a9dd7985b0",
+      "purpose": "تحديث إصدار قاعدة البيانات الافتراضي وقائمة المخازن."
+    },
+    {
+      "path": "js/excel-export-worker.js",
+      "change": "مستبدل",
+      "size_bytes": 18733,
+      "sha256": "286f56db37ac7d0515bf5c745d8809c6695364020e7bb2c8698910c359df5d30",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "js/modules/accounting.js",
+      "change": "مستبدل",
+      "size_bytes": 27456,
+      "sha256": "59c040f39c65604e136cfbcad2d79d8f1e16ff85b32d86ccfb7f2e2d03616d60",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "js/modules/audit.js",
+      "change": "مستبدل",
+      "size_bytes": 5344,
+      "sha256": "9a7735e5c6d13ea73174a519b7150472dea5ecd7ec33354625218afc34e2b3a5",
+      "purpose": "إصلاح سجل العمليات، تطبيع السجلات، حالات الخطأ والبحث المحلي وتقسيم 40 حركة."
+    },
+    {
+      "path": "js/modules/auth-login-controller.js",
+      "change": "مستبدل",
+      "size_bytes": 25007,
+      "sha256": "082603c72fb1d655ef2a50495d9940bc567d97e6ca9abfd97ff0d30e3b9c2ae8",
+      "purpose": "تحميل هوية المعرض بعد اختيار مساحة البيانات النهائية في الدخول المحلي."
+    },
+    {
+      "path": "js/modules/auth.js",
+      "change": "مستبدل",
+      "size_bytes": 31716,
+      "sha256": "3edf06cd4b5c06417613213f5a528932eecdc539ee8923d2ae1032944a75065a",
+      "purpose": "إعادة تحميل هوية المعرض بعد استعادة مساحة البيانات المحلية قبل عرض الواجهة."
+    },
+    {
+      "path": "js/modules/customers.js",
+      "change": "مستبدل",
+      "size_bytes": 24532,
+      "sha256": "4f2c4a143a9a6013586b5ff7ea517c53d880a6d830edce97c2f409296b966bde",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "js/modules/defaults.js",
+      "change": "مستبدل",
+      "size_bytes": 5913,
+      "sha256": "2f5ec4183752ea4f7a08170888be4a7cb6fdeb2dff8f7550be9948663763ebab",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "js/modules/guarantors.js",
+      "change": "مستبدل",
+      "size_bytes": 11007,
+      "sha256": "5a635b537e6a11acb81807fdad2719049a0ec644021f6212fd8d73e0a14a159f",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "js/modules/installments.js",
+      "change": "مستبدل",
+      "size_bytes": 83117,
+      "sha256": "0dcf1dd903aa86f059061174d2ef03e91ca47f14aa7dbb1db1a0a91d590391cf",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "js/modules/inventory-audit-pdf.js",
+      "change": "مستبدل",
+      "size_bytes": 14152,
+      "sha256": "5fde080888d8a41e840088581748906daf32fb1aa73a113d7557849ce3a54245",
+      "purpose": "إضافة مولد PDF قابل لإعادة الاستخدام لتنزيل تقارير الجداول مباشرة."
+    },
+    {
+      "path": "js/modules/inventory-audit.js",
+      "change": "مستبدل",
+      "size_bytes": 53121,
+      "sha256": "ebeef055416f2a391bf16d175500477f60faad311fecf8c5d0b567a84e520266",
+      "purpose": "تطبيق فترة الجرد المحددة على سجلات الحركة وإظهار نطاق التاريخ في التقرير."
+    },
+    {
+      "path": "js/modules/products.js",
+      "change": "مستبدل",
+      "size_bytes": 52691,
+      "sha256": "5e34bf375354e081fc2d0f5781f12d5f008bec86c31f7f218a9f7f8a5bb0b3b2",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "js/modules/sales.js",
+      "change": "مستبدل",
+      "size_bytes": 161912,
+      "sha256": "c7f7020435ff7a01a224d4a06aaf0957f00af507081eb33a6075574fcaecba46",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "js/modules/settings.js",
+      "change": "مستبدل",
+      "size_bytes": 223194,
+      "sha256": "579106977598469fb2bc98defcf27058ce02f78ca74b1344d4702927b0a3512b",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "js/modules/suppliers.js",
+      "change": "مستبدل",
+      "size_bytes": 12649,
+      "sha256": "5ee2d9b4ed52f21b1df6c55230ac4af8bd91d60486af04b9ec5f354fb1d82e2a",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "js/modules/traffic.js",
+      "change": "مستبدل",
+      "size_bytes": 21230,
+      "sha256": "5d01b105e72acfe6f49cc11ec2ac9e7cc4244ea2f9e71ce4d3997a10c74db132",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "js/platform/initial-route-bootstrap.js",
+      "change": "مستبدل",
+      "size_bytes": 1112,
+      "sha256": "afd227a23aed8e8539a4afbacde1aed0f3014d31865422996a4f597758f51cb7",
+      "purpose": "تحديث اختبار رجعي أو ملف بنية/مزامنة ليتوافق مع الإصدار V9.3.47."
+    },
+    {
+      "path": "sw.js",
+      "change": "مستبدل",
+      "size_bytes": 6126,
+      "sha256": "531e86cef07d71bce960b99443fa49e1e4d8b962488f445233c1b25e36ee03dc",
+      "purpose": "تحديث كاش التطبيق إلى V71 وإضافة الأصول الجديدة والمعدلة إلى التخزين المؤقت."
+    },
+    {
+      "path": "README_APPLY_V9_3_47_AR.md",
+      "change": "جديد",
+      "size_bytes": 1994,
+      "sha256": "1a371c173aeb908900787b3ca890e01e7550c7bdf23079f0019d8358c6f64c1f",
+      "purpose": "تعليمات التطبيق المحلي ونشر ترحيل Neon وCloudflare."
+    },
+    {
+      "path": "css/bakry-v947-performance.css",
+      "change": "جديد",
+      "size_bytes": 2072,
+      "sha256": "51c5de7355e1f19867ef55372dfd0fb77a621a543b9ebb9297914ed1264f3141",
+      "purpose": "تنسيقات الصفحات الجديدة والتقسيم وزيادة وضوح الخط في الثيم الأبيض."
+    },
+    {
+      "path": "independent-api-repository/migrations/20261203_add_outgoing_records.sql",
+      "change": "جديد",
+      "size_bytes": 498,
+      "sha256": "9b89f12ebfae79fb5775f6af4093a7f00bb92df909b1a0c24497d767da52c665",
+      "purpose": "ترحيل Neon لإضافة اسم المخزن الجديد إلى قيد store_name دون حذف بيانات."
+    },
+    {
+      "path": "independent-api-repository/tests/v9347-operations-performance.test.js",
+      "change": "جديد",
+      "size_bytes": 4900,
+      "sha256": "34d907c92f28ab4e6f4f93d0e6a582211797784fdccb5bd297deea58f102e702",
+      "purpose": "ملف جديد للإصدار V9.3.47."
+    },
+    {
+      "path": "js/modules/outgoing-register.js",
+      "change": "جديد",
+      "size_bytes": 6046,
+      "sha256": "948333adc0ce079c65a4221636e7019834023200352a9e399109139c86e73b94",
+      "purpose": "إدارة سجل رقم الصادر: إضافة وتعديل وحذف وبحث فوري وتقسيم 40 سجلاً."
+    },
+    {
+      "path": "js/modules/six-month-audit.js",
+      "change": "جديد",
+      "size_bytes": 10291,
+      "sha256": "c6760630d5527a3848971169d288c77b50fd13df0236c1fa88c260d7df2d8883",
+      "purpose": "تجميع العملاء الذين لم يسددوا أي قسط خلال ستة أشهر من أول قسط، مع التصدير."
+    },
+    {
+      "path": "release-notes/BAKRY_ERP_V9_3_47_FIX_REPORT_AR.md",
+      "change": "جديد",
+      "size_bytes": 10404,
+      "sha256": "cd046dbd5aa6d6affbade35fd578757c0acb491dd3f61b7844134d5ac03fe6ed",
+      "purpose": "تقرير الإصلاحات السبعة والأسباب الجذرية والاختبارات."
+    },
+    {
+      "path": "release-notes/BAKRY_ERP_V9_3_47_HANDOFF_AR.md",
+      "change": "جديد",
+      "size_bytes": 4034,
+      "sha256": "e1a1f6ec27a5774b2d4d4f4ac6b932369c792e4685226da2caa3ca7c8bc16ac6",
+      "purpose": "تقرير الاستكمال واختبارات القبول والخطوات المطلوبة."
+    },
+    {
+      "path": "release-notes/BAKRY_ERP_V9_3_47_TEST_RESULTS.txt",
+      "change": "جديد",
+      "size_bytes": 956,
+      "sha256": "9a51c29b980fc6d19574ed98725e3b55aa9934ca2f70159b9e6f939dd227e7da",
+      "purpose": "نتائج الاختبارات والفحوصات وحدود التحقق."
+    },
+    {
+      "path": "release-notes/COMMIT_V9_3_47.txt",
+      "change": "جديد",
+      "size_bytes": 40,
+      "sha256": "ef515d8e26c9cd785bcc181173d210945b64dbe990d3e0981177d570c4b18829",
+      "purpose": "رسالة Commit المقترحة."
+    }
+  ],
+  "manifest_note": "يتضمن العدد ملف البيان نفسه، لكن بصمته الذاتية مستثناة لتجنب مرجع دائري؛ جميع الملفات الأخرى لها بصمة SHA-256."
+}
