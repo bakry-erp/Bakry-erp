@@ -1,0 +1,164 @@
+{
+  "product": "Bakry ERP",
+  "version": "V9.3.49",
+  "base_version": "V9.3.48",
+  "summary": "Reworked the outgoing register form, added mandatory license number capture and instant license search, and corrected the responsive modal close button and viewport layout.",
+  "counts": {
+    "modified": 21,
+    "new": 8,
+    "deleted": 0
+  },
+  "modified_files": [
+    {
+      "file": "independent-api-repository/tests/bakry-v936-regression.test.js",
+      "size_bytes": 5402,
+      "sha256": "ca2124a3cf1f32fab07cbca86febc170b87519222ad97180f06808ad307c3839"
+    },
+    {
+      "file": "independent-api-repository/tests/cloud-login-stability.test.js",
+      "size_bytes": 2366,
+      "sha256": "49a3f10a789d82c89f66010981bc3a75d266be9330adbba0a57d8d9f89fae00f"
+    },
+    {
+      "file": "independent-api-repository/tests/cloud-restore-regression.test.js",
+      "size_bytes": 4474,
+      "sha256": "cd0256d5504922487bf59493602bef6783a8f2b303fd02b9fcf65ae4b16c3119"
+    },
+    {
+      "file": "independent-api-repository/tests/login-ui-regression.test.js",
+      "size_bytes": 8804,
+      "sha256": "e6dda1984ea8aae5b973d035b513135ba342f9cb818f42d9b23754f3f3ae68af"
+    },
+    {
+      "file": "independent-api-repository/tests/owner-login-release.test.js",
+      "size_bytes": 7730,
+      "sha256": "36cebc0c8327c883c3b5fcd9a2bb51713bfa399cc7ba6013bc62117a6859d38d"
+    },
+    {
+      "file": "independent-api-repository/tests/platform-isolation-v939.test.js",
+      "size_bytes": 6983,
+      "sha256": "cfba6c430ce4c28b43ef87ad675765624a542645e9e107b4ab996bc52e51d451"
+    },
+    {
+      "file": "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+      "size_bytes": 5647,
+      "sha256": "8c454b6adf99fbcc59b5d56777fa88cc372f7570318017414026c7e8b81c95af"
+    },
+    {
+      "file": "independent-api-repository/tests/v9324-multitab-import-sync-coordination.test.js",
+      "size_bytes": 5327,
+      "sha256": "60d082bd7ccfd0cd5ad4d472623b3597baa9a1175ab709245dd6011b7620b83c"
+    },
+    {
+      "file": "independent-api-repository/tests/v9325-primary-cloudonly-device-model.test.js",
+      "size_bytes": 8321,
+      "sha256": "97e11792fa0d6e2b57ee93b1ca4586206ac827619d62130cc5d858234471c974"
+    },
+    {
+      "file": "independent-api-repository/tests/v9327-outbox-ownership.test.js",
+      "size_bytes": 2482,
+      "sha256": "7447f04778c562db8e9b872a73978c3f7224dd1489565fab7c2ac663269da6de"
+    },
+    {
+      "file": "independent-api-repository/tests/v9330-shared-session-idle.test.js",
+      "size_bytes": 9145,
+      "sha256": "e5676108be08aa81227ed26089322774569080eee140bf3c0993412ae41056cc"
+    },
+    {
+      "file": "independent-api-repository/tests/v9332-secondary-realtime-conflict-isolation.test.js",
+      "size_bytes": 3365,
+      "sha256": "afe502fe9e261ee3ac5109f3c2d2e1acbdfe9244595b332d6a508e7a3c359347"
+    },
+    {
+      "file": "independent-api-repository/tests/v9333_import_batch_and_deadline.test.js",
+      "size_bytes": 3605,
+      "sha256": "632268498f44475f0b670a45a14205dd34afd0e009d87576c9c5116fb7189fa0"
+    },
+    {
+      "file": "independent-api-repository/tests/v9335-cloud-connection-regression.test.js",
+      "size_bytes": 2005,
+      "sha256": "5ba7cbe93d0643b9c51c436df35931cb4c118c2435ec55c0f4e99a9a141b228a"
+    },
+    {
+      "file": "independent-api-repository/tests/v9340-tenant-login-diagnostic-stage.test.js",
+      "size_bytes": 2974,
+      "sha256": "1f6d9b765c91c807e12d1fabeda6f13c3ac456ca538e2b5891ec0f37b8bf77d4"
+    },
+    {
+      "file": "independent-api-repository/tests/v9345-local-audit-storage.test.js",
+      "size_bytes": 8305,
+      "sha256": "68fcb504521a75791fdb019c6577925d6d4789b05d0ab34031e2abedc687fd97"
+    },
+    {
+      "file": "independent-api-repository/tests/v9347-operations-performance.test.js",
+      "size_bytes": 5053,
+      "sha256": "5e4f0e0819f4b8cdccf10e444859e0232ebe202e821f4e7524f6b718abbf491c"
+    },
+    {
+      "file": "independent-api-repository/tests/v9348-page-container-regression.test.js",
+      "size_bytes": 2124,
+      "sha256": "f7836ef4d9034175abeb9639c4be8d333dbcd8892f4dbc9d763811c6061de3e1"
+    },
+    {
+      "file": "index.html",
+      "size_bytes": 362850,
+      "sha256": "4202819fedc47d38e1c577b2e68e0cc03b5b06f449aee886d65df7ed7ab5dd37"
+    },
+    {
+      "file": "js/modules/outgoing-register.js",
+      "size_bytes": 10397,
+      "sha256": "3c199a0ca6bf581cfc5306c7c4feed05899e1f53e6ee412d08399be072416c49"
+    },
+    {
+      "file": "sw.js",
+      "size_bytes": 6166,
+      "sha256": "697c45ab8a647b00d73d5a9dc3974b05e2d4e92377c2bb2415783e79e54a1e96"
+    }
+  ],
+  "new_files": [
+    {
+      "file": "README_APPLY_V9_3_49_AR.md",
+      "size_bytes": 1759,
+      "sha256": "a7d76e8fc3ec3ff07977b0c3e9aabf68490a010c959e10cd2c0becb09a157535"
+    },
+    {
+      "file": "css/outgoing-register.css",
+      "size_bytes": 5270,
+      "sha256": "b0765d60c71aa12e7144563a21cea6e88ea02f13da7a2400f17eada908c4cbdd"
+    },
+    {
+      "file": "independent-api-repository/tests/v9349-outgoing-license-modal.test.js",
+      "size_bytes": 3741,
+      "sha256": "7dee3a5159ebdf9cda8f8fbd94c5c125025556367cceae8c9a3ed77c05fca80b"
+    },
+    {
+      "file": "release-notes/BAKRY_ERP_V9_3_49_FIX_REPORT_AR.md",
+      "size_bytes": 5099,
+      "sha256": "99958a96a21a8451e91618defa88b0741b781df356c23d9299d58bc1c08b2961"
+    },
+    {
+      "file": "release-notes/BAKRY_ERP_V9_3_49_HANDOFF_AR.md",
+      "size_bytes": 6012,
+      "sha256": "47601d9f1c50a72e5768942f63d23c891ddc9ecce4a5c6d1316f508425eb4e55"
+    },
+    {
+      "file": "release-notes/BAKRY_ERP_V9_3_49_TEST_RESULTS.txt",
+      "size_bytes": 896,
+      "sha256": "335eb042fc20ad5811c9e7eedd6f3113e2355328cc40d634a200563b16c77f8a"
+    },
+    {
+      "file": "release-notes/COMMIT_V9_3_49.txt",
+      "size_bytes": 50,
+      "sha256": "1ffb5a0060e9b450dfc5e7b373342f3475976bb86c3aa9ceb97a910338deeb5e"
+    }
+  ],
+  "manifest_file": "release-notes/BAKRY_ERP_V9_3_49_FILE_MANIFEST.json",
+  "manifest_self_hash_note": "This manifest is intentionally excluded from its own SHA-256 list.",
+  "deleted_files": [],
+  "notes": [
+    "No IndexedDB schema change; outgoing_records already exists and the new licenseNumber field is an additional JSON record property.",
+    "No Neon SQL migration, Cloudflare Worker, backend server, authentication, or session changes.",
+    "Service Worker cache advanced to bakry-erp-local-v73.",
+    "Older outgoing rows remain unchanged; their license number displays as a dash until supplied during edit."
+  ]
+}

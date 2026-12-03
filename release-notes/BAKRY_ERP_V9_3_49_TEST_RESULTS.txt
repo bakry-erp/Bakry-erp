@@ -1,0 +1,22 @@
+Bakry ERP V9.3.49 — Test Results
+Base: V9.3.48
+
+Node test suite:
+- Total: 357
+- Passed: 355
+- Failed: 0
+- Skipped: 2
+- Skipped tests: Hyperdrive HTTP probe checks; HTTP test dependencies are not installed in this environment.
+
+Static validation:
+- JavaScript syntax checks under js/ and independent-api-repository/: PASS
+- Service worker syntax: PASS
+- HTML IDs: 618 unique, no duplicates
+- Local script/link references: 94 checked, none missing
+- Outgoing form fields: 9 fields in the requested order
+- License search / validation / SVG close / responsive modal checks: PASS
+- ZIP archive integrity: PASS
+
+Manual mobile / desktop browser acceptance: NOT RUN (no browser runtime available in this execution environment).
+Live login acceptance: NOT RUN; authentication files were not changed.
+Neon / Cloudflare / SQL deployment: NOT performed; no database migration is required for this change.
