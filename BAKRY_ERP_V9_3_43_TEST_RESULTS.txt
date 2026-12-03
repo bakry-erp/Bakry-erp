@@ -1,0 +1,27 @@
+Bakry ERP V9.3.43 — Local verification
+
+Test command:
+  node --test tests/*.test.js
+
+TAP summary:
+  tests: 319
+  passed: 317
+  failed: 0
+  skipped: 2
+
+Skipped tests:
+  Hyperdrive HTTP probe tests; server HTTP test dependencies are not installed in this execution environment.
+
+Syntax check:
+  node --check across 139 JavaScript files
+  failures: 0
+
+Authentication isolation:
+  SHA-256 checks passed for the tenant login route, tenant refresh route,
+  requireTenant middleware, auth/session modules, auth token helper,
+  read-only tenant auth schema verifier, and Cloudflare Worker entry file
+  against the V9.3.42 baseline.
+
+No live Neon connection, SQL execution, Cloudflare deployment, GitHub push,
+GitHub Pages deployment, production login, or two-device test was performed.
+No production data, Outbox rows, or conflict rows were modified.
