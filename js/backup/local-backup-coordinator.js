@@ -1,0 +1,114 @@
+/* Debounced, local-only automatic full backups. Never runs in a cloud tenant partition. */
+(() => {
+  'use strict';
+  let timer = null;
+  let running = false;
+  let dirtyWhileRunning = false;
+  let firstPendingAt = 0;
+  let lastReason = 'data-change';
+
+  function isStandaloneLocalWorkspace() {
+    if (window.CloudSync?.isActive?.()) return false;
+    if (window.BakryTenantStorage?.isTenantPartition?.()) return false;
+    const dbName = String(window.MotoDB?.dbName || window.MotoDB?.db?.name || '');
+    return !/_tenant_[0-9a-f]{32}$/i.test(dbName);
+  }
+
+  function importIsRunning() {
+    if (window.App?.Settings?._jsonImportActive) return true;
+    try {
+      const guard = JSON.parse(localStorage.getItem('bakry_import_guard_v1') || 'null');
+      const dbName = String(window.MotoDB?.dbName || window.MotoDB?.db?.name || '');
+      return Boolean(guard && Number(guard.expiresAt) > Date.now() && (!guard.databaseName || guard.databaseName === dbName));
+    } catch (_) { return false; }
+  }
+
+  function schedule(reason = 'data-change', delay = 4500) {
+    if (!isStandaloneLocalWorkspace()) return false;
+    lastReason = String(reason || 'data-change');
+    const now = Date.now();
+    if (!firstPendingAt) firstPendingAt = now;
+    if (running) { dirtyWhileRunning = true; return true; }
+    clearTimeout(timer);
+    const maxWait = 30000;
+    const wait = Math.max(250, Math.min(Number(delay) || 4500, maxWait - (now - firstPendingAt)));
+    const runLater = () => {
+      const work = () => run().catch(error => console.error('Bakry automatic local backup failed:', error));
+      if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(work, { timeout: 12000 });
+      else setTimeout(work, 900);
+    };
+    timer = setTimeout(runLater, wait);
+    return true;
+  }
+
+  async function run() {
+    if (running) { dirtyWhileRunning = true; return; }
+    if (!isStandaloneLocalWorkspace()) { firstPendingAt = 0; return; }
+    if (importIsRunning()) { timer = setTimeout(() => run().catch(console.error), 4000); return; }
+    const settings = window.App?.Settings;
+    if (window.App?.isDemoMode) { firstPendingAt = 0; return; }
+    let enabled = settings?._storageSettings?.backup?.backup_local_enable !== false;
+    if (!settings?._storageSettings) {
+      try { const saved = JSON.parse(localStorage.getItem('bakry_storage_settings') || 'null'); if (saved?.backup?.backup_local_enable === false) enabled = false; } catch (_) {}
+    }
+    if (!enabled || typeof settings?.createLocalBackupSnapshot !== 'function') { firstPendingAt = 0; return; }
+    running = true;
+    dirtyWhileRunning = false;
+    try {
+      await settings.createLocalBackupSnapshot(true, { automatic: true, reason: lastReason });
+    } catch (error) {
+      console.error('Bakry automatic local backup failed:', error);
+    } finally {
+      running = false;
+      if (dirtyWhileRunning) {
+        dirtyWhileRunning = false;
+        firstPendingAt = Date.now();
+        schedule('change-during-backup', 1800);
+      } else {
+        firstPendingAt = 0;
+      }
+    }
+  }
+
+  async function writePrivateBackup(blob, filename) {
+    if (!navigator.storage?.getDirectory) return { saved: false, reason: 'opfs-unavailable' };
+    const root = await navigator.storage.getDirectory();
+    const folder = await root.getDirectoryHandle('Bakry ERP - النسخ التلقائية', { create: true });
+    const fileHandle = await folder.getFileHandle(filename, { create: true });
+    try {
+      const writable = await fileHandle.createWritable({ keepExistingData: false });
+      await writable.write(blob);
+      await writable.close();
+      const savedFile = await fileHandle.getFile();
+      const savedText = await savedFile.text();
+      const expectedText = await blob.text();
+      if (savedText !== expectedText) throw new Error('فشل التحقق من النسخة داخل التخزين الخاص.');
+      let removed = 0;
+      let cleanupWarning = '';
+      // Once verified, the new file is the good copy. Cleanup errors are reported
+      // but must not cause the verified backup to be removed.
+      try {
+        for await (const [name, entry] of folder.entries()) {
+          if (entry.kind === 'file' && name.startsWith('Bakry_ERP_Auto_') && name !== filename) {
+            await folder.removeEntry(name);
+            removed += 1;
+          }
+        }
+      } catch (cleanupError) {
+        cleanupWarning = String(cleanupError?.message || cleanupError);
+      }
+      return { saved: true, location: 'opfs', removed, cleanup_warning: cleanupWarning };
+    } catch (error) {
+      // Only a failed write/read-back verification may remove the candidate.
+      try { await folder.removeEntry(filename); } catch (_) {}
+      throw error;
+    }
+  }
+
+  window.BakryLocalBackupCoordinator = Object.freeze({
+    schedule,
+    run,
+    writePrivateBackup,
+    isStandaloneLocalWorkspace
+  });
+})();
