@@ -1,0 +1,186 @@
+{
+  "version": "9.3.46",
+  "baseline": "9.3.45",
+  "service_worker_cache": "bakry-erp-local-v70",
+  "modified_files": [
+    {
+      "path": "index.html",
+      "sha256": "9e7de3489ee04efe7421c206f593a1fdacd268cff865d0b9058a993991255e31"
+    },
+    {
+      "path": "js/core/local-preferences.js",
+      "sha256": "818019366bebda68ecd77100c3a1197d712f11e7cc3e36893861384350962205"
+    },
+    {
+      "path": "js/excel-export-worker.js",
+      "sha256": "bad387dc7009d906b03ebd51ea91c0ec738529b57ba0b057df14e2c05807d17b"
+    },
+    {
+      "path": "js/live-search.js",
+      "sha256": "f59c738e40aaee1eb310165ec83837afdd0cc9520bf03b224f149b8decf73f31"
+    },
+    {
+      "path": "js/modules/auth-login-controller.js",
+      "sha256": "7fc1ebf61147ea0e803232fecc4d482f4e6839a8abfb6af064ff166ff2af7334"
+    },
+    {
+      "path": "js/modules/auth.js",
+      "sha256": "a091c3441dcb28c81cf947447b61190e9e1e250e27c2c7cfdafe6cd1d398cfcc"
+    },
+    {
+      "path": "js/modules/customers.js",
+      "sha256": "7a1380191abe249194b1049d16be2fd20fa7ebaed55ff6e9517f03d0b8d0281f"
+    },
+    {
+      "path": "js/modules/guarantors.js",
+      "sha256": "3d4e865574025287399ff4ae059dac2fde480e8ad6ab1bb36f4345cd6ebea78a"
+    },
+    {
+      "path": "js/modules/installments.js",
+      "sha256": "c284e2ebb8f19bc994520375f219a3c7fc3c07b4c5aecbde29fb5484ad5481b5"
+    },
+    {
+      "path": "js/modules/inventory-audit.js",
+      "sha256": "b0a52bb58970550cb9676dcfe7406472b7ec6e6503dbaeefe7f517c114210d7b"
+    },
+    {
+      "path": "js/modules/products.js",
+      "sha256": "dc9740fc73b9af4626047b8ff660b927a48ccf9bfcbbe66c085963705a2bfa16"
+    },
+    {
+      "path": "js/modules/sales.js",
+      "sha256": "fd706cc9f99fba9dbc6c151bc4934b3a181190c2625f893961b5582c696a9032"
+    },
+    {
+      "path": "js/modules/settings.js",
+      "sha256": "dec8057bd22e9869e0d616cc2f616616f8c28ad48ff36bfd3003538ad2c3a667"
+    },
+    {
+      "path": "js/modules/suppliers.js",
+      "sha256": "e1543b9ddeff65bef4e9b346c6210d853cd0f35fe9d3f01711d3a81843c26b90"
+    },
+    {
+      "path": "js/platform/auth-session-coordinator.js",
+      "sha256": "0ae8965098abdb34192d5490b43e40aec5a80d2c1515944ae0f5392c5f00e3fc"
+    },
+    {
+      "path": "js/platform/auth-state-bootstrap.js",
+      "sha256": "cc016d1d7847fc653c08251b32a6f1cafc50b961da1f8c6a63097cbd2a385243"
+    },
+    {
+      "path": "sw.js",
+      "sha256": "93b1627ebcab9469e185ae89c420d8d0c309d643f7def6244efa58167b61f2e3"
+    },
+    {
+      "path": "independent-api-repository/tests/bakry-v936-regression.test.js",
+      "sha256": "4598855de410e04f45ced5a4f897e2b1506e11c1d5f87781f56c82abad1f7d4f"
+    },
+    {
+      "path": "independent-api-repository/tests/cloud-login-stability.test.js",
+      "sha256": "7a74495d476013a2bc0333a11bc438d5b316a54a9f016c0baac0e743e61d170a"
+    },
+    {
+      "path": "independent-api-repository/tests/cloud-restore-regression.test.js",
+      "sha256": "6cc3bf5615e63d9fc63f59d0b9a2bf2422318459489fadb2f29f7e7f78c47ad3"
+    },
+    {
+      "path": "independent-api-repository/tests/login-ui-regression.test.js",
+      "sha256": "a4503ca6a9dd493b201740a356aa5edf2a8c8cae11aad05aff2d73fd794767a5"
+    },
+    {
+      "path": "independent-api-repository/tests/owner-login-release.test.js",
+      "sha256": "0ada37d34006d41c2903c17b2c9255e41ac90f291775ae5f08d0812d6a42a193"
+    },
+    {
+      "path": "independent-api-repository/tests/platform-isolation-v939.test.js",
+      "sha256": "4536b39e42a6b3f779fbdb86410498185abb02e4233408b172ba6d4b5e1653d3"
+    },
+    {
+      "path": "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+      "sha256": "0753e1e57308fcb74893a9d97813f423d6e9adfb7e8dc72c7f3a2406f3a2ee33"
+    },
+    {
+      "path": "independent-api-repository/tests/v9324-multitab-import-sync-coordination.test.js",
+      "sha256": "8cc84577f2efb46be54e2fd771ef8072562d2f9ec37f149504f52b7e1e71e444"
+    },
+    {
+      "path": "independent-api-repository/tests/v9325-primary-cloudonly-device-model.test.js",
+      "sha256": "a066396e55c8513e19756545bb4ead2a023f9e60a01bac584b364beb6e8d6f21"
+    },
+    {
+      "path": "independent-api-repository/tests/v9326-tenant-defaults-isolation.test.js",
+      "sha256": "9fb43b6775f809003ed5884e7292091c3754aa6b5b1a20086c346411261e98cd"
+    },
+    {
+      "path": "independent-api-repository/tests/v9327-outbox-ownership.test.js",
+      "sha256": "349d9bc994edb64b705b4b1de6a7d2f7522ed027b8e1386558f2649d68fc1987"
+    },
+    {
+      "path": "independent-api-repository/tests/v9330-shared-session-idle.test.js",
+      "sha256": "a78a7dbca9abba6cf8f06ce4304b3dd6e72fbd8457c2cd47bcaf04baba1f0640"
+    },
+    {
+      "path": "independent-api-repository/tests/v9332-secondary-realtime-conflict-isolation.test.js",
+      "sha256": "3b42f152be79b0673a6c0717420b7e2d64e59d21f132b3426b67235dee0c73e9"
+    },
+    {
+      "path": "independent-api-repository/tests/v9333_import_batch_and_deadline.test.js",
+      "sha256": "60519b468c48da67cef5ec4ab93cdba6fde8a2a45943ab6ca51cf0f7ceb88b40"
+    },
+    {
+      "path": "independent-api-repository/tests/v9335-cloud-connection-regression.test.js",
+      "sha256": "e39da8cb8d7b3370336758dd1e9852f2b50598984e6d5da0cb0872a0922be9fc"
+    },
+    {
+      "path": "independent-api-repository/tests/v9340-tenant-login-diagnostic-stage.test.js",
+      "sha256": "611b133561f899db460ecc1e74cfb07687d96a08ca411bbc0664b54d4b3c62b3"
+    },
+    {
+      "path": "independent-api-repository/tests/v9342-login-isolation.test.js",
+      "sha256": "80f3fa6ff10dfeae8e5e7b18d104846bf360d19a9556643a4f90e71976675ad6"
+    },
+    {
+      "path": "independent-api-repository/tests/v9344-ui-features.test.js",
+      "sha256": "ccd6a43ad2a4ee10ec0f192d349184074e0588d212b8fc3788e6abfdb8893ade"
+    },
+    {
+      "path": "independent-api-repository/tests/v9345-local-audit-storage.test.js",
+      "sha256": "f08065f8f7f786a54650e048711678384c73effda1eafd6d0a4090932f02d31f"
+    }
+  ],
+  "new_files": [
+    {
+      "path": "js/modules/inventory-audit-pdf.js",
+      "sha256": "a1c9ab3cb0c4c8bef60c59c6f269b683daa1ba5e4671a7b28aa8c947a86109ae"
+    },
+    {
+      "path": "js/platform/local-session-coordinator.js",
+      "sha256": "628432582d2a0db2f9444307a1c58fb7c222634b252022d5e0ac32a4b8338aa1"
+    },
+    {
+      "path": "independent-api-repository/tests/v9346-local-fixes.test.js",
+      "sha256": "e474afe2b54359c628f019d1b2a076824246bc717560f296e726707cd47a7790"
+    },
+    {
+      "path": "release-notes/BAKRY_ERP_V9_3_46_FIX_REPORT_AR.md",
+      "sha256": "138c34ae83a9a12d9f9302ac1294ea7fa114577c42497d963428de923d4e8bbf"
+    },
+    {
+      "path": "release-notes/BAKRY_ERP_V9_3_46_HANDOFF_AR.md",
+      "sha256": "69930b57ab1da31974d3e2651b65a5b6c9ab7d2d54e1151739676a62249a377b"
+    },
+    {
+      "path": "release-notes/BAKRY_ERP_V9_3_46_TEST_RESULTS.txt",
+      "sha256": "f595e365f552d1469db6d8549b16d0db1b47e25a9d090fe073bbcc1200ea2a93"
+    },
+    {
+      "path": "release-notes/COMMIT_V9_3_46.txt",
+      "sha256": "18b2e7e3be70f263122fff9dbfefb07be3487f3b9dc20f5ffcbf912e832f769e"
+    }
+  ],
+  "deleted_files": [],
+  "backend_changes": [],
+  "database_migrations": [],
+  "notes": "لم يتم تعديل ملفات Cloudflare Worker أو Neon أو SQL أو قاعدة البيانات السحابية.",
+  "manifest_note": "ملف الـ manifest نفسه مستثنى من قائمة بصمات الملفات الجديدة لتجنب بصمة ذاتية متغيرة."
+}
