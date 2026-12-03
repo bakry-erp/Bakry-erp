@@ -1,0 +1,61 @@
+{
+  "product": "Bakry ERP",
+  "release": "9.3.42",
+  "baseline": "9.3.41 full project ZIP",
+  "api_release_unchanged": "9.3.41",
+  "replaced_files": [
+    "index.html",
+    "sw.js",
+    "js/data/moto-db-backups.js",
+    "js/modules/settings.js"
+  ],
+  "new_files": [
+    "js/sync/sync-merge-engine.js",
+    "js/sync/sync-diagnostics.js",
+    "js/sync/sync-diagnostics-ui.js",
+    "js/backup/local-backup-engine.js",
+    "independent-api-repository/tests/v9342-sync-merge-engine.test.js",
+    "independent-api-repository/tests/v9342-sync-diagnostics.test.js",
+    "independent-api-repository/tests/v9342-local-backup-integrity.test.js",
+    "independent-api-repository/tests/v9342-login-isolation.test.js",
+    "BAKRY_ERP_V9_3_42_FIX_REPORT_AR.md",
+    "BAKRY_ERP_V9_3_42_NEXT_PHASE_HANDOFF_AR.md",
+    "BAKRY_ERP_V9_3_42_TEST_RESULTS.txt",
+    "BAKRY_ERP_V9_3_42_FILE_CHANGE_MANIFEST.json",
+    "README_APPLY_V9_3_42_AR.md"
+  ],
+  "modified_test_files": [
+    "independent-api-repository/tests/bakry-v936-regression.test.js",
+    "independent-api-repository/tests/cloud-login-stability.test.js",
+    "independent-api-repository/tests/cloud-restore-regression.test.js",
+    "independent-api-repository/tests/login-ui-regression.test.js",
+    "independent-api-repository/tests/owner-login-release.test.js",
+    "independent-api-repository/tests/platform-isolation-v939.test.js",
+    "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+    "independent-api-repository/tests/v9319-background-sync-trial-finance.test.js",
+    "independent-api-repository/tests/v9324-multitab-import-sync-coordination.test.js",
+    "independent-api-repository/tests/v9325-primary-cloudonly-device-model.test.js",
+    "independent-api-repository/tests/v9327-outbox-ownership.test.js",
+    "independent-api-repository/tests/v9330-shared-session-idle.test.js",
+    "independent-api-repository/tests/v9332-secondary-realtime-conflict-isolation.test.js",
+    "independent-api-repository/tests/v9333_import_batch_and_deadline.test.js",
+    "independent-api-repository/tests/v9335-cloud-connection-regression.test.js",
+    "independent-api-repository/tests/v9340-tenant-login-diagnostic-stage.test.js"
+  ],
+  "deleted_files": [],
+  "login_protected_files_unchanged": [
+    "js/modules/auth.js",
+    "js/modules/auth-login-controller.js",
+    "js/platform/auth-session-coordinator.js",
+    "js/data/moto-db-records.js",
+    "js/cloud-sync.js",
+    "independent-api-repository/server.js",
+    "independent-api-repository/cloudflare-worker.js",
+    "independent-api-repository/package.json"
+  ],
+  "database_changes": false,
+  "neon_sql_executed": false,
+  "cloudflare_deployment_performed": false,
+  "r2_changes": false,
+  "commit_message": "Add Safe Sync Diagnostics and Backup"
+}
