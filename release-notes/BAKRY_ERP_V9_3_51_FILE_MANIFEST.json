@@ -1,0 +1,197 @@
+{
+  "product": "Bakry ERP",
+  "version": "V9.3.51",
+  "base_version": "V9.3.50",
+  "summary": "Repair the established full JSON export button, remove duplicate manual backup buttons, and validate export/import record counts.",
+  "counts": {
+    "modified": 27,
+    "new": 7,
+    "deleted": 0
+  },
+  "modified_files": [
+    {
+      "file": "independent-api-repository/tests/backup-import-compat.test.js",
+      "size_bytes": 2628,
+      "sha256": "5740b89f7cec8d2c840768f5835a9c7b50d29a4f2d0f9508ed6521a7449ea560"
+    },
+    {
+      "file": "independent-api-repository/tests/bakry-v936-regression.test.js",
+      "size_bytes": 5450,
+      "sha256": "fea5c7b657d59d47635c8a6fbfde58b3422adfa81e63cf7696a0dcbad581dca5"
+    },
+    {
+      "file": "independent-api-repository/tests/cloud-login-stability.test.js",
+      "size_bytes": 2366,
+      "sha256": "0c8ccf63076d1358ea15cd5c111a36e0d1c1810ba683abc45360bc2780b43b87"
+    },
+    {
+      "file": "independent-api-repository/tests/cloud-restore-regression.test.js",
+      "size_bytes": 4474,
+      "sha256": "73531b4015e5df5372d810a369bfed715c983f8bb21f560cfddbc2566e6db0e5"
+    },
+    {
+      "file": "independent-api-repository/tests/login-ui-regression.test.js",
+      "size_bytes": 8804,
+      "sha256": "905a2a3e11a509b77f1bd581a2ca1781bef17d478b9ea2d1f67c567cebc4d7f3"
+    },
+    {
+      "file": "independent-api-repository/tests/owner-login-release.test.js",
+      "size_bytes": 7730,
+      "sha256": "7ea67d6924de5ec59d43a53c5d0ef0afd97509584bd51b2db0c315e503183d1c"
+    },
+    {
+      "file": "independent-api-repository/tests/platform-isolation-v939.test.js",
+      "size_bytes": 6983,
+      "sha256": "5b42bae5daf3b48e2c2bb3082a445079cf860fe3359c35fc5bd453631473ac44"
+    },
+    {
+      "file": "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+      "size_bytes": 5647,
+      "sha256": "9cf133d6e993bad9324dce4782215616515b127f3296dd399955c1b3f6611dbf"
+    },
+    {
+      "file": "independent-api-repository/tests/v9324-multitab-import-sync-coordination.test.js",
+      "size_bytes": 5327,
+      "sha256": "d19a29bc6de4edc586d2634a0a73755b12f5cab56af297b1c05c03ea7e593e83"
+    },
+    {
+      "file": "independent-api-repository/tests/v9325-primary-cloudonly-device-model.test.js",
+      "size_bytes": 8321,
+      "sha256": "c4c487b80f779f80bf21951fee229af765ca6664d0fcc1040e041eaa19d86599"
+    },
+    {
+      "file": "independent-api-repository/tests/v9326-tenant-defaults-isolation.test.js",
+      "size_bytes": 7496,
+      "sha256": "27e4ca5576ef83257e3b743087ad65b2b978ce714b8eb677334ded7c3ad2205c"
+    },
+    {
+      "file": "independent-api-repository/tests/v9327-outbox-ownership.test.js",
+      "size_bytes": 2482,
+      "sha256": "2d84ae0afebb6681eb1f3e3426c7e381deefd72fbdfb9959eb56d15306493ffc"
+    },
+    {
+      "file": "independent-api-repository/tests/v9330-shared-session-idle.test.js",
+      "size_bytes": 9145,
+      "sha256": "88adabab5d2e851876627a08dcd8858b7cef89d2d96e000fbe94b0ace24f162b"
+    },
+    {
+      "file": "independent-api-repository/tests/v9332-secondary-realtime-conflict-isolation.test.js",
+      "size_bytes": 3365,
+      "sha256": "d6f1317a5c6d052d732e2d7892faf56f4ac7faf0d78d44a1e07b1c4c20c3e032"
+    },
+    {
+      "file": "independent-api-repository/tests/v9333_import_batch_and_deadline.test.js",
+      "size_bytes": 3605,
+      "sha256": "8371aa77e939fd7ff75b3fdaf18560267d7ed6cbcb24b61bb0da91d4fe009d9c"
+    },
+    {
+      "file": "independent-api-repository/tests/v9335-cloud-connection-regression.test.js",
+      "size_bytes": 2005,
+      "sha256": "67bd34b334c4b71b2bed4953d42dd86d44bf501f2cbfad8aad4bfef84bc9eb9a"
+    },
+    {
+      "file": "independent-api-repository/tests/v9340-tenant-login-diagnostic-stage.test.js",
+      "size_bytes": 2974,
+      "sha256": "7a21422ff608f20a808e7dcaf31f67c745121afd2816096e44540b26a84d9060"
+    },
+    {
+      "file": "independent-api-repository/tests/v9345-local-audit-storage.test.js",
+      "size_bytes": 8508,
+      "sha256": "465458e03312467ec2dc68375f94b63ebdfc721e3db56a00e849579988c59f64"
+    },
+    {
+      "file": "independent-api-repository/tests/v9347-operations-performance.test.js",
+      "size_bytes": 5053,
+      "sha256": "17c55e8d62a02a87d77bccda21c7a44dda703962fcedcc12ba792ccc23d3a23e"
+    },
+    {
+      "file": "independent-api-repository/tests/v9348-page-container-regression.test.js",
+      "size_bytes": 2124,
+      "sha256": "ee90cf722b9e6ee98b7e963eb124e3f47150b42728cf94bc502e4120fdacaf4c"
+    },
+    {
+      "file": "independent-api-repository/tests/v9349-outgoing-license-modal.test.js",
+      "size_bytes": 3741,
+      "sha256": "fb3ccfa9ec996d215abdd5fd80a375c4d6729d77a921ca5bafacb74ab35a2163"
+    },
+    {
+      "file": "independent-api-repository/tests/v9350-local-backup-directory.test.js",
+      "size_bytes": 7748,
+      "sha256": "9f3c3c0cbae55931ce8efb450ca34d528b85a5f364dff123480ff929d2278f3b"
+    },
+    {
+      "file": "index.html",
+      "size_bytes": 363759,
+      "sha256": "24b57698566557bc2a97c13c259e7666b1a0b0d16df806d191caadcbdda06c23"
+    },
+    {
+      "file": "js/backup-import-compat.js",
+      "size_bytes": 3822,
+      "sha256": "561360730034f6cc6452ce00386c316227c8e9dfa02564de58b6fb319658f419"
+    },
+    {
+      "file": "js/excel-export-worker.js",
+      "size_bytes": 21949,
+      "sha256": "812f3d4760ce5b6b0e746ded5bb32919f8b7fe4ba1895db819d152c741168e7f"
+    },
+    {
+      "file": "js/modules/settings.js",
+      "size_bytes": 226890,
+      "sha256": "041664f05468487003ea362115e3ee385d88fba069a51c37f80e1394cadfc8da"
+    },
+    {
+      "file": "sw.js",
+      "size_bytes": 6218,
+      "sha256": "fe39e4c82821efef20646bb948e5b0e1cfef7649659b6294c6c48fb88dfa0cb5"
+    }
+  ],
+  "new_files": [
+    {
+      "file": "README_APPLY_V9_3_51_AR.md",
+      "size_bytes": 2692,
+      "sha256": "ad9b70c5ad750fe842878e5ecc93b46ec58891661c971f2cbbe360f943ad551e"
+    },
+    {
+      "file": "independent-api-repository/tests/v9351-database-export-repair.test.js",
+      "size_bytes": 3474,
+      "sha256": "92d08e88b53716345230a424b0171e27150aef6c0f25eb69c820c6f8ace5fdd9"
+    },
+    {
+      "file": "release-notes/BAKRY_ERP_V9_3_51_FIX_REPORT_AR.md",
+      "size_bytes": 6950,
+      "sha256": "074847b03bdddfb2c348fc209f11a5124b13eaf352db20dd1369f526d5a235b5"
+    },
+    {
+      "file": "release-notes/BAKRY_ERP_V9_3_51_HANDOFF_AR.md",
+      "size_bytes": 4694,
+      "sha256": "2f2d4214cd381973228198049413ac83abb4ecc921c6d06efbbacc8e6ee4bb46"
+    },
+    {
+      "file": "release-notes/BAKRY_ERP_V9_3_51_TEST_RESULTS.txt",
+      "size_bytes": 1312,
+      "sha256": "173a0e31fae35b488e2d24b8da87994bf13c3b042b82c722afa57040d056a106"
+    },
+    {
+      "file": "release-notes/COMMIT_V9_3_51.txt",
+      "size_bytes": 30,
+      "sha256": "15a322178d8bb174a78d8ddd3be4697e816bcf6f7b031a11fa94edafa4d343bd"
+    }
+  ],
+  "deleted_files": [],
+  "manifest_self_hash_note": "The manifest is included in the new-file count but excluded from its own SHA-256 list to avoid a self-referential hash.",
+  "test_results": {
+    "total": 371,
+    "passed": 369,
+    "failed": 0,
+    "skipped": 2
+  },
+  "notes": [
+    "The established Export Database button is the single manual JSON export path.",
+    "IndexedDB is opened without a stale version argument; the active database name and live version are passed from MotoDB.",
+    "JSON backup includes all 16 registered operational stores with per-store counts and total record count.",
+    "Import validates a declared record-count manifest before its first write. Legacy backups without a manifest remain supported.",
+    "Service Worker cache advanced to bakry-erp-local-v76; backup-import-compat cache URL advanced to v1.2.0.",
+    "No authentication/session files, IndexedDB schema, Neon SQL, or Cloudflare Worker were changed.",
+    "The original ~17 MB source JSON was not attached, so exact byte-level or row-by-row comparison could not be performed."
+  ]
+}

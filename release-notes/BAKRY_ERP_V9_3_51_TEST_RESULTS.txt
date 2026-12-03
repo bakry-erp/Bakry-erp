@@ -1,0 +1,29 @@
+Bakry ERP V9.3.51 — Test Results
+Base: V9.3.50
+
+Node test suite:
+- Total: 371
+- Passed: 369
+- Failed: 0
+- Skipped: 2
+
+Additional static checks:
+- `node --check` on JavaScript/MJS files under `js/` and `independent-api-repository/`: passed.
+- HTML IDs: 619 total, 619 unique, 0 duplicates.
+- Local HTML references: 95 checked, 0 missing.
+- Established full JSON export button: exactly one in the settings UI.
+- Duplicate new manual JSON button: absent.
+- Stale IndexedDB open request for version 3: absent.
+
+Coverage includes:
+- IndexedDB exporter uses the current existing DB version instead of requesting version 3.
+- Active database name/version/store list is passed to the worker.
+- Export-worker store registry matches all 16 stores registered in MotoDB.
+- Full JSON export embeds per-store record counts and total count.
+- Missing stores, inconsistent counts, and empty exports are rejected.
+- Established export/import button remains; duplicate manual buttons are removed.
+- Import manifest counts are checked before writes when a manifest exists.
+- Service Worker cache and import-compat script cache URL are advanced.
+
+Two tests are skipped because HTTP/Hyperdrive test dependencies are unavailable in this environment.
+No real browser/PWA test, physical-device test, or live login test was performed.
