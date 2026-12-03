@@ -1,0 +1,250 @@
+{
+  "project": "Bakry ERP",
+  "base_version": "9.3.44",
+  "release_version": "9.3.45",
+  "base_archive": "Bakry_ERP_V9_3_44_Complete_Project.zip",
+  "summary": {
+    "modified_count": 28,
+    "new_count": 9,
+    "deleted_count": 0
+  },
+  "modified_files": [
+    {
+      "path": "css/bakry-v943-enhancements.css",
+      "purpose": "تنسيقات الجرد، تقسيم عرض الجدول، الطباعة داخل الصفحة، وتحسينات الخط المعتمدة سابقاً.",
+      "sha256_before": "873dcf61ac7591002e63333f4292ddfc662c4c2b4d958ac0688dde194e04b8ff",
+      "sha256_after": "e2131d22c957b732531cebd6c15a021878c8bf37fa59d54c43390e374bf0bd9e"
+    },
+    {
+      "path": "independent-api-repository/tests/bakry-v936-regression.test.js",
+      "purpose": "تحديث توقعات الاختبارات لتتوافق مع كاش V69 وتعديلات مسارات وحدات V9.3.45؛ لا تعدل سلوك التطبيق.",
+      "sha256_before": "cb6a92966eb8b1d72c63742ff7ca875c2805bab2594b5844357cc1b7bb6d136f",
+      "sha256_after": "06d8dac719f81298124c1490b921b251db3c0e4468543f82f277005ccc6839d9"
+    },
+    {
+      "path": "independent-api-repository/tests/cloud-login-stability.test.js",
+      "purpose": "تحديث توقعات الاختبارات لتتوافق مع كاش V69 وتعديلات مسارات وحدات V9.3.45؛ لا تعدل سلوك التطبيق.",
+      "sha256_before": "9c1e605ea6f321644ca4f91070136e134d143216975792cedde1dc253dfc7714",
+      "sha256_after": "280db0e5ba91c6c9bf0a9d12f393bf4ebe6e96d64c6e34e0bf730e59bf10fd27"
+    },
+    {
+      "path": "independent-api-repository/tests/cloud-restore-regression.test.js",
+      "purpose": "تحديث توقعات الاختبارات لتتوافق مع كاش V69 وتعديلات مسارات وحدات V9.3.45؛ لا تعدل سلوك التطبيق.",
+      "sha256_before": "ae0697cbf1d812145176a486c629c631866c445541952fcfc1c868b7ae22dd87",
+      "sha256_after": "972a227bf2e3649c095224159604b872d6ad49f0507f4fc83993748e629ad1fb"
+    },
+    {
+      "path": "independent-api-repository/tests/login-ui-regression.test.js",
+      "purpose": "تحديث توقعات الاختبارات لتتوافق مع كاش V69 وتعديلات مسارات وحدات V9.3.45؛ لا تعدل سلوك التطبيق.",
+      "sha256_before": "ae5f63cb595b7b1d7bdaed49c0bfae84e05ec46b2c29d6df360665497ec7945e",
+      "sha256_after": "194a3d058b50295775a01e47fea0553d09a11c00f82ec0ff670ac14a116a3a94"
+    },
+    {
+      "path": "independent-api-repository/tests/owner-login-release.test.js",
+      "purpose": "تحديث توقعات الاختبارات لتتوافق مع كاش V69 وتعديلات مسارات وحدات V9.3.45؛ لا تعدل سلوك التطبيق.",
+      "sha256_before": "63ddf86e686021c6cfca3df69599a3742482f21b7a6ec6746cd81f975af09212",
+      "sha256_after": "3847fdaef438bed2d9395f73fbe8e07c59d0cb6fcdadd885c4e3555c262f9eb9"
+    },
+    {
+      "path": "independent-api-repository/tests/platform-isolation-v939.test.js",
+      "purpose": "تحديث توقعات الاختبارات لتتوافق مع كاش V69 وتعديلات مسارات وحدات V9.3.45؛ لا تعدل سلوك التطبيق.",
+      "sha256_before": "0ad35b4018e072d5db2e157f1be68de23dbc0aca0154ee2b01d050bdeefa4649",
+      "sha256_after": "996697cd7445904ad69aecd6c9687ae716a1d6f71082c5595e3386b6fbe00eb4"
+    },
+    {
+      "path": "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+      "purpose": "تحديث توقعات الاختبارات لتتوافق مع كاش V69 وتعديلات مسارات وحدات V9.3.45؛ لا تعدل سلوك التطبيق.",
+      "sha256_before": "8514d62e73a5d9866da95a5d9c4b8bcbd2f5f7685a59ba9cd21190c459b050bb",
+      "sha256_after": "157bb147256ab07d49707f00e326dd3a71a4ddc67d6a8142559cc1f805a12b27"
+    },
+    {
+      "path": "independent-api-repository/tests/v9324-multitab-import-sync-coordination.test.js",
+      "purpose": "تحديث توقعات الاختبارات لتتوافق مع كاش V69 وتعديلات مسارات وحدات V9.3.45؛ لا تعدل سلوك التطبيق.",
+      "sha256_before": "62dbbf2e50e5e9809b9ed2fde25bca3290788395e3027ec7833fe084286ea5f2",
+      "sha256_after": "260c9a285074eeb618457a0536892b1783a41ed60c184ecd2f41d07aa9fc2e59"
+    },
+    {
+      "path": "independent-api-repository/tests/v9325-primary-cloudonly-device-model.test.js",
+      "purpose": "تحديث توقعات الاختبارات لتتوافق مع كاش V69 وتعديلات مسارات وحدات V9.3.45؛ لا تعدل سلوك التطبيق.",
+      "sha256_before": "f54ad8ecd14a59e94a2c0686db368697ee8f6995f284bd559374c520f4ce982a",
+      "sha256_after": "cd94a13048183ce0117228fd98b6150db2909f7e761411b29f0b69a2bb03e1cd"
+    },
+    {
+      "path": "independent-api-repository/tests/v9327-outbox-ownership.test.js",
+      "purpose": "تحديث توقعات الاختبارات لتتوافق مع كاش V69 وتعديلات مسارات وحدات V9.3.45؛ لا تعدل سلوك التطبيق.",
+      "sha256_before": "3741e1b5bae0859461c10f86021efe2db8bf20552b0efb1052bf392e5cc41739",
+      "sha256_after": "67ef9a843fe971986fa5a4ac0afccb3b5e050a7db058d84d02298f14c9e952f7"
+    },
+    {
+      "path": "independent-api-repository/tests/v9330-shared-session-idle.test.js",
+      "purpose": "تحديث توقعات الاختبارات لتتوافق مع كاش V69 وتعديلات مسارات وحدات V9.3.45؛ لا تعدل سلوك التطبيق.",
+      "sha256_before": "703b2f716dc7601df409290ebf0b58bfd5a058067e54a1f993c045d752ca2c78",
+      "sha256_after": "897c6404b0ae176096e5f6d82f6b3a19d56662cd705a7fae3906450f29ffa72a"
+    },
+    {
+      "path": "independent-api-repository/tests/v9332-secondary-realtime-conflict-isolation.test.js",
+      "purpose": "تحديث توقعات الاختبارات لتتوافق مع كاش V69 وتعديلات مسارات وحدات V9.3.45؛ لا تعدل سلوك التطبيق.",
+      "sha256_before": "6ef2dcd18af269aac2fa49ccee5aaaaf32fb3fb4c6be4a37eb039e4bb4e099ab",
+      "sha256_after": "9e64413655e6641aec25a4e924a9700349bdc2392157c297233d80df4db7c88a"
+    },
+    {
+      "path": "independent-api-repository/tests/v9333_import_batch_and_deadline.test.js",
+      "purpose": "تحديث توقعات الاختبارات لتتوافق مع كاش V69 وتعديلات مسارات وحدات V9.3.45؛ لا تعدل سلوك التطبيق.",
+      "sha256_before": "847b8299023a4c7f73e083cc39a168f74353264b01837cbbed270510f226c34c",
+      "sha256_after": "a714edcfabdabeea93cc11b0956fac3157f7d51d221aa160c32830ddd94719be"
+    },
+    {
+      "path": "independent-api-repository/tests/v9335-cloud-connection-regression.test.js",
+      "purpose": "تحديث توقعات الاختبارات لتتوافق مع كاش V69 وتعديلات مسارات وحدات V9.3.45؛ لا تعدل سلوك التطبيق.",
+      "sha256_before": "3594bc58f49fb3be3935f4220e15b2399fd869ecb89667cbbffe890bd372875a",
+      "sha256_after": "d21286dff5428b5ec48c9e561cabb7c880e90e280756d54f0226b26e5b12c642"
+    },
+    {
+      "path": "independent-api-repository/tests/v9340-tenant-login-diagnostic-stage.test.js",
+      "purpose": "تحديث توقعات الاختبارات لتتوافق مع كاش V69 وتعديلات مسارات وحدات V9.3.45؛ لا تعدل سلوك التطبيق.",
+      "sha256_before": "dee575313ba1ae8ba3adb140ac5645d0d3987c111a5dec53d5987673f4fb912b",
+      "sha256_after": "80565de69665d4259dd63d7804685639a94acffbd11c94e699a5b2ea63681baa"
+    },
+    {
+      "path": "independent-api-repository/tests/v9344-ui-features.test.js",
+      "purpose": "تحديث توقعات الاختبارات لتتوافق مع كاش V69 وتعديلات مسارات وحدات V9.3.45؛ لا تعدل سلوك التطبيق.",
+      "sha256_before": "69dc91ded597197d2cbcfc1b266870f09b4d57e766ba688cea3e8e63e1477234",
+      "sha256_after": "89e746e75b1770c4be669209e8ae90103b3fd27a3fdc06585ec79c1337d87ee6"
+    },
+    {
+      "path": "index.html",
+      "purpose": "تحميل وحدات التفضيلات والنسخ الاحتياطية الجديدة وتحديث مراجع الإصدار.",
+      "sha256_before": "6a97ba49d493b109cdd2f4ad04c2aa81d4718e7000c62e93b9d287da7b456832",
+      "sha256_after": "5d8a4cf5c1d5f08f5445854e14027bf898fa5cabbc3f2e77e5ae3e3eb7677880"
+    },
+    {
+      "path": "js/backup-import-compat.js",
+      "purpose": "إضافة قراءة الفرع الافتراضي من بيانات النسخة المحمولة أثناء الاستيراد المحلي.",
+      "sha256_before": "55250390dc12f26dfe4006091719d98c604bd5c0a897abda9f5941e227cc8496",
+      "sha256_after": "6c74e9489f27b59648df960ae5338a659ffd7c495a754f5dcbea17d5464c92e4"
+    },
+    {
+      "path": "js/backup/local-backup-engine.js",
+      "purpose": "لقطة بيانات محلية كاملة، وفحص سلامة SHA-256 في عامل خلفي، وحذف اللقطة السابقة بعد تحقق الجديدة.",
+      "sha256_before": "939623aa729ae45a7b1996926c9ab42658a401d30983cf905610492dff2cd7f0",
+      "sha256_after": "11a106d3c2b39e25ca0aa01d700a9f7b1c9284b77e148a1bfa8855d1dd2b4cc4"
+    },
+    {
+      "path": "js/core/app-activity.js",
+      "purpose": "توجيه طلبات الحفظ القديمة إلى منسق النسخ الكامل المؤجل.",
+      "sha256_before": "2f6b1cf03713a0ebf9e8289509519b998adb7458d6697c6bcb7df795e8829b50",
+      "sha256_after": "877c1cbc5c5c1ebb99dac6f10dfd6fcfd4034f1ab19525d6c1e2efd1d12c6a49"
+    },
+    {
+      "path": "js/core/app-data.js",
+      "purpose": "تحميل الفرع المحلي المحفوظ، طلب التخزين الدائم عند دعمه، وجدولة النسخ الكاملة بعد كتابة أي مخزن محلي.",
+      "sha256_before": "37da616651386b698e4e1901fffb2bc5d2ad37455bfab68de4b8c67fddde194b",
+      "sha256_after": "6b55f369439b38992583bb31eab7ebbbb15de839ac14633e2bba0cb05a47de4f"
+    },
+    {
+      "path": "js/core/app-navigation.js",
+      "purpose": "منع التحميل الزائد عند دخول صفحة الجرد وإلغاء أعمالها وتحرير الذاكرة عند مغادرتها.",
+      "sha256_before": "f90673f29985607f3a545b7b46fb3e61e4d863ffc2cc2c756e9ca6b78cfaf09d",
+      "sha256_after": "47c22eab7df3f0620ef4135c713c1eb12630269e3768bf3fa47338bbd17438a5"
+    },
+    {
+      "path": "js/core/branch-identity.js",
+      "purpose": "استخدام وحدة التفضيلات المحلية للحفاظ على الفرع الافتراضي عبر إعادة التحميل.",
+      "sha256_before": "e988d308f112204632f73c2ade2bc93769dd83fa5efab6b9dc1ff75636e2c4d4",
+      "sha256_after": "bdddab3f0825e0ce3b2c6c26270f85c0be0ad1e773efd944352e997f7e979c66"
+    },
+    {
+      "path": "js/data/moto-db-backups.js",
+      "purpose": "إضافة وظائف حفظ/قراءة/حذف التفضيلات المحلية داخل IndexedDB مع دعم مقبض مجلد النسخ.",
+      "sha256_before": "6c006b855a9d2c4dc3dab643d510ae641beb7ae065986735a06297e2a5d44e1f",
+      "sha256_after": "3809eb127fdf0144c7c34082f2c54bae8d104b878ae106dd5322bdc41116b410"
+    },
+    {
+      "path": "js/modules/inventory-audit.js",
+      "purpose": "تقسيم الحساب والبحث إلى دفعات، إلغاء العمل القديم، ترقيم الصفحات، وإرسال PDF إلى الطباعة داخل المستند الحالي.",
+      "sha256_before": "10d26d119d30cf398232b731d436375081121b6e600665dc2fda4c6142101bbe",
+      "sha256_after": "247d63ddd692efa4d8e7c4f00ceb27737a602061086411c6902ad57adb5eae7d"
+    },
+    {
+      "path": "js/modules/settings.js",
+      "purpose": "حفظ الفرع المحلي، إعداد مجلد النسخ، تصدير JSON كامل، قراءة الملف للتحقق قبل تنظيف النسخ الأقدم، وبدائل OPFS.",
+      "sha256_before": "bbbfc3d7491bd75e21efb4871219e30b9ce0cbeca56865cfc3174afaf6008de0",
+      "sha256_after": "8df3eb8757de5b05d0a687f46f95e20bda6692485be3d4a6dcc4c10daaa892f7"
+    },
+    {
+      "path": "sw.js",
+      "purpose": "تحديث ذاكرة Service Worker إلى V69 وإضافة الملفات المساعدة الجديدة إلى قائمة التخزين المؤقت.",
+      "sha256_before": "ec7cf9e829e5323209fb268182148f1daa876bb25ccbad5f4657be6094401727",
+      "sha256_after": "9788de1e362ea051bfa13110af2eeee367a892ed96a2bff574682575f6f9ea5f"
+    }
+  ],
+  "new_files": [
+    {
+      "path": "independent-api-repository/tests/v9345-local-audit-storage.test.js",
+      "purpose": "اختبارات تغطي تقسيم الجرد وإلغاء عمله، عدم فتح about:blank، حفظ الفرع، التصدير والاستعادة، النسخ التلقائية والتحقق من ملفات الدخول.",
+      "sha256": "351f013499abd2c53b26ee8b7d850a3dd3f988ade31d2546b81f92964605b6ed"
+    },
+    {
+      "path": "js/backup/local-backup-coordinator.js",
+      "purpose": "جدولة النسخ الكاملة محلياً مع تأخير تجميعي ومنع التكرار واستخدام OPFS عند تعذر المجلد الخارجي.",
+      "sha256": "eae143a20d7a437d704834e79d2449f86477d39884b6bff8821b0d22b736c94a"
+    },
+    {
+      "path": "js/backup/local-backup-hash-worker.js",
+      "purpose": "عامل ويب لتسلسل وتحضير JSON وحساب البصمة دون حجز واجهة المستخدم.",
+      "sha256": "ef117a5fb81dbb41e61c40a3b6a80148ab830067b0e378337cec85b81433055f"
+    },
+    {
+      "path": "js/core/local-preferences.js",
+      "purpose": "طبقة مستقلة لحفظ الفرع الافتراضي وإعدادات الجهاز المحلية وطلب التخزين الدائم.",
+      "sha256": "b61609846600d8f58e97aa58d61f07473dc9223284441871d06268861544d517"
+    },
+    {
+      "path": "release-notes/BAKRY_ERP_V9_3_45_FIX_REPORT_AR.md",
+      "purpose": "ملف من ملفات الإصدار أو التوثيق أو التسليم.",
+      "sha256": "d462b0b96485381662a3490e35f217c2c2e3c5fc4cd5ccd872c82b1f6eae7270"
+    },
+    {
+      "path": "release-notes/BAKRY_ERP_V9_3_45_HANDOFF_AR.md",
+      "purpose": "ملف من ملفات الإصدار أو التوثيق أو التسليم.",
+      "sha256": "98bf86a77cda0e81210d0748dce8bec4a32c13750355d19dcba77c5030276a9b"
+    },
+    {
+      "path": "release-notes/BAKRY_ERP_V9_3_45_TEST_RESULTS.txt",
+      "purpose": "ملف من ملفات الإصدار أو التوثيق أو التسليم.",
+      "sha256": "ac30df12b99f61068fded0a08e512271eb42136caafd18a631184bfb087afba6"
+    },
+    {
+      "path": "release-notes/COMMIT_V9_3_45.txt",
+      "purpose": "ملف من ملفات الإصدار أو التوثيق أو التسليم.",
+      "sha256": "a091902b1779efaf38545f16deb3ca499a9ab6238a04d913a5340a0a393812b4"
+    },
+    {
+      "path": "release-notes/BAKRY_ERP_V9_3_45_FILE_MANIFEST.json",
+      "purpose": "البيان نفسه؛ بصمته الذاتية غير مدرجة لتجنب التجزئة الدائرية."
+    }
+  ],
+  "deleted_files": [],
+  "auth_sensitive_files_verified_unchanged": [
+    "js/modules/auth.js",
+    "js/modules/auth-login-controller.js",
+    "js/platform/auth-session-coordinator.js",
+    "js/platform/auth-state-bootstrap.js",
+    "independent-api-repository/auth-token.js",
+    "independent-api-repository/tenant-auth-schema.js",
+    "independent-api-repository/cloudflare-worker.js",
+    "js/cloud-sync.js",
+    "js/data/moto-db-sync.js",
+    "js/data/moto-db-records.js"
+  ],
+  "commit_message": "Improve audit speed and local backups",
+  "test_results": {
+    "total": 333,
+    "passed": 331,
+    "failed": 0,
+    "skipped": 2,
+    "syntax_checks": "passed",
+    "real_browser_smoke_test": "blocked by environment (ERR_BLOCKED_BY_ADMINISTRATOR)",
+    "live_login_test": "not performed"
+  }
+}
