@@ -1,0 +1,177 @@
+{
+  "product": "Bakry ERP",
+  "version": "V9.3.50",
+  "base_version": "V9.3.49",
+  "summary": "Persist local backup-directory handles visibly across reloads, add explicit permission renewal, and provide a verified manual full JSON backup with a download fallback.",
+  "counts": {
+    "modified": 23,
+    "new": 8,
+    "deleted": 0
+  },
+  "modified_files": [
+    {
+      "file": "independent-api-repository/tests/bakry-v936-regression.test.js",
+      "size_bytes": 5450,
+      "sha256": "e5778a48d23bf1213bdc365628315d68ce711a949cb1f80aa3210619ddc02655"
+    },
+    {
+      "file": "independent-api-repository/tests/cloud-login-stability.test.js",
+      "size_bytes": 2366,
+      "sha256": "4aad3c564a579fbb3c3a1799c7720baba32c2cc563d325040d3f44759de1954b"
+    },
+    {
+      "file": "independent-api-repository/tests/cloud-restore-regression.test.js",
+      "size_bytes": 4474,
+      "sha256": "1e79d5230b5a155a44e7bdcb84cccf0d9d82a5ccd1604e7326b31b8ed7710ece"
+    },
+    {
+      "file": "independent-api-repository/tests/login-ui-regression.test.js",
+      "size_bytes": 8804,
+      "sha256": "52a1cbe2ac603a49bbbae9d676c958f53badf6b483f1d8e8c25bb9407c16ff49"
+    },
+    {
+      "file": "independent-api-repository/tests/owner-login-release.test.js",
+      "size_bytes": 7730,
+      "sha256": "ef824ab001561aaff225c9e5b417e1551adf6145d45ee1b1577c5d1d89918ef5"
+    },
+    {
+      "file": "independent-api-repository/tests/platform-isolation-v939.test.js",
+      "size_bytes": 6983,
+      "sha256": "0a4fc7f8d4bd1e0c2167215c0b25e8f9d71cfdabf9335fe011b8623dcc7facfd"
+    },
+    {
+      "file": "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+      "size_bytes": 5647,
+      "sha256": "864384ef60dd30ada53afa5439aa2f58d6274560934ecaa3178d6db94733487c"
+    },
+    {
+      "file": "independent-api-repository/tests/v9319-background-sync-trial-finance.test.js",
+      "size_bytes": 5456,
+      "sha256": "64e7c9553c526099e0001862e6d7374cd0db1231872f2500371a643dc5d2b200"
+    },
+    {
+      "file": "independent-api-repository/tests/v9324-multitab-import-sync-coordination.test.js",
+      "size_bytes": 5327,
+      "sha256": "b07067396582004db14cfb2acac4d6fe90dd44db129a2d39543886ba3792d126"
+    },
+    {
+      "file": "independent-api-repository/tests/v9325-primary-cloudonly-device-model.test.js",
+      "size_bytes": 8321,
+      "sha256": "b15b24b27643ea75f276d14073da1a88a704a095c0ae67b10c793bb33428c5bf"
+    },
+    {
+      "file": "independent-api-repository/tests/v9327-outbox-ownership.test.js",
+      "size_bytes": 2482,
+      "sha256": "055e37e9ee8ecfb704896c3d465996a566b954453129ac055d995ea92527dcfc"
+    },
+    {
+      "file": "independent-api-repository/tests/v9330-shared-session-idle.test.js",
+      "size_bytes": 9145,
+      "sha256": "a5a10e9057faef2a825f115acae4700c565e8ebeb9b1b5095dc5b8463bdd91df"
+    },
+    {
+      "file": "independent-api-repository/tests/v9332-secondary-realtime-conflict-isolation.test.js",
+      "size_bytes": 3365,
+      "sha256": "1404ea8c2b1f40cd665f3a013e1c5393ec26280b4d748c19c07512ff1041550b"
+    },
+    {
+      "file": "independent-api-repository/tests/v9333_import_batch_and_deadline.test.js",
+      "size_bytes": 3605,
+      "sha256": "8651b7f0613cad754d02814ba65178c8e89d1a5e33228ac430588e822572a2a7"
+    },
+    {
+      "file": "independent-api-repository/tests/v9335-cloud-connection-regression.test.js",
+      "size_bytes": 2005,
+      "sha256": "82618f8c0c211d2979704b8c9f78d81f1c122e54fba876f6492ba0497353af86"
+    },
+    {
+      "file": "independent-api-repository/tests/v9340-tenant-login-diagnostic-stage.test.js",
+      "size_bytes": 2974,
+      "sha256": "bc28e405e8fa4d5aa8a4e34e92fc2152017da3bb757eecdc172222ddd63e77aa"
+    },
+    {
+      "file": "independent-api-repository/tests/v9345-local-audit-storage.test.js",
+      "size_bytes": 8508,
+      "sha256": "910eb34a802aba1278c2c27caf895874e8d545ccb701bfd803fdfa1ddc37762c"
+    },
+    {
+      "file": "independent-api-repository/tests/v9347-operations-performance.test.js",
+      "size_bytes": 5053,
+      "sha256": "0867ab98d5340ccce29a7710174d876bb88b7d515965c008f13cf3d8d7e8112d"
+    },
+    {
+      "file": "independent-api-repository/tests/v9348-page-container-regression.test.js",
+      "size_bytes": 2124,
+      "sha256": "21007d8e3c18bd8f6d671c3040c485de949cdb7d99a375ce60930ea82f70160b"
+    },
+    {
+      "file": "independent-api-repository/tests/v9349-outgoing-license-modal.test.js",
+      "size_bytes": 3741,
+      "sha256": "c4dce6b9c811f049279db794d5a5322add78eaf1557bee9ae18230ff8f5610e9"
+    },
+    {
+      "file": "index.html",
+      "size_bytes": 364062,
+      "sha256": "6a5047b553fa4022d8ac0531f0bf1700c241d547e58cb9db3fe239942ad5dc6d"
+    },
+    {
+      "file": "js/modules/settings.js",
+      "size_bytes": 228626,
+      "sha256": "d5d8cbad25a47b0b0ba627a4eecc04416f4e8af4a299aee6c48e1456ab1bb569"
+    },
+    {
+      "file": "sw.js",
+      "size_bytes": 6218,
+      "sha256": "5c77a282760d369ca09763337e24fddb150bcbfadbbe9cf38225132c6303a59b"
+    }
+  ],
+  "new_files": [
+    {
+      "file": "README_APPLY_V9_3_50_AR.md",
+      "size_bytes": 3552,
+      "sha256": "0d9058c41ab574bbcd04713a98aea2fd74162fe970a76005ba077e1ce3826e7a"
+    },
+    {
+      "file": "independent-api-repository/tests/v9350-local-backup-directory.test.js",
+      "size_bytes": 7857,
+      "sha256": "6085d825409bb6310ef13b6d6131a9b0dea8492c0ea3f4a19fb026e359f173ab"
+    },
+    {
+      "file": "js/backup/backup-directory-manager.js",
+      "size_bytes": 7058,
+      "sha256": "0572ec0010e0e93a5aa9b964ff3db11c6a0db8d26ceeca7a8d346ce782e5c22e"
+    },
+    {
+      "file": "release-notes/BAKRY_ERP_V9_3_50_FIX_REPORT_AR.md",
+      "size_bytes": 7103,
+      "sha256": "b76a3d75da17397ef8bf66eedeedecc14b9491647c905d26414fa738bd5ef9e0"
+    },
+    {
+      "file": "release-notes/BAKRY_ERP_V9_3_50_HANDOFF_AR.md",
+      "size_bytes": 4309,
+      "sha256": "c0564f2bc0bb96848d8b93b8f1e6e5cd4e129b270d3b5ba0146f46ccebd2f4df"
+    },
+    {
+      "file": "release-notes/BAKRY_ERP_V9_3_50_TEST_RESULTS.txt",
+      "size_bytes": 695,
+      "sha256": "e8c16f02704dec8e5886b8f5e9532ce0f3790776c74dcca0414f1d4e5ec87a77"
+    },
+    {
+      "file": "release-notes/COMMIT_V9_3_50.txt",
+      "size_bytes": 42,
+      "sha256": "731eca355f71246f6de489747e2823568ada35b61668e2c96bb81530994a1209"
+    }
+  ],
+  "manifest_file": "release-notes/BAKRY_ERP_V9_3_50_FILE_MANIFEST.json",
+  "manifest_self_hash_note": "This manifest is intentionally excluded from its own SHA-256 list.",
+  "deleted_files": [],
+  "notes": [
+    "Directory handles are persisted in the existing IndexedDB file_handles store under backup-directory and read back after save.",
+    "The settings page now refreshes the stored folder status on render.",
+    "Browser write permission may return to prompt after a browser session; it cannot be silently renewed in a background task. The user-facing renewal button requests permission from a click.",
+    "Manual full JSON backup first stores a verified IndexedDB snapshot, then writes and reads back the external file; download is used if the folder is unavailable.",
+    "Older manual/automatic JSON files are pruned only after successful verification of a replacement.",
+    "No authentication/session files, IndexedDB schema, Neon SQL, Cloudflare Worker, or backend server were changed.",
+    "Service Worker cache advanced to bakry-erp-local-v74."
+  ]
+}

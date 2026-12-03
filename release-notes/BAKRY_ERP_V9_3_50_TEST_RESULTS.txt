@@ -1,0 +1,24 @@
+Bakry ERP V9.3.50 — Test Results
+
+Node test suite:
+Total: 364
+Passed: 362
+Failed: 0
+Skipped: 2
+
+Skipped tests:
+- Hyperdrive probe performs a read-only SELECT and reports success
+- Hyperdrive probe returns a sanitized 503 when the query fails
+Reason: server HTTP test dependencies are not installed in this environment.
+
+JavaScript syntax checks: PASS
+Service Worker syntax check: PASS
+HTML IDs: 620 unique, 0 duplicates
+Local HTML references: 95 checked, 0 missing
+Backup directory manager unit tests: 7 passed
+ZIP integrity: PASS
+
+Not performed:
+- Real Chrome / Android / installed PWA File System Access permission test.
+- Live account login on the user's device.
+- GitHub Pages deployment.
