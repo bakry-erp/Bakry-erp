@@ -1,0 +1,152 @@
+{
+  "product": "Bakry ERP",
+  "version": "V9.3.48",
+  "base_version": "V9.3.47",
+  "summary": "Fixes hidden standalone utility pages caused by incorrect HTML nesting and reduces unnecessary route loading.",
+  "counts": {
+    "modified": 20,
+    "new": 7,
+    "deleted": 0
+  },
+  "modified_files": [
+    {
+      "file": "independent-api-repository/tests/bakry-v936-regression.test.js",
+      "size_bytes": 5402,
+      "sha256": "7d63cc07fa83f165bad61e254f465d03f6b9056d5abd5cb81611cd283cafd69a"
+    },
+    {
+      "file": "independent-api-repository/tests/cloud-login-stability.test.js",
+      "size_bytes": 2366,
+      "sha256": "fa35d2be72bc89e50011ff1bd96b871b4adaff091f367defe8b96e2f0052679b"
+    },
+    {
+      "file": "independent-api-repository/tests/cloud-restore-regression.test.js",
+      "size_bytes": 4474,
+      "sha256": "c838035d35103090e366878d3edfe7b9ac3f3f40980a11490a7c18085fc95ab6"
+    },
+    {
+      "file": "independent-api-repository/tests/login-ui-regression.test.js",
+      "size_bytes": 8804,
+      "sha256": "fb84ccf82a0f929daff5b9630539ce84b170d4a8654a86d141dd13a0a89d5003"
+    },
+    {
+      "file": "independent-api-repository/tests/owner-login-release.test.js",
+      "size_bytes": 7730,
+      "sha256": "8253d8d911b3f9c6d32e03a63c26e110ce962372b30ed113ec5d1e3a99c94905"
+    },
+    {
+      "file": "independent-api-repository/tests/platform-isolation-v939.test.js",
+      "size_bytes": 6983,
+      "sha256": "d4103cdc2b844099a3cae75016c9f06987d8ae27f5432edf7e8fc05e54c69ea1"
+    },
+    {
+      "file": "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+      "size_bytes": 5647,
+      "sha256": "339df5b9ca0a39baf98358f447a09acc73cde159339346e4c51e1e646d0118b2"
+    },
+    {
+      "file": "independent-api-repository/tests/v9324-multitab-import-sync-coordination.test.js",
+      "size_bytes": 5327,
+      "sha256": "c99902302192f5a821da20619d823addcb42f84da203241012ccfa6a8dddb0e9"
+    },
+    {
+      "file": "independent-api-repository/tests/v9325-primary-cloudonly-device-model.test.js",
+      "size_bytes": 8321,
+      "sha256": "51683520870c3973887291bfb11a6a268d976eb449375ddf6483e398f6509b34"
+    },
+    {
+      "file": "independent-api-repository/tests/v9327-outbox-ownership.test.js",
+      "size_bytes": 2482,
+      "sha256": "36c591b98692dc759caabb0eb13d96f102a96bf5fff8fca4bd031bf66732111b"
+    },
+    {
+      "file": "independent-api-repository/tests/v9330-shared-session-idle.test.js",
+      "size_bytes": 9145,
+      "sha256": "16e15707ec4a6a31388af3888d87f806e9a3c30761e5e8bc283ad6ec9e5bfdf6"
+    },
+    {
+      "file": "independent-api-repository/tests/v9332-secondary-realtime-conflict-isolation.test.js",
+      "size_bytes": 3365,
+      "sha256": "e5f7889fe376bef375d2b0304a5b9707ab59ba24a05d16e190c1a996e2cefcee"
+    },
+    {
+      "file": "independent-api-repository/tests/v9333_import_batch_and_deadline.test.js",
+      "size_bytes": 3605,
+      "sha256": "ed31dfff6c54f748da3b50baefe4bb65b3d2a84a6498d7988b12bc67e6d28737"
+    },
+    {
+      "file": "independent-api-repository/tests/v9335-cloud-connection-regression.test.js",
+      "size_bytes": 2005,
+      "sha256": "9c22f63064c606991c699395f494214974215e222a7dd68cb28b14144b0a9ced"
+    },
+    {
+      "file": "independent-api-repository/tests/v9340-tenant-login-diagnostic-stage.test.js",
+      "size_bytes": 2974,
+      "sha256": "0668946e27fd44cb3fff36dd31a20e6d16ba502fe8cb26cc84dc5d2b8b094aa4"
+    },
+    {
+      "file": "independent-api-repository/tests/v9345-local-audit-storage.test.js",
+      "size_bytes": 8305,
+      "sha256": "9030d62d16e4f95a3dccd1a90bb2ac6cd3ca5e1e2a148475460f49085930b7f9"
+    },
+    {
+      "file": "independent-api-repository/tests/v9347-operations-performance.test.js",
+      "size_bytes": 4900,
+      "sha256": "5caf37fc8f1ebb05c8e1c4e5c7259987a9414102b4067796b74d0d8afde04f49"
+    },
+    {
+      "file": "index.html",
+      "size_bytes": 360973,
+      "sha256": "e3512d906fb306eb1699d9311ed979de53f8075324d045bf4ac727780ac03bd7"
+    },
+    {
+      "file": "js/core/app-navigation.js",
+      "size_bytes": 7797,
+      "sha256": "d8b93782793ce2308f390609e3c6bcd045e709211a83d10bcdf7a0449d921710"
+    },
+    {
+      "file": "sw.js",
+      "size_bytes": 6126,
+      "sha256": "381ee39f69dec2ff3567edc965c12478691717d5a20e1457d98ede5d0965a31b"
+    }
+  ],
+  "new_files": [
+    {
+      "file": "README_APPLY_V9_3_48_AR.md",
+      "size_bytes": 970,
+      "sha256": "45978f95037b81017a58470d9a0b25d8b28f771bb1c93bc705475586be19a118"
+    },
+    {
+      "file": "independent-api-repository/tests/v9348-page-container-regression.test.js",
+      "size_bytes": 2124,
+      "sha256": "2bd76123e1bd28f90453e933ab395cd2296c899ef6ef495b0b7445940dbf5817"
+    },
+    {
+      "file": "release-notes/BAKRY_ERP_V9_3_48_FIX_REPORT_AR.md",
+      "size_bytes": 4765,
+      "sha256": "97baaec99849e0ac2f3f12d55cd8bd62776209cf94873cdde7c34f05de8f2570"
+    },
+    {
+      "file": "release-notes/BAKRY_ERP_V9_3_48_HANDOFF_AR.md",
+      "size_bytes": 3192,
+      "sha256": "758b81ebcb14b60887e3b568454ec95cb37d3cfbef0fd560413c0b3031d0d0fd"
+    },
+    {
+      "file": "release-notes/BAKRY_ERP_V9_3_48_TEST_RESULTS.txt",
+      "size_bytes": 667,
+      "sha256": "673c62c085dd270976527d0cc2e88d3f1b35b133fa6baee7e99fa1db830733f2"
+    },
+    {
+      "file": "release-notes/COMMIT_V9_3_48.txt",
+      "size_bytes": 42,
+      "sha256": "1eee777257773165948a06552a2a939f9f38189fb4e87778371e406e32df7729"
+    }
+  ],
+  "manifest_file": "release-notes/BAKRY_ERP_V9_3_48_FILE_MANIFEST.json",
+  "deleted_files": [],
+  "notes": [
+    "No authentication/session implementation files changed.",
+    "No Neon schema, SQL migration, Cloudflare Worker, or backend server changes.",
+    "Service Worker cache advanced to v72."
+  ]
+}
