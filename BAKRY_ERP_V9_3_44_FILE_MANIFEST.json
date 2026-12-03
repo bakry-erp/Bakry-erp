@@ -1,0 +1,226 @@
+{
+  "project": "Bakry ERP / معرض البكري",
+  "release": "V9.3.44",
+  "baseline": "V9.3.43",
+  "source_archive": "Bakry_ERP_V9_3_43_Complete_Project.zip",
+  "summary": "تنفيذ صفحة الجرد الشامل، قائمة الضغط الأيمن، التحديث اللحظي لتحصيل الأقساط، وتحسين وضوح الخط في الثيم الأبيض.",
+  "new_files": [
+    "BAKRY_ERP_V9_3_44_FILE_MANIFEST.json",
+    "BAKRY_ERP_V9_3_44_FIX_REPORT_AR.md",
+    "BAKRY_ERP_V9_3_44_HANDOFF_AR.md",
+    "BAKRY_ERP_V9_3_44_TEST_RESULTS.txt",
+    "COMMIT_V9_3_44.txt",
+    "css/bakry-v943-enhancements.css",
+    "independent-api-repository/tests/v9344-ui-features.test.js",
+    "js/modules/inventory-audit.js"
+  ],
+  "replaced_files": [
+    "independent-api-repository/tests/bakry-v936-regression.test.js",
+    "independent-api-repository/tests/cloud-login-stability.test.js",
+    "independent-api-repository/tests/cloud-restore-regression.test.js",
+    "independent-api-repository/tests/login-ui-regression.test.js",
+    "independent-api-repository/tests/owner-login-release.test.js",
+    "independent-api-repository/tests/platform-isolation-v939.test.js",
+    "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+    "independent-api-repository/tests/v9324-multitab-import-sync-coordination.test.js",
+    "independent-api-repository/tests/v9325-primary-cloudonly-device-model.test.js",
+    "independent-api-repository/tests/v9327-outbox-ownership.test.js",
+    "independent-api-repository/tests/v9330-shared-session-idle.test.js",
+    "independent-api-repository/tests/v9332-secondary-realtime-conflict-isolation.test.js",
+    "independent-api-repository/tests/v9333_import_batch_and_deadline.test.js",
+    "independent-api-repository/tests/v9335-cloud-connection-regression.test.js",
+    "independent-api-repository/tests/v9340-tenant-login-diagnostic-stage.test.js",
+    "index.html",
+    "js/core/app-navigation.js",
+    "js/core/app-permissions.js",
+    "js/modules/installments.js",
+    "js/ui/context-menu.js",
+    "sw.js"
+  ],
+  "deleted_files": [],
+  "details": [
+    {
+      "path": "independent-api-repository/tests/bakry-v936-regression.test.js",
+      "change": "replaced",
+      "description": "تحديث توقع الاختبار لرقم كاش Service Worker من v67 إلى v68 دون تعديل منطق الاختبار.",
+      "sha256": "cb6a92966eb8b1d72c63742ff7ca875c2805bab2594b5844357cc1b7bb6d136f"
+    },
+    {
+      "path": "independent-api-repository/tests/cloud-login-stability.test.js",
+      "change": "replaced",
+      "description": "تحديث توقع الاختبار لرقم كاش Service Worker من v67 إلى v68 دون تعديل منطق الاختبار.",
+      "sha256": "9c1e605ea6f321644ca4f91070136e134d143216975792cedde1dc253dfc7714"
+    },
+    {
+      "path": "independent-api-repository/tests/cloud-restore-regression.test.js",
+      "change": "replaced",
+      "description": "تحديث توقع الاختبار لرقم كاش Service Worker من v67 إلى v68 دون تعديل منطق الاختبار.",
+      "sha256": "ae0697cbf1d812145176a486c629c631866c445541952fcfc1c868b7ae22dd87"
+    },
+    {
+      "path": "independent-api-repository/tests/login-ui-regression.test.js",
+      "change": "replaced",
+      "description": "تحديث توقع الاختبار لرقم كاش Service Worker من v67 إلى v68 دون تعديل منطق الاختبار.",
+      "sha256": "ae5f63cb595b7b1d7bdaed49c0bfae84e05ec46b2c29d6df360665497ec7945e"
+    },
+    {
+      "path": "independent-api-repository/tests/owner-login-release.test.js",
+      "change": "replaced",
+      "description": "تحديث توقع الاختبار لرقم كاش Service Worker من v67 إلى v68 دون تعديل منطق الاختبار.",
+      "sha256": "63ddf86e686021c6cfca3df69599a3742482f21b7a6ec6746cd81f975af09212"
+    },
+    {
+      "path": "independent-api-repository/tests/platform-isolation-v939.test.js",
+      "change": "replaced",
+      "description": "تحديث توقع الاختبار لرقم كاش Service Worker من v67 إلى v68 دون تعديل منطق الاختبار.",
+      "sha256": "0ad35b4018e072d5db2e157f1be68de23dbc0aca0154ee2b01d050bdeefa4649"
+    },
+    {
+      "path": "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+      "change": "replaced",
+      "description": "تحديث توقع الاختبار لرقم كاش Service Worker من v67 إلى v68 دون تعديل منطق الاختبار.",
+      "sha256": "8514d62e73a5d9866da95a5d9c4b8bcbd2f5f7685a59ba9cd21190c459b050bb"
+    },
+    {
+      "path": "independent-api-repository/tests/v9324-multitab-import-sync-coordination.test.js",
+      "change": "replaced",
+      "description": "تحديث توقع الاختبار لرقم كاش Service Worker من v67 إلى v68 دون تعديل منطق الاختبار.",
+      "sha256": "62dbbf2e50e5e9809b9ed2fde25bca3290788395e3027ec7833fe084286ea5f2"
+    },
+    {
+      "path": "independent-api-repository/tests/v9325-primary-cloudonly-device-model.test.js",
+      "change": "replaced",
+      "description": "تحديث توقع الاختبار لرقم كاش Service Worker من v67 إلى v68 دون تعديل منطق الاختبار.",
+      "sha256": "f54ad8ecd14a59e94a2c0686db368697ee8f6995f284bd559374c520f4ce982a"
+    },
+    {
+      "path": "independent-api-repository/tests/v9327-outbox-ownership.test.js",
+      "change": "replaced",
+      "description": "تحديث توقع الاختبار لرقم كاش Service Worker من v67 إلى v68 دون تعديل منطق الاختبار.",
+      "sha256": "3741e1b5bae0859461c10f86021efe2db8bf20552b0efb1052bf392e5cc41739"
+    },
+    {
+      "path": "independent-api-repository/tests/v9330-shared-session-idle.test.js",
+      "change": "replaced",
+      "description": "تحديث توقع الاختبار لرقم كاش Service Worker من v67 إلى v68 دون تعديل منطق الاختبار.",
+      "sha256": "703b2f716dc7601df409290ebf0b58bfd5a058067e54a1f993c045d752ca2c78"
+    },
+    {
+      "path": "independent-api-repository/tests/v9332-secondary-realtime-conflict-isolation.test.js",
+      "change": "replaced",
+      "description": "تحديث توقع الاختبار لرقم كاش Service Worker من v67 إلى v68 دون تعديل منطق الاختبار.",
+      "sha256": "6ef2dcd18af269aac2fa49ccee5aaaaf32fb3fb4c6be4a37eb039e4bb4e099ab"
+    },
+    {
+      "path": "independent-api-repository/tests/v9333_import_batch_and_deadline.test.js",
+      "change": "replaced",
+      "description": "تحديث توقع الاختبار لرقم كاش Service Worker من v67 إلى v68 دون تعديل منطق الاختبار.",
+      "sha256": "847b8299023a4c7f73e083cc39a168f74353264b01837cbbed270510f226c34c"
+    },
+    {
+      "path": "independent-api-repository/tests/v9335-cloud-connection-regression.test.js",
+      "change": "replaced",
+      "description": "تحديث توقع الاختبار لرقم كاش Service Worker من v67 إلى v68 دون تعديل منطق الاختبار.",
+      "sha256": "3594bc58f49fb3be3935f4220e15b2399fd869ecb89667cbbffe890bd372875a"
+    },
+    {
+      "path": "independent-api-repository/tests/v9340-tenant-login-diagnostic-stage.test.js",
+      "change": "replaced",
+      "description": "تحديث توقع الاختبار لرقم كاش Service Worker من v67 إلى v68 دون تعديل منطق الاختبار.",
+      "sha256": "dee575313ba1ae8ba3adb140ac5645d0d3987c111a5dec53d5987673f4fb912b"
+    },
+    {
+      "path": "index.html",
+      "change": "replaced",
+      "description": "إضافة رابط صفحة الجرد ومحتواها، وتحديث مراجع ملفات الإصدار V9.3.44.",
+      "sha256": "6a97ba49d493b109cdd2f4ad04c2aa81d4718e7000c62e93b9d287da7b456832"
+    },
+    {
+      "path": "js/core/app-navigation.js",
+      "change": "replaced",
+      "description": "ربط صفحة الجرد بمسار التنقل وإتاحتها لدور المدير والحسابات.",
+      "sha256": "f90673f29985607f3a545b7b46fb3e61e4d863ffc2cc2c756e9ca6b78cfaf09d"
+    },
+    {
+      "path": "js/core/app-permissions.js",
+      "change": "replaced",
+      "description": "ضبط ظهور صفحة الجرد ضمن صلاحيات المدير والحسابات فقط.",
+      "sha256": "f7cf95e00c8c0f6068d07fb381e8b9bc3c7e98f1ecd60bf9049208d4576a3ca0"
+    },
+    {
+      "path": "js/modules/installments.js",
+      "change": "replaced",
+      "description": "تحديث بيانات خطة العميل في الواجهة بعد نجاح حفظ دفعة القسط دون Reload أو تغيير الصفحة.",
+      "sha256": "6c6f0bef651cbcb1cafe5aa9749f846f0609aebc8261111881e7d158fd32ef52"
+    },
+    {
+      "path": "js/ui/context-menu.js",
+      "change": "replaced",
+      "description": "قائمة سياقية مخصصة بأربعة خيارات SVG فقط، تظهر داخل الصفحات والنوافذ المنبثقة مع إجراءات نسخ/لصق/تنظيف وفتح رابط آمن.",
+      "sha256": "09addea5883e7aebba721410c3f0633916d81ad4d133b162ee95d4acf8d2729a"
+    },
+    {
+      "path": "sw.js",
+      "change": "replaced",
+      "description": "ترقية كاش Service Worker إلى v68 وإضافة الملفات الجديدة.",
+      "sha256": "ec7cf9e829e5323209fb268182148f1daa876bb25ccbad5f4657be6094401727"
+    },
+    {
+      "path": "BAKRY_ERP_V9_3_44_FILE_MANIFEST.json",
+      "change": "new",
+      "description": "قائمة الملفات والتغييرات والبصمات؛ لا يمكن وضع بصمة الملف داخل نفسه.",
+      "sha256": null
+    },
+    {
+      "path": "BAKRY_ERP_V9_3_44_FIX_REPORT_AR.md",
+      "change": "new",
+      "description": "تقرير التحديث بالتغييرات والاختبارات وحدود التحقق.",
+      "sha256": "c305728c7126506f01898b1d861f4128be3522847d7afcc4ee425f91f9cf7206"
+    },
+    {
+      "path": "BAKRY_ERP_V9_3_44_HANDOFF_AR.md",
+      "change": "new",
+      "description": "تقرير الاستكمال والخطوات التالية للاختبار والنشر.",
+      "sha256": "7443a1098e3aea71977e4780624ce1a3330624a0c22dde18a6404911bc82732f"
+    },
+    {
+      "path": "BAKRY_ERP_V9_3_44_TEST_RESULTS.txt",
+      "change": "new",
+      "description": "نتائج الاختبارات الآلية وفحوص الملفات.",
+      "sha256": "97b9be0cbbdd7f0b0f555f1730bc4fccb0d0ad699736cb82e162f2e206106655"
+    },
+    {
+      "path": "COMMIT_V9_3_44.txt",
+      "change": "new",
+      "description": "رسالة Commit المقترحة.",
+      "sha256": "932cd755f3cca3d3250d89cbda1610cc108049b44fccdaa48c6f6164bb94f29f"
+    },
+    {
+      "path": "css/bakry-v943-enhancements.css",
+      "change": "new",
+      "description": "تنسيقات صفحة الجرد والقائمة السياقية، وتحسين سماكة الخط في الثيم الأبيض داخل التطبيق والنوافذ المنبثقة.",
+      "sha256": "873dcf61ac7591002e63333f4292ddfc662c4c2b4d958ac0688dde194e04b8ff"
+    },
+    {
+      "path": "independent-api-repository/tests/v9344-ui-features.test.js",
+      "change": "new",
+      "description": "اختبارات تغطية للتعديلات الأربعة وثبات ملفات الدخول.",
+      "sha256": "69dc91ded597197d2cbcfc1b266870f09b4d57e766ba688cea3e8e63e1477234"
+    },
+    {
+      "path": "js/modules/inventory-audit.js",
+      "change": "new",
+      "description": "وحدة مستقلة لإنشاء تقرير جرد شامل للقراءة فقط وتصديره إلى Excel وWord وPDF.",
+      "sha256": "10d26d119d30cf398232b731d436375081121b6e600665dc2fda4c6142101bbe"
+    }
+  ],
+  "test_summary": {
+    "total": 325,
+    "passed": 323,
+    "failed": 0,
+    "skipped": 2
+  },
+  "authentication_safety": "ملفات المصادقة والجلسات المحددة في تقرير الإصدار مطابقة بايتاً ببايت لنسخة V9.3.43. لم يتم إجراء تسجيل دخول حي بالحساب الإنتاجي.",
+  "deployment": "لم يتم النشر. ملفات الواجهة فقط مطلوبة؛ لا يوجد تغيير على Neon أو Cloudflare Worker أو SQL.",
+  "commit_message": "Add audit tools and live UI refresh"
+}

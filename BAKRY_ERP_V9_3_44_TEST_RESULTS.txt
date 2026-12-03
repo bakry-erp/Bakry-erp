@@ -1,0 +1,27 @@
+Bakry ERP V9.3.44 — Test Results
+Baseline: V9.3.43
+
+Automated test suite:
+- Total: 325
+- Passed: 323
+- Failed: 0
+- Skipped: 2
+
+Skipped tests:
+- Hyperdrive probe read-only SELECT
+- Hyperdrive probe sanitized 503
+Reason: server HTTP test dependencies are not installed in this environment.
+
+Additional checks:
+- node --check all JavaScript under js/: PASS
+- node --check sw.js: PASS
+- HTML IDs: 542, duplicates: 0
+- index.html local assets: 86 references, missing: 0
+- XLSX write/read smoke test: PASS, RTL workbook setting verified
+- Authentication/session critical files: byte-identical to V9.3.43 baseline
+
+Not performed:
+- Live login against the showroom's production account/API
+- Manual Chrome/PWA visual test after deployment
+- On-device print/PDF and Word opening test
+- Automated browser UI smoke test (the browser runtime was blocked by the execution environment)
