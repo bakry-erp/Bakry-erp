@@ -1,0 +1,35 @@
+Bakry ERP V9.3.56 — Stage 3C Test Results
+Date: 2026-12-04
+Base: V9.3.55
+Runtime: Node.js v22.16.0
+
+COMMANDS
+1) cd independent-api-repository && npm test
+2) find . -type f -name '*.js' -print0 | xargs -0 -n1 node --check
+
+AUTOMATED TEST SUITE
+Total: 400
+Passed: 398
+Failed: 0
+Skipped: 2
+Duration: 2357 ms (final recorded run)
+Exit code: 0
+
+SKIPPED TESTS
+- Hyperdrive probe performs a read-only SELECT and reports success
+- Hyperdrive probe returns a sanitized 503 when the query fails
+Reason: HTTP server test dependencies are not installed/available in this environment.
+
+JAVASCRIPT SYNTAX
+165 JavaScript files checked with node --check.
+Result: all passed (exit code 0).
+
+SQLITE ENGINE TEST SCOPE
+SQLite engine automated tests use Node.js node:sqlite in an in-memory database with an OO1-compatible test facade. Covered schema initialization and integrity_check, version downgrade protection, typed CRUD, index reads, key ranges, snapshots, transaction rollback, add-vs-put duplicate behavior, operation count limits, atomic commitBatch and outbox coalescing, acknowledgement, metadata leases, restricted cleanup, local preference reads, and secret/handle restrictions.
+
+IMPORTANT LIMITATIONS
+- These tests do not execute SQLite WASM or OPFS SAH-pool in a real browser.
+- Chrome, Opera, desktop PWA, Android Chrome/PWA, multi-tab behavior and actual offline operation were not physically tested here.
+- No migration from IndexedDB to SQLite was run.
+- No real business records or live IndexedDB stores were changed by the test suite.
+- The current application still uses IndexedDB as its only active business-data engine.

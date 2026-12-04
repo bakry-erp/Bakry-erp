@@ -1,0 +1,211 @@
+{
+  "release": "Bakry ERP V9.3.56",
+  "base_release": "Bakry ERP V9.3.55",
+  "base_archive": "Bakry_ERP_V9_3_55_MotoDB_Atomic_Operations.zip",
+  "base_archive_sha256": "eb81cfd72ccf1193c40c639a613dff95f55412dc7242ddb98220bb55072f2a1f",
+  "scope": "Stage 3C - isolated SQLite engine and opt-in adapter implementation",
+  "summary": {
+    "baseline_files": 474,
+    "release_files": 484,
+    "modified_count": 30,
+    "new_count": 10,
+    "deleted_count": 0
+  },
+  "modified_files": [
+    {
+      "path": "database/sqlite/README_AR.md",
+      "baseline_sha256": "584bd55fee32dc118f3d166ac9c8db1a272c26dc17adbbfc2086fa1eb5003e3d",
+      "release_sha256": "b9d047676dda819ee25eb06ccf2dbf97b0bfa298ddc4d0ac88a3d7776dd869a2"
+    },
+    {
+      "path": "independent-api-repository/tests/bakry-v936-regression.test.js",
+      "baseline_sha256": "4e506867a18089fa522e7fc45bc3929f1290416f0b6f889e0cdbd13cdce09a14",
+      "release_sha256": "f699d3b50cc5728f1b2d6c56a94673100c0b7c2365f120047ed515e647f456c2"
+    },
+    {
+      "path": "independent-api-repository/tests/cloud-login-stability.test.js",
+      "baseline_sha256": "0250b5fc99c1744ce5c92092d5a399cb38f8e419f9a0b7c44e25c53912f1ddf9",
+      "release_sha256": "268d8e09a578648ad3e7b532797d17e0d3918ce347cdd877968d5e0f519a4fa9"
+    },
+    {
+      "path": "independent-api-repository/tests/cloud-restore-regression.test.js",
+      "baseline_sha256": "dd7134de5a3772274ab832bb3755ffa90887c00f93e50adf5ddd427c7ff1c62e",
+      "release_sha256": "77ad175fe79d3d18f143717831396c55ffc18c32cc21bca0aa4337ee013ddd14"
+    },
+    {
+      "path": "independent-api-repository/tests/login-ui-regression.test.js",
+      "baseline_sha256": "c83a2efbc998ff5fb9b13fed3f761606a150a0db5963a50fb6cc1cc64d89448a",
+      "release_sha256": "afd2b57da6d9d4cfdaa617339b647730f44b783529a1dae095d26145bc081069"
+    },
+    {
+      "path": "independent-api-repository/tests/moto-db-storage-adapter.test.js",
+      "baseline_sha256": "83dab5b9e9d27095d374b8d52eee2e380cf058447254129ef662eb06ed640716",
+      "release_sha256": "ec2b48ac2a71e1a65645a27fd2f0d390efecb6f167141f0cff87810d1db002b8"
+    },
+    {
+      "path": "independent-api-repository/tests/owner-login-release.test.js",
+      "baseline_sha256": "df0c9cb967224b9554d0509701652827341703c71f4d90f79167d44b495b32fc",
+      "release_sha256": "2cc6af529cb5d7d0167380df98d35ceae2523c38eef44a5c2bbc0e31ab9078c4"
+    },
+    {
+      "path": "independent-api-repository/tests/platform-isolation-v939.test.js",
+      "baseline_sha256": "2f7850123382f76335d0105d54df22074526d12bd049ef52942faf9532563dd6",
+      "release_sha256": "2784b9f22614ab75b208459bf4f606f13f13d54ccb8de7d88207ca297041a334"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-foundation.test.js",
+      "baseline_sha256": "8c8d4f3cc0ccdc3b74924ff2e5cc702230d6bfd462cd78b8fa65054795eef176",
+      "release_sha256": "1376a621c2aabbc638206100249ba4a23544dde47654fafa1270e165fe286833"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-runtime-bridge.test.js",
+      "baseline_sha256": "99c24bcb8aab6261b1375067826c3c611a3c5a60a5807a4cf9d9eb9ed3b08cea",
+      "release_sha256": "b771f08dc6379d8cda1113d58754be0e4cab58183d9a0825591470ff7a025eba"
+    },
+    {
+      "path": "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+      "baseline_sha256": "c484c7af58c8dd011983c80074ec75ec350a19f59cbf5416c2938080aa419ee5",
+      "release_sha256": "52fd51fa4d30cc481efe336fab6b65092b534d616b81ead7de21eff6964c846d"
+    },
+    {
+      "path": "independent-api-repository/tests/v9324-multitab-import-sync-coordination.test.js",
+      "baseline_sha256": "ece86dd5d537933ebfee5b7641b569963f6dcc114dd6492c515b0ef425f4bf41",
+      "release_sha256": "818a14925ba2e470a1bbfee82a6165bfc40c4711e64b45b252a80ef035ba845c"
+    },
+    {
+      "path": "independent-api-repository/tests/v9325-primary-cloudonly-device-model.test.js",
+      "baseline_sha256": "8a96362e620574b4cbcf4f86198b7dc8c42f16c70502511d9507edad01c48d34",
+      "release_sha256": "232a016da3a570f9a9076f96626a32a7c845ee90ea640e3b41e064d417f51ab1"
+    },
+    {
+      "path": "independent-api-repository/tests/v9327-outbox-ownership.test.js",
+      "baseline_sha256": "4fdb8a2cb3e243dbc6ac1fed07a0a4d7c38d3be0fc75e1699a30e60307ef3d5d",
+      "release_sha256": "10e5d0385f995d8d7333d202feadd3f69cdce23198fe22e3eba319beb895d08e"
+    },
+    {
+      "path": "independent-api-repository/tests/v9330-shared-session-idle.test.js",
+      "baseline_sha256": "c09eca007f8b56506ea36cc91a1c80983b9fa44f310dcd6d2da52d55789fb0a5",
+      "release_sha256": "fbba26895de36694663ac8ea212325d42da45cb612f0ce7eaba75f3586933885"
+    },
+    {
+      "path": "independent-api-repository/tests/v9332-secondary-realtime-conflict-isolation.test.js",
+      "baseline_sha256": "3d2e70a78a892f16ed15404341a63c8b44dee8ba50182a9eddc6d6835bab0cb2",
+      "release_sha256": "80973b8f9b745cc2406ed7cb4ac67fb6012b82020dd30a26a188f7c0fe504b2d"
+    },
+    {
+      "path": "independent-api-repository/tests/v9333_import_batch_and_deadline.test.js",
+      "baseline_sha256": "f4f6d9c647ef00764b25dfca0b24e494ace1005bee6ed37a20aba92c6f6b3112",
+      "release_sha256": "6ba3f38a1bc869bec66b0f38d047c3e0eb5161d9a0aa0413202938075e57a3c9"
+    },
+    {
+      "path": "independent-api-repository/tests/v9335-cloud-connection-regression.test.js",
+      "baseline_sha256": "e2e6e325cf9d8be46c2d11a449a7701ba0a3d20d12c60ac3cf563ca530878779",
+      "release_sha256": "a9e61db333b0c7036fd3e6023264df4f51e4a2d825ed36d8ccfb3c57c774a223"
+    },
+    {
+      "path": "independent-api-repository/tests/v9340-tenant-login-diagnostic-stage.test.js",
+      "baseline_sha256": "babed73c8fa0ca8d4f30223c9f3243e1d5890aa0a1af709497fa5dc6f7980c78",
+      "release_sha256": "eed12f7a4b2f5486a064961e987a95d855b74453a623a1daddd15a9887809d87"
+    },
+    {
+      "path": "independent-api-repository/tests/v9345-local-audit-storage.test.js",
+      "baseline_sha256": "7d21b615283e5e126c314d5df96010fce515e6c98582a47719c18abbe27fefb7",
+      "release_sha256": "10a9d781acb30ed99ddb55e72d279d3f68dfdd800cf327daf710313d6b79b184"
+    },
+    {
+      "path": "independent-api-repository/tests/v9347-operations-performance.test.js",
+      "baseline_sha256": "4085411bb529736849327ac329e90b3a698d75907c5e2201a63d36e88ebc97d9",
+      "release_sha256": "b5a6dff8d3318ab65c0c9ce461b7fc7d2108e515550218f6d42a1e545a915917"
+    },
+    {
+      "path": "independent-api-repository/tests/v9348-page-container-regression.test.js",
+      "baseline_sha256": "89151351bdd768413c274110bc79e4bf9b31e393a685a0de2bb84cbb45056ac2",
+      "release_sha256": "5e6d1ed651a452515435c827af86559815206f03a475b048bf5721a4d4f1adeb"
+    },
+    {
+      "path": "independent-api-repository/tests/v9349-outgoing-license-modal.test.js",
+      "baseline_sha256": "5ddad308b0e940d4920b9b2fed092acdd7e4620a8c57951df1e824f82e775171",
+      "release_sha256": "0b26a3019fb865f68394e3cc66dfc2eba285101e28f2381f7d3bb5996ee23aab"
+    },
+    {
+      "path": "independent-api-repository/tests/v9350-local-backup-directory.test.js",
+      "baseline_sha256": "3ddf623631e520d023fa00c8abfb77ea71bef5b16e47bec1426bf5fb257eccd4",
+      "release_sha256": "650eb044f3c39d840e6201b329b60ba1915547117a8eaf929cf69861a32074cb"
+    },
+    {
+      "path": "independent-api-repository/tests/v9351-database-export-repair.test.js",
+      "baseline_sha256": "ee1401fb1f0aa9a3715c8f3c3ad67f4b20d0a9383024fb8ae139898df61481d9",
+      "release_sha256": "34e6267afe2879592edf747b1b937997d576b58b468e915e48cc4f69ac52a7e9"
+    },
+    {
+      "path": "index.html",
+      "baseline_sha256": "456ab295dfb189a268cd348cb4aceafa3f5f15cedbcd89651fa37a451b67cd5e",
+      "release_sha256": "222d609641145bf03ec2de922bd367d134a6783a0b4437408f8510192e2594c3"
+    },
+    {
+      "path": "js/data/moto-db-storage-adapter.js",
+      "baseline_sha256": "cba1e444aca5211fd728e3d6afef9623745442b5088088ac64a23934f2cf315e",
+      "release_sha256": "f339095e41c754b81a8b50ebb163106d208471bb02d9dad50ee3a7aaaec7c6f7"
+    },
+    {
+      "path": "js/data/sqlite-db.shared-worker.js",
+      "baseline_sha256": "aa5540fd8e245bec90b67d62a6da3c817407bcffd7df7fb5f93836cc3f9dbbc5",
+      "release_sha256": "940c22b457cb5b6799dbbdac005f0d63db6f0fad577182450e91f5941c0b81d2"
+    },
+    {
+      "path": "js/data/sqlite-runtime-bridge.js",
+      "baseline_sha256": "743ae0ec3f4f703a5d99c3c933874c256b4179939f12de291b9a1b88e6fbe728",
+      "release_sha256": "adefe7d58dbfc1290eb3daccde2e85a1cb194fb52560f02c5bf77eb1755bb9ac"
+    },
+    {
+      "path": "sw.js",
+      "baseline_sha256": "ccd1c3d65ce45c989322c81bcc4be337d46eccbbe2c56c02141afd8712b7a9ab",
+      "release_sha256": "ed5e5ee97d2c3158843d97f72c0dfab440912f2ae316ead6c0747aa70a529932"
+    }
+  ],
+  "new_files": [
+    {
+      "path": "README_APPLY_V9_3_56_AR.md",
+      "release_sha256": "64a3af2256c09bf816d47e6df4c4b127692dd8024f236193ca511869d809521d"
+    },
+    {
+      "path": "database/sqlite/MOTODB_SQLITE_ENGINE_V1_AR.md",
+      "release_sha256": "8306ba69425001e0571242fe96d3589dffd9b0e336a7beb7e52f7b7cb9be334d"
+    },
+    {
+      "path": "database/sqlite/SQLITE_STAGE_3C_VALIDATION_AR.md",
+      "release_sha256": "1f2afe1840094e43f2ff126bee39f3e203c1a7e4af67a6b0d7ff340b8d8b0750"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-storage-engine.test.js",
+      "release_sha256": "276b88bdce5ccccc8f9bdd0e7b69c9f8761351b2b65ec0e2ebadef5d4d55d0d8"
+    },
+    {
+      "path": "js/data/sqlite-storage-engine.js",
+      "release_sha256": "83c3fcb8d0534312cbffdd3d03a74ee0f653c59ecb39be1e49640bce7ed288d4"
+    },
+    {
+      "path": "release-notes/BAKRY_ERP_V9_3_56_PHASE_CONTINUATION_AND_ROADMAP_AR.md",
+      "release_sha256": "ea0991262a240c555ca13673c95cb424fa4847797eb9778047a7f949239ee3e5"
+    },
+    {
+      "path": "release-notes/BAKRY_ERP_V9_3_56_STAGE_3C_REPORT_AR.md",
+      "release_sha256": "d0c955aaf4cebb1f4acfba9a596cdc5124c93eddf1bb61bd7132eb67c98c244d"
+    },
+    {
+      "path": "release-notes/BAKRY_ERP_V9_3_56_TEST_RESULTS.txt",
+      "release_sha256": "968dcf73091096fd6a57c4ab07b0449e0245fe76ddc9a7e62d5f0018d4599288"
+    },
+    {
+      "path": "release-notes/COMMIT_V9_3_56.txt",
+      "release_sha256": "39c9381e1c62a75d082449d54e323fd86a498f05350a245922e7a5eeabf36818"
+    },
+    {
+      "path": "release-notes/BAKRY_ERP_V9_3_56_FILE_CHANGE_MANIFEST.json",
+      "release_sha256": null,
+      "note": "This manifest; self-hash intentionally omitted."
+    }
+  ],
+  "deleted_files": [],
+  "commit_message": "Add isolated SQLite adapter engine"
+}
