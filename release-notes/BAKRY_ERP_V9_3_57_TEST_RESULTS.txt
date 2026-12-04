@@ -1,0 +1,29 @@
+Bakry ERP V9.3.57 — Stage 3D automated test results
+Date: 2026-12-04
+Baseline: V9.3.56
+
+1) Application/API regression suite
+Command: cd independent-api-repository && npm test
+Total tests: 403
+Passed: 401
+Failed: 0
+Skipped: 2
+Skipped tests: Hyperdrive read-only probe success/failure tests; HTTP test dependencies are not installed in this build environment.
+
+2) JavaScript syntax checks
+Command: node --check on every project .js file (excluding node_modules)
+Files checked: 167
+Syntax failures: 0
+
+3) Stage 3D static coverage
+- The standalone mobile diagnostic page and both local assets are present.
+- The page is included in the Service Worker v82 precache.
+- Automated assertions cover the isolated Stage 3C database name, OPFS smoke test route, persistence check, rollback check, integrity check, and disabled live writes.
+- No production IndexedDB version change; remains version 8.
+
+4) Tests NOT performed in the build environment
+- No real Chrome Android browser was launched.
+- No real Opera, installed PWA, Windows browser, or offline device test was run.
+- No actual OPFS SAH-pool success is claimed until the user runs sqlite-test.html on the target phone and sends the diagnostic report.
+
+Result: Automated suite passed. Stage 3D browser acceptance remains pending real-device validation.
