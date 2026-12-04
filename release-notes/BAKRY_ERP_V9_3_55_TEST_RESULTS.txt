@@ -1,0 +1,45 @@
+Bakry ERP V9.3.55 — Stage 3B test results
+Source baseline: V9.3.54
+
+Node test suite
+- Command: cd independent-api-repository && npm test
+- Total: 389
+- Passed: 387
+- Failed: 0
+- Skipped: 2
+- Cancelled: 0
+- Todo: 0
+
+Skip details
+- Two Hyperdrive HTTP integration tests were skipped because the server HTTP test dependencies are not installed in this environment.
+
+JavaScript syntax
+- PASS: node --check js/data/moto-db-storage-adapter.js
+- PASS: node --check js/data/moto-db-records.js
+- PASS: node --check js/data/moto-db-sync.js
+- PASS: node --check js/cloud-sync.js
+- PASS: node --check js/excel-export-worker.js
+- PASS: node --check js/modules/settings.js
+- PASS: node --check js/sync/sync-diagnostics.js
+- PASS: node --check sw.js
+
+SQLite schema validator
+- PASS: python database/sqlite/validate-schema.py
+- Output: 16 operational tables; indexed lookup; outbox rollback; integrity_check=ok
+- This validates the repository's SQLite schema/test artifact; it does not mean the live application is writing to SQLite.
+
+Static boundary check
+- PASS: no direct .transaction() or .objectStore() calls were found in:
+  js/data/moto-db-records.js
+  js/data/moto-db-sync.js
+  js/cloud-sync.js
+  js/excel-export-worker.js
+  js/sync/sync-diagnostics.js
+- IndexedDB lifecycle/open/schema logic remains intentionally in MotoDB core and the export worker's database-open validation path.
+
+Not tested in this environment
+- Real Chrome/Opera/Firefox browser sessions.
+- Installed PWA on Windows or Android.
+- Android device filesystem/OPFS behavior.
+- Real offline relaunch and multi-tab contention against a running SQLite OPFS database.
+- Live SQLite driver, data migration, shadow verification, backup/restore, or EXE behavior; those are later phases.
