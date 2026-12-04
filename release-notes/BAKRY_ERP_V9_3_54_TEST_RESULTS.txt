@@ -1,0 +1,55 @@
+Bakry ERP V9.3.54 — Test Results
+================================
+
+1) Full Node test suite
+-----------------------
+Command:
+  cd independent-api-repository && npm test
+
+Result:
+  tests:       383
+  passed:      381
+  failed:      0
+  cancelled:   0
+  skipped:     2
+  todo:        0
+
+2) JavaScript syntax checks
+---------------------------
+node --check passed for:
+  js/data/moto-db-storage-adapter.js
+  js/data/moto-db-core.js
+  js/data/moto-db-records.js
+  js/data/moto-db-sync.js
+  js/data/moto-db-backups.js
+  js/data/sqlite-runtime-bridge.js
+  js/data/sqlite-db.shared-worker.js
+
+Result: PASS
+
+3) SQLite schema validator
+--------------------------
+Command:
+  python database/sqlite/validate-schema.py
+
+Result:
+  PASS: 16 operational tables; indexed lookup; outbox rollback; integrity_check=ok
+
+4) Adapter-specific tests
+-------------------------
+- Multi-operation atomic write/result order.
+- Index lookup and consistent multi-store snapshot.
+- Unknown stores and unsupported operations rejected.
+- Write operations rejected in readonly mode.
+- Frontend and Service Worker include the adapter module and current cache version.
+
+Result: 4 adapter-specific subtests PASS (included in the 383 full-suite total).
+
+5) Limitations
+--------------
+- No real Chrome/Opera browser session was available for this build.
+- No installed PWA or physical Android device test was performed.
+- No live SQLite business database was opened or migrated.
+- IndexedDB remains the only operational storage engine.
+
+Overall: 381 passed, 0 failed, 2 skipped.
