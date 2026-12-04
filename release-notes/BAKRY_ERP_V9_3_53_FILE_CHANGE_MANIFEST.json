@@ -1,0 +1,58 @@
+{
+  "project": "Bakry ERP",
+  "version": "9.3.53",
+  "base_version": "9.3.52",
+  "release_type": "sqlite-runtime-bridge-no-live-migration",
+  "added_files": [
+    "README_APPLY_V9_3_53_AR.md",
+    "database/sqlite/SQLITE_RUNTIME_TEST_AR.md",
+    "independent-api-repository/tests/sqlite-runtime-bridge.test.js",
+    "js/data/sqlite-db.shared-worker.js",
+    "js/data/sqlite-runtime-bridge.js",
+    "release-notes/BAKRY_ERP_V9_3_53_FILE_CHANGE_MANIFEST.json",
+    "release-notes/BAKRY_ERP_V9_3_53_SQLITE_RUNTIME_BRIDGE_REPORT_AR.md",
+    "release-notes/BAKRY_ERP_V9_3_53_TEST_RESULTS.txt",
+    "release-notes/COMMIT_V9_3_53.txt"
+  ],
+  "modified_files": [
+    "independent-api-repository/tests/bakry-v936-regression.test.js",
+    "independent-api-repository/tests/cloud-login-stability.test.js",
+    "independent-api-repository/tests/cloud-restore-regression.test.js",
+    "independent-api-repository/tests/login-ui-regression.test.js",
+    "independent-api-repository/tests/owner-login-release.test.js",
+    "independent-api-repository/tests/platform-isolation-v939.test.js",
+    "independent-api-repository/tests/sqlite-foundation.test.js",
+    "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+    "independent-api-repository/tests/v9324-multitab-import-sync-coordination.test.js",
+    "independent-api-repository/tests/v9325-primary-cloudonly-device-model.test.js",
+    "independent-api-repository/tests/v9327-outbox-ownership.test.js",
+    "independent-api-repository/tests/v9330-shared-session-idle.test.js",
+    "independent-api-repository/tests/v9332-secondary-realtime-conflict-isolation.test.js",
+    "independent-api-repository/tests/v9333_import_batch_and_deadline.test.js",
+    "independent-api-repository/tests/v9335-cloud-connection-regression.test.js",
+    "independent-api-repository/tests/v9340-tenant-login-diagnostic-stage.test.js",
+    "independent-api-repository/tests/v9345-local-audit-storage.test.js",
+    "independent-api-repository/tests/v9347-operations-performance.test.js",
+    "independent-api-repository/tests/v9348-page-container-regression.test.js",
+    "independent-api-repository/tests/v9349-outgoing-license-modal.test.js",
+    "independent-api-repository/tests/v9350-local-backup-directory.test.js",
+    "independent-api-repository/tests/v9351-database-export-repair.test.js",
+    "index.html",
+    "sw.js"
+  ],
+  "deleted_files": [],
+  "live_sqlite_enabled": false,
+  "data_migration_performed": false,
+  "indexeddb_preserved": true,
+  "auth_subscriptions_cloud_services_modified": false,
+  "test_summary": {
+    "total": 379,
+    "passed": 377,
+    "failed": 0,
+    "skipped": 2
+  },
+  "notes": [
+    "SQLite WASM runtime is downloaded on explicit smoke-test request and cached after hash verification.",
+    "No actual browser/device runtime validation was available in the build environment."
+  ]
+}

@@ -1,0 +1,42 @@
+Bakry ERP V9.3.53 — نتائج الاختبارات
+======================================
+
+المصدر: V9.3.52
+الإصدار: V9.3.53 SQLite Runtime Bridge
+
+1) اختبارات المشروع
+-------------------
+الأمر:
+  cd independent-api-repository && npm test
+
+النتيجة النهائية:
+  إجمالي الاختبارات: 379
+  ناجح:              377
+  فاشل:                0
+  متجاوز:              2
+  ملغى:                0
+  Todo:                0
+
+2) فحص صياغة JavaScript
+-----------------------
+الأوامر:
+  node --check js/data/sqlite-runtime-bridge.js
+  node --check js/data/sqlite-db.shared-worker.js
+
+النتيجة: نجح الأمران دون أخطاء Syntax.
+
+3) فحص مخطط SQLite
+------------------
+الأمر:
+  python database/sqlite/validate-schema.py
+
+النتيجة:
+  PASS: 16 operational tables; indexed lookup; outbox rollback; integrity_check=ok
+
+4) حدود الاختبار
+----------------
+- لم تتوفر جلسة Chromium فعلية في بيئة البناء لتشغيل SharedWorker داخل متصفح.
+- لم يتم اختبار Chrome أو Opera أو PWA المثبتة على Windows أو Android فعليًا.
+- لم يتم اختبار OPFS على جهاز مادي أو في وضع عدم الاتصال.
+- لذلك فنتيجة SQLite WASM/OPFS runtime الفعلية على الجهاز ما زالت بحاجة لاختبار المتصفح وفق SQLITE_RUNTIME_TEST_AR.md.
+- لا توجد عملية ترحيل بيانات في هذا الإصدار؛ لا تزال IndexedDB محرك التشغيل للبرنامج.
