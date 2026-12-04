@@ -1,0 +1,32 @@
+Bakry ERP V9.3.59 — Stage 3F test results
+Date: 2026-12-04
+Base: V9.3.58
+
+Automated test command:
+  cd independent-api-repository && npm test
+
+Results:
+  Total tests: 405
+  Passed:      403
+  Failed:      0
+  Skipped:     2
+
+Skipped tests:
+  - Hyperdrive probe performs a read-only SELECT and reports success
+  - Hyperdrive probe returns a sanitized 503 when the query fails
+  Reason: server HTTP test dependencies are not installed in this environment.
+
+JavaScript syntax checks (Node.js v22.16.0):
+  - js/data/sqlite-db.dedicated-worker.js: PASS
+  - js/data/sqlite-db.shared-worker.js: PASS
+  - js/data/sqlite-runtime-bridge.js: PASS
+  - js/data/sqlite-diagnostics-page.js: PASS
+  - js/data/sqlite-platform-capabilities.js: PASS
+
+Not tested in this environment:
+  - Real Chrome Android / installed PWA OPFS initialization
+  - Real OPFS persistent write/read on the user's phone
+  - Reload persistence, mobile Rollback, and cross-tab PWA concurrency
+
+Do not interpret automated test success as mobile OPFS acceptance.
+IndexedDB remains the live application database; SQLite live writes remain disabled.

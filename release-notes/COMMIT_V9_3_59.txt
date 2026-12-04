@@ -1,0 +1,1 @@
+Move SQLite OPFS to Dedicated Worker
