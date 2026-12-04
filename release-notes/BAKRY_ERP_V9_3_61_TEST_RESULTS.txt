@@ -1,0 +1,32 @@
+Bakry ERP V9.3.61 — Stage 3G Test Results
+
+Automated repository test suite:
+- Total: 414
+- Passed: 412
+- Failed: 0
+- Skipped: 2
+- Skipped tests: Hyperdrive HTTP integration tests; required HTTP test dependencies are not installed in this environment.
+
+JavaScript syntax checks:
+- Files checked: 172
+- Syntax errors: 0
+
+Static integrity checks:
+- index.html duplicate IDs: 0
+- index.html missing local asset references: 0
+- sqlite-test.html duplicate IDs: 0
+- sqlite-test.html missing local asset references: 0
+- Service Worker CORE entries: 122
+- Missing local Service Worker CORE assets: 0
+- ZIP packaging: verified successfully after archive creation
+
+Real-device tests:
+- V9.3.60 phone OPFS persistence report was received from the user and passed.
+- V9.3.61 Stage 3G two-tab exclusion/reacquisition has NOT been run on a real browser yet. User acceptance is required on Android and then desktop/laptop.
+
+Safety:
+- IndexedDB v8 remains the live engine.
+- SQLite live writes remain disabled.
+- The only SQLite databases referenced in this phase are isolated diagnostic probes.
+- No business data was touched.
+- No cloud sync, Neon, or Cloudflare changes were made.
