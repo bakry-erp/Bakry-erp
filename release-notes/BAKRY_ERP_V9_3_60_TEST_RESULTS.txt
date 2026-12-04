@@ -1,0 +1,28 @@
+Bakry ERP V9.3.60 - Automated Test Results
+Date: 2026-12-04
+Baseline: V9.3.59 complete project ZIP
+
+Full Node test suite:
+- Total: 409
+- Passed: 407
+- Failed: 0
+- Skipped: 2
+- Cancelled: 0
+
+JavaScript syntax validation:
+- Files checked: 169
+- Syntax errors: 0
+
+New targeted coverage:
+- Page creates Dedicated Worker directly.
+- SharedWorker legacy module no longer creates nested workers.
+- Web Locks single-owner lease is acquired and released.
+- A second same-origin owner is refused safely while the lock is held.
+- Unsupported lock environments are refused before creating a worker.
+- IndexedDB v8 remains the production engine.
+- OPFS probe remains isolated and live business writes remain disabled.
+
+Limitations:
+- No real Android/Chrome/PWA/Opera/Windows browser execution was available in the build environment.
+- SQLite OPFS write/read/persistence/rollback must still be confirmed by the user's device report after deploying V9.3.60.
+- Cloud data synchronization between devices was not changed or certified by this release.

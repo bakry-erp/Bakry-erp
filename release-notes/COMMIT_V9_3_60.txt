@@ -1,0 +1,1 @@
+Use direct worker with OPFS Web Lock
