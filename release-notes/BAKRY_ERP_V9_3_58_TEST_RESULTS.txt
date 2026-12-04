@@ -1,0 +1,28 @@
+Bakry ERP V9.3.58 — Stage 3E test results
+Date: 2026-12-04
+
+Automated test command:
+  cd independent-api-repository && npm test
+
+Result:
+  Total: 405
+  Passed: 403
+  Failed: 0
+  Skipped: 2
+
+JavaScript syntax check:
+  Files checked: 167
+  Syntax failures: 0
+
+Coverage additions:
+  - Worker build and bridge version alignment (9.3.58)
+  - Version-specific SharedWorker name
+  - Worker handshake protocol guard
+  - Service Worker cache v83 and SQLite asset URLs
+  - Report copy disabled until all test steps finish
+  - Explicit reportStatus/reportComplete fields
+
+Environment limitations:
+  - No real Chrome Android / Opera / installed PWA session was run in this build environment.
+  - OPFS SAH-pool on the user's device remains unverified until V9.3.58 is deployed and a complete mobile report is received.
+  - SQLite live writes remain disabled; IndexedDB v8 remains the application engine.
