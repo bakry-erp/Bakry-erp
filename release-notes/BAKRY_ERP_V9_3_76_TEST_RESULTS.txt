@@ -1,0 +1,14 @@
+Bakry ERP V9.3.76 automated test results
+Command: node --test tests/*.test.js
+Runtime: Node.js v22.16.0
+Total: 488
+Passed: 486
+Failed: 0
+Skipped: 2
+Additional checks: node --check passed for js/data/sqlite-stage5c-legacy-audit.js, js/core/app-release.js, sw.js.
+New regression coverage: Stage 5C successful finalization with a simulated orphan relationship; storage failure keeps progress below 100% and preserves report export.
+Manual browser/device verification: NOT RUN.
+Stage 5C against the user's browser database: NOT RUN.
+Business data mutation: NONE.
+IndexedDB-to-SQLite migration: NOT IMPLEMENTED.
+True Offline Local Mode runtime/performance verification: NOT RUN.

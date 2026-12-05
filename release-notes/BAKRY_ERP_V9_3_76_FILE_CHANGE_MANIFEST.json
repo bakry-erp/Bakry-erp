@@ -1,0 +1,35 @@
+{
+  "release": "V9.3.76",
+  "baseline": "Bakry_ERP_V9_3_75_Sidebar_Release_True_Offline_Roadmap.zip",
+  "summary": "Fix Stage 5C finalization scope error and verify report persistence before 100 percent",
+  "replaced_files": [
+    "js/data/sqlite-stage5c-legacy-audit.js",
+    "js/core/app-release.js",
+    "index.html",
+    "owner.html",
+    "sqlite-test.html",
+    "sw.js",
+    "independent-api-repository/tests/v9372-release-centralization-and-stage5c-progress.test.js",
+    "independent-api-repository/tests/v9373-auth-restore-fail-open.test.js",
+    "independent-api-repository/tests/v9374-release-root-dom-regression.test.js",
+    "independent-api-repository/tests/sqlite-sale-cascade-relationship-fix.test.js",
+    "independent-api-repository/tests/sqlite-stage3g-multitab-local.test.js"
+  ],
+  "new_files": [
+    "independent-api-repository/tests/sqlite-stage5c-finalization-regression.test.js",
+    "README_APPLY_V9_3_76_AR.md",
+    "Bakry_ERP_V9_3_76_PHASE_CONTINUATION_AND_ROADMAP_AR.md",
+    "release-notes/BAKRY_ERP_V9_3_76_IMPLEMENTATION_REPORT_AR.md",
+    "release-notes/BAKRY_ERP_V9_3_76_FILE_CHANGE_MANIFEST.json",
+    "release-notes/BAKRY_ERP_V9_3_76_TEST_RESULTS.txt",
+    "release-notes/COMMIT_V9_3_76.txt"
+  ],
+  "deleted_files": [],
+  "visible_release_policy": "Sidebar only",
+  "stage5c_source_access": "readonly",
+  "stage5c_completion_requires_verified_report_persistence_for_100_percent": true,
+  "stage5c_user_browser_run": false,
+  "business_data_mutation": false,
+  "indexeddb_to_sqlite_migration": false,
+  "sqlite_clean_engine": "not implemented in this release"
+}
