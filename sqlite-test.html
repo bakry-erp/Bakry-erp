@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f7fb">
+  <meta name="robots" content="noindex,nofollow">
+  <title>اختبار SQLite وOPFS | Bakry ERP</title>
+  <link rel="stylesheet" href="css/cairo.css">
+  <link rel="stylesheet" href="css/sqlite-diagnostics.css?v=9.3.67">
+  <script src="js/data/sqlite-platform-capabilities.js?v=9.3.62"></script>
+  <script src="js/data/sqlite-runtime-bridge.js?v=9.3.67"></script>
+  <script src="js/data/sqlite-tab-coordination.js?v=9.3.62"></script>
+  <script src="js/data/sqlite-pwa-surface-diagnostics.js?v=9.3.62"></script>
+  <script src="js/data/sqlite-desktop-surface-diagnostics.js?v=9.3.67"></script>
+  <script defer src="js/data/sqlite-migration-planner.js?v=9.3.64"></script>
+  <script defer src="js/data/sqlite-stage5-shadow-verification.js?v=9.3.67"></script>
+  <script defer src="js/data/sqlite-diagnostics-page.js?v=9.3.67"></script>
+</head>
+<body>
+  <main class="diagnostics-shell">
+    <header class="hero">
+      <a class="back-link" href="./index.html">العودة إلى البرنامج</a>
+      <div class="eyebrow">BAKRY ERP · V9.3.67 · STAGE 3G + 3H + 3I + 4 + 5A.2</div>
+      <h1>اختبار قاعدة SQLite التجريبية</h1>
+      <p>اختبار التخزين المحلي SQLite عبر OPFS على هذا الجهاز، وفحص منع التملك المتزامن بين تبويبات المتصفح. المزامنة السحابية مؤجلة وخارج نطاق هذه المرحلة.</p>
+      <div class="safety-note"><strong>وضع محلي آمن:</strong> أي قراءة تشغيلية في هذه المرحلة محلية وداخل معاملة readonly لأغراض البصمات فقط؛ لا تُعدّل أو تُنقل سجلات المعرض. كل كتابة SQLite تظل في ملف اختبار مستقل، ولا توجد مزامنة سحابية.</div>
+    </header>
+
+    <section class="panel overview-panel" aria-labelledby="overview-title">
+      <div class="section-heading">
+        <div><span class="step-number">01</span><h2 id="overview-title">فحص الجهاز والمتصفح</h2></div>
+        <span id="overall-status" class="status-badge status-idle">لم يبدأ الاختبار</span>
+      </div>
+      <p class="muted">اضغط الزر لتشغيل الفحوصات تلقائيًا. قد يستغرق تنزيل محرك SQLite أول مرة وقتًا أطول.</p>
+      <button id="run-tests" class="primary-button" type="button">بدء اختبار SQLite الآن</button>
+      <div id="progress-message" class="progress-message" role="status" aria-live="polite">جاهز لبدء الاختبار.</div>
+    </section>
+
+    <section class="panel" aria-labelledby="results-title">
+      <div class="section-heading"><div><span class="step-number">02</span><h2 id="results-title">نتائج الاختبارات</h2></div></div>
+      <div id="results" class="results-list" aria-live="polite">
+        <div class="empty-state">ستظهر نتيجة كل اختبار هنا.</div>
+      </div>
+    </section>
+
+    <section class="panel coordination-panel" aria-labelledby="coordination-title">
+      <div class="section-heading"><div><span class="step-number">03</span><h2 id="coordination-title">اختبار تعدد التبويبات على نفس الجهاز</h2></div></div>
+      <ol class="coordination-steps">
+        <li>شغّل الاختبار الأساسي في التبويب الأول واتركه مفتوحًا حتى يحتفظ بقفل OPFS.</li>
+        <li>افتح هذا الرابط مرة ثانية في تبويب جديد، ثم اضغط زر فحص القفل أدناه.</li>
+        <li>يجب أن يكتشف التبويب الثاني أن القفل محجوز، وألا يفتح قاعدة SQLite بالتوازي.</li>
+        <li>أغلق التبويب الأول بالكامل، ثم اضغط زر إعادة امتلاك القفل في التبويب الثاني.</li>
+      </ol>
+      <button id="probe-other-tab" class="secondary-button" type="button">فحص أن التبويب الأول يحجز القفل</button>
+      <button id="reacquire-lock" class="secondary-button" type="button">اختبار إعادة امتلاك القفل بعد إغلاق التبويب الأول</button>
+      <button id="release-owner-lock" class="secondary-button" type="button">تحرير قفل هذا التبويب</button>
+      <div id="coordination-status" class="progress-message" role="status" aria-live="polite">ابدأ الاختبار الأساسي في التبويب الأول، ثم استخدم الأزرار حسب التعليمات.</div>
+      <div id="coordination-results" class="results-list" aria-live="polite"><div class="empty-state">لم يبدأ اختبار تعدد التبويبات بعد.</div></div>
+    </section>
+
+    <section class="panel persistence-panel" aria-labelledby="persistence-title">
+      <div class="section-heading"><div><span class="step-number">04</span><h2 id="persistence-title">اختبار الاحتفاظ بالبيانات</h2></div></div>
+      <p>بعد نجاح أول اختبار، أعد تحميل هذه الصفحة ثم اضغط زر الاختبار مرة أخرى. نجاح بند «استمرار البيانات بعد إعادة التحميل» يؤكد أن سجل الاختبار بقي محفوظًا في ملف OPFS.</p>
+      <p class="small-warning">قد يظهر هذا البند «بانتظار إعادة التحميل» في أول تشغيل، وهذا طبيعي وليس فشلًا.</p>
+    </section>
+
+    <section class="panel surface-panel" aria-labelledby="surface-title">
+      <div class="section-heading"><div><span class="step-number">05</span><h2 id="surface-title">اختبار Chrome وPWA على الهاتف — المرحلة 3H</h2></div></div>
+      <p class="muted">نفّذ هذا الفحص مرة من Chrome، ثم افتح التطبيق المثبّت من أيقونته ونفّذه مرة ثانية. تتم مقارنة بيئة التشغيل فقط؛ لا تُفتح قاعدة SQLite ولا تُقرأ بيانات المعرض.</p>
+      <button id="record-surface" class="secondary-button" type="button">تسجيل بيئة التشغيل الحالية</button>
+      <button id="clear-surface-records" class="secondary-button secondary-button-muted" type="button">مسح سجلات مقارنة Chrome وPWA فقط</button>
+      <div id="surface-status" class="progress-message" role="status" aria-live="polite">لم يتم تسجيل بيئة التشغيل بعد.</div>
+      <div id="surface-results" class="results-list" aria-live="polite"><div class="empty-state">سجّل نتيجة Chrome ونتيجة التطبيق المثبّت للمقارنة.</div></div>
+    </section>
+
+    <section class="panel desktop-panel" aria-labelledby="desktop-title">
+      <div class="section-heading"><div><span class="step-number">06</span><h2 id="desktop-title">اختبار الكمبيوتر الحقيقي — المرحلة 3I</h2></div></div>
+      <p class="muted">نفّذ هذا الاختبار من كمبيوتر أو لابتوب حقيقي باستخدام Chrome أو Edge. يسجل خصائص النظام والمتصفح والشاشة، ثم يشغّل اختبار SQLite على قاعدة OPFS تجريبية معزولة. لا يُعد وضع Desktop في موبايل بديلًا عن هذا الاختبار.</p>
+      <button id="run-desktop-suite" class="secondary-button" type="button">تسجيل بيئة الكمبيوتر وتشغيل اختبار SQLite</button>
+      <div id="desktop-status" class="progress-message" role="status" aria-live="polite">لم يتم تسجيل بيئة الكمبيوتر بعد.</div>
+      <div id="desktop-results" class="results-list" aria-live="polite"><div class="empty-state">افتح هذه الصفحة من كمبيوتر حقيقي ثم ابدأ الاختبار.</div></div>
+      <ol class="coordination-steps">
+        <li>شغّل الزر من التبويب الأول وانتظر انتهاء اختبار SQLite.</li>
+        <li>اترك التبويب الأول مفتوحًا، وافتح الصفحة نفسها في تبويب ثانٍ.</li>
+        <li>في التبويب الثاني استخدم فحص حجز القفل، ثم أغلق التبويب الأول بالكامل.</li>
+        <li>في التبويب الثاني اختبر إعادة امتلاك القفل، ثم انسخ التقرير النهائي.</li>
+      </ol>
+    </section>
+
+    <section class="panel migration-panel" aria-labelledby="stage4-title">
+      <div class="section-heading"><div><span class="step-number">07</span><h2 id="stage4-title">المرحلة 4 — تخطيط الترحيل الآمن</h2></div></div>
+      <p class="muted">يبدأ الفحص بجرد بنية قاعدة IndexedDB وعدد السجلات فقط داخل معاملة readonly. لا تتم قراءة محتوى العملاء أو المبيعات، ولا تُكتب أو تُرحّل أي بيانات حقيقية.</p>
+      <div class="safety-note"><strong>حماية المصدر:</strong> لا يفتح الفحص قاعدة غير موجودة، ويلغي أي محاولة إنشاء تلقائي عند اختفاء القاعدة. لن يتم نسخ أي سجل حقيقي في هذه المرحلة.</div>
+      <button id="stage4-discover-databases" class="secondary-button" type="button">اكتشاف قواعد Bakry المحلية الموجودة</button>
+      <label class="stage4-select-label" for="stage4-source-database">قاعدة البيانات المحلية المراد جردها</label>
+      <select id="stage4-source-database" class="stage4-select" disabled>
+        <option value="">اكتشف قواعد البيانات أولًا</option>
+      </select>
+      <button id="stage4-run-readonly-plan" class="secondary-button" type="button" disabled>فحص الجداول وعدد السجلات — قراءة فقط</button>
+      <hr class="stage4-divider">
+      <p class="muted">بعد جرد المصدر، شغّل تجربة اصطناعية مستقلة لا تستخدم بيانات IndexedDB. تكتب 3 سجلات وهمية ثابتة داخل ملف SQLite تجريبي منفصل، ثم تقرؤها وتفحص سلامة الملف.</p>
+      <button id="stage4-run-synthetic-trial" class="primary-button" type="button">تشغيل تجربة الترحيل الاصطناعية المعزولة</button>
+      <div id="stage4-status" class="progress-message" role="status" aria-live="polite">لم يبدأ تخطيط الترحيل بعد.</div>
+      <div id="stage4-results" class="results-list" aria-live="polite"><div class="empty-state">ستظهر هنا أعداد الجداول ونتائج التجربة الاصطناعية.</div></div>
+    </section>
+
+    <section class="panel shadow-panel" aria-labelledby="stage5-title">
+      <div class="section-heading"><div><span class="step-number">08</span><h2 id="stage5-title">المرحلة 5A.2 — تشخيص العلاقات اليتيمة بأمان</h2></div></div>
+      <p class="muted">يقرأ هذا الفحص المخازن التشغيلية محليًا داخل معاملة IndexedDB readonly لحساب بصمات HMAC مؤقتة، ويحدد مواضع العلاقات اليتيمة بأسماء المخازن والحقول وأنواع المفاتيح فقط، مع بصمات مؤقتة ومفتاح لا يتم حفظه. لا يتم تعديل المصدر أو نسخ السجلات الخام إلى SQLite.</p>
+      <div class="safety-note"><strong>حدود واضحة:</strong> هذا اختبار مقارنة بصمات وليس ترحيلًا فعليًا. لا يكتب أو يحذف في IndexedDB، ولا يغير محرك التشغيل. لا يشمل cloud_meta أو cloud_outbox أو النسخ الاحتياطية أو مقابض الملفات. مفتاح HMAC عشوائي مؤقت لا يتم حفظه.</div>
+      <p class="small-warning">يجب أن يطابق المصدر تقرير Stage 4 الأخير وأعداد سجلاته. الحد الحالي 20,000 سجل و64 ميجابايت من التمثيل المعياري في التشغيل الواحد. عند وجود علاقة يتيمة يعرض التشخيص المخزن والحقل المستند إليه والهدف ونوع المفتاح، ويميز مرشح اختلاف النوع عن المفتاح غير الموجود. لا يصلح أو يغيّر أي سجل تلقائيًا.</p>
+      <button id="stage5-run-shadow-verification" class="primary-button" type="button">تشخيص العلاقات اليتيمة — قراءة ومقارنة فقط</button>
+      <div id="stage5-status" class="progress-message" role="status" aria-live="polite">لم تبدأ المرحلة الخامسة بعد.</div>
+      <div id="stage5-results" class="results-list" aria-live="polite"><div class="empty-state">ستظهر هنا تفاصيل العلاقة اليتيمة بدون عرض أي مفاتيح خام أو بيانات شخصية.</div></div>
+    </section>
+
+    <section class="panel report-panel" aria-labelledby="report-title">
+      <div class="section-heading"><div><span class="step-number">09</span><h2 id="report-title">تقرير الفحص</h2></div></div>
+      <pre id="report-output" class="report-output">لم يتم إنشاء تقرير بعد.</pre>
+      <button id="copy-report" class="secondary-button" type="button" disabled>نسخ تقرير الاختبار بعد اكتماله</button>
+    </section>
+
+    <footer>Bakry ERP · فحص تشخيصي معزول · IndexedDB يظل محرك التشغيل الأساسي</footer>
+  </main>
+</body>
+</html>
