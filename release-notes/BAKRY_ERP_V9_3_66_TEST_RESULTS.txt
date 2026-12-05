@@ -1,0 +1,49 @@
+Bakry ERP V9.3.66 — Test Results
+Date: 2026-12-05
+Base: V9.3.65 full project
+Scope: Stage 5A.1 orphan-relationship root-cause diagnostics
+
+Node automated tests
+- Command: cd independent-api-repository && npm test
+- Total: 445
+- Passed: 443
+- Failed: 0
+- Skipped: 2
+
+New Stage 5A.1 checks
+- Pinpoints a dangling relation by source store, field, target store and source-record ordinal.
+- Emits short HMAC fingerprints only; no raw primary keys or relationship values are included in diagnostic details.
+- Distinguishes a missing target key from a possible string/number key-type mismatch.
+- Caps detailed diagnostic items at 100 and keeps aggregate counts.
+- Does not treat a type-mismatch candidate as a valid relationship and does not auto-correct data.
+
+JavaScript syntax
+- Files checked: 180
+- Syntax failures: 0
+
+HTML integrity
+- index.html: 619 IDs; duplicates: 0
+- owner.html: 32 IDs; duplicates: 0
+- sqlite-test.html: 36 IDs; duplicates: 0
+
+Service Worker core assets
+- Local CORE references: 127
+- Missing local files: 0
+- Cache name: bakry-erp-local-v91
+
+Release archive
+- ZIP integrity check performed after packaging.
+
+Manual browser validation
+- No live browser run for V9.3.66 was performed in the build environment.
+- User must rerun Stage 5A.1 after publishing to get the precise orphan-relationship diagnostic.
+
+Data protection checks
+- IndexedDB source remains readonly.
+- No IndexedDB put/add/delete/clear operation is used by the diagnostic.
+- Raw record bodies are not sent to the Worker and are not persisted in SQLite or diagnostic report details.
+- Only short HMAC fingerprints and non-sensitive structural metadata are included for anomaly localization.
+- The HMAC key is random and per-run; it is not persisted.
+- SQLite writes remain confined to the isolated Stage 5 hash-manifest probe database.
+- Live writes remain disabled.
+- No cloud data is read and no cloud synchronization is used.
