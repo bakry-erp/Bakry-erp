@@ -1,0 +1,42 @@
+Bakry ERP V9.3.78 - Automated Test Results
+Date: 2026-12-05
+Baseline: Bakry_ERP_V9_3_77_Full_Project.zip
+
+Command:
+  node --test tests/*.test.js
+
+Totals:
+  Tests: 499
+  Passed: 497
+  Failed: 0
+  Skipped: 2
+
+Skipped tests:
+  - Hyperdrive probe performs a read-only SELECT and reports success
+  - Hyperdrive probe returns a sanitized 503 when the query fails
+  Reason: server HTTP test dependencies are not installed in this environment.
+
+Additional checks:
+  - Node syntax check: sqlite-stage5b-smart-shadow-verification.js PASS
+  - Node syntax check: sqlite-runtime-bridge.js PASS
+  - Node syntax check: sqlite-db.dedicated-worker.js PASS
+  - Node syntax check: sqlite-diagnostics-page.js PASS
+  - Node syntax check: sqlite-desktop-surface-diagnostics.js PASS
+  - Node syntax check: sqlite-stage5c-legacy-audit.js PASS
+  - Regression: 9.3.78 worker accepted when bridge is 9.3.78 PASS
+  - Regression: stale worker version rejected PASS
+  - Regression: missing OPFS lock rejected PASS
+  - Regression: operational writes enabled rejected PASS
+  - Regression: incomplete Stage 5B report remains at 0%, not 100% PASS
+  - Regression: diagnostics release script loads before diagnostic reports PASS
+
+Manual/device tests NOT performed in this environment:
+  - Stage 5B execution in the user's real browser after deployment
+  - Stage 5C execution after a successful Stage 5B report
+  - Actual browser OPFS persistence grant on the user's device
+  - Reload/new-tab and PWA behavior after deployment
+
+Safety:
+  - IndexedDB remains the live engine.
+  - No business records were migrated, written, or deleted.
+  - SQLite live writes remain disabled.
