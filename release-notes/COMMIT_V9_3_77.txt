@@ -1,0 +1,1 @@
+Restore reload behavior and add clean SQLite base

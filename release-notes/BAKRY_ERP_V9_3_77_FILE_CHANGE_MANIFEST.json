@@ -1,0 +1,51 @@
+{
+  "release": "V9.3.77",
+  "baseRelease": "V9.3.76",
+  "comparison": "SHA-256 against the complete V9.3.76 extracted project",
+  "summary": {
+    "replacedCount": 25,
+    "newCount": 9,
+    "deletedCount": 0,
+    "unchangedCount": 611
+  },
+  "replacedFiles": [
+    "css/bakry-stability.css",
+    "database/sqlite/schema-v1.sql",
+    "independent-api-repository/tests/login-ui-regression.test.js",
+    "independent-api-repository/tests/sqlite-runtime-bridge.test.js",
+    "independent-api-repository/tests/sqlite-sale-cascade-relationship-fix.test.js",
+    "independent-api-repository/tests/sqlite-stage3d-diagnostics.test.js",
+    "independent-api-repository/tests/sqlite-stage3f-cross-device-runtime.test.js",
+    "independent-api-repository/tests/sqlite-stage3g-multitab-local.test.js",
+    "independent-api-repository/tests/sqlite-stage4-migration-planner.test.js",
+    "independent-api-repository/tests/sqlite-stage5-shadow-verification.test.js",
+    "independent-api-repository/tests/sqlite-stage5c-finalization-regression.test.js",
+    "independent-api-repository/tests/sqlite-storage-engine.test.js",
+    "independent-api-repository/tests/v9372-release-centralization-and-stage5c-progress.test.js",
+    "independent-api-repository/tests/v9373-auth-restore-fail-open.test.js",
+    "independent-api-repository/tests/v9374-release-root-dom-regression.test.js",
+    "index.html",
+    "js/core/app-release.js",
+    "js/data/sqlite-db.dedicated-worker.js",
+    "js/data/sqlite-runtime-bridge.js",
+    "js/data/sqlite-stage5b-smart-shadow-verification.js",
+    "js/data/sqlite-stage5c-legacy-audit.js",
+    "js/data/sqlite-storage-engine.js",
+    "owner.html",
+    "sqlite-test.html",
+    "sw.js"
+  ],
+  "newFiles": [
+    "Bakry_ERP_V9_3_77_PHASE_CONTINUATION_AND_ROADMAP_AR.md",
+    "README_APPLY_V9_3_77_AR.md",
+    "independent-api-repository/tests/auth-reload-and-new-tab-legacy-behavior.test.js",
+    "independent-api-repository/tests/sqlite-clean-engine-foundation.test.js",
+    "js/data/sqlite-clean-engine.js",
+    "release-notes/BAKRY_ERP_V9_3_77_FILE_CHANGE_MANIFEST.json",
+    "release-notes/BAKRY_ERP_V9_3_77_IMPLEMENTATION_REPORT_AR.md",
+    "release-notes/BAKRY_ERP_V9_3_77_TEST_RESULTS.txt",
+    "release-notes/COMMIT_V9_3_77.txt"
+  ],
+  "deletedFiles": [],
+  "commitMessage": "Restore reload behavior and add clean SQLite base"
+}

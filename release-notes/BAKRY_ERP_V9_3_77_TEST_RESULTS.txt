@@ -1,0 +1,37 @@
+Bakry ERP V9.3.77 — Test Results
+Date: 2026-12-05
+
+Automated suite
+Command: node --experimental-sqlite --test tests/*.test.js
+Total: 496
+Passed: 494
+Failed: 0
+Skipped: 2
+The two skipped cases require server HTTP test dependencies that are not installed in this environment.
+
+Syntax validation
+Command: node --check on the modified JavaScript modules and Service Worker
+Result: PASS
+
+SQLite schema validation
+Command: python database/sqlite/validate-schema.py
+Result: PASS
+- 16 operational tables verified.
+- Required indexed lookups verified.
+- Outbox transaction rollback verified.
+- PRAGMA integrity_check: ok.
+
+Coverage added in this release
+- Stage 5C finalization and non-persistence behavior.
+- Stage 5C decision logic for persisted storage versus recheck required.
+- Stage 5B persistence request/verification evidence.
+- Legacy pre-paint session restore surface and no repeated restore toast.
+- Reload/new-tab session source and multi-tab coordinator retention.
+- Clean SQLite allowlist, opt-in Worker/Bridge path, and no IndexedDB migration/deletion.
+
+Not performed in this environment
+- Real browser OPFS / SAH-pool operation on Android or Desktop.
+- Real `navigator.storage.persist()` grant decision on the user's browser.
+- Manual reload/new-tab/login checks on the user's devices.
+- Application CRUD cutover to SQLite.
+- Full True Offline, safe update rollback, and SQLite backup/restore acceptance.
