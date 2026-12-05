@@ -1,0 +1,9 @@
+Bakry ERP V9.3.75 automated test results
+Command: node --test tests/*.test.js
+Total: 486
+Passed: 484
+Failed: 0
+Skipped: 2
+Environment: Node.js test runner in the packaged independent-api-repository.
+Manual browser/device verification: NOT RUN.
+True Offline Local Mode runtime/performance verification: NOT RUN; this release records it in the roadmap only.

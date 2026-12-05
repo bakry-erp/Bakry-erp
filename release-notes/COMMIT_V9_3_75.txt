@@ -1,0 +1,1 @@
+Limit release badge to sidebar

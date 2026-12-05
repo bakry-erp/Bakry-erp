@@ -1,0 +1,30 @@
+{
+  "release": "V9.3.75",
+  "baseline": "V9.3.74 uploaded by user",
+  "summary": "Show release number only in sidebar; add True Offline Local Mode to SQLite roadmap",
+  "replaced_files": [
+    "index.html",
+    "owner.html",
+    "sqlite-test.html",
+    "sw.js",
+    "js/core/app-release.js",
+    "independent-api-repository/tests/v9372-release-centralization-and-stage5c-progress.test.js",
+    "independent-api-repository/tests/v9373-auth-restore-fail-open.test.js",
+    "independent-api-repository/tests/v9374-release-root-dom-regression.test.js",
+    "independent-api-repository/tests/sqlite-sale-cascade-relationship-fix.test.js",
+    "independent-api-repository/tests/sqlite-stage3g-multitab-local.test.js"
+  ],
+  "new_files": [
+    "README_APPLY_V9_3_75_AR.md",
+    "Bakry_ERP_V9_3_75_PHASE_CONTINUATION_AND_ROADMAP_AR.md",
+    "release-notes/BAKRY_ERP_V9_3_75_IMPLEMENTATION_REPORT_AR.md",
+    "release-notes/BAKRY_ERP_V9_3_75_FILE_CHANGE_MANIFEST.json",
+    "release-notes/BAKRY_ERP_V9_3_75_TEST_RESULTS.txt",
+    "release-notes/COMMIT_V9_3_75.txt"
+  ],
+  "deleted_files": [],
+  "visible_release_policy": "Sidebar only",
+  "offline_mode": "Added to roadmap; not implemented in this release",
+  "data_mutation": false,
+  "indexeddb_to_sqlite_migration": false
+}
