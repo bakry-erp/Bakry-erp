@@ -1,0 +1,38 @@
+Bakry ERP V9.3.64 — Automated Test Results
+
+Node test suite:
+  Total: 431
+  Passed: 429
+  Failed: 0
+  Skipped: 2
+
+JavaScript syntax:
+  Files checked with node --check: 178
+  Failed: 0
+
+HTML duplicate IDs:
+  index.html: 0
+  owner.html: 0
+  sqlite-test.html: 0
+
+Service Worker local CORE assets:
+  Checked: 126
+  Missing: 0
+
+Release archive:
+  ZIP integrity: PASS — final archive checked with zipfile.testzip()
+  Final project files: 555 (baseline V9.3.63: 546)
+
+Browser field validation:
+  Stage 4A / Stage 4B: NOT RUN in build environment; user validation required on phone and real PC.
+  Real Windows EXE: NOT BUILT or tested in this release.
+
+Data safety assertions:
+  IndexedDB remains the live application engine.
+  Stage 4A IndexedDB access mode: readonly.
+  Stage 4A reads object-store metadata and count() only; no record bodies.
+  Stage 4B writes synthetic records only to bakry_erp_stage4_migration_probe.sqlite.
+  No real business data migration performed.
+  No source IndexedDB writes performed.
+  No production SQLite live writes enabled.
+  No cloud synchronization performed.

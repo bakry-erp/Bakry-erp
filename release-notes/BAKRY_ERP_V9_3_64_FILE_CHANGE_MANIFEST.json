@@ -1,0 +1,202 @@
+{
+  "app": "Bakry ERP",
+  "release": "V9.3.64",
+  "baseRelease": "V9.3.63",
+  "summary": {
+    "replacedCount": 37,
+    "newCount": 9,
+    "deletedCount": 0,
+    "baseFileCount": 546,
+    "finalFileCount": 555
+  },
+  "replaced": [
+    {
+      "path": "css/sqlite-diagnostics.css",
+      "sha256": "1be49e517daf7b76cc105605a68fb8e10fd671d3c1e69edb4ade32e37e8c68d8"
+    },
+    {
+      "path": "independent-api-repository/tests/bakry-v936-regression.test.js",
+      "sha256": "985f503b7e503ab4fd3a70484f5fd8ccd046a55fcd4a4aec56b38ef6c09ecf46"
+    },
+    {
+      "path": "independent-api-repository/tests/cloud-login-stability.test.js",
+      "sha256": "b516c8928b23c758553c13269d8e0e803f6ac729b43cdd4b449857f7c508c9b3"
+    },
+    {
+      "path": "independent-api-repository/tests/cloud-restore-regression.test.js",
+      "sha256": "a48062ae21988ef626303223b6a97f42e2657bf9bc992c8e7383fe741eacfa1d"
+    },
+    {
+      "path": "independent-api-repository/tests/login-ui-regression.test.js",
+      "sha256": "f67f1a151844906cdf443656365abd738a94004cd3e24c0bab097848f79a2aea"
+    },
+    {
+      "path": "independent-api-repository/tests/moto-db-storage-adapter.test.js",
+      "sha256": "8dacbe6618d9de9fbe999a99db8995f93fb15c8df8367b85e1864adf7fb0f4fc"
+    },
+    {
+      "path": "independent-api-repository/tests/owner-login-release.test.js",
+      "sha256": "1e20b3cd116951eb482fcf398466f901ebfc830cbd55e5d38f08007582c02611"
+    },
+    {
+      "path": "independent-api-repository/tests/platform-isolation-v939.test.js",
+      "sha256": "daa85a6d7854105a4a1cde26446ea8288ed6bf77979ee1acb3663141cadb3750"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-foundation.test.js",
+      "sha256": "f1775c817f7adc35ce18707214a1965e35b936719a7018af190c4079ce309ffe"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-runtime-bridge.test.js",
+      "sha256": "965693213fecae6f0bf7b9c0e5377ccb80c9648545bb20df94ff06434e7d7054"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage3d-diagnostics.test.js",
+      "sha256": "bedac2abdaa5239d08196440687569f71d609a38154cbf586aeb8718a92e2020"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage3f-cross-device-runtime.test.js",
+      "sha256": "8bbfe7bbb9abdfcf3521931d81b0e5e8e1711be00aa0ee86b7bf9f09e5ebc205"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage3g-desktop-3i.test.js",
+      "sha256": "02148fe4c1d238b7410625f5fb10c4bdc1b8bb5af419b4ca9297c234e386be1b"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage3g-multitab-local.test.js",
+      "sha256": "e5372ff4f0fc0312b49d88e0593ea261300f9075b59667f1a91fb1c46e53a961"
+    },
+    {
+      "path": "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+      "sha256": "9d9424626ae1e24e5707fc4401ac31550ad523ed26ae0471ad97ac564b9661d8"
+    },
+    {
+      "path": "independent-api-repository/tests/v9324-multitab-import-sync-coordination.test.js",
+      "sha256": "89b4d6b0524cebc18dd57f7ec878020dc375e1500e72195e7b5e55a9d01ebf73"
+    },
+    {
+      "path": "independent-api-repository/tests/v9325-primary-cloudonly-device-model.test.js",
+      "sha256": "d88f57228454f7c381d835b918813237303e58d58f2ee61454b7f65518db7cd8"
+    },
+    {
+      "path": "independent-api-repository/tests/v9327-outbox-ownership.test.js",
+      "sha256": "2faff4a997500def6a69f58c5d33f81f19113febba40289cd87b4148c9a1353e"
+    },
+    {
+      "path": "independent-api-repository/tests/v9330-shared-session-idle.test.js",
+      "sha256": "d10bb75dfaa11f78477ec33f26e9b5b5f7592f99980985e2290ca6664570f16f"
+    },
+    {
+      "path": "independent-api-repository/tests/v9332-secondary-realtime-conflict-isolation.test.js",
+      "sha256": "1005951b71cd91122f843f2cb03d4af2288f515157c2d2b181f36e94177920d1"
+    },
+    {
+      "path": "independent-api-repository/tests/v9333_import_batch_and_deadline.test.js",
+      "sha256": "0649c9d614c83e6ac9053ff9278d8752e461dfab1aacc3edcee34f2a0cd03f45"
+    },
+    {
+      "path": "independent-api-repository/tests/v9335-cloud-connection-regression.test.js",
+      "sha256": "a9593b29e6857c20f2ab4f06b4aae8bcbd5c0d542d71677f2d217f96d59e26b8"
+    },
+    {
+      "path": "independent-api-repository/tests/v9340-tenant-login-diagnostic-stage.test.js",
+      "sha256": "43704133ea427299572c85aa681052afaeb8a80f641ba5dba869f13123efd809"
+    },
+    {
+      "path": "independent-api-repository/tests/v9345-local-audit-storage.test.js",
+      "sha256": "9c1e9044d402238f39c9cb14bfb9856eb9541e164cdbdc5634a2f045af469800"
+    },
+    {
+      "path": "independent-api-repository/tests/v9347-operations-performance.test.js",
+      "sha256": "eadd8e2224ed9fc31541b8150677ba1df0df9668bbab153bffa2a3629601309e"
+    },
+    {
+      "path": "independent-api-repository/tests/v9348-page-container-regression.test.js",
+      "sha256": "6f62536d53da999f15e148d9c67daf81c023d27a571f191e0773eff73520785a"
+    },
+    {
+      "path": "independent-api-repository/tests/v9349-outgoing-license-modal.test.js",
+      "sha256": "7074c41270bf2b0fbd78fb54090117771c72808793942ccdfe04a1a4bc55aa85"
+    },
+    {
+      "path": "independent-api-repository/tests/v9350-local-backup-directory.test.js",
+      "sha256": "64a75905a7a1c153b0f1176a27496d8235e24de882c7e5a27bf2e537cacdfc54"
+    },
+    {
+      "path": "independent-api-repository/tests/v9351-database-export-repair.test.js",
+      "sha256": "dbd4098b2ec53427dbb62fe307cbca2aedd0fb716807d205f2d487a80fcb97f2"
+    },
+    {
+      "path": "index.html",
+      "sha256": "4ba38c3decfd4d0d82d57baa8a310b8849ce2576fa231f2b96188817d07e1aaa"
+    },
+    {
+      "path": "js/data/sqlite-db.dedicated-worker.js",
+      "sha256": "d46da856d3d9f9f584fd8f2edf5662ea5711850e1bf3c5ca95bc4182407ee2b1"
+    },
+    {
+      "path": "js/data/sqlite-desktop-surface-diagnostics.js",
+      "sha256": "c798468bbc1f5de58da940db9fa362ca3ce9f111170b0a7cdc96bd957f7d9e5f"
+    },
+    {
+      "path": "js/data/sqlite-diagnostics-page.js",
+      "sha256": "b2a7429224d0dc5d8dbd3a63bffcbba9255ca73a6126f39ae283009809f845a9"
+    },
+    {
+      "path": "js/data/sqlite-runtime-bridge.js",
+      "sha256": "413eec0aeb91b16bddf7c002b3a285c0bcc2ad31de6736bc12938fde3f0c6d6d"
+    },
+    {
+      "path": "js/data/sqlite-storage-engine.js",
+      "sha256": "2392379bab5be15be1af718fff5cbf414d96fd6457582588b0fc1fb32884a7b0"
+    },
+    {
+      "path": "sqlite-test.html",
+      "sha256": "95bb7b7d5870c23e3ac6a32a46488cceaad292d14f4acaea3a184a3e52c70bf5"
+    },
+    {
+      "path": "sw.js",
+      "sha256": "e89bd1ef6763e0ab6ae2f203e4e60ea6e01e3ff8b0b3ea026ae699ae2beab95d"
+    }
+  ],
+  "new": [
+    {
+      "path": "Bakry_ERP_V9_3_64_PHASE_CONTINUATION_AND_ROADMAP_AR.md",
+      "sha256": "2e4389f4edb0b479bb46ade8145b8fde4523bee744361f477ce3386735493c10"
+    },
+    {
+      "path": "README_APPLY_V9_3_64_AR.md",
+      "sha256": "f2b955f5c7829f0a348cff7c29994e67ac5979848f7eb1e2b1d14850f0408bc2"
+    },
+    {
+      "path": "database/sqlite/SQLITE_STAGE_4_MIGRATION_PLANNER_AR.md",
+      "sha256": "88d5923568e8bfe2ea50d252597fdb1606efb7c27131526f72b650c996e6a54a"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage4-migration-planner.test.js",
+      "sha256": "19959f3ce5d36d62129fdbb8820b025d4c15f4112e6d5f4346bc26da2915757b"
+    },
+    {
+      "path": "js/data/sqlite-migration-planner.js",
+      "sha256": "dd44417c0ad992d49dcb0797569063f7da239d222bd74b83c169adc167265106"
+    },
+    {
+      "path": "release-notes/BAKRY_ERP_V9_3_64_FILE_CHANGE_MANIFEST.json",
+      "sha256": "not-included-to-avoid-self-referential-hash"
+    },
+    {
+      "path": "release-notes/BAKRY_ERP_V9_3_64_STAGE_4_REPORT_AR.md",
+      "sha256": "878ea6783479619a7b7b7602312802c3cffab0a9312623afed850ac9097a4842"
+    },
+    {
+      "path": "release-notes/BAKRY_ERP_V9_3_64_TEST_RESULTS.txt",
+      "sha256": "cc2f507c5b935a5f811c061da973b3a68124b9600cce60406cbb85c60e1d7d7c"
+    },
+    {
+      "path": "release-notes/COMMIT_V9_3_64.txt",
+      "sha256": "b0ac614afbce0df17b453e327c1bdfa0ac143603977db070368219a11d503dd1"
+    }
+  ],
+  "deleted": [],
+  "commitMessage": "Add Stage 4 read-only migration planner"
+}
