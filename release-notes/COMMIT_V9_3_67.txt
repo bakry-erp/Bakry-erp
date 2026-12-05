@@ -1,0 +1,1 @@
+Fix atomic sale note deletion cascade

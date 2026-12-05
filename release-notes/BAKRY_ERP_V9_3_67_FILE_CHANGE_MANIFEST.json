@@ -1,0 +1,143 @@
+{
+  "app": "Bakry ERP",
+  "release": "V9.3.67",
+  "basedOn": "V9.3.66",
+  "phase": "Stage 5A.2 — Atomic sale and collection-note cascade fix",
+  "summary": "Fixes invoice deletion so linked collection_notes are deleted atomically with the sale and other dependent rows. The historical orphan remains untouched for owner review.",
+  "counts": {
+    "replaced": 20,
+    "new": 7,
+    "deleted": 0,
+    "finalProjectFiles": 577
+  },
+  "replaced": [
+    {
+      "path": "independent-api-repository/tests/sqlite-runtime-bridge.test.js",
+      "oldSha256": "e1f497c90d8b6971d05ca2f2f2d04be7ebe87b44861531f0a375943d3f03a3fe",
+      "newSha256": "807113f3d15e778f70f9acb6adf50372af63984a82de6e28ca07997989cf59d6"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage3d-diagnostics.test.js",
+      "oldSha256": "a5fa9223d84ac6abbc34f82791382cc31c462560a01cb8bc88aefac99532caa0",
+      "newSha256": "63390d7be321f365c0f45027d4176fc1e8d3aef1e604cbecd48f859ef3fd1207"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage3f-cross-device-runtime.test.js",
+      "oldSha256": "e121b4753c9be32a7cbc0db6f7ed2bdfb7f04f108c546cb45d8d96d747b989a6",
+      "newSha256": "75da45bada2d047428e98b24aaa14ab54c0dc1d291d1f8437e59bb2bc63a2ec2"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage3g-desktop-3i.test.js",
+      "oldSha256": "7bfaf8c41d025a44a85d62d673d0718786b07b0c4fc40a154402fd721617d272",
+      "newSha256": "c157abc19cf3d26943b229f8037aa89ff5154e361859d01619551fbd07f16c03"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage3g-multitab-local.test.js",
+      "oldSha256": "8e1d900321c899ce59bec07d381b49527cb30d32896c80ef324273042244cad6",
+      "newSha256": "9b526c5db170ba1e73374b461b26d7790977ec403b891e8a7dccccc6f57f34a8"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage4-migration-planner.test.js",
+      "oldSha256": "d675875fa38668d39aae064ccbbf4d46be85104a943f64f48dd0a237e4910c87",
+      "newSha256": "bbbf84ab11c4ca67da54f256468218355d428d1b2bf8d4101344f7dbbd0d74e0"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage5-shadow-verification.test.js",
+      "oldSha256": "078d774ff79ac3d721825523738be4c976837db8a43a27da410b0e845ce5b85c",
+      "newSha256": "ab6827893e6f156f66735d4c2847bdf4a4f19e6b281260be4ffcf00109ec7a41"
+    },
+    {
+      "path": "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+      "oldSha256": "fe2165afe0e731373c08291d0c53cf2415c24e85f20262a33a5710bdb9645b5f",
+      "newSha256": "1d06ff48aa014c755b066565656bdf02f3230d9a3991f46b113f95e819086dfc"
+    },
+    {
+      "path": "independent-api-repository/tests/v9327-outbox-ownership.test.js",
+      "oldSha256": "cc1f6cfa93843c7d2153b4a3f7fb0e518a707769b050e2c1c930ff9004b31cbe",
+      "newSha256": "6b448eebd648c2278c8965acbd667deb7010c44a55a2272a65bc4e856bf679a1"
+    },
+    {
+      "path": "independent-api-repository/tests/v9333_import_batch_and_deadline.test.js",
+      "oldSha256": "b0bd0dee179ecfe0ff62ae27cdb4d2add9244b4f408f58ee2ec93e1d3769b4cf",
+      "newSha256": "e073ac746b87a7fc010a63e3dffc83e131e8e8dc8f0e0914050f24cf7b1890bc"
+    },
+    {
+      "path": "independent-api-repository/tests/v9345-local-audit-storage.test.js",
+      "oldSha256": "195920abea2f3c99f39307a0833c027f259646d59c407f275a122f81e61f1f70",
+      "newSha256": "f64b87199474e910abb7e65746d51b5dd2922e8bfd7347276c30348e5db1d6ba"
+    },
+    {
+      "path": "index.html",
+      "oldSha256": "d07783bd9974a2fd0ebc86e94310e09b8034e8b22fc392cde25252a1b8ef98cb",
+      "newSha256": "113be557111cf3742381542665ff7c9c65e2773cb56adbaebd3f3daaf51a34ef"
+    },
+    {
+      "path": "js/data/moto-db-records.js",
+      "oldSha256": "0109a88a393afc1325cd0493a2d061491689e8e5289ec12192b62a15c4040ef9",
+      "newSha256": "af44b61b3bbb2febd0dc569a3c0d1db14736d51bbce7bfc7855a96b70d9f52a5"
+    },
+    {
+      "path": "js/data/sqlite-db.dedicated-worker.js",
+      "oldSha256": "82eb6449f0bf1c80c892d29fa42122e482b0bb9665fea90943d226d1bd6b0502",
+      "newSha256": "6e39c0b818f36d246ba3394684994e1bf9bd10c56997974e26efeae0f43d26eb"
+    },
+    {
+      "path": "js/data/sqlite-diagnostics-page.js",
+      "oldSha256": "7a1ed5b9b9e125c45ef1d56badceb93ec50e0e41832eace29a818fce5ed4bcdc",
+      "newSha256": "7b6650b6d85011d5ac1fb4b90e773b24613ed685916c6d8aee44c327a2c1f70f"
+    },
+    {
+      "path": "js/data/sqlite-runtime-bridge.js",
+      "oldSha256": "3766b238f532bc909e3a87f87cdd0041008f8d80c79ac79dc39fb3e8c3209d45",
+      "newSha256": "e6a03f806d20efe44de54240253b2d9141f80b6701e653cdf5dddb9dbe8f3ac3"
+    },
+    {
+      "path": "js/data/sqlite-stage5-shadow-verification.js",
+      "oldSha256": "134203330579be7b36e7c8244a76275bd65ba57771b06ff3e950e4d244c092ef",
+      "newSha256": "2a8ca105e766c9e0db8534a351e44ccc63bcd642c95f83eaff0d3a1e325d3def"
+    },
+    {
+      "path": "js/modules/sales.js",
+      "oldSha256": "c7f7020435ff7a01a224d4a06aaf0957f00af507081eb33a6075574fcaecba46",
+      "newSha256": "2f53cd791030cf84b3a7cbe92dafc372b3c11d2c9d770d834305d8e5391d63db"
+    },
+    {
+      "path": "sqlite-test.html",
+      "oldSha256": "b94b52a9b9c33028ee441115bd27522330c6ffe65fb0a190d8ebf96693a00248",
+      "newSha256": "9a36cb4d0a0b0ba50606729675e772e6b40f1033ff249d1aa84fb8f0af6fe48b"
+    },
+    {
+      "path": "sw.js",
+      "oldSha256": "d6abd403fabdee2ae747b013edaf51cecb83a4a3224ca4dcfb8c67ce08d08fa4",
+      "newSha256": "095edd2f3d26f6fbab14908afb72f50eecf6597319c61c855f7716d25f8ed9cd"
+    }
+  ],
+  "newFiles": [
+    {
+      "path": "Bakry_ERP_V9_3_67_PHASE_CONTINUATION_AND_ROADMAP_AR.md",
+      "sha256": "d7e0a0fce80753a1340c281f342d576e00dfa05df7447ef0db84481102837be6"
+    },
+    {
+      "path": "README_APPLY_V9_3_67_AR.md",
+      "sha256": "7a093f1c401025db686fd4d06c16d0e2728906cdd6e8c21fa479a3d012b6c80a"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-sale-cascade-relationship-fix.test.js",
+      "sha256": "38f16efea7a96bc2781784dc461d33d1b4888816fd97877c3935e0cf37cf846c"
+    },
+    {
+      "path": "release-notes/BAKRY_ERP_V9_3_67_STAGE_5A_2_RELATIONSHIP_FIX_REPORT_AR.md",
+      "sha256": "c88e0b8550e3af6534ae851f4df5e0241512182eeacb195c98316923d109059b"
+    },
+    {
+      "path": "release-notes/BAKRY_ERP_V9_3_67_TEST_RESULTS.txt",
+      "sha256": "23edcde42f4a4b5993576d690c0843e9f5681f815070103ddf1386b8b8de94c7"
+    },
+    {
+      "path": "release-notes/COMMIT_V9_3_67.txt",
+      "sha256": "26d92ade86a02f834122f86a37f4fc08646e2de94788b1b461c89de4a6ac91b7"
+    }
+  ],
+  "deletedFiles": [],
+  "commit": "Fix atomic sale note deletion cascade"
+}

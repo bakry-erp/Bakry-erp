@@ -1,0 +1,27 @@
+Bakry ERP V9.3.67 — Test Results
+Base: V9.3.66
+
+Automated full suite:
+- Command: cd independent-api-repository && npm test
+- Tests: 454
+- Passed: 452
+- Failed: 0
+- Skipped: 2
+
+Focused relationship-fix suite:
+- Command: node --test tests/sqlite-sale-cascade-relationship-fix.test.js
+- Tests: 9
+- Passed: 9
+- Failed: 0
+
+Static checks:
+- Changed application JavaScript syntax: 6/6 passed
+- Duplicate HTML IDs: index.html 0; sqlite-test.html 0; owner.html 0
+- Service Worker local references: 127 checked; 0 missing
+- ZIP integrity: verified with unzip -t
+
+Limitations:
+- No live browser session was run in the build environment.
+- No real invoice was deleted during testing.
+- Existing orphan collection_notes record was not modified or removed.
+- IndexedDB remains the live application database. No real records were migrated to SQLite.
