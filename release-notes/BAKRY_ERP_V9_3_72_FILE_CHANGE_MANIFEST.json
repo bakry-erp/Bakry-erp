@@ -1,0 +1,62 @@
+{
+  "release": "V9.3.72",
+  "baseline": "V9.3.70 — Bakry_ERP_V9_3_70_Stage5B_Checkpoint_Fix_WITH_ROADMAP.zip",
+  "scope": [
+    "Stage 5C read-only progress and diagnostics",
+    "Central frontend release version across the application surfaces",
+    "Automated regression coverage for release consistency and Stage 5C progress"
+  ],
+  "commit": "Add Stage 5C progress and central release",
+  "counts": {
+    "replaced": 13,
+    "new": 7,
+    "deleted": 0
+  },
+  "replaced_files": [
+    "index.html",
+    "owner.html",
+    "sqlite-test.html",
+    "sw.js",
+    "css/app-release.css",
+    "css/sqlite-diagnostics.css",
+    "js/core/app-release.js",
+    "js/data/global-data-consistency.js",
+    "js/data/sqlite-stage5c-legacy-audit.js",
+    "independent-api-repository/tests/sqlite-stage3d-diagnostics.test.js",
+    "independent-api-repository/tests/sqlite-stage3g-multitab-local.test.js",
+    "independent-api-repository/tests/sqlite-stage5c-global-data-consistency.test.js",
+    "independent-api-repository/tests/sqlite-sale-cascade-relationship-fix.test.js"
+  ],
+  "new_files": [
+    "independent-api-repository/tests/v9372-release-centralization-and-stage5c-progress.test.js",
+    "README_APPLY_V9_3_72_AR.md",
+    "release-notes/BAKRY_ERP_V9_3_72_IMPLEMENTATION_REPORT_AR.md",
+    "release-notes/BAKRY_ERP_V9_3_72_FILE_CHANGE_MANIFEST.json",
+    "release-notes/BAKRY_ERP_V9_3_72_TEST_RESULTS.txt",
+    "Bakry_ERP_V9_3_72_PHASE_CONTINUATION_AND_ROADMAP_AR.md",
+    "release-notes/COMMIT_V9_3_72.txt"
+  ],
+  "deleted_files": [],
+  "test_results": {
+    "command": "cd independent-api-repository && npm test",
+    "total": 483,
+    "passed": 481,
+    "failed": 0,
+    "skipped": 2
+  },
+  "safety": {
+    "live_indexeddb_records_changed": false,
+    "indexeddb_to_sqlite_migration_performed": false,
+    "stage5c_source_read_mode": "readonly",
+    "business_records_written": false,
+    "business_records_deleted": false,
+    "backup_import_performed": false,
+    "brave_field_test_completed": false,
+    "stage5c_field_run_completed": false
+  },
+  "notes": [
+    "The central release source controls frontend application badges; historical release notes and internal engine/API component versions remain separate component metadata.",
+    "A missing Stage 5B checkpoint is not recreated by this release. If absent, Stage 5B must be run once in the same Brave profile before Stage 5C.",
+    "Automated tests do not substitute for the pending user-side Brave field test."
+  ]
+}

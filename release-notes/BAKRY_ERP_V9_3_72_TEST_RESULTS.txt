@@ -1,0 +1,32 @@
+Bakry ERP V9.3.72 — Test Results
+Baseline: V9.3.70 full project ZIP
+
+Automated suite:
+- Command: cd independent-api-repository && npm test
+- Tests: 483
+- Passed: 481
+- Failed: 0
+- Skipped: 2
+
+Additional syntax checks passed:
+- node --check js/data/sqlite-stage5c-legacy-audit.js
+- node --check js/core/app-release.js
+- node --check js/data/global-data-consistency.js
+- node --check sw.js
+- node --check independent-api-repository/tests/v9372-release-centralization-and-stage5c-progress.test.js
+
+New regression coverage:
+- Central release constant and runtime application to release badges.
+- Release markers on index.html, owner.html and sqlite-test.html.
+- Service-worker cache references for new release assets.
+- Stage 5C real progress element and progress reporting hooks.
+- Idle-time warning behavior and human-readable blocked report path.
+- Read-only guard assertions; no business-data mutation in the tested blocked path.
+
+Not performed:
+- No live Brave/browser field test.
+- No Stage 5C completion claim.
+- No real IndexedDB data mutation, cleanup, deletion or migration.
+- No SQLite production activation or Backup import.
+
+The two skipped tests remain skipped as reported by the existing test suite; they are not counted as passed.
