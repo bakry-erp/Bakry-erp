@@ -1,0 +1,48 @@
+{
+  "app": "Bakry ERP",
+  "release": "V9.3.74",
+  "baseline": "V9.3.73",
+  "purpose": "Fix root DOM replacement caused by release badge selector collision",
+  "root_cause": "document.documentElement.dataset.appRelease created data-app-release on html; querySelectorAll('[data-app-release]') included html and setting textContent removed page content.",
+  "changed_files": {
+    "replaced": [
+      "index.html",
+      "owner.html",
+      "sqlite-test.html",
+      "sw.js",
+      "js/core/app-release.js",
+      "independent-api-repository/tests/v9372-release-centralization-and-stage5c-progress.test.js",
+      "independent-api-repository/tests/v9373-auth-restore-fail-open.test.js",
+      "independent-api-repository/tests/sqlite-sale-cascade-relationship-fix.test.js",
+      "independent-api-repository/tests/sqlite-stage3g-multitab-local.test.js"
+    ],
+    "new": [
+      "independent-api-repository/tests/v9374-release-root-dom-regression.test.js",
+      "README_APPLY_V9_3_74_AR.md",
+      "Bakry_ERP_V9_3_74_PHASE_CONTINUATION_AND_ROADMAP_AR.md",
+      "release-notes/BAKRY_ERP_V9_3_74_IMPLEMENTATION_REPORT_AR.md",
+      "release-notes/BAKRY_ERP_V9_3_74_FILE_CHANGE_MANIFEST.json",
+      "release-notes/BAKRY_ERP_V9_3_74_TEST_RESULTS.txt",
+      "release-notes/COMMIT_V9_3_74.txt"
+    ],
+    "deleted": []
+  },
+  "commit_message": "Fix release badge page DOM wipe",
+  "tests": {
+    "command": "node --test tests/*.test.js",
+    "total": 486,
+    "passed": 484,
+    "failed": 0,
+    "skipped": 2
+  },
+  "field_validation": {
+    "brave_mobile": "pending",
+    "github_pages_deployment": "not_performed"
+  },
+  "data_safety": {
+    "indexeddb_changed": false,
+    "sqlite_business_data_changed": false,
+    "indexeddb_to_sqlite_migration": false,
+    "backup_imported": false
+  }
+}
