@@ -1,0 +1,42 @@
+Bakry ERP V9.3.65 — Test Results
+Date: 2026-12-05
+Base: V9.3.64 full project
+
+Node automated tests
+- Command: cd independent-api-repository && npm test
+- Total: 442
+- Passed: 440
+- Failed: 0
+- Skipped: 2
+
+JavaScript syntax
+- Command: node --check over all project .js files (excluding node_modules/.git)
+- Files checked: 180
+- Syntax failures: 0
+
+HTML integrity
+- index.html: 619 IDs; duplicates: 0
+- owner.html: 32 IDs; duplicates: 0
+- sqlite-test.html: 36 IDs; duplicates: 0
+
+Service Worker core assets
+- Local CORE references: 127
+- Missing local files: 0
+- Stage 5 module references in CORE: 1
+- Cache name: bakry-erp-local-v90
+
+Release archive
+- ZIP integrity check is recorded after packaging in the delivery validation.
+
+Manual browser validation
+- No live browser run for V9.3.65 was performed in the build environment.
+- V9.3.65 Stage 5A still requires field execution on the device/browser whose Stage 4 report is present.
+- Prior user-reported Stage 3G (phone and Brave desktop), Stage 3H (Chrome/PWA phone), Stage 3I (Brave desktop), and Stage 4 (phone) results remain the basis for earlier stage status.
+
+Data protection checks
+- IndexedDB source transaction is readonly.
+- No IndexedDB put/add/delete/clear is used by Stage 5A.
+- Raw business record bodies are not posted to the Worker and are not persisted in SQLite or the report.
+- Only HMAC fingerprints and summary metadata are persisted in the isolated Stage 5 probe database.
+- Live writes remain disabled.
+- Cloud synchronization is not used.
