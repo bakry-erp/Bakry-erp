@@ -1,0 +1,90 @@
+{
+  "product": "Bakry ERP",
+  "release": "V9.3.68",
+  "phase": "Stage 5B — Smart Shadow Verification implementation",
+  "baseline": "V9.3.67 full project ZIP",
+  "comparison": "SHA-256 file comparison against extracted V9.3.67 project",
+  "counts": {
+    "replaced": 37,
+    "new": 10,
+    "deleted": 0
+  },
+  "replaced_files": [
+    "css/sqlite-diagnostics.css",
+    "independent-api-repository/tests/bakry-v936-regression.test.js",
+    "independent-api-repository/tests/cloud-login-stability.test.js",
+    "independent-api-repository/tests/cloud-restore-regression.test.js",
+    "independent-api-repository/tests/login-ui-regression.test.js",
+    "independent-api-repository/tests/moto-db-storage-adapter.test.js",
+    "independent-api-repository/tests/owner-login-release.test.js",
+    "independent-api-repository/tests/platform-isolation-v939.test.js",
+    "independent-api-repository/tests/sqlite-foundation.test.js",
+    "independent-api-repository/tests/sqlite-runtime-bridge.test.js",
+    "independent-api-repository/tests/sqlite-sale-cascade-relationship-fix.test.js",
+    "independent-api-repository/tests/sqlite-stage3d-diagnostics.test.js",
+    "independent-api-repository/tests/sqlite-stage3f-cross-device-runtime.test.js",
+    "independent-api-repository/tests/sqlite-stage3g-multitab-local.test.js",
+    "independent-api-repository/tests/sqlite-stage4-migration-planner.test.js",
+    "independent-api-repository/tests/sqlite-stage5-shadow-verification.test.js",
+    "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+    "independent-api-repository/tests/v9324-multitab-import-sync-coordination.test.js",
+    "independent-api-repository/tests/v9325-primary-cloudonly-device-model.test.js",
+    "independent-api-repository/tests/v9327-outbox-ownership.test.js",
+    "independent-api-repository/tests/v9330-shared-session-idle.test.js",
+    "independent-api-repository/tests/v9332-secondary-realtime-conflict-isolation.test.js",
+    "independent-api-repository/tests/v9333_import_batch_and_deadline.test.js",
+    "independent-api-repository/tests/v9335-cloud-connection-regression.test.js",
+    "independent-api-repository/tests/v9340-tenant-login-diagnostic-stage.test.js",
+    "independent-api-repository/tests/v9345-local-audit-storage.test.js",
+    "independent-api-repository/tests/v9347-operations-performance.test.js",
+    "independent-api-repository/tests/v9348-page-container-regression.test.js",
+    "independent-api-repository/tests/v9349-outgoing-license-modal.test.js",
+    "independent-api-repository/tests/v9350-local-backup-directory.test.js",
+    "independent-api-repository/tests/v9351-database-export-repair.test.js",
+    "index.html",
+    "js/data/sqlite-db.dedicated-worker.js",
+    "js/data/sqlite-diagnostics-page.js",
+    "js/data/sqlite-runtime-bridge.js",
+    "sqlite-test.html",
+    "sw.js"
+  ],
+  "new_files": [
+    "Bakry_ERP_V9_3_68_PHASE_CONTINUATION_AND_ROADMAP_AR.md",
+    "README_APPLY_V9_3_68_AR.md",
+    "database/sqlite/SQLITE_STAGE_5B_SMART_SHADOW_VERIFICATION_AR.md",
+    "independent-api-repository/tests/sqlite-stage5b-smart-processing.test.js",
+    "js/data/smart-processing-engine.js",
+    "js/data/sqlite-stage5b-smart-shadow-verification.js",
+    "release-notes/BAKRY_ERP_V9_3_68_FILE_CHANGE_MANIFEST.json",
+    "release-notes/BAKRY_ERP_V9_3_68_STAGE_5B_IMPLEMENTATION_REPORT_AR.md",
+    "release-notes/BAKRY_ERP_V9_3_68_TEST_RESULTS.txt",
+    "release-notes/COMMIT_V9_3_68.txt"
+  ],
+  "deleted_files": [],
+  "critical_json_import_files": [
+    {
+      "path": "js/modules/settings.js",
+      "sha256": "7133532a50c4b904847ef0b256b64ef2f03cb76f0001c60d68ebe99fe0edfdce",
+      "unchanged_from_v9_3_67": true
+    },
+    {
+      "path": "js/backup-import-compat.js",
+      "sha256": "561360730034f6cc6452ce00386c316227c8e9dfa02564de58b6fb319658f419",
+      "unchanged_from_v9_3_67": true
+    }
+  ],
+  "commit_message": "Add smart Stage 5B shadow verification",
+  "tests": {
+    "npm_test_total": 461,
+    "passed": 459,
+    "failed": 0,
+    "skipped": 2,
+    "stage5b_tests_total": 7,
+    "stage5b_tests_passed": 7,
+    "stage5b_tests_failed": 0
+  },
+  "field_validation": {
+    "brave_live_scan_completed": false,
+    "reason": "Build environment cannot access the user's Brave IndexedDB profile; deployment and live Stage 5B execution are pending."
+  }
+}

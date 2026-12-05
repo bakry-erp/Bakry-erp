@@ -1,0 +1,42 @@
+Bakry ERP V9.3.68 — Stage 5B Build Test Results
+
+Full automated suite:
+- Command: npm test
+- Total: 461
+- Passed: 459
+- Failed: 0
+- Skipped: 2
+
+Stage 5B dedicated suite:
+- Total: 7
+- Passed: 7
+- Failed: 0
+
+JavaScript syntax checks:
+- smart-processing-engine.js: PASS
+- sqlite-stage5b-smart-shadow-verification.js: PASS
+- sqlite-db.dedicated-worker.js: PASS
+- sqlite-runtime-bridge.js: PASS
+- sqlite-diagnostics-page.js: PASS
+- sqlite-stage5b-smart-processing.test.js: PASS
+
+Static project checks:
+- Duplicate IDs in index.html: 0
+- Duplicate IDs in owner.html: 0
+- Duplicate IDs in sqlite-test.html: 0
+- Service Worker local references: 128
+- Missing Service Worker local resources: 0
+- Stage 5B getAll() bulk reads: none
+- Stage 5B fixed 20,000-record cutoff: none
+
+JSON importer protection:
+- js/modules/settings.js SHA-256 unchanged from V9.3.67
+- js/backup-import-compat.js SHA-256 unchanged from V9.3.67
+- No Stage 5B integration with the JSON importer
+
+Not performed in build environment:
+- Live execution against the user's Brave IndexedDB database
+- Browser-side scan of the 45,412 records
+- Live SQLite OPFS integrity verification for the user's Brave profile
+
+Therefore these are automated build tests only. They do not constitute a completed Stage 5B field report.
