@@ -1,0 +1,29 @@
+Bakry ERP V9.3.69 — Test Results
+
+Automated test command:
+  npm test
+
+Result:
+  tests: 475
+  passed: 473
+  failed: 0
+  skipped: 2
+  cancelled: 0
+
+JavaScript syntax checks:
+  node --check passed for:
+    js/data/moto-db-records.js
+    js/data/global-data-consistency.js
+    js/data/sqlite-stage5b-smart-shadow-verification.js
+    js/data/sqlite-stage5c-legacy-audit.js
+    js/modules/audit.js
+    js/modules/customers.js
+    js/modules/products.js
+    js/modules/sales.js
+    js/modules/settings.js
+    js/modules/suppliers.js
+
+Field validation:
+  Brave Stage 5C has NOT been run as part of this build environment.
+  No live IndexedDB records were modified or repaired.
+  User must run the Stage 5C read-only audit from sqlite-test.html and export its JSON report.
