@@ -1,0 +1,31 @@
+{
+  "app": "Bakry ERP",
+  "release": "V9.3.70",
+  "baseline": "V9.3.69 — Stage 5C Global Data Consistency",
+  "scope": "Retain completed Stage 5B checkpoint for Stage 5C source revalidation",
+  "commitMessage": "Fix Stage 5B checkpoint retention",
+  "replacedFiles": [
+    "js/data/sqlite-stage5b-smart-shadow-verification.js",
+    "sqlite-test.html",
+    "sw.js",
+    "independent-api-repository/tests/sqlite-stage5c-global-data-consistency.test.js",
+    "independent-api-repository/tests/sqlite-stage5-shadow-verification.test.js"
+  ],
+  "newFiles": [
+    "README_APPLY_V9_3_70_AR.md",
+    "release-notes/BAKRY_ERP_V9_3_70_IMPLEMENTATION_REPORT_AR.md",
+    "release-notes/BAKRY_ERP_V9_3_70_FILE_CHANGE_MANIFEST.json",
+    "release-notes/BAKRY_ERP_V9_3_70_TEST_RESULTS.txt",
+    "Bakry_ERP_V9_3_70_PHASE_CONTINUATION_AND_ROADMAP_AR.md"
+  ],
+  "deletedFiles": [],
+  "businessDataChanged": false,
+  "liveIndexedDbRecordsChanged": false,
+  "fieldTestCompleted": false,
+  "tests": {
+    "total": 476,
+    "passed": 474,
+    "failed": 0,
+    "skipped": 2
+  }
+}
