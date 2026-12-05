@@ -1,0 +1,39 @@
+Bakry ERP V9.3.79 — Test Results
+Date: 2026-12-06
+Base: Full V9.3.78 project ZIP
+
+JavaScript syntax checks:
+- sqlite-repository-contracts.js: PASS
+- sqlite-module-registry.js: PASS
+- sqlite-business-module-catalog.js: PASS
+- sqlite-repository-runtime.js: PASS
+- sqlite-runtime-bridge.js: PASS
+- sqlite-db.dedicated-worker.js: PASS
+- sqlite-diagnostics-page.js: PASS
+- sqlite-desktop-surface-diagnostics.js: PASS
+- app-release.js: PASS
+- sqlite-repository-core.test.js: PASS
+
+Repository tests:
+- 6 new tests: PASS (6/6)
+
+Full test suite:
+- Total: 505
+- Passed: 502
+- Failed: 1
+- Skipped: 2
+- Duration: approximately 2.49 seconds
+
+Known pre-existing failure:
+- Test: "JSON import does not use chassis or motor as unique natural keys, while invoice identity remains protected"
+- Cause: the historical comparison fixture is missing from the supplied environment:
+  ../bakry_v9368_baseline/js/backup-import-compat.js
+- This same failure was reproduced before changes against V9.3.78 (baseline: 499 total, 496 passed, 1 failed, 2 skipped).
+- The failing test and import implementation were not modified to mask the missing fixture.
+
+Not run:
+- Real browser OPFS/SAH-pool integration smoke test.
+- Android/iPhone/Windows field test.
+- Reload/new-tab/close-reopen field test.
+- Live SQLite business writes (intentionally disabled).
+- Existing application pages were not switched from their current data engine in this stage.

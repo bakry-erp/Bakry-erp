@@ -1,0 +1,76 @@
+{
+  "project": "Bakry ERP",
+  "release": "V9.3.79",
+  "stage": "B1 — SQLite Repository Foundation",
+  "base_release": "V9.3.78",
+  "base_archive": "Bakry_ERP_V9_3_78_Stage5B_Worker_Fix.zip",
+  "commit_message": "Add SQLite repository core",
+  "commit_character_count": 26,
+  "files_replaced": [
+    "independent-api-repository/tests/sqlite-runtime-bridge.test.js",
+    "independent-api-repository/tests/sqlite-sale-cascade-relationship-fix.test.js",
+    "independent-api-repository/tests/sqlite-stage3d-diagnostics.test.js",
+    "independent-api-repository/tests/sqlite-stage3f-cross-device-runtime.test.js",
+    "independent-api-repository/tests/sqlite-stage3g-desktop-3i.test.js",
+    "independent-api-repository/tests/sqlite-stage3g-multitab-local.test.js",
+    "independent-api-repository/tests/sqlite-stage4-migration-planner.test.js",
+    "independent-api-repository/tests/sqlite-stage5b-worker-version-handshake.test.js",
+    "independent-api-repository/tests/sqlite-stage5c-finalization-regression.test.js",
+    "independent-api-repository/tests/v9372-release-centralization-and-stage5c-progress.test.js",
+    "independent-api-repository/tests/v9373-auth-restore-fail-open.test.js",
+    "independent-api-repository/tests/v9374-release-root-dom-regression.test.js",
+    "index.html",
+    "js/core/app-release.js",
+    "js/data/sqlite-db.dedicated-worker.js",
+    "js/data/sqlite-desktop-surface-diagnostics.js",
+    "js/data/sqlite-diagnostics-page.js",
+    "js/data/sqlite-runtime-bridge.js",
+    "owner.html",
+    "sqlite-test.html",
+    "sw.js"
+  ],
+  "files_added": [
+    "Bakry_ERP_V9_3_79_PHASE_CONTINUATION_AND_ROADMAP_AR.md",
+    "independent-api-repository/tests/sqlite-repository-core.test.js",
+    "js/data/sqlite-business-module-catalog.js",
+    "js/data/sqlite-module-registry.js",
+    "js/data/sqlite-repository-contracts.js",
+    "js/data/sqlite-repository-runtime.js",
+    "release-notes/BAKRY_ERP_V9_3_79_FILE_CHANGE_MANIFEST.json",
+    "release-notes/BAKRY_ERP_V9_3_79_STAGE_B1_REPORT_AR.md",
+    "release-notes/BAKRY_ERP_V9_3_79_TEST_RESULTS.txt",
+    "release-notes/COMMIT_V9_3_79.txt"
+  ],
+  "files_deleted": [],
+  "release_references": {
+    "central_application_release": "V9.3.79",
+    "bridge_version": "9.3.79",
+    "dedicated_worker_version": "9.3.79",
+    "service_worker_cache": "bakry-erp-local-v9379",
+    "schema_version": "1 (unchanged)",
+    "bridge_protocol": "3 (unchanged)"
+  },
+  "operational_boundaries": {
+    "indexeddb_read_or_migration": "not performed",
+    "indexeddb_deleted_or_modified": "no",
+    "sqlite_repository_runtime": "read-only",
+    "sqlite_live_business_writes": "disabled",
+    "existing_application_pages_switched_to_sqlite": "no",
+    "cloud_services": "not used"
+  },
+  "test_summary": {
+    "repository_tests": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0
+    },
+    "full_suite": {
+      "total": 505,
+      "passed": 502,
+      "failed": 1,
+      "skipped": 2
+    },
+    "known_failure": "Missing external historical fixture ../bakry_v9368_baseline/js/backup-import-compat.js; reproduced on V9.3.78 baseline.",
+    "field_tests": "not run"
+  }
+}
