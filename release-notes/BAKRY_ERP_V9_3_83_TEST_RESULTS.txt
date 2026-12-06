@@ -1,0 +1,33 @@
+Bakry ERP V9.3.83 — B5.1 Test Results
+
+Syntax checks:
+- js/data/sqlite-db.dedicated-worker.js: PASS
+- js/data/sqlite-runtime-bridge.js: PASS
+- js/data/sqlite-stage-b5-core-tests.js: PASS
+
+Automated Node suite:
+- Command: cd independent-api-repository && npm test
+- Total: 523
+- Passed: 521
+- Failed: 0
+- Skipped: 2
+- Cancelled: 0
+- Todo: 0
+- Duration: 5917.348 ms
+
+Skipped tests:
+- 2 Hyperdrive SELECT integration tests skipped because required external HTTP test dependencies/service are not installed or available in this build environment.
+
+Coverage added for B5.1:
+- Central release, bridge, worker, and service-worker identity synchronization.
+- Dedicated B5 probe database and generic-write blocking guards.
+- Runner opens, executes, and closes only the dedicated probe database.
+- Worker identity mismatch blocks before opening any database.
+- B5.1 diagnostic UI and service-worker precache registration.
+
+Not run in this environment:
+- Real browser OPFS / DedicatedWorker execution.
+- User-device field test after deployment.
+
+Field verification required:
+Deploy V9.3.83, open sqlite-test.html, run the B5.1 isolated test button, and review the returned JSON. Expected status: passed. This field test must not be represented as passed until the actual browser report is reviewed.

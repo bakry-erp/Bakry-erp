@@ -1,0 +1,82 @@
+{
+  "project": "Bakry ERP",
+  "release": "V9.3.83",
+  "base_release": "V9.3.82",
+  "stage": "B5.1 — اختبارات SQLite الأساسية المعزولة",
+  "commit_message": "Add isolated SQLite B5.1 core tests",
+  "change_summary": {
+    "modified_count": 30,
+    "added_count": 8,
+    "deleted_count": 0,
+    "modified_files": [
+      "independent-api-repository/tests/sqlite-clean-engine-foundation.test.js",
+      "independent-api-repository/tests/sqlite-page-integration-b4.test.js",
+      "independent-api-repository/tests/sqlite-repository-core.test.js",
+      "independent-api-repository/tests/sqlite-runtime-bridge.test.js",
+      "independent-api-repository/tests/sqlite-sale-cascade-relationship-fix.test.js",
+      "independent-api-repository/tests/sqlite-stage3d-diagnostics.test.js",
+      "independent-api-repository/tests/sqlite-stage3f-cross-device-runtime.test.js",
+      "independent-api-repository/tests/sqlite-stage3g-desktop-3i.test.js",
+      "independent-api-repository/tests/sqlite-stage3g-multitab-local.test.js",
+      "independent-api-repository/tests/sqlite-stage4-migration-planner.test.js",
+      "independent-api-repository/tests/sqlite-stage5b-worker-version-handshake.test.js",
+      "independent-api-repository/tests/sqlite-typed-repository.test.js",
+      "independent-api-repository/tests/v9372-release-centralization-and-stage5c-progress.test.js",
+      "independent-api-repository/tests/v9373-auth-restore-fail-open.test.js",
+      "independent-api-repository/tests/v9374-release-root-dom-regression.test.js",
+      "index.html",
+      "js/core/app-release.js",
+      "js/data/sqlite-business-module-catalog.js",
+      "js/data/sqlite-db.dedicated-worker.js",
+      "js/data/sqlite-domain-schema-catalog.js",
+      "js/data/sqlite-page-data-router.js",
+      "js/data/sqlite-page-integration-diagnostics.js",
+      "js/data/sqlite-page-repository-bindings.js",
+      "js/data/sqlite-repository-contracts.js",
+      "js/data/sqlite-repository-runtime.js",
+      "js/data/sqlite-runtime-bridge.js",
+      "js/data/sqlite-storage-engine.js",
+      "owner.html",
+      "sqlite-test.html",
+      "sw.js"
+    ],
+    "added_files": [
+      "Bakry_ERP_V9_3_83_PHASE_CONTINUATION_AND_ROADMAP_AR.md",
+      "README_APPLY_V9_3_83_AR.md",
+      "independent-api-repository/tests/sqlite-stage-b5-core-tests.test.js",
+      "js/data/sqlite-stage-b5-core-tests.js",
+      "release-notes/BAKRY_ERP_V9_3_83_B5_1_REPORT_AR.md",
+      "release-notes/BAKRY_ERP_V9_3_83_FILE_CHANGE_MANIFEST.json",
+      "release-notes/BAKRY_ERP_V9_3_83_TEST_RESULTS.txt",
+      "release-notes/COMMIT_V9_3_83.txt"
+    ],
+    "deleted_files": []
+  },
+  "release_alignment": {
+    "central_release_file": "js/core/app-release.js",
+    "central_release": "V9.3.83",
+    "bridge_version": "9.3.83",
+    "worker_version": "9.3.83",
+    "service_worker_cache": "bakry-erp-local-v9383",
+    "sqlite_probe_database": "bakry_erp_stage_b5_core_probe.sqlite",
+    "schema_version_changed": false,
+    "bridge_protocol_changed": false
+  },
+  "safety": {
+    "live_provider": "MotoDB",
+    "live_writes_enabled": false,
+    "operational_sqlite_database_written": false,
+    "indexeddb_read_or_written": false,
+    "indexeddb_migration_or_copy": false,
+    "cloud_work_performed": false,
+    "generic_probe_database_writes_blocked": true
+  },
+  "tests": {
+    "node_tests_total": 523,
+    "node_tests_passed": 521,
+    "node_tests_failed": 0,
+    "node_tests_skipped": 2,
+    "syntax_checks_passed": 3,
+    "browser_opfs_field_test": "pending — requires deployment and user-browser run"
+  }
+}
