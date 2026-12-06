@@ -1,0 +1,39 @@
+Bakry ERP V9.3.81 — Stage B3 Test Results
+========================================
+Base: Full V9.3.80 Stage B2 project ZIP
+
+Full automated suite:
+  Command: node --test independent-api-repository/tests/*.test.js
+  Total:   513
+  Passed:  511
+  Failed:  0
+  Skipped: 2
+  Skipped reason: server HTTP test dependencies are not installed.
+
+Focused SQLite / Repository suite:
+  Command: node --test independent-api-repository/tests/sqlite-storage-engine.test.js independent-api-repository/tests/sqlite-repository-core.test.js independent-api-repository/tests/sqlite-typed-repository.test.js
+  Total:   23
+  Passed:  23
+  Failed:  0
+  Skipped: 0
+
+Schema validation:
+  Command: python database/sqlite/validate-schema.py
+  Result: PASS
+  Verified: schema v3; 19 record stores; 22 modules; 31 relationships;
+            42 indexes; 104 typed fields; 19 delete policies;
+            domain FK chain; outgoing-number uniqueness;
+            repeated chassis/motor allowed; rollback; integrity_check=ok.
+
+JavaScript syntax:
+  node --check on all 26 changed JavaScript files: PASS.
+
+Field testing:
+  Not performed for V9.3.81.
+  V9.3.80 user-provided field report confirms schemaVersion 2 only.
+  V9.3.81 / schemaVersion 3 must be verified on the user's device.
+
+Operational safety:
+  IndexedDB was not opened, read, copied, changed, or deleted by this implementation.
+  Clean SQLite operational writes remain disabled in runtime and Worker.
+  No UI pages were wired to SQLite in this stage.

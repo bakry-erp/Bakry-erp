@@ -1,0 +1,73 @@
+{
+  "release": "V9.3.81",
+  "stage": "B3 - Typed Repository Operations",
+  "baseRelease": "V9.3.80",
+  "baseArchive": "Bakry_ERP_V9_3_80_Stage_B2_Domain_Schema.zip",
+  "fileCounts": {
+    "base": 671,
+    "release": 678,
+    "replaced": 31,
+    "new": 7,
+    "deleted": 0
+  },
+  "replacedFiles": [
+    "database/sqlite/schema-migrations.json",
+    "database/sqlite/validate-schema.py",
+    "independent-api-repository/tests/sqlite-clean-engine-foundation.test.js",
+    "independent-api-repository/tests/sqlite-repository-core.test.js",
+    "independent-api-repository/tests/sqlite-runtime-bridge.test.js",
+    "independent-api-repository/tests/sqlite-sale-cascade-relationship-fix.test.js",
+    "independent-api-repository/tests/sqlite-stage3d-diagnostics.test.js",
+    "independent-api-repository/tests/sqlite-stage3f-cross-device-runtime.test.js",
+    "independent-api-repository/tests/sqlite-stage3g-desktop-3i.test.js",
+    "independent-api-repository/tests/sqlite-stage3g-multitab-local.test.js",
+    "independent-api-repository/tests/sqlite-stage4-migration-planner.test.js",
+    "independent-api-repository/tests/sqlite-stage5b-worker-version-handshake.test.js",
+    "independent-api-repository/tests/sqlite-stage5c-finalization-regression.test.js",
+    "independent-api-repository/tests/sqlite-storage-engine.test.js",
+    "independent-api-repository/tests/v9372-release-centralization-and-stage5c-progress.test.js",
+    "independent-api-repository/tests/v9373-auth-restore-fail-open.test.js",
+    "independent-api-repository/tests/v9374-release-root-dom-regression.test.js",
+    "index.html",
+    "js/core/app-release.js",
+    "js/data/sqlite-business-module-catalog.js",
+    "js/data/sqlite-db.dedicated-worker.js",
+    "js/data/sqlite-desktop-surface-diagnostics.js",
+    "js/data/sqlite-diagnostics-page.js",
+    "js/data/sqlite-domain-schema-catalog.js",
+    "js/data/sqlite-repository-contracts.js",
+    "js/data/sqlite-repository-runtime.js",
+    "js/data/sqlite-runtime-bridge.js",
+    "js/data/sqlite-storage-engine.js",
+    "owner.html",
+    "sqlite-test.html",
+    "sw.js"
+  ],
+  "newFiles": [
+    "Bakry_ERP_V9_3_81_PHASE_CONTINUATION_AND_ROADMAP_AR.md",
+    "database/sqlite/schema-v3.sql",
+    "independent-api-repository/tests/sqlite-typed-repository.test.js",
+    "release-notes/BAKRY_ERP_V9_3_81_FILE_CHANGE_MANIFEST.json",
+    "release-notes/BAKRY_ERP_V9_3_81_STAGE_B3_REPORT_AR.md",
+    "release-notes/BAKRY_ERP_V9_3_81_TEST_RESULTS.txt",
+    "release-notes/COMMIT_V9_3_81.txt"
+  ],
+  "deletedFiles": [],
+  "commit": "Add typed SQLite repository operations",
+  "schema": {
+    "version": 3,
+    "migration": "database/sqlite/schema-v3.sql",
+    "sha256": "7c119680d954e65f33dc17f2bf9a3997dabc0359fa5221788ce945c3f47ef853"
+  },
+  "serviceWorkerCache": "bakry-erp-local-v9381",
+  "automatedTests": {
+    "total": 513,
+    "passed": 511,
+    "failed": 0,
+    "skipped": 2
+  },
+  "fieldTest": "not yet performed for V9.3.81; V9.3.80 report confirms schemaVersion 2 only",
+  "operationalWritesEnabled": false,
+  "indexedDBAccessed": false,
+  "uiPagesWiredToSQLite": false
+}
