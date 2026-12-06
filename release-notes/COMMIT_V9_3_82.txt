@@ -1,0 +1,1 @@
+Bind ERP pages to SQLite repositories

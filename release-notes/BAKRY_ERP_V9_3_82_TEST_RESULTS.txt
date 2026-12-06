@@ -1,0 +1,49 @@
+Bakry ERP V9.3.82 — Stage B4 Test Results
+========================================
+
+Automated project test command:
+  cd independent-api-repository
+  npm test
+
+Result:
+  Total tests: 518
+  Passed:      516
+  Failed:      0
+  Skipped:     2
+  Cancelled:   0
+  Todo:        0
+  Exit status: 0
+
+Skipped tests:
+  1) Hyperdrive probe performs a read-only SELECT and reports success
+  2) Hyperdrive probe returns a sanitized 503 when the query fails
+  Reason: server HTTP test dependencies are not installed in this environment.
+
+JavaScript syntax checks:
+  11 relevant changed/new JavaScript files checked with node --check.
+  Result: PASS
+
+Service Worker asset reference validation:
+  CORE references: 143
+  Missing local files: 0
+  Result: PASS
+
+B4 focused test coverage (included in the full suite):
+  - 16 page bindings and 23 registered modules.
+  - MotoDB remains the default provider.
+  - SQLite readonly provider can be selected for read routing.
+  - Business writes are blocked while SQLite readonly is selected.
+  - Returning to MotoDB closes SQLite runtime / releases OPFS lock.
+  - Future page registration can be added through the registry without editing old page definitions.
+  - B4 diagnostic checks 19 record stores using count-only readonly operations.
+  Result: PASS
+
+Field testing:
+  Not performed in this build environment.
+  V9.3.82 needs the user's field test using the new Section 11 B4 diagnostic.
+
+Important limits:
+  - No live SQLite business writes enabled.
+  - MotoDB remains the default live provider.
+  - No IndexedDB data was read, copied, migrated, compared, or changed by B4.
+  - SQLite schema remains V3; Protocol remains 3.
