@@ -1,0 +1,35 @@
+Bakry ERP V9.3.86 — Test Results
+Date: 2026-12-06
+
+Automated full suite:
+Command: cd independent-api-repository && npm test
+Node: v22.16.0
+Total: 536
+Passed: 534
+Failed: 0
+Skipped: 2 (existing tests skipped because their optional runtime dependencies are unavailable)
+
+Focused SQLite lock/lifecycle suite:
+Command: node --test tests/sqlite-runtime-bridge.test.js tests/sqlite-stage3f-cross-device-runtime.test.js tests/sqlite-stage-b52-stability-tests.test.js
+Total: 13
+Passed: 13
+Failed: 0
+Skipped: 0
+
+JavaScript syntax validation:
+All changed JavaScript files checked with node --check.
+Changed JS files checked: 33
+Syntax errors: 0
+
+Native SQLite isolated lifecycle probe:
+The B5.2 SQL lifecycle subtest ran with Node's node:sqlite and passed: interrupted fixture cleanup, prepare, persistence/reopen, Rollback, integrity_check=ok, and cleanup.
+
+Field/browser tests:
+Not run in this build environment. B5.1 must be rerun on V9.3.86, followed by B5.2, on the user's computer. No claim of field acceptance is made.
+
+Safety assertions preserved:
+- MotoDB remains the live provider.
+- liveWritesEnabled remains false.
+- No IndexedDB access or migration was added.
+- No clean operational DB or production DB writes.
+- No cloud services, Neon, Cloudflare R2, or GitHub push were used.
