@@ -1,0 +1,32 @@
+{
+  "release": "V9.3.88 Build Candidate 2",
+  "base": "V9.3.88 Build Candidate 1",
+  "replaced": [
+    "owner.html",
+    "sw.js",
+    "js/data/sqlite-page-repository-bindings.js",
+    "independent-api-repository/tests/sqlite-page-integration-b4.test.js"
+  ],
+  "new": [
+    "owner-app/index.html",
+    "owner-app/manifest.webmanifest",
+    "owner-app/sw.js",
+    "js/owner/owner-pwa-registration.js",
+    "js/owner/local-license-registry.js",
+    "css/owner-local.css",
+    "independent-api-repository/tests/v9388-r2-owner-pwa-isolation.test.js",
+    "RELEASE_REPORT_V9.3.88_R2_AR.md",
+    "V9.3.88_R2_FILE_CHANGE_MANIFEST.json",
+    "V9.3.88_R2_TEST_RESULTS.txt"
+  ],
+  "deleted": [],
+  "commit": "V9.3.88: isolate owner PWA scope",
+  "sqliteLiveWrites": false,
+  "cloudSyncEnabled": false,
+  "testSummary": {
+    "tests": 557,
+    "passed": 555,
+    "failed": 0,
+    "skipped": 2
+  }
+}

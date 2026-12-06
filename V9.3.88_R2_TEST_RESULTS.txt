@@ -1,0 +1,22 @@
+Bakry ERP V9.3.88 — Build Candidate 2 (Owner PWA Isolation)
+Automated test command: npm test
+
+Total tests: 557
+Passed: 555
+Failed: 0
+Skipped: 2
+
+Additional checks:
+- node --check: js/owner/local-license-registry.js
+- node --check: js/owner/owner-pwa-registration.js
+- node --check: owner-app/sw.js
+- node --check: sw.js
+- Owner PWA local asset references: 0 missing
+- Owner PWA manifest JSON: valid
+- Owner PWA manifest scope/id: independent owner-app scope
+
+Not performed:
+- Real-device installation test on Android, iPhone, or Windows.
+- Live cloud owner login/API test.
+- Real signed-license acceptance test with the actual issuer private key.
+- End-to-end signing from the owner PWA; signing is intentionally not implemented until a trusted signing bridge is selected.
