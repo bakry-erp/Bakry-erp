@@ -1,0 +1,5 @@
+Suggested commit message (not executed):
+Add offline local subscription licensing
+
+Length: 40 characters.
+No Git commit or push was performed.

@@ -1,0 +1,33 @@
+Bakry ERP V9.3.87 — C1 Local Subscription Tests
+================================================
+
+Automated suite:
+  Command: node --test independent-api-repository/tests/*.test.js
+  Total:   541
+  Passed:  539
+  Failed:  0
+  Skipped: 2
+
+Skipped tests:
+  Hyperdrive probe performs a read-only SELECT and reports success
+  Hyperdrive probe returns a sanitized 503 when the query fails
+  Reason: server HTTP test dependencies are not installed in this environment.
+
+Additional checks:
+  - JavaScript syntax checks for modified runtime modules and issuer: PASS.
+  - SQLite schema migrations v1 -> v2 -> v3 -> v4 in an in-memory database: PASS.
+  - PRAGMA integrity_check: ok.
+  - PRAGMA foreign_key_check: no violations.
+  - local_licenses table and local-licenses registry entry: present.
+  - schema-v4 SHA-256 compared with schema-migrations.json: PASS.
+  - Actual CLI-generated annual token verified with the embedded P-256 public key using Web Crypto: PASS.
+  - Release/Worker/Bridge/Service Worker cache identity tests: PASS.
+
+Not tested in this delivery:
+  - Manual browser field test on the user's installation.
+  - Physical device / OS-level tamper resistance.
+  - Expiry and clock-rollback behavior under user-controlled real-world clock changes beyond automated logic checks.
+  - Cloud registration/login field test. Cloud behavior was intentionally left outside this change and must remain separately regression-tested.
+
+Important:
+  Prior B5.1 and B5.2 field results on V9.3.86 remain historical evidence for B5 only. They are not field-test evidence for new C1 behavior in V9.3.87.

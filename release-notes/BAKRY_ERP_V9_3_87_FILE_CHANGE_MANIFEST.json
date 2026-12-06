@@ -1,0 +1,338 @@
+{
+  "project": "Bakry ERP",
+  "release": "V9.3.87",
+  "baseline": "V9.3.86",
+  "phase": "C1 - Local Subscriptions and Licensing",
+  "comparison": "Direct recursive byte comparison against the extracted V9.3.86 ZIP.",
+  "counts": {
+    "modified_files": 51,
+    "new_application_and_test_files": 5,
+    "deleted_files": 0,
+    "new_release_documents": 6
+  },
+  "modified_files": [
+    {
+      "path": "database/sqlite/schema-migrations.json",
+      "reason": "تسجيل ترحيل SQLite v4 وبصمة SHA-256 الخاصة به كأحدث مخطط.",
+      "sha256": "e5aefa9e0bd4c09b29041de9d4ea8a0983bed9aea3c014821c0dab22b2fdc0d6"
+    },
+    {
+      "path": "independent-api-repository/tests/login-ui-regression.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "aa51aed9c5e328c9ac46390f9bc0aa0376e67c1febe6a66a3bb5ea4872752958"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-clean-engine-foundation.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "b005f47a22fb8ed9c52b77f5a87d1344a2a8cf257fcebe73d1c4b100d2fba7d1"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-page-integration-b4.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "31d4bc8dd5027c1b1399bb607bf69551e9f714586f1aee9ef346e6257f5d8280"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-repository-core.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "9796ce15db51bfee27ff4980af144a452b9985f3a4c2c4ee8be065e771651c18"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-runtime-bridge.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "e2943b1a0c7c2ae9c5daaae33fd70c77753c25528a8fb7a11807684d77db687e"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-sale-cascade-relationship-fix.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "2038440c6972e46f0818a65df85edf42fb9a606de3557d099bf353f5569a4e8a"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage-b5-core-tests.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "ec4201fb8d8539b46febd3d12dfb409f95933534e434b6574e04d288dc3f2b48"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage-b52-stability-tests.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "891f706f47bd4f846cad2efdc4e85063e97b1022256adce014f6df6af57e44cb"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage3d-diagnostics.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "38549119cd22cfad742390f39720fdd373064f88f8641834e448609b32d063c9"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage3f-cross-device-runtime.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "277261634ac8beaa1b40fb104fd1dc9fc51c91d7b6eb257940ae5c4ce8ae698c"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage3g-desktop-3i.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "b89784b539553dc0a99e9e8674de60e6c6efa3106064c2bba91c381333d51812"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage3g-multitab-local.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "0ef28775667711b068fd92519fa6483f93b2726d5c7ea4b3f0cfbe0070596e6c"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage4-migration-planner.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "e8b5d7a4a6d5b23f9e86fc78d0689299060c212941fdb5800f8f5b81cc638939"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage5b-worker-version-handshake.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "cbf7f4f03d5c287e1fc5d451e0a2d7fc1f9406b9cf57b8a39e687a4f1abd0c3e"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-typed-repository.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "4e22838025beef566ddb4c6e27ea529198a481a5efc8af9e391d171ae074eeb2"
+    },
+    {
+      "path": "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "3774a348f8f5fd5a91ab4bea6cb6583c0f10772264befcc5351c41616b5b0b15"
+    },
+    {
+      "path": "independent-api-repository/tests/v9324-multitab-import-sync-coordination.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "af729efeae31c3a6dce35e47cb4942738eb572f389afba58efe89e5764ded455"
+    },
+    {
+      "path": "independent-api-repository/tests/v9326-tenant-defaults-isolation.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "fafefd54f7c9a187abacbdc302279f2e679b5e137e0a6f71a6c74bb48ee4a18c"
+    },
+    {
+      "path": "independent-api-repository/tests/v9327-outbox-ownership.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "16fdb5aef94eb58b4631040b42dbad34b5869bc363439973e9c004404c8d0de0"
+    },
+    {
+      "path": "independent-api-repository/tests/v9333_import_batch_and_deadline.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "179a19c2c12e4f7220238904ca7dfcc343abda059a8100c5aa8f8bc9e6ff0e1c"
+    },
+    {
+      "path": "independent-api-repository/tests/v9335-cloud-connection-regression.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "3a8129bea2953d3279a7037be706beb9fa9461ca614257298af2dc682662d3db"
+    },
+    {
+      "path": "independent-api-repository/tests/v9340-tenant-login-diagnostic-stage.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "01e03665773df0f098a1c9b37d064a0fbec7d20700296f64e958d611fb4bed0f"
+    },
+    {
+      "path": "independent-api-repository/tests/v9351-database-export-repair.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "77d36f7131ad34322809e857819bad7d729620b47c44e1d5a8ceda15fc4ddba8"
+    },
+    {
+      "path": "independent-api-repository/tests/v9372-release-centralization-and-stage5c-progress.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "688cff2bc50c37fddfa6398792cfb6f5fcc276c0789f7a49ca41a78e24a963a2"
+    },
+    {
+      "path": "independent-api-repository/tests/v9373-auth-restore-fail-open.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "dcd4f2dc14ea14a0c73b4d91e0fb842414ce34f47de669136164dd431ef54133"
+    },
+    {
+      "path": "independent-api-repository/tests/v9374-release-root-dom-regression.test.js",
+      "reason": "تحديث توقعات الاختبارات الآلية لتطابق رقم الإصدار المركزي V9.3.87، ومخطط SQLite v4، وأعداد وحدات/صفحات/مخازن التسجيل والـ Cache؛ لا يغير تشغيل التطبيق أو البيانات.",
+      "sha256": "2bb5270ac2f812bb95d932bf924e2c0db147e1f496e552efde4b60c716d6e175"
+    },
+    {
+      "path": "index.html",
+      "reason": "تعديل أزرار الدخول وفصل تفعيل الترخيص المحلي عن إنشاء المنشأة السحابي، وإضافة شاشة التفعيل وحوار تغيير كلمة المرور وبطاقة إدارة محلية/شريط القراءة فقط وتحديث مراجع الأصول.",
+      "sha256": "59efed3b2eb7141626dd43bb6a7c9de9face946f080b4102f9bea7352176986c"
+    },
+    {
+      "path": "js/core/app-permissions.js",
+      "reason": "إعادة تطبيق قيود الترخيص المحلية بعد تحديث صلاحيات الدور حتى لا تعيد الواجهة إظهار أدوات الكتابة.",
+      "sha256": "d3bc669b8c284e0efcf693e6c20558089967f5da92521beb058e20045e7a41d8"
+    },
+    {
+      "path": "js/core/app-release.js",
+      "reason": "رفع مصدر الإصدار المركزي إلى V9.3.87 وتوحيد العلامة التي تعرض الإصدار.",
+      "sha256": "66866489d1ab02135481b0101bffc804a531c2d3f3fb95c29d344eb1f5b99360"
+    },
+    {
+      "path": "js/data/moto-db-records.js",
+      "reason": "إضافة حاجز مركزي لعمليات MotoDB الكتابية وعمليات المسح الحساسة عند غياب ترخيص محلي صالح؛ مع عدم تفعيل SQLite كمزود تشغيل.",
+      "sha256": "8315a49f77216a47628195db82f25858f80fa32346f215b1f8a142112bf09cc7"
+    },
+    {
+      "path": "js/data/sqlite-browser-vfs-adapter.js",
+      "reason": "تحديث إصدار المكوّن/هوية التشخيص إلى V9.3.87 لعدم خلط ملفات Worker وBridge وRuntime والكاش بين الإصدارات.",
+      "sha256": "020f03919946a688a7f8950072e3941215fa8b101aad5c20753084547e9acb66"
+    },
+    {
+      "path": "js/data/sqlite-business-module-catalog.js",
+      "reason": "تسجيل موديول local-licenses مع writesEnabled=false حتى يظل مخططياً فقط.",
+      "sha256": "c287a4afeee372cf696b1f194d4f05f6a1241d2bececd6f750a73d19583648ac"
+    },
+    {
+      "path": "js/data/sqlite-db.dedicated-worker.js",
+      "reason": "تحديث Build Version للعامل المخصص ليتطابق مع إصدار الواجهة والـ Bridge.",
+      "sha256": "e875ea1ae0d6e75c6f5526bef1d89b87bf8e725d6522a96e6eea077fc7f53ec5"
+    },
+    {
+      "path": "js/data/sqlite-domain-schema-catalog.js",
+      "reason": "إضافة مخزن local_licenses إلى سجل مخطط المجال.",
+      "sha256": "cea7b085f347f551a6636ae46416545072593521d34470a8ded40a1d7b1b779c"
+    },
+    {
+      "path": "js/data/sqlite-page-data-router.js",
+      "reason": "تحديث إصدار المكوّن/هوية التشخيص إلى V9.3.87 لعدم خلط ملفات Worker وBridge وRuntime والكاش بين الإصدارات.",
+      "sha256": "11005cdc0399457c423f4284e933b8bf89ead30174e9f45f18666c4e0853b840"
+    },
+    {
+      "path": "js/data/sqlite-page-integration-diagnostics.js",
+      "reason": "تحديث إصدار المكوّن/هوية التشخيص إلى V9.3.87 لعدم خلط ملفات Worker وBridge وRuntime والكاش بين الإصدارات.",
+      "sha256": "17228775596dfaeadfb9b5b704528dd02be4ccf4c1daf24d69b27ffc6409934c"
+    },
+    {
+      "path": "js/data/sqlite-page-repository-bindings.js",
+      "reason": "ربط بطاقة إدارة الاشتراك في Settings وشاشة التفعيل المحلية بموديول local-licenses عبر Page Bindings.",
+      "sha256": "6c54b730bd12a40e54827b22d4b35f53933fcdcfb7001dce87c1d28b4a6de24c"
+    },
+    {
+      "path": "js/data/sqlite-repository-contracts.js",
+      "reason": "إعلان local_licenses ضمن مخازن Repository المسموح بها.",
+      "sha256": "982cba6efaa247d3674e3d9799b534919fc7a10d1cbb09b49d24824934c18966"
+    },
+    {
+      "path": "js/data/sqlite-repository-runtime.js",
+      "reason": "تحديث إصدار المكوّن/هوية التشخيص إلى V9.3.87 لعدم خلط ملفات Worker وBridge وRuntime والكاش بين الإصدارات.",
+      "sha256": "efd99922f590adbbd24069ab1bf442154900920faef7485f7003dc03f8a964b5"
+    },
+    {
+      "path": "js/data/sqlite-runtime-bridge.js",
+      "reason": "تحديث هوية إصدار Bridge إلى 9.3.87 لتوافق handshake مع Worker.",
+      "sha256": "613f4570c1b4732bc80e5838e33b7fd022c5fe8e1d241cff989c4b4270cd3108"
+    },
+    {
+      "path": "js/data/sqlite-stage-b5-core-tests.js",
+      "reason": "تحديث إصدار المكوّن/هوية التشخيص إلى V9.3.87 لعدم خلط ملفات Worker وBridge وRuntime والكاش بين الإصدارات.",
+      "sha256": "96fe258e75ae49b815c177cbaba676fc8f9a50975938f91b9641a4912882e254"
+    },
+    {
+      "path": "js/data/sqlite-stage-b52-stability-probe.js",
+      "reason": "تحديث إصدار المكوّن/هوية التشخيص إلى V9.3.87 لعدم خلط ملفات Worker وBridge وRuntime والكاش بين الإصدارات.",
+      "sha256": "16d3f492a21ac398613f888ed1ba46052b172f767882478109a43d14f0172b3c"
+    },
+    {
+      "path": "js/data/sqlite-stage-b52-stability-tests.js",
+      "reason": "تحديث إصدار المكوّن/هوية التشخيص إلى V9.3.87 لعدم خلط ملفات Worker وBridge وRuntime والكاش بين الإصدارات.",
+      "sha256": "14dde903ae33e5a0f76f2c04e13676f3e787b828fa91540d11805c7be1d60818"
+    },
+    {
+      "path": "js/data/sqlite-storage-engine.js",
+      "reason": "تحديث إصدار المكوّن/هوية التشخيص إلى V9.3.87 لعدم خلط ملفات Worker وBridge وRuntime والكاش بين الإصدارات.",
+      "sha256": "5a83d2fa82169ca4625c0d38d60141ed7c9f42beb7343f4acc0f04be18c0f94e"
+    },
+    {
+      "path": "js/modules/auth-login-controller.js",
+      "reason": "التحقق من حالة الترخيص قبل إتمام الدخول المحلي وتحديث واجهة الترخيص بعد الدخول؛ دون تعديل بروتوكول الدخول السحابي.",
+      "sha256": "c9391cd8f31c7f5b962636a2558d7b480e04de3da2de6d9c66dacf44b0a7c6a5"
+    },
+    {
+      "path": "js/modules/auth.js",
+      "reason": "اعتماد كلمة المرور الافتراضية 123456 للدخول المحلي عند غياب ترخيص صالح، وإعادة التحقق من الترخيص عند بدء التشغيل وتبديل وضع الدخول؛ مع إبقاء تحقق الوضع السحابي على PWD_CONFIG.",
+      "sha256": "416bffd1a4083c0937a41a7e7b1583e89c8bd8af86e95c7e55b854e09ede96b9"
+    },
+    {
+      "path": "js/modules/settings.js",
+      "reason": "منع عمليات تعديل الإعدادات ومسح البيانات وتغيير كلمات المرور في الوضع المحلي دون ترخيص صالح، وإتاحة إدارة الترخيص داخل صفحة الإعدادات الحالية.",
+      "sha256": "6e514a5b8444ca1dd1ffa94c45f05cbefadbe0fe35389560439e87d323c74691"
+    },
+    {
+      "path": "owner.html",
+      "reason": "تحديث مراجع ملف الإصدار العام فقط؛ لم يتم تغيير تدفق لوحة المالك أو الاشتراكات السحابية.",
+      "sha256": "00dfc798f53d34793df176a865dbae527c8e8e175cd0bb3646dc8a951c1084b1"
+    },
+    {
+      "path": "sqlite-test.html",
+      "reason": "تحديث مرجع إصدار/كاش صفحة التشخيص لتطابق الإصدار الحالي.",
+      "sha256": "5e176bcf4233770f6f893f6570686d1147538e759ae22084e7ef93ea0e2e47c9"
+    },
+    {
+      "path": "sw.js",
+      "reason": "تحديث اسم Cache وإضافة ملفات الترخيص وCSS ومخطط SQLite v4 وتحديث نسخ الأصول المعدلة في قائمة CORE.",
+      "sha256": "95201c1ca19117a34918ac02c95074886667418834f3ec7bca28f5b4fd7471d6"
+    }
+  ],
+  "new_application_and_test_files": [
+    {
+      "path": "css/local-licensing.css",
+      "reason": "تنسيق شاشة التفعيل المحلية وحوار كلمة المرور وشريط القراءة فقط وبطاقة إدارة الترخيص.",
+      "sha256": "9cfd10411e0ed1810a17ade8bd8111720aa7049beeb3f9c88d501e86a6d564ef"
+    },
+    {
+      "path": "database/sqlite/schema-v4.sql",
+      "reason": "ترحيل SQLite إضافي لإنشاء local_licenses وتسجيل المخزن/الموديول/الحقول وسياسة منع الحذف؛ الكتابة التشغيلية مغلقة.",
+      "sha256": "5b113f4e55347ff30e8455294f648c7f40853f5a21ace923e1611f36087801c8"
+    },
+    {
+      "path": "independent-api-repository/tests/local-license-v9387.test.js",
+      "reason": "اختبارات مخطط v4 وتسجيل Page Bindings وسلامة مفتاح P-256 وأداة إصدار التراخيص وتوافق الإصدار والكاش.",
+      "sha256": "89f1ee0a5867ecbe1c835981a1b068af747b8964c83cfdf9836d3da447a3dd3e"
+    },
+    {
+      "path": "js/modules/local-license.js",
+      "reason": "وحدة الترخيص المحلي: التحقق من التوقيع والتثبيت والانتهاء والساعة، التفعيل، وضع القراءة فقط، تغيير كلمة المرور الذاتية، وعرض حالة الإدارة.",
+      "sha256": "f8b95f0cd259e025bb7c6110fb35a049a614370f643f6e2d3bc521db9f15cc7c"
+    },
+    {
+      "path": "tools/issue-local-license.mjs",
+      "reason": "أداة Node.js محلية لإصدار كود موقّع ومدته دائمة/سنوية/نصف سنوية/ربع سنوية/مخصصة؛ تتطلب المفتاح الخاص خارج المشروع.",
+      "sha256": "9ea10cb476a6455f8435dfce8a66a3f904086736cb3c9aa3e18cec8b3d7d37b0"
+    }
+  ],
+  "deleted_files": [],
+  "release_documents": [
+    {
+      "path": "release-notes/V9.3.87/README_APPLY_V9_3_87_AR.md",
+      "sha256": "0b81c9c9dbd04020d10270ed97f0facf8828df3768b065a94f832355dd56e336"
+    },
+    {
+      "path": "release-notes/V9.3.87/BAKRY_ERP_V9_3_87_TEST_RESULTS.txt",
+      "sha256": "09e3febe0ccda65e85b0e4d2f10db2ad61a402afb4615ff37d404a9017d532f2"
+    },
+    {
+      "path": "release-notes/V9.3.87/BAKRY_ERP_V9_3_87_PHASE_CONTINUATION_AND_ROADMAP_AR.md",
+      "sha256": "fb897c0dd9f722229461ef6b56ecc8ba8d140f7e1fa6fd95dc897431b4acccc8"
+    },
+    {
+      "path": "release-notes/V9.3.87/COMMIT_V9_3_87.txt",
+      "sha256": "5b63c433baebf5bdf12b40b4db4d60dc970480e143ab02f341c7e532efb50f24"
+    },
+    {
+      "path": "release-notes/V9.3.87/BAKRY_ERP_V9_3_87_FILE_CHANGE_DETAILS_AR.md",
+      "sha256": "90033395fefa16920776921e9a46a40362fa1ae914c6ecee4cb6bc2064516d46"
+    }
+  ],
+  "sqlite": {
+    "latest_schema_version": 4,
+    "live_writes_enabled": false,
+    "runtime_provider": "MotoDB",
+    "old_indexeddb_migrated": false
+  },
+  "tests": {
+    "total": 541,
+    "passed": 539,
+    "failed": 0,
+    "skipped": 2,
+    "field_tested": false
+  },
+  "git": {
+    "commit_executed": false,
+    "push_executed": false,
+    "suggested_commit": "Add offline local subscription licensing"
+  }
+}
