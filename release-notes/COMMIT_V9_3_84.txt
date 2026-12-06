@@ -1,0 +1,1 @@
+Add adaptive SQLite browser VFS

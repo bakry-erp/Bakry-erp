@@ -1,0 +1,31 @@
+Bakry ERP V9.3.84 test results
+Date: 2026-12-06
+
+Command:
+npm --prefix independent-api-repository test
+
+Result:
+Tests: 531
+Passed: 529
+Failed: 0
+Skipped: 2
+Exit code: 0
+
+Additional checks:
+- node --check js/data/sqlite-browser-vfs-adapter.js: passed
+- node --check js/data/sqlite-db.dedicated-worker.js: passed
+- node --check js/data/sqlite-stage-b5-core-tests.js: passed
+
+New focused adapter tests: 7
+- backend availability and preference ordering
+- isolated B5 probe fallback and sticky backend profile
+- no silent backend change after profile lock
+- fail-closed behavior if no durable OPFS backend is available
+- SAH-pool documented single-argument constructor call
+- no fallback if backend profile cannot be saved
+- no silent initial backend switch for the clean operational database
+
+Not performed:
+- No live Android/Edge V9.3.84 test was executed in the build environment.
+- No live Windows/Chrome V9.3.84 test was executed in the build environment.
+- No test opened the clean operational database or touched MotoDB/IndexedDB.

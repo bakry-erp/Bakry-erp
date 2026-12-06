@@ -1,0 +1,222 @@
+{
+  "release": "V9.3.84",
+  "scope": "Browser Compatibility + B5.1 Stabilization",
+  "baseline": "Bakry_ERP_V9_3_83_B5_1_Database_Name_Fix.zip",
+  "generatedAt": "2026-12-06",
+  "testResults": {
+    "total": 531,
+    "passed": 529,
+    "failed": 0,
+    "skipped": 2
+  },
+  "modified": [
+    {
+      "path": "independent-api-repository/tests/sqlite-clean-engine-foundation.test.js",
+      "reason": "تحديث اختبار توافق طبقة VFS الجديدة وضمان أن fallback الأولي يقتصر على Probe المعزولة.",
+      "sha256": "4459d06e93b89079ec09d5c743e6f111cc6f835414e21dc35a98164e725e8e9b"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-page-integration-b4.test.js",
+      "reason": "تحديث توقعات إصدار ربط الصفحات إلى V9.3.84.",
+      "sha256": "57b2acab802ecccafc02fda7a8a11c45c574e4ba4197447137b06f2a303c15c7"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-repository-core.test.js",
+      "reason": "تحديث توقعات مراجع Schema وRegistry وRepository والكاش إلى 9.3.84.",
+      "sha256": "779588496c7da9b47fd8b45454be48c1391bb95c72527daf128f59de2363faf6"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-runtime-bridge.test.js",
+      "reason": "تحديث توقعات مراجع Bridge وWorker في صفحات HTML والكاش إلى 9.3.84.",
+      "sha256": "455794be72d58dfda74e15cd8200d5ce64f4bdf60490089ad9104d30f4d4d4b9"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-sale-cascade-relationship-fix.test.js",
+      "reason": "تحديث توقعات الإصدار المركزي إلى V9.3.84.",
+      "sha256": "34e609418580f33a6c47a3ef701daee15e575bd96223bea4b2ce56d57073767e"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage-b5-core-tests.test.js",
+      "reason": "تحديث اختبارات ربط صفحة B5.1 بهوية الإصدار والعامل والكاش إلى V9.3.84.",
+      "sha256": "f16332ca6b0df87055ea2673573417311124d8b0f9439e5d4d84da7819939c9e"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage3d-diagnostics.test.js",
+      "reason": "تحديث توقعات مراجع Worker وBridge وصفحة التشخيص إلى 9.3.84.",
+      "sha256": "ceaaf1acf072d24d3f0531441d47814eb5eb8b0a46d956a5dd33ac6431f727f2"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage3f-cross-device-runtime.test.js",
+      "reason": "تحديث توقعات الهوية والكاش الخاصة بتشخيص التشغيل عبر الأجهزة إلى V9.3.84.",
+      "sha256": "b9378d3a6baff63b141d340349814af0f7bde66e4ee8c8a8f9cb607af537cf44"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage3g-desktop-3i.test.js",
+      "reason": "تحديث توقعات مرجع التشخيص/الكاش إلى V9.3.84.",
+      "sha256": "50a19c81042f4ac4c9484ed55de28d872591ab8813bc9bcdde3a69075c023afc"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage3g-multitab-local.test.js",
+      "reason": "تحديث توقعات مراجع Bridge/Worker والتشخيص متعدد التبويبات إلى 9.3.84.",
+      "sha256": "f2d8ac356a9d2139ab4e7a77d60d843ecdbf84e8b1d63c58b010341bedd625bc"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage4-migration-planner.test.js",
+      "reason": "تحديث توقعات هوية Worker وBridge إلى 9.3.84.",
+      "sha256": "2e8b94b27ce6b45aa49085ff0bf7bc243831dc36cb89e7d592d9700d7529216a"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage5b-worker-version-handshake.test.js",
+      "reason": "تحديث توقعات هوية العامل ومصافحة الإصدار إلى 9.3.84.",
+      "sha256": "c581b6134123dd6dee65dd2f0f3df201d13aafee3992d5bfaab862fcb701e729"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-typed-repository.test.js",
+      "reason": "تحديث اختبارات مرجع الإصدار والكاش إلى V9.3.84.",
+      "sha256": "b7e78812446e8578a0b6d90ca6f8c3c22fe1325c537ac98bf56c86dad311a335"
+    },
+    {
+      "path": "independent-api-repository/tests/v9372-release-centralization-and-stage5c-progress.test.js",
+      "reason": "تحديث اختبارات مركزية الإصدار ومراجع الكاش إلى V9.3.84.",
+      "sha256": "c94b976894b5dfb65d1fc2199c6fce92b66fa7e9f66832206ad65a693a723304"
+    },
+    {
+      "path": "independent-api-repository/tests/v9373-auth-restore-fail-open.test.js",
+      "reason": "تحديث اختبار ترابط الإصدار المركزي وكاش Service Worker إلى V9.3.84.",
+      "sha256": "c7c7248a0da94c7a621adb6f9d51d05489b5a861cdf86939c8ddf55e1136ef70"
+    },
+    {
+      "path": "independent-api-repository/tests/v9374-release-root-dom-regression.test.js",
+      "reason": "تحديث اختبارات هوية الإصدار وDOM إلى V9.3.84.",
+      "sha256": "fa4af786a9d42f5e431f83df53bdc26040d584fd7042b45e76592f0c0161bc46"
+    },
+    {
+      "path": "index.html",
+      "reason": "تحديث مراجع Bridge وWorker وModules وملفات SQLite وأرقام cache-busting إلى V9.3.84.",
+      "sha256": "0c3de5004899f201d32b9f4e8742af8b512172fb3d8d1deb1cb09a284df9c812"
+    },
+    {
+      "path": "js/core/app-release.js",
+      "reason": "رفع رقم الإصدار المركزي الظاهر إلى V9.3.84.",
+      "sha256": "10f76a0196e9d1a08f631a3a1e40452cab5ec40015c301c6283f599c91bc383c"
+    },
+    {
+      "path": "js/data/sqlite-business-module-catalog.js",
+      "reason": "تحديث مرجع الإصدار/الكاش لكتالوج وحدات الأعمال.",
+      "sha256": "0b67d7b66293be000cba8e5228496c570ccbe4645478022b73fd90119d814b97"
+    },
+    {
+      "path": "js/data/sqlite-db.dedicated-worker.js",
+      "reason": "استخدام محول VFS التكيفي، وتقييد fallback الأولي بقاعدة B5.1 المعزولة، وإرفاق بيانات المحركات المتاحة وتشخيص OPFS بالتقرير.",
+      "sha256": "ce8b078b1aa3d0ba5c675329101bab5b92643105e51ebbe493887487b0480c76"
+    },
+    {
+      "path": "js/data/sqlite-domain-schema-catalog.js",
+      "reason": "تحديث مرجع الإصدار/الكاش لفهرس مخطط النطاق.",
+      "sha256": "1d3799196babc985292f748ce4385e23bf73a965e74367c9f40976d050b8591c"
+    },
+    {
+      "path": "js/data/sqlite-page-data-router.js",
+      "reason": "تحديث مرجع الإصدار/الكاش لموجه بيانات الصفحات.",
+      "sha256": "eb6fed7f00fc70f65b402ca0045349d7ce8e36e8e13eee19ccd34f23219f5c2b"
+    },
+    {
+      "path": "js/data/sqlite-page-integration-diagnostics.js",
+      "reason": "تحديث مرجع الإصدار/الكاش للتشخيص دون تغيير نطاق التكامل.",
+      "sha256": "4ba7d8f02a87d6a7b4ce725e1a34184f1f74ece0c2231f3f841ad1db54dc192d"
+    },
+    {
+      "path": "js/data/sqlite-page-repository-bindings.js",
+      "reason": "تحديث مرجع الإصدار/الكاش لوحدة ربط الصفحات دون تغيير عقود ربط الصفحات.",
+      "sha256": "4919d4a909bbcba647fb17b5bb488fbb9e0ef9809cc6a9ca7a0167052aa19d9b"
+    },
+    {
+      "path": "js/data/sqlite-repository-contracts.js",
+      "reason": "تحديث مرجع الإصدار/الكاش لعقود Repository.",
+      "sha256": "a5298d7942102342906af028df693cc58d6c95961b99ed87f5b8e02c73a19a7d"
+    },
+    {
+      "path": "js/data/sqlite-repository-runtime.js",
+      "reason": "تحديث مرجع الإصدار/الكاش لمشغل Repository.",
+      "sha256": "a5faf9801c8af16d8a95837ab8ce63e77e32a82f58e858e1c8718a4065d58312"
+    },
+    {
+      "path": "js/data/sqlite-runtime-bridge.js",
+      "reason": "تحديث هوية Bridge إلى 9.3.84 مع الحفاظ على بروتوكول الاتصال والإغلاق الحالي.",
+      "sha256": "478ebe75029c8c905df6b4217f5fb9cd14e4355a118d22f8a484534a28bd94c3"
+    },
+    {
+      "path": "js/data/sqlite-stage-b5-core-tests.js",
+      "reason": "تحديث B5.1 لإظهار محرك VFS والمحاولات وبيانات تشخيص OPFS ضمن تقرير JSON.",
+      "sha256": "6ad379b158c0eeb00e1279e3028f766ed77e4ff4c0ca8949098ae61e670f5a51"
+    },
+    {
+      "path": "js/data/sqlite-storage-engine.js",
+      "reason": "تحديث مرجع الإصدار في ترويسة المحرك فقط؛ لم يتغير عقد الكتابة التشغيلية.",
+      "sha256": "1e438b03317352709680339760925aae6d92596570c3aa8c7f8206b0fbdf8046"
+    },
+    {
+      "path": "owner.html",
+      "reason": "تحديث مرجع الإصدار المركزي ومراجع الملفات ذات الصلة إلى V9.3.84.",
+      "sha256": "49a3d7e26c143ffda2b52906006ff86c6629400064673a62d49f1a46d9803f7f"
+    },
+    {
+      "path": "sqlite-test.html",
+      "reason": "تحديث مراجع صفحة تشخيص SQLite وتشغيل B5.1 إلى V9.3.84.",
+      "sha256": "71c2c4c3ae6f1c3a3f9f0f003d0af519bba1e951ae01735afd7b68d2aac649c4"
+    },
+    {
+      "path": "sw.js",
+      "reason": "تحديث اسم كاش Service Worker وإضافة ملف VFS adapter ومراجع ملفات SQLite الجديدة إلى قائمة CORE.",
+      "sha256": "42657ac2b159caffbc6a9dcb264d9a4fe58c3a5e8d2046bec75237bca9e0305c"
+    }
+  ],
+  "new": [
+    {
+      "path": "Bakry_ERP_V9_3_84_PHASE_CONTINUATION_AND_ROADMAP_AR.md",
+      "reason": "تحديث حالة B5.1 وخريطة B5.2 ثم B6–B10 حتى القبول النهائي."
+    },
+    {
+      "path": "README_APPLY_V9_3_84_AR.md",
+      "reason": "تعليمات تطبيق الإصدار وإجراء اختبار الكمبيوتر والهاتف وقراءة حقول تقرير B5.1."
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-browser-vfs-adapter.test.js",
+      "reason": "سبعة اختبارات لعقد محركات VFS، والـ fallback المحدود، وثبات ملف التعريف، وإغلاق مسار قاعدة SQLite النظيفة أمام التبديل التلقائي."
+    },
+    {
+      "path": "js/data/sqlite-browser-vfs-adapter.js",
+      "reason": "طبقة منفصلة لاكتشاف محركات SQLite OPFS واختيار المتاح، وتثبيت الاختيار على مستوى Origin، ومنع التحول الصامت إلى مخزن مادي مختلف، مع Probe تشخيصي آمن لـ OPFS."
+    },
+    {
+      "path": "release-notes/BAKRY_ERP_V9_3_84_BROWSER_COMPATIBILITY_B5_1_REPORT_AR.md",
+      "reason": "تقرير التنفيذ الفني وحدود الاختبارات وقرارات السلامة."
+    },
+    {
+      "path": "release-notes/BAKRY_ERP_V9_3_84_FILE_CHANGE_DETAILS_AR.md",
+      "reason": "جدول عربي تفصيلي لكل ملف معدل أو جديد أو محذوف."
+    },
+    {
+      "path": "release-notes/BAKRY_ERP_V9_3_84_FILE_CHANGE_MANIFEST.json",
+      "reason": "ملف جديد."
+    },
+    {
+      "path": "release-notes/BAKRY_ERP_V9_3_84_TEST_RESULTS.txt",
+      "reason": "السجل الرقمي لنتائج الاختبارات الآلية وفحوص الصياغة والاختبارات الميدانية غير المنفذة."
+    },
+    {
+      "path": "release-notes/COMMIT_V9_3_84.txt",
+      "reason": "حفظ رسالة Commit المقترحة لهذا الإصدار."
+    }
+  ],
+  "deleted": [],
+  "commitMessage": "Add adaptive SQLite browser VFS",
+  "notes": [
+    "The complete project was compared against the uploaded V9.3.83 source ZIP.",
+    "No production database or clean operational database was opened.",
+    "No MotoDB or IndexedDB records were read, changed, copied, or migrated.",
+    "No live SQLite writes were enabled.",
+    "No cloud services were configured or used.",
+    "Manual V9.3.84 runs in PC Chrome and Android Edge remain pending."
+  ]
+}
