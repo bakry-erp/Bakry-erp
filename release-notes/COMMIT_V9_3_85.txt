@@ -1,0 +1,1 @@
+Add SQLite B5.2 lifecycle stability tests
