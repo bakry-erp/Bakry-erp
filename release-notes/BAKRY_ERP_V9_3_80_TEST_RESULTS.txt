@@ -1,0 +1,56 @@
+Bakry ERP V9.3.80 — Stage B2 Test Results
+========================================
+
+1) Full automated suite
+Command:
+  cd independent-api-repository && node --test tests/*.test.js
+Result:
+  Total:   507
+  Passed:  505
+  Failed:  0
+  Skipped: 2
+  Exit:    0
+
+Skipped tests:
+  - Hyperdrive probe performs a read-only SELECT and reports success
+  - Hyperdrive probe returns a sanitized 503 when the query fails
+Reason: server HTTP test dependencies are not installed in this execution environment.
+
+2) Focused SQLite and Repository tests
+Command:
+  node --test independent-api-repository/tests/sqlite-storage-engine.test.js independent-api-repository/tests/sqlite-repository-core.test.js independent-api-repository/tests/sqlite-clean-engine-foundation.test.js
+Result:
+  Total:   20
+  Passed:  20
+  Failed:  0
+  Skipped: 0
+  Exit:    0
+
+3) SQLite schema validation
+Command:
+  python database/sqlite/validate-schema.py
+Result:
+  PASS: schema v2; 19 record stores; 22 modules; 31 relationships; 42 registered indexes; domain FK chain; outgoing-number uniqueness; repeated chassis/motor allowed; rollback; integrity_check=ok
+
+4) JavaScript syntax checks
+Command:
+  node --check on changed runtime JavaScript modules
+Result:
+  PASS for sqlite-storage-engine.js, sqlite-db.dedicated-worker.js, sqlite-runtime-bridge.js,
+  sqlite-domain-schema-catalog.js, sqlite-repository-contracts.js, sqlite-module-registry.js,
+  sqlite-business-module-catalog.js, sqlite-repository-runtime.js, app-release.js,
+  sqlite-diagnostics-page.js, sqlite-desktop-surface-diagnostics.js.
+
+5) Migration integrity
+  schema-v2.sql SHA-256 matches schema-migrations.json.
+  Worker validates SHA-256 before applying a migration.
+  Service Worker CORE contains the exact versioned migration URL.
+
+6) Not performed / still required
+  - Real Android/iPhone/Windows browser execution after deployment.
+  - OPFS schema V1 -> V2 migration on the user's device.
+  - Page-by-page runtime integration with SQLite.
+  - Live write enablement and production cutover.
+  - Offline, update rollback, Backup/Restore, and full final acceptance.
+
+The V9.3.79 field report confirmed schemaVersion 1 only. It is not evidence of V9.3.80/V2 field success.
