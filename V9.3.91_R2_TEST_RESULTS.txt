@@ -1,0 +1,38 @@
+Bakry ERP V9.3.91 R2 — Test Results
+Baseline: V9.3.90 R1
+Release: V9.3.91 R2
+Date: 2026-12-07
+
+AUTOMATED REGRESSION SUITE
+Command:
+  cd independent-api-repository && node --test tests/*.test.js
+
+Total:   583
+Passed:  581
+Failed:  0
+Skipped: 2
+
+Skipped tests:
+1. Hyperdrive probe performs a read-only SELECT and reports success
+   Reason: server HTTP test dependencies are not installed in this environment.
+2. Hyperdrive probe returns a sanitized 503 when the query fails
+   Reason: server HTTP test dependencies are not installed in this environment.
+
+JAVASCRIPT SYNTAX CHECKS
+Changed/new JS files checked with `node --check`: 36
+Syntax failures: 0
+
+TARGETED NEW TESTS
+- sqlite-extension-registration-v9391.test.js: passed (4 tests)
+- v9391-central-invoice-version.test.js: passed (1 test)
+
+FIELD TESTS
+No field test was performed from the user's browser/device during this update.
+SQLite WASM first-launch Offline was not field-tested because the official WASM assets are not included in this package.
+
+IMPORTANT LIMITATIONS
+- Business database provider remains MotoDB / IndexedDB.
+- SQLite business writes remain disabled.
+- No JSON import or business-data cutover was performed.
+- No cloud services were used.
+- No Git commit/push was performed.
