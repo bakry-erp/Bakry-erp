@@ -1,0 +1,42 @@
+Bakry ERP V9.3.92 R3 — Automated Test Summary
+Baseline: V9.3.91 R2
+
+Node test suite:
+  Total:     593
+  Passed:    591
+  Failed:    0
+  Skipped:   2
+
+Skipped tests:
+  1) Hyperdrive read-only probe — server HTTP test dependencies are not installed in this environment.
+  2) Hyperdrive sanitized 503 probe — server HTTP test dependencies are not installed in this environment.
+
+JavaScript syntax:
+  Files checked: 244
+  Syntax failures: 0
+
+PWA/cache integrity:
+  Valid PWA manifest JSON files: 3/3
+  Manifest icons: all referenced local icons exist
+  ERP Service Worker pre-cache entries: 149; missing files: 0
+  License Manager Service Worker pre-cache entries: 31; missing files: 0
+
+Isolation checks:
+  ERP and License Manager have independent manifests/release identities/service-worker cache prefixes.
+  ERP root Service Worker bypasses /owner-app/.
+  License Manager assets are duplicated under owner-app/assets/ and do not depend on ERP-root JS/CSS paths.
+  License Manager local registry remains in its own IndexedDB database.
+  Windows license issuer remains separate and protects its private key through DPAPI.
+
+SQLite transition safety:
+  SQLite live business writes remain disabled.
+  MotoDB remains the default live business-data provider.
+  No business pages were switched to SQLite in this update.
+  JSON-to-SQLite import was not completed in this update.
+  The official SQLite WASM runtime binaries are still absent from the supplied project tree.
+
+Field testing:
+  Not performed on the user's Windows computer or Chrome installation.
+  Chrome's native install prompt must still be verified on the deployed HTTPS origin.
+
+This update is a development candidate for the PWA-install/isolation work, not a completed SQLite cutover and not a closure of Phase 1.

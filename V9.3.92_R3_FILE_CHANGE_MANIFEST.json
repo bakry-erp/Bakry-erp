@@ -1,0 +1,520 @@
+{
+  "release": "V9.3.92 R3",
+  "baseline": "V9.3.91 R2",
+  "summary": {
+    "modified": 35,
+    "new": 39,
+    "deleted": 0
+  },
+  "note": "Self-hash intentionally omitted to avoid a self-referential digest.",
+  "files": [
+    {
+      "path": "independent-api-repository/tests/initial-tenant-provisioning.test.js",
+      "change": "modified",
+      "size_bytes": 4251,
+      "sha256": "8051cb31761481dabb5a3ce897f82b5d95b6b2359a9efb1922c46829801fbb8b",
+      "previous_size_bytes": 4241,
+      "previous_sha256": "ef0ded61d7c4ab1a2eaf9ab1ed6e37dbc6dc6a3a2ceac6447e7fcc613209ab0b"
+    },
+    {
+      "path": "independent-api-repository/tests/local-license-v9387.test.js",
+      "change": "modified",
+      "size_bytes": 6552,
+      "sha256": "0139a6f40c1a65d0fe7d91fca43e073799d1c124379bab61194c89a8525d1766",
+      "previous_size_bytes": 6552,
+      "previous_sha256": "0aac9abf26ffd3910779ef4b7e2a3c33206a787232ab5b606c5529b3452c6819"
+    },
+    {
+      "path": "independent-api-repository/tests/modular-architecture.test.js",
+      "change": "modified",
+      "size_bytes": 5399,
+      "sha256": "83ecef2357fed608206bd08f3d4d9f4e7e004e3f018966d30803a2603ca3ba4a",
+      "previous_size_bytes": 5358,
+      "previous_sha256": "284edcfe6f958868e808c5acdf56ede75d40d5074f6ec6c391bcd55f571d79c6"
+    },
+    {
+      "path": "independent-api-repository/tests/owner-login-release.test.js",
+      "change": "modified",
+      "size_bytes": 7750,
+      "sha256": "b43ce9a6c923a2020ec7d5de27ed7a349f5b3711ed34e16f5232988f096688fb",
+      "previous_size_bytes": 7740,
+      "previous_sha256": "2350417fd82c14e4f9a039eaf6e3c4e7ad365ff82371326155397d48b3431292"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-page-integration-b4.test.js",
+      "change": "modified",
+      "size_bytes": 10401,
+      "sha256": "0cc56a00355de1ff80d5a3fe76ef4b2f533641e562939bd84a04c3e663fa8fac",
+      "previous_size_bytes": 10401,
+      "previous_sha256": "0b735ba9d6e07fff7d223bbe0a39de1b3a30ae73421bd57d6d8c7b8332aa59e6"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-repository-core.test.js",
+      "change": "modified",
+      "size_bytes": 10197,
+      "sha256": "b3bc2ba10bcae8808d31685652c56e90f3f0350db8d5160f5442eba8db3f66da",
+      "previous_size_bytes": 10197,
+      "previous_sha256": "68c23dfc35cd062fbcb324539e12d9096a0ea06fe241dc9fee5d6bb4bfcb6ed8"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-sale-cascade-relationship-fix.test.js",
+      "change": "modified",
+      "size_bytes": 7134,
+      "sha256": "1052048b6dd73a42261ff7aebe570fb128e9d2b8047060f4d85cf0a61d519241",
+      "previous_size_bytes": 7134,
+      "previous_sha256": "82758c799e7a477356c3301d29ae6df390cbc83c37b67fe13eb00a6a0b9ebdce"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage-b5-core-tests.test.js",
+      "change": "modified",
+      "size_bytes": 7161,
+      "sha256": "6dccccde804a5a4551d26c70e0895955b062c6af2b1119c8bc32d67c28eedcdd",
+      "previous_size_bytes": 7160,
+      "previous_sha256": "4ac1dfd918815e2b6eea69206ad50c00f6596cb59b9d80f550a000a535bf7e44"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage-b52-stability-tests.test.js",
+      "change": "modified",
+      "size_bytes": 10309,
+      "sha256": "9e9bae3eb0321bd6d9d4db92ac50f8d38736547b145b46d5de2d46d0532f0ee5",
+      "previous_size_bytes": 10309,
+      "previous_sha256": "d57e0ad7fc2aebac28bc98aae9156da706abd59d268a31396161ed643e32d0a0"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage3g-multitab-local.test.js",
+      "change": "modified",
+      "size_bytes": 6789,
+      "sha256": "5b55026c2837c3af92f10dcd2f67121965bd5350ec944f6ac4d8a989b7ed9592",
+      "previous_size_bytes": 6789,
+      "previous_sha256": "5c74a054638055adeb5f60ddfdbc1ba28f7398aa77876a18a6c762855e9902bc"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage5b-worker-version-handshake.test.js",
+      "change": "modified",
+      "size_bytes": 4953,
+      "sha256": "c09194aa3727db6ef41a8d7158a791bf2532ce656ea85b2ed1685fc198ca6bca",
+      "previous_size_bytes": 4953,
+      "previous_sha256": "d11fe16265d4992eec1f9b5d267315994b976fc99d25d6bf8349c60b9655f45e"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-typed-repository.test.js",
+      "change": "modified",
+      "size_bytes": 6959,
+      "sha256": "182e4bd642eb5ae3a3704d4dd1aaa36b3bb86bcd1a57d59045b688e2cc990495",
+      "previous_size_bytes": 6959,
+      "previous_sha256": "aa3a13040e503a2fd01dec1f9f8f1cea0006776aef89bed127021d08dd311469"
+    },
+    {
+      "path": "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+      "change": "modified",
+      "size_bytes": 5739,
+      "sha256": "a6ca1fe97e005197ee423df96a1e6a004835bf11446561bf697f3718183fefb2",
+      "previous_size_bytes": 5657,
+      "previous_sha256": "e1d421603f356c6345d73c0ef98c8822cc4dabf982aa677d424b1069c140fa3f"
+    },
+    {
+      "path": "independent-api-repository/tests/v9326-tenant-defaults-isolation.test.js",
+      "change": "modified",
+      "size_bytes": 7502,
+      "sha256": "f7e5ef8dd4aa52f0a5ad0a09b1344653d3439c4d9d8e251d38dc09ae43481803",
+      "previous_size_bytes": 7496,
+      "previous_sha256": "4cd0a49c85ab2156366d3a57a48e1f4f37773c85248f07c2f2a3e77389e06daa"
+    },
+    {
+      "path": "independent-api-repository/tests/v9335-cloud-connection-regression.test.js",
+      "change": "modified",
+      "size_bytes": 2025,
+      "sha256": "e4fd831e60bc5301677524e4354f66f419799cbbd8f9539b5ee2090f17f2717f",
+      "previous_size_bytes": 2015,
+      "previous_sha256": "827c569ed18d2daa0afc7fc6265fb499458058a0b90d629246b84fdf6d7c3c9b"
+    },
+    {
+      "path": "independent-api-repository/tests/v9372-release-centralization-and-stage5c-progress.test.js",
+      "change": "modified",
+      "size_bytes": 7741,
+      "sha256": "18a7dc2eab343f6b9146ae8576ede66d47366aab0b1cd15bc8b8680952ee8cb1",
+      "previous_size_bytes": 7639,
+      "previous_sha256": "72145bde0af6da6482a78b82256c1cd9e4dede1024c5f30b6dd60ec0a7e5b1bc"
+    },
+    {
+      "path": "independent-api-repository/tests/v9373-auth-restore-fail-open.test.js",
+      "change": "modified",
+      "size_bytes": 1563,
+      "sha256": "9221af8d38eb29659bfc6f872de112093b79c6c340e07e2967bfa2fbfae32562",
+      "previous_size_bytes": 1563,
+      "previous_sha256": "ff42c0f56d6f9446379ac4eedea74206e50e7e3b2a28c892115ae7d5fb4a28ab"
+    },
+    {
+      "path": "independent-api-repository/tests/v9374-release-root-dom-regression.test.js",
+      "change": "modified",
+      "size_bytes": 1917,
+      "sha256": "9d221f7381f0996d6eb4af094fe6240a9b614f49239e9fad73699c940b800488",
+      "previous_size_bytes": 1917,
+      "previous_sha256": "36c6f71cbf7cd597d770403eefa74c3f20309e8e756955a7df1719ac0dfe43d5"
+    },
+    {
+      "path": "independent-api-repository/tests/v9388-r2-owner-pwa-isolation.test.js",
+      "change": "modified",
+      "size_bytes": 3305,
+      "sha256": "76270d2fc0ccb4896d723c3142a97b9f124651e45139b191a1bc228049d67b49",
+      "previous_size_bytes": 3332,
+      "previous_sha256": "646a2de75b2c5a64af9fd6a15b0383443db355c91a948d039ffa0697d91a4cb7"
+    },
+    {
+      "path": "independent-api-repository/tests/v9388-r3-owner-auth-pwa-isolation.test.js",
+      "change": "modified",
+      "size_bytes": 2224,
+      "sha256": "c4b917a5aa74a1ad9ad804f655181cb4a37b81aa6eed00573027cb647afce600",
+      "previous_size_bytes": 2107,
+      "previous_sha256": "39d982cb1961e70f08f426775a6f692ff81aa6711872527908b8d1476ead457d"
+    },
+    {
+      "path": "independent-api-repository/tests/v9388-release-pwa-backup-fixes.test.js",
+      "change": "modified",
+      "size_bytes": 6723,
+      "sha256": "79f07c71f0161fcd121475d0eea325c99e4ae30fb01e0de39e9519853c1289e2",
+      "previous_size_bytes": 6615,
+      "previous_sha256": "1f157f72ed6176137f97ced47471ef1098a2bc10085c18091c0c3be4f6e4ca03"
+    },
+    {
+      "path": "independent-api-repository/tests/v9389-local-owner-separation-auth.test.js",
+      "change": "modified",
+      "size_bytes": 2044,
+      "sha256": "a7bc231838cd628ff5b165115eb312cea8dfff38d4fbb47750cd4377a38a58d7",
+      "previous_size_bytes": 1961,
+      "previous_sha256": "9491888a561ca8ce89f8a14fae05527fd5645bd3b1269be2372d3e7294a5c6bb"
+    },
+    {
+      "path": "independent-api-repository/tests/v9390-invoice-edit-guard-regression.test.js",
+      "change": "modified",
+      "size_bytes": 1821,
+      "sha256": "75b19a5a5b2c054591774f2ba3d21ac94ca92bb8cfd93cf7bb5304023a266e01",
+      "previous_size_bytes": 1821,
+      "previous_sha256": "3925c7e338802cfca2ea955f565f15f991cdcced67ace9fa5f1161ac823d02ac"
+    },
+    {
+      "path": "independent-api-repository/tests/v9391-central-invoice-version.test.js",
+      "change": "modified",
+      "size_bytes": 856,
+      "sha256": "1ec949a25cb87a4c87c9ad151f3868d556890cfaecb35989f519b66b0c17c690",
+      "previous_size_bytes": 856,
+      "previous_sha256": "7ad2160a82b8d1f5b482162c81b4f86c4589d5b029e29b086bee417490c14f82"
+    },
+    {
+      "path": "index.html",
+      "change": "modified",
+      "size_bytes": 375646,
+      "sha256": "194f938dc481c73813fc43b57dcc6e13ed4a07e0649c8e86140c165cba8c6253",
+      "previous_size_bytes": 373778,
+      "previous_sha256": "cfd3694ef719912d296775216908a327415cfabed465ee6d552a376f0a327239"
+    },
+    {
+      "path": "js/core/app-release.js",
+      "change": "modified",
+      "size_bytes": 809,
+      "sha256": "edb87d53b8aef8856a67555ed4897b3ba1af2a0ef73d817c2c8731603b704ba2",
+      "previous_size_bytes": 809,
+      "previous_sha256": "da76ea0349d844028e98871406c67b35cf5cec3157278b6dbceea3eb71459b8f"
+    },
+    {
+      "path": "js/modules/sales.js",
+      "change": "modified",
+      "size_bytes": 175581,
+      "sha256": "599b8fc39a4dae6b76a51f72065c594a52a2a502fc44212266f3b2920c0707fa",
+      "previous_size_bytes": 175581,
+      "previous_sha256": "2ad78f84d86051cc5504d2a8ad5abd6a5fd51dfd9c5dc8d30e09a6ecc8c752bc"
+    },
+    {
+      "path": "js/platform/service-worker-registration.js",
+      "change": "modified",
+      "size_bytes": 798,
+      "sha256": "82d6f2b732ad32c4f87db37189ecd272ba388b103bb3144281451d628eaae091",
+      "previous_size_bytes": 537,
+      "previous_sha256": "f6fa46c3d59d9c5826810fc40b00b69abf4b6560002dae644edcf7504844c69c"
+    },
+    {
+      "path": "manifest.webmanifest",
+      "change": "modified",
+      "size_bytes": 903,
+      "sha256": "ea122b566478a3d3bfe3c880eb6c61ff2f2b9c48334ab9c67fe8e4f2c7466716",
+      "previous_size_bytes": 859,
+      "previous_sha256": "c3322dd257569639d5b8688aea1958379ae92df6b8ea9dd9070ab8cd6263b4c2"
+    },
+    {
+      "path": "owner-app/index.html",
+      "change": "modified",
+      "size_bytes": 14497,
+      "sha256": "76be879cea9a900c29703231254d59ed33346e3fcad11257fbdd89ea527f0383",
+      "previous_size_bytes": 14429,
+      "previous_sha256": "6ad0e04dda90c8a0df4e47979383c029e85efee4b48e306ecfb1e8ac86577ada"
+    },
+    {
+      "path": "owner-app/local.html",
+      "change": "modified",
+      "size_bytes": 9740,
+      "sha256": "5aee0d317505088be273f6f5ff7b0d89226af488a20e1ebd33cdab0c726b2a0e",
+      "previous_size_bytes": 9728,
+      "previous_sha256": "f7c5b1af820b17be81cf98eee48a0a4d85f3c8dd7e5d685b3c02c1e7e4fb897b"
+    },
+    {
+      "path": "owner-app/manifest.webmanifest",
+      "change": "modified",
+      "size_bytes": 1055,
+      "sha256": "a035e8f7585b360ff6a14bc8cdfa1a7e276c2460eaff07cdb77475cfb1e0a41f",
+      "previous_size_bytes": 1138,
+      "previous_sha256": "3b72f7181105d89f3222b311b82eeba7554eafb9bc1f50495b0303f8cbfb32c6"
+    },
+    {
+      "path": "owner-app/sw.js",
+      "change": "modified",
+      "size_bytes": 3054,
+      "sha256": "ceb732f9346d557bfd976daa8c7dac00e958174a799edec5f2202efdda9fecf8",
+      "previous_size_bytes": 2182,
+      "previous_sha256": "c31af5012f51135d06599fcb99b5f1169ba1f717e3ba355465f1f986563d66da"
+    },
+    {
+      "path": "sqlite-test.html",
+      "change": "modified",
+      "size_bytes": 24286,
+      "sha256": "196aec38b79c2a1e83f9d9a7f059998473a725b0da3fa2b4c96df9954f18d57c",
+      "previous_size_bytes": 24286,
+      "previous_sha256": "ed1a0428fc3fbbede7abdccae4a1786d9734ac7a3d3f87b35db577c8f8637e13"
+    },
+    {
+      "path": "sw.js",
+      "change": "modified",
+      "size_bytes": 8643,
+      "sha256": "0943477418d6723bdd11ed950ecd00a5b0325d53844c50ace4cbd9f5aafce47f",
+      "previous_size_bytes": 9171,
+      "previous_sha256": "58233db39aff51f922fff0e6f7e8005bc8845aa85e60de390e09e92a3c323bcb"
+    },
+    {
+      "path": "V9.3.92_R3_FILE_CHANGE_LIST_AR.md",
+      "change": "new",
+      "size_bytes": 17740,
+      "sha256": "5929b0df6db6172fc927109789e9d95a04d3e5afcecefdacad5d591c2084a0ea"
+    },
+    {
+      "path": "V9.3.92_R3_FULL_TEST_LOG.txt",
+      "change": "new",
+      "size_bytes": 138200,
+      "sha256": "0db2acb7bd66c6474ad90d4767ab9eeae9d0761803c5d828589d0942ef9a732e"
+    },
+    {
+      "path": "V9.3.92_R3_PHASE_ROADMAP_AR.md",
+      "change": "new",
+      "size_bytes": 6376,
+      "sha256": "1255cd95967e2b3cd278976b1bf2e9dc78f60879b01604fa130b83fe6896b29d"
+    },
+    {
+      "path": "V9.3.92_R3_TEST_RESULTS.txt",
+      "change": "new",
+      "size_bytes": 1777,
+      "sha256": "b4b8e974c6dc64ca9a039af174166c70a685612d6aebcbcd0f3299c9d76ff0bc"
+    },
+    {
+      "path": "css/pwa-install.css",
+      "change": "new",
+      "size_bytes": 1743,
+      "sha256": "d8692eb0728795c29e2a6fb473f773f5049fb1cfe7148522bf3144b91f869214"
+    },
+    {
+      "path": "docs/releases/V9.3.92_R3_RELEASE_REPORT_AR.md",
+      "change": "new",
+      "size_bytes": 7682,
+      "sha256": "4019ad34a8bb4949c5c17342546335b4843c94af0b0b6b26d3b5673b6ffe4be0"
+    },
+    {
+      "path": "independent-api-repository/tests/v9392-erp-install-isolation.test.js",
+      "change": "new",
+      "size_bytes": 2146,
+      "sha256": "f5b1542ffcf489da5a4c4801e1a5394d8549e8bd0508f9f792df933b88603b0e"
+    },
+    {
+      "path": "independent-api-repository/tests/v9392-license-manager-isolation.test.js",
+      "change": "new",
+      "size_bytes": 3774,
+      "sha256": "889b51295a4c0bf067d0674e50650eb119d2747bd8b370a5d3b4863303ede286"
+    },
+    {
+      "path": "js/platform/pwa-install.js",
+      "change": "new",
+      "size_bytes": 5057,
+      "sha256": "b920ee9729ddf1e0efc3977cbbeead125866e07788cc93885df2317da85eeea2"
+    },
+    {
+      "path": "owner-app/ISOLATION_BOUNDARY_AR.md",
+      "change": "new",
+      "size_bytes": 2533,
+      "sha256": "5886a56d6f3846f2b1913a7949e80dc8233ff55c4c83991118dbac6e4d415907"
+    },
+    {
+      "path": "owner-app/assets/css/all.min.css",
+      "change": "new",
+      "size_bytes": 101023,
+      "sha256": "8b727c44bcdf2acb260273ee890b0612dcb5b6209d23b21b1491d3f18240ea9a"
+    },
+    {
+      "path": "owner-app/assets/css/cairo.css",
+      "change": "new",
+      "size_bytes": 775,
+      "sha256": "5b36c5fda75f53b9f11dd73a69d4ce6ebae03f45e6a06331c62bfd3c3bab5274"
+    },
+    {
+      "path": "owner-app/assets/css/fonts/cairo_1.woff2",
+      "change": "new",
+      "size_bytes": 91500,
+      "sha256": "7ecb9b6a465072bce7b0e2a6d2d0355add8151fa9f8f342b516b57b26a2914c6"
+    },
+    {
+      "path": "owner-app/assets/css/fonts/cairo_2.woff2",
+      "change": "new",
+      "size_bytes": 91724,
+      "sha256": "ed4acaa1f0bc99766193cb9536d166daa74aa09ea412e9ce7448ffdf75a997da"
+    },
+    {
+      "path": "owner-app/assets/css/fonts/cairo_3.woff2",
+      "change": "new",
+      "size_bytes": 91664,
+      "sha256": "cad8564334938a5867e2b8200e9b882067811bc09e26314f2d3aa95ccfe54015"
+    },
+    {
+      "path": "owner-app/assets/css/fonts/cairo_4.woff2",
+      "change": "new",
+      "size_bytes": 91748,
+      "sha256": "accb750bc74f1b44d0f915868596740eac91bfb98f2fde93253185a7e80cd24d"
+    },
+    {
+      "path": "owner-app/assets/css/fonts/fa-regular-400.woff2",
+      "change": "new",
+      "size_bytes": 24948,
+      "sha256": "8e7e5ea1b15f62ab14dbd41768e8fbcd21cc859a4ea5da812457ee714299fb35"
+    },
+    {
+      "path": "owner-app/assets/css/fonts/fa-solid-900.woff2",
+      "change": "new",
+      "size_bytes": 150124,
+      "sha256": "7152a6933ee3d690ec2af3d09da9d701723d16aa3410a6d80f28ff8866f3b880"
+    },
+    {
+      "path": "owner-app/assets/css/owner-local.css",
+      "change": "new",
+      "size_bytes": 4154,
+      "sha256": "ea960a94840ebf3346ffa01455a850254112be3b3b6c3b26ef4189b55b197c05"
+    },
+    {
+      "path": "owner-app/assets/css/owner.css",
+      "change": "new",
+      "size_bytes": 10820,
+      "sha256": "c315e86d1563e287110409886f2101d01513e7e44f23458c558268c1b65376eb"
+    },
+    {
+      "path": "owner-app/assets/icons/owner-apple-touch-icon.png",
+      "change": "new",
+      "size_bytes": 48660,
+      "sha256": "243662bdbf74bdce11276279b93c20dcbc89e79e3263bfcd718b7f07b4332479"
+    },
+    {
+      "path": "owner-app/assets/icons/owner-icon-192.png",
+      "change": "new",
+      "size_bytes": 54180,
+      "sha256": "ae076f0592a73f130c0bb85daf381f4268443101d3874bd5c047299ec5727c2e"
+    },
+    {
+      "path": "owner-app/assets/icons/owner-icon-512-maskable.png",
+      "change": "new",
+      "size_bytes": 194275,
+      "sha256": "cc8cf2d6f3fc1f5849c2160de5473ab87b94d28d854cb4b6fa6685a5b15a0545"
+    },
+    {
+      "path": "owner-app/assets/icons/owner-icon-512.png",
+      "change": "new",
+      "size_bytes": 321427,
+      "sha256": "71e539312c7d26ab9d29aa3bc268d5d79778cdec5156b1620827e32dac831645"
+    },
+    {
+      "path": "owner-app/assets/js/core/api-config.js",
+      "change": "new",
+      "size_bytes": 1822,
+      "sha256": "709dc4ea6edcd0a6de23a5b0b815b417961b502b83bce3b859a38f0fc8c76bba"
+    },
+    {
+      "path": "owner-app/assets/js/owner.js",
+      "change": "new",
+      "size_bytes": 304,
+      "sha256": "36b897c0bd28bcba4e2b9143ef8d0c8403a277a3363de38fc39072c935401559"
+    },
+    {
+      "path": "owner-app/assets/js/owner/api-client.js",
+      "change": "new",
+      "size_bytes": 5850,
+      "sha256": "c8dcf811863cdc5ac0bd83cfe5c5c7c451695731a5c07d30d80ab9d659e2115f"
+    },
+    {
+      "path": "owner-app/assets/js/owner/auth-controller.js",
+      "change": "new",
+      "size_bytes": 2519,
+      "sha256": "84171f16e7b41e08139650a2faf97f177cf3cc47d7ea8157c7ab696450a75624"
+    },
+    {
+      "path": "owner-app/assets/js/owner/bootstrap.js",
+      "change": "new",
+      "size_bytes": 2611,
+      "sha256": "ea7a519676c6527e57529066b766053205a41ffd702738c303e254aa606961b5"
+    },
+    {
+      "path": "owner-app/assets/js/owner/local-license-registry.js",
+      "change": "new",
+      "size_bytes": 18849,
+      "sha256": "7951cce28a43d683545f19757b44612258f7cb2ce55cb574c9e90c208d143fc6"
+    },
+    {
+      "path": "owner-app/assets/js/owner/owner-pwa-registration.js",
+      "change": "new",
+      "size_bytes": 983,
+      "sha256": "c12a2bfce1f65fd34f607d5abb9bdae9598084eeef04da43b2d23731af01fc56"
+    },
+    {
+      "path": "owner-app/assets/js/owner/owner-release.js",
+      "change": "new",
+      "size_bytes": 444,
+      "sha256": "835c410ed011833ddffab4eefa935f15e61d11ab227464427a762bd3aacd3041"
+    },
+    {
+      "path": "owner-app/assets/js/owner/pwa-install.js",
+      "change": "new",
+      "size_bytes": 3063,
+      "sha256": "30889b37f9d59325e97d5f320d858387937b879c497076699ecd83c27906f299"
+    },
+    {
+      "path": "owner-app/assets/js/owner/shared.js",
+      "change": "new",
+      "size_bytes": 2201,
+      "sha256": "ab24a5ef06b76ee44cab237a8005cde69c920f3367f24ca484a58c2aa40305dd"
+    },
+    {
+      "path": "owner-app/assets/js/owner/subscriptions-controller.js",
+      "change": "new",
+      "size_bytes": 19416,
+      "sha256": "32a96e9ed66167ac74b4607c8561dea0224587e015a899e5f47bba7a2d98f242"
+    },
+    {
+      "path": "owner-app/assets/webfonts/fa-regular-400.woff2",
+      "change": "new",
+      "size_bytes": 24948,
+      "sha256": "8e7e5ea1b15f62ab14dbd41768e8fbcd21cc859a4ea5da812457ee714299fb35"
+    },
+    {
+      "path": "owner-app/assets/webfonts/fa-solid-900.woff2",
+      "change": "new",
+      "size_bytes": 150124,
+      "sha256": "7152a6933ee3d690ec2af3d09da9d701723d16aa3410a6d80f28ff8866f3b880"
+    },
+    {
+      "path": "owner-app/manifest-cloud.webmanifest",
+      "change": "new",
+      "size_bytes": 1040,
+      "sha256": "4c395cd7c762204b6e75b8b2d47386167fc25791f9d15044cd6bf55cb965b981"
+    }
+  ]
+}

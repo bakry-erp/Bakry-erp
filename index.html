@@ -5,6 +5,7 @@
     <!-- Platform engines run before CSS so the installed PWA surface is locked before first paint. -->
     <script src="js/platform/browser-engine.js?v=9.3.22"></script>
     <script src="js/platform/pwa-engine.js?v=9.3.22"></script>
+    <script src="js/platform/pwa-install.js?v=9.3.92-r3" defer></script>
     <script src="js/platform/responsive-engine.js?v=9.3.22"></script>
     <script src="js/platform/platform-manager.js?v=9.3.22"></script>
     <script src="js/ui-preferences.js?v=9.3.26"></script>
@@ -17,7 +18,7 @@
     <script src="js/platform/initial-route-bootstrap.js"></script>
     <meta name="theme-color" content="#f3f6fb">
     <meta name="description" content="نظام إدارة المعارض للمبيعات والعملاء والموردين والمخزون والأقساط">
-    <link rel="manifest" href="manifest.webmanifest?v=9.3.91">
+    <link rel="manifest" href="manifest.webmanifest?v=9.3.92-r3">
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=9.3.8">
     <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png?v=9.3.8">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=9.3.8">
@@ -41,7 +42,8 @@
 <link rel="stylesheet" href="css/bakry-stability.css?v=9.3.78">
 <link rel="stylesheet" href="css/bakry-v943-enhancements.css?v=9.3.45">
     <link rel="stylesheet" href="css/bakry-v947-performance.css?v=9.3.47">
-<link rel="stylesheet" href="css/app-release.css?v=9.3.88">
+<link rel="stylesheet" href="css/app-release.css?v=9.3.92">
+<link rel="stylesheet" href="css/pwa-install.css?v=9.3.92-r3">
 <link rel="stylesheet" href="css/local-licensing.css?v=9.3.88">
 <!-- PWA mobile-surface styles, active only for the effective mobile layout. -->
 <link rel="stylesheet" href="css/pwa-mobile.css?v=9.3.22">
@@ -252,6 +254,7 @@
                 </div>
                 
                 <div class="header-actions">
+                    <button id="bakry-install-app-btn" class="bakry-install-btn" type="button" aria-label="تثبيت معرض البكري على الكمبيوتر"><i class="fa-solid fa-download" aria-hidden="true"></i><span>تثبيت التطبيق</span></button>
                     <!-- Dynamic Role Switcher for Simulation (With Password Popup) -->
                     <div class="role-switcher-container">
                         <label for="role-select"><i class="fa-solid fa-user-gear"></i> محاكي الصلاحيات:</label>
@@ -3915,7 +3918,7 @@
     <script src="js/modules/guarantors.js?v=9.3.88"></script>
     <script src="js/modules/suppliers.js?v=9.3.88"></script>
     <script src="js/modules/products.js?v=9.3.69"></script>
-    <script src="js/modules/sales.js?v=9.3.91"></script>
+    <script src="js/modules/sales.js?v=9.3.92"></script>
     <script src="js/modules/installments.js?v=9.3.47"></script>
     <script src="js/modules/accounting.js?v=9.3.47"></script>
     <script src="js/modules/defaults.js?v=9.3.47"></script>
@@ -3937,7 +3940,23 @@
 <script src="js/ui/brand-and-interactions.js?v=9.3.26"></script>
 <script src="js/ui/context-menu.js?v=9.3.44"></script>
 
-<script src="js/core/app-release.js?v=9.3.91"></script>
-<script src="js/platform/service-worker-registration.js?v=9.3.26"></script>
+<script src="js/core/app-release.js?v=9.3.92"></script>
+<script src="js/platform/service-worker-registration.js?v=9.3.92-r3"></script>
+
+
+<div id="bakry-install-help" class="bakry-install-panel hidden" role="dialog" aria-modal="true" aria-labelledby="bakry-install-title" aria-hidden="true">
+  <section class="bakry-install-card">
+    <button id="bakry-install-close" class="bakry-install-close" type="button" aria-label="إغلاق">×</button>
+    <h2 id="bakry-install-title">تثبيت معرض البكري على الكمبيوتر</h2>
+    <p>يعرض هذا الفحص أسباب عدم ظهور خيار تثبيت التطبيق. افتح البرنامج من Chrome عبر اتصال HTTPS، ثم استخدم قائمة المتصفح واختر «تثبيت الصفحة كتطبيق» عندما تكون المتطلبات متاحة.</p>
+    <div class="bakry-install-checks" aria-live="polite">
+      <div><span>الاتصال الآمن</span><strong id="bakry-install-secure-status">جارٍ الفحص…</strong></div>
+      <div><span>ملف التطبيق والأيقونات</span><strong id="bakry-install-manifest-status">جارٍ الفحص…</strong></div>
+      <div><span>عامل الخدمة</span><strong id="bakry-install-sw-status">جارٍ الفحص…</strong></div>
+    </div>
+    <p id="bakry-install-diagnosis" class="bakry-install-note">جارٍ تشخيص إعدادات التثبيت…</p>
+    <div class="bakry-install-actions"><button id="bakry-install-ok" type="button" class="btn btn-primary">حسناً</button></div>
+  </section>
+</div>
 
 </body></html>
