@@ -1,0 +1,109 @@
+{
+  "release": "V9.3.88 R4",
+  "base": "V9.3.88 R3",
+  "comparison": "Full project R3 baseline vs R4 working tree",
+  "summary": {
+    "replaced": 18,
+    "new": 4,
+    "deleted": 0
+  },
+  "replaced_files": [
+    {
+      "path": "css/owner-local.css",
+      "reason": "تحديث تنسيق صفحة التراخيص المحلية"
+    },
+    {
+      "path": "independent-api-repository/tests/local-license-v9387.test.js",
+      "reason": "تحديث تحقق الاختبارات لهيكل الفصل الجديد"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-page-integration-b4.test.js",
+      "reason": "تحديث تحقق الاختبارات لهيكل الفصل الجديد"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-repository-core.test.js",
+      "reason": "تحديث تحقق الاختبارات لهيكل الفصل الجديد"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage-b5-core-tests.test.js",
+      "reason": "تحديث تحقق الاختبارات لهيكل الفصل الجديد"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage-b52-stability-tests.test.js",
+      "reason": "تحديث تحقق الاختبارات لهيكل الفصل الجديد"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-typed-repository.test.js",
+      "reason": "تحديث تحقق الاختبارات لهيكل الفصل الجديد"
+    },
+    {
+      "path": "independent-api-repository/tests/v9372-release-centralization-and-stage5c-progress.test.js",
+      "reason": "تحديث تحقق الاختبارات لهيكل الفصل الجديد"
+    },
+    {
+      "path": "independent-api-repository/tests/v9373-auth-restore-fail-open.test.js",
+      "reason": "تحديث تحقق الاختبارات لهيكل الفصل الجديد"
+    },
+    {
+      "path": "independent-api-repository/tests/v9388-r2-owner-pwa-isolation.test.js",
+      "reason": "تحديث تحقق الاختبارات لهيكل الفصل الجديد"
+    },
+    {
+      "path": "independent-api-repository/tests/v9388-r3-owner-auth-pwa-isolation.test.js",
+      "reason": "تحديث تحقق الاختبارات لهيكل الفصل الجديد"
+    },
+    {
+      "path": "independent-api-repository/tests/v9388-release-pwa-backup-fixes.test.js",
+      "reason": "تحديث تحقق الاختبارات لهيكل الفصل الجديد"
+    },
+    {
+      "path": "js/owner/local-license-registry.js",
+      "reason": "تهيئة دخول Admin المحلي ببصمة PBKDF2 ومفتاح مصادقة مستقل"
+    },
+    {
+      "path": "owner-app/index.html",
+      "reason": "تحديث تحقق الاختبارات لهيكل الفصل الجديد"
+    },
+    {
+      "path": "owner-app/manifest.webmanifest",
+      "reason": "تحديث تحقق الاختبارات لهيكل الفصل الجديد"
+    },
+    {
+      "path": "owner-app/sw.js",
+      "reason": "تحديث تحقق الاختبارات لهيكل الفصل الجديد"
+    },
+    {
+      "path": "owner.manifest.webmanifest",
+      "reason": "تحديث تحقق الاختبارات لهيكل الفصل الجديد"
+    },
+    {
+      "path": "sw.js",
+      "reason": "تحديث تحقق الاختبارات لهيكل الفصل الجديد"
+    }
+  ],
+  "new_files": [
+    {
+      "path": "RELEASE_REPORT_V9.3.88_R4_AR.md",
+      "reason": "اختبارات فصل الواجهات وتحقق بصمة الدخول المحلية"
+    },
+    {
+      "path": "V9.3.88_R4_PHASE_ROADMAP_AR.md",
+      "reason": "اختبارات فصل الواجهات وتحقق بصمة الدخول المحلية"
+    },
+    {
+      "path": "independent-api-repository/tests/v9389-local-owner-separation-auth.test.js",
+      "reason": "اختبارات فصل الواجهات وتحقق بصمة الدخول المحلية"
+    },
+    {
+      "path": "owner-app/local.html",
+      "reason": "صفحة مستقلة لإدارة التراخيص المحلية فقط"
+    }
+  ],
+  "deleted_files": [],
+  "notes": [
+    "لا توجد ملفات محذوفة.",
+    "لم يتم تغيير MotoDB أو تفعيل SQLite Live Writes.",
+    "لم يتم تنفيذ Commit أو Push.",
+    "الملفات الجديدة الخاصة بالتقارير مرفقة داخل الحزمة."
+  ]
+}

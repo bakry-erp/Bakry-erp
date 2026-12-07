@@ -1,0 +1,28 @@
+Bakry ERP V9.3.88 R4 — Test Results
+
+Full automated suite:
+- Total: 566
+- Passed: 564
+- Failed: 0
+- Skipped: 2
+
+Additional syntax checks:
+- node --check js/owner/local-license-registry.js: PASS
+- node --check owner-app/sw.js: PASS
+- node --check sw.js: PASS
+- node --check js/core/app-release.js: PASS
+
+Targeted checks:
+- Local page required DOM elements: PASS
+- Cloud scripts absent from local page: PASS
+- Local registry script absent from cloud page: PASS
+- Local page precached by owner service worker: PASS
+- PBKDF2-SHA256 bootstrap hash matches requested password: PASS
+
+Field testing:
+- Android installed PWA: NOT RUN
+- Android browser: NOT RUN
+- iPhone PWA/Safari: NOT RUN
+- Windows installed app: NOT RUN
+
+The release is prepared for field verification, not yet field-approved.
