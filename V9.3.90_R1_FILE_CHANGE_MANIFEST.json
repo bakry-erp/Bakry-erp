@@ -1,0 +1,260 @@
+{
+  "project": "Bakry ERP",
+  "baseline": "V9.3.89 R5",
+  "release": "V9.3.90 R1",
+  "date": "2026-12-07",
+  "summary": {
+    "replaced": 27,
+    "new": 8,
+    "deleted": 0
+  },
+  "replacedFiles": [
+    {
+      "path": "independent-api-repository/tests/local-license-v9387.test.js",
+      "baselineSha256": "5cb5f975854e73b17a6d725180a4f3127d948b6bc3a128399df30cf017cc511c",
+      "releaseSha256": "bac2b5f40388fc5b0f870a432f7418141dcff6d3bd94aeee23a74286885fe2d1",
+      "sizeBytes": 6552,
+      "reason": "تحديث اختبارات التوقعات المرتبطة بهوية إصدار الواجهة/الجسر/العامل ومراجع الكاش؛ أو إضافة Regression test حسب manifest."
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-page-integration-b4.test.js",
+      "baselineSha256": "857af25323dfb6e1cdadc13195319f014e36595f55a97a69c73ba53739d6e1d9",
+      "releaseSha256": "aa3465ceb4ac7219719bcbbf7b5356f5946e29b8e7aaacef75180316ffc98991",
+      "sizeBytes": 10350,
+      "reason": "تحديث اختبارات التوقعات المرتبطة بهوية إصدار الواجهة/الجسر/العامل ومراجع الكاش؛ أو إضافة Regression test حسب manifest."
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-repository-core.test.js",
+      "baselineSha256": "8d899ac8fcdd934c93303bf76b96e345478849aeb2039794c991ec07b16e5791",
+      "releaseSha256": "2c3fa8ce56b54cbbab454e69763caefd822b7df8cd39fc3cc77b8e7c6ad86ae6",
+      "sizeBytes": 10065,
+      "reason": "تحديث اختبارات التوقعات المرتبطة بهوية إصدار الواجهة/الجسر/العامل ومراجع الكاش؛ أو إضافة Regression test حسب manifest."
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-runtime-bridge.test.js",
+      "baselineSha256": "ceef1e3c2e2149bf0eec401d36a336dc2ae349489d4f086ad35817bf8ed3bb59",
+      "releaseSha256": "182346ffea59f911a3b48c4b8bb928e619140423b6ec8d424425cd8d6d56c85a",
+      "sizeBytes": 2874,
+      "reason": "تحديث اختبارات التوقعات المرتبطة بهوية إصدار الواجهة/الجسر/العامل ومراجع الكاش؛ أو إضافة Regression test حسب manifest."
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-sale-cascade-relationship-fix.test.js",
+      "baselineSha256": "83675f6a11dc79026f0f2c03617a32098656021032a5febb4d67f268b4e3d1a6",
+      "releaseSha256": "19d765ca43d1d7c2656f3422e3a1bf192f9f745cd68c9237e012b706858c7929",
+      "sizeBytes": 7141,
+      "reason": "تحديث اختبارات التوقعات المرتبطة بهوية إصدار الواجهة/الجسر/العامل ومراجع الكاش؛ أو إضافة Regression test حسب manifest."
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage-b5-core-tests.test.js",
+      "baselineSha256": "62f51a927e638a6d34c5a3bed0809e9b4e8f3543a6297a61e7e76b19214b83d2",
+      "releaseSha256": "b269a4cbafdc7a71a8e796983f4cc61eef85205d2fedcb4f1448cd96c016e988",
+      "sizeBytes": 7285,
+      "reason": "تحديث اختبارات التوقعات المرتبطة بهوية إصدار الواجهة/الجسر/العامل ومراجع الكاش؛ أو إضافة Regression test حسب manifest."
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage-b52-stability-tests.test.js",
+      "baselineSha256": "fa2a1ebd66cdd88a20b64926d99ff67e13eec712515df665476995c33d45cdab",
+      "releaseSha256": "b1e7604da192e292bb5cc776311efb4a8cc2255105f4e18dc85035957245cb40",
+      "sizeBytes": 10309,
+      "reason": "تحديث اختبارات التوقعات المرتبطة بهوية إصدار الواجهة/الجسر/العامل ومراجع الكاش؛ أو إضافة Regression test حسب manifest."
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage3d-diagnostics.test.js",
+      "baselineSha256": "ab6a9ee144973187a171e3c1173d1e3a0e271308814c69c719c4c5bb4f421e80",
+      "releaseSha256": "0fe145094e4e9e174f7665e53e276f3ab19a3a408e0d3fcf4f71f02a89650656",
+      "sizeBytes": 3358,
+      "reason": "تحديث اختبارات التوقعات المرتبطة بهوية إصدار الواجهة/الجسر/العامل ومراجع الكاش؛ أو إضافة Regression test حسب manifest."
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage3f-cross-device-runtime.test.js",
+      "baselineSha256": "be28a7665f232647bb16ab79c9490276113ff8023c86c37f3361a1e58ca3452b",
+      "releaseSha256": "d18ce2e059b5ac18947bbd605bbde3f143e8425b19879947c7a0481a879b2499",
+      "sizeBytes": 4763,
+      "reason": "تحديث اختبارات التوقعات المرتبطة بهوية إصدار الواجهة/الجسر/العامل ومراجع الكاش؛ أو إضافة Regression test حسب manifest."
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage3g-multitab-local.test.js",
+      "baselineSha256": "2ef06b32bc892bd74a8c61fd22518ca2ed41b963fee36ec8b54bbc2c9d8ca788",
+      "releaseSha256": "010894d73973980f9b9b9f579d0abf5b903b9fff9cfabe99caa794e2d5bf02e6",
+      "sizeBytes": 6789,
+      "reason": "تحديث اختبارات التوقعات المرتبطة بهوية إصدار الواجهة/الجسر/العامل ومراجع الكاش؛ أو إضافة Regression test حسب manifest."
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage4-migration-planner.test.js",
+      "baselineSha256": "713913933791f2cf7298b63d1d9fb82ca215b165d528cc0588c42d091710a60c",
+      "releaseSha256": "5bb09d4a450f7192caa913059e0888964fd179132aea7510fc4d3a1ba926fe66",
+      "sizeBytes": 9020,
+      "reason": "تحديث اختبارات التوقعات المرتبطة بهوية إصدار الواجهة/الجسر/العامل ومراجع الكاش؛ أو إضافة Regression test حسب manifest."
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage5b-worker-version-handshake.test.js",
+      "baselineSha256": "774c4ee3472338b4322e14e01cbf8dc7660c22c375b80d72078ad940a6fff00c",
+      "releaseSha256": "42294cb9b9232905882e06b1bad33c8f1225e63a4b7d72c45df08acfba99f1e6",
+      "sizeBytes": 4953,
+      "reason": "تحديث اختبارات التوقعات المرتبطة بهوية إصدار الواجهة/الجسر/العامل ومراجع الكاش؛ أو إضافة Regression test حسب manifest."
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-typed-repository.test.js",
+      "baselineSha256": "3e1db83540720a2813f8c113ed8d91dbd0cbcaff7372fab05e467d3695e11a54",
+      "releaseSha256": "3f9a4e188fb55564da27d9ee8849db779be3942c8c618a51ed69cccd1154d022",
+      "sizeBytes": 6959,
+      "reason": "تحديث اختبارات التوقعات المرتبطة بهوية إصدار الواجهة/الجسر/العامل ومراجع الكاش؛ أو إضافة Regression test حسب manifest."
+    },
+    {
+      "path": "independent-api-repository/tests/v9326-tenant-defaults-isolation.test.js",
+      "baselineSha256": "79e847fa6b255cdf8f658cff43d2b05cf725ec9a93548c2bfd096700a5231224",
+      "releaseSha256": "326424c6bdca3d5b83328a372cc2ab6df7640c6e6b03bba600cfb34f3369ec59",
+      "sizeBytes": 7496,
+      "reason": "تحديث اختبارات التوقعات المرتبطة بهوية إصدار الواجهة/الجسر/العامل ومراجع الكاش؛ أو إضافة Regression test حسب manifest."
+    },
+    {
+      "path": "independent-api-repository/tests/v9372-release-centralization-and-stage5c-progress.test.js",
+      "baselineSha256": "9ea27117a561174cb14b94da1eaa995817364e457ad3a4e6c707f356aa7c9296",
+      "releaseSha256": "0709e70cfaab35ada09dc327f3edc32016d1db77cf3676fcbf4a5bb83317e86d",
+      "sizeBytes": 7639,
+      "reason": "تحديث اختبارات التوقعات المرتبطة بهوية إصدار الواجهة/الجسر/العامل ومراجع الكاش؛ أو إضافة Regression test حسب manifest."
+    },
+    {
+      "path": "independent-api-repository/tests/v9373-auth-restore-fail-open.test.js",
+      "baselineSha256": "0979b8e69d1e0a7d828bf996f77ef61a4138d4df8a969e53343eb1e2d3af1fe6",
+      "releaseSha256": "d20994e2ecaf6a962a447a41f8d6ed1a43f79983f1f6a3c4fb55b7b347103504",
+      "sizeBytes": 1563,
+      "reason": "تحديث اختبارات التوقعات المرتبطة بهوية إصدار الواجهة/الجسر/العامل ومراجع الكاش؛ أو إضافة Regression test حسب manifest."
+    },
+    {
+      "path": "independent-api-repository/tests/v9374-release-root-dom-regression.test.js",
+      "baselineSha256": "882d04bb6391ac416d249523ca2ec05e7542e0d4401157d983a8f7dbf015e762",
+      "releaseSha256": "9d082c3599614a23f066b6b8caeb77bc7e573765fad7c3107428cf18100ed3d9",
+      "sizeBytes": 1917,
+      "reason": "تحديث اختبارات التوقعات المرتبطة بهوية إصدار الواجهة/الجسر/العامل ومراجع الكاش؛ أو إضافة Regression test حسب manifest."
+    },
+    {
+      "path": "independent-api-repository/tests/v9388-r3-owner-auth-pwa-isolation.test.js",
+      "baselineSha256": "b37dd4e07835c1e2bd57255b0c7101079ae68bbec0533eb65ae48f301e6567b7",
+      "releaseSha256": "c8718dd160e0e2159e79fb598d81e70ba3d5876d87b4f7a532f4700619b979cb",
+      "sizeBytes": 2107,
+      "reason": "تحديث اختبارات التوقعات المرتبطة بهوية إصدار الواجهة/الجسر/العامل ومراجع الكاش؛ أو إضافة Regression test حسب manifest."
+    },
+    {
+      "path": "independent-api-repository/tests/v9388-release-pwa-backup-fixes.test.js",
+      "baselineSha256": "17a5932158a1cbd5d12307b7ec44a7f807961ed8979094899462907fd526fb69",
+      "releaseSha256": "16ab2dd692e3b97e374109a0b20aa873619307557291cbf2c1fd96fedd9a3531",
+      "sizeBytes": 6615,
+      "reason": "تحديث اختبارات التوقعات المرتبطة بهوية إصدار الواجهة/الجسر/العامل ومراجع الكاش؛ أو إضافة Regression test حسب manifest."
+    },
+    {
+      "path": "independent-api-repository/tests/v9389-local-owner-separation-auth.test.js",
+      "baselineSha256": "37baaaaeff389239c028e04af5ce976e696bbdfc511a37a769cf43ec5e371bee",
+      "releaseSha256": "82026beb37c8c1a59962006581fa22218c05c1653178063ad789197f6660c194",
+      "sizeBytes": 1961,
+      "reason": "تحديث اختبارات التوقعات المرتبطة بهوية إصدار الواجهة/الجسر/العامل ومراجع الكاش؛ أو إضافة Regression test حسب manifest."
+    },
+    {
+      "path": "index.html",
+      "baselineSha256": "038a0b55d45a286da24ee663d27f9672138b2bb0100f4b4d0ffbfeadf84955d6",
+      "releaseSha256": "014ffdb801d71c7a36543d2cac13668844567febe49ee5368b979589e6b55ba0",
+      "sizeBytes": 373700,
+      "reason": "تحديث مراجع الملفات المتأثرة وCache-Busting/Service Worker مع الحفاظ على كاش تطبيق المالك المستقل."
+    },
+    {
+      "path": "js/core/app-release.js",
+      "baselineSha256": "d53922ecdb7fca7bfe75f9699c646d3304f8452b210d63824eda8fde4896d250",
+      "releaseSha256": "a324d750900d58e933042663a33bb7c00f6d3d3b6f0f440ffb6b9564259b4c46",
+      "sizeBytes": 809,
+      "reason": "رفع رقم الإصدار المركزي إلى V9.3.90."
+    },
+    {
+      "path": "js/data/sqlite-db.dedicated-worker.js",
+      "baselineSha256": "7aa4ee77fcce1fdd5034d500041c8b104f0b051e8d6e801eb3cea1ef29c5bc3d",
+      "releaseSha256": "a1182507aef6bdef5e4357a69f28a8fb33d9ed718577d0d3b80f940fca0fbd64",
+      "sizeBytes": 80839,
+      "reason": "مزامنة هوية Dedicated Worker مع الإصدار المركزي حتى تنجح مصافحة الإصدار."
+    },
+    {
+      "path": "js/data/sqlite-runtime-bridge.js",
+      "baselineSha256": "5ab174a32eaf067eebcdd6930e11fad1933e8c85c137f7e8c2537bbeb1f61f68",
+      "releaseSha256": "4ad5d137d000ecaeac1b992e34a0c806153c0aae21b3bfe88bf3f6e052c42772",
+      "sizeBytes": 10048,
+      "reason": "مزامنة هوية SQLite Bridge مع الإصدار المركزي V9.3.90."
+    },
+    {
+      "path": "js/modules/sales.js",
+      "baselineSha256": "d76469f9e754a9e716f300d902db1249f93a7ec36b8a2ce610a52227603b48c3",
+      "releaseSha256": "c1785e096832faba5514ae35874aecd7dea120a7d5d0fc09bd682086bc38aa2d",
+      "sizeBytes": 175499,
+      "reason": "إزالة بوابة Stage 5C من حفظ تعديل الفاتورة؛ التدقيق readonly لا يمنع مسار MotoDB التشغيلي، مع الحفاظ على فحوصات الحفظ والمعاملة الذرية."
+    },
+    {
+      "path": "sqlite-test.html",
+      "baselineSha256": "949da5f8f55b7e6c41f54931ebcb763f3c0d96d4f4418851ee5b75a7b4fc7445",
+      "releaseSha256": "cd3c26151d5c48e6185507fd8b58c9c443c054cb188cecd0d037fe7167aa947f",
+      "sizeBytes": 24210,
+      "reason": "تحديث مراجع الملفات المتأثرة وCache-Busting/Service Worker مع الحفاظ على كاش تطبيق المالك المستقل."
+    },
+    {
+      "path": "sw.js",
+      "baselineSha256": "b00faecb9483e0213d53890548067e2e36e3489f60bfe6e630c6abea63bc64d3",
+      "releaseSha256": "a89de81121fafc91ca4116b97a91650143ffc56217cc752a9c47a951cb785ce6",
+      "sizeBytes": 9116,
+      "reason": "تحديث مراجع الملفات المتأثرة وCache-Busting/Service Worker مع الحفاظ على كاش تطبيق المالك المستقل."
+    }
+  ],
+  "newFiles": [
+    {
+      "path": "V9.3.90_R1_PHASE_ROADMAP_AR.md",
+      "sha256": "6a526e79de081ab93d318a9831f40f73785bb44bd20f3acb74999b3886af0028",
+      "sizeBytes": 6278,
+      "reason": "خارطة المراحل محدثة مع إغلاق C1 تشغيلياً وإضافة C3 للتحويل الكامل."
+    },
+    {
+      "path": "V9.3.90_R1_TEST_RESULTS.txt",
+      "sha256": "040531648dda21c91a3744aaa9144fe98f0e8bfabe2f6f2e77e38d35582bedf5",
+      "sizeBytes": 1252,
+      "reason": "سجل نتائج الاختبارات الآلية وفحوصات الصياغة."
+    },
+    {
+      "path": "docs/SQLITE_FULL_CUTOVER_EXECUTION_PLAN_AR.md",
+      "sha256": "f4c4562145f834a90d7a06a2317849e1f9aab75cda94bc4d59a87c1c8f4906f8",
+      "sizeBytes": 10288,
+      "reason": "خطة فنية مرحلية للتحويل الكامل لبيانات الأعمال إلى SQLite مع ضوابط النسخ والمطابقة والرجوع."
+    },
+    {
+      "path": "docs/releases/V9.3.90_R1_RELEASE_REPORT_AR.md",
+      "sha256": "1926d58466a51f90d78d8073209f7a07a783fa461de8f3ca67f7527c56d66c9e",
+      "sizeBytes": 5153,
+      "reason": "تقرير الإصدار وتفاصيل الإصلاح والاختبارات والحدود."
+    },
+    {
+      "path": "docs/خريطة_المشروع_الموحدة_V9.3.90_R1.docx",
+      "sha256": "553c37f1d985a9b701c2b2a67d428887256f81a79b12f903f4e52f8b293d06b3",
+      "sizeBytes": 42772,
+      "reason": "نسخة Word قابلة للمراجعة من الخريطة الرئيسية الموحدة V9.3.90 R1."
+    },
+    {
+      "path": "independent-api-repository/tests/v9390-invoice-edit-guard-regression.test.js",
+      "sha256": "333c8b5b33b9d4c2ceb39ab30312dd5a63db5eb78ae3eaae63d3b59b56e27001",
+      "sizeBytes": 1823,
+      "reason": "اختبار رجعي لمنع عودة بوابة Stage 5C إلى مسار حفظ الفاتورة والتحقق من بقاء التدقيق readonly."
+    },
+    {
+      "path": "V9.3.90_R1_FULL_TEST_LOG.txt",
+      "sha256": "2472bf28c3cf833ce9d6470a03382d4a5e15fd2a277b0c363a74edd9d35e2039",
+      "sizeBytes": 134791,
+      "reason": "السجل الكامل الناتج مباشرة عن npm test لإتاحة مراجعة كل 578 اختباراً."
+    },
+    {
+      "path": "V9.3.90_R1_FILE_CHANGE_MANIFEST.json",
+      "sha256": null,
+      "sizeBytes": null,
+      "reason": "ملف ضبط الإصدار نفسه؛ لا تُدرج بصمته الذاتية لتجنب مرجع دائري، وبقية الملفات موثقة ببصماتها."
+    }
+  ],
+  "deletedFiles": [],
+  "commitMessageSuggested": "V9.3.90: fix sale edit Stage 5C gate",
+  "commitExecuted": false,
+  "githubPushExecuted": false,
+  "businessSqliteCutover": false,
+  "activeBusinessStorage": "MotoDB / IndexedDB",
+  "genericSqliteBusinessWritesEnabled": false,
+  "cloudFeaturesChanged": false
+}

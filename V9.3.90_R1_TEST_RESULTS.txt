@@ -1,0 +1,34 @@
+Bakry ERP V9.3.90 R1 — Automated Test Results
+Date: 2026-12-07
+Baseline: V9.3.89 R5 Full Project
+Command: cd independent-api-repository && npm test
+
+Total tests: 578
+Passed: 576
+Failed: 0
+Skipped: 2
+
+Skipped tests:
+- Hyperdrive probe performs a read-only SELECT and reports success
+- Hyperdrive probe returns a sanitized 503 when the query fails
+Reason: server HTTP test dependencies are not installed in this environment.
+
+Additional syntax checks:
+- js/modules/sales.js — PASS
+- js/core/app-release.js — PASS
+- js/data/sqlite-runtime-bridge.js — PASS
+- js/data/sqlite-db.dedicated-worker.js — PASS
+- sw.js — PASS
+
+Manual/field tests NOT performed in this release:
+- Invoice editing in the user's production browser after installing V9.3.90 R1.
+- Full business-data SQLite migration/cutover.
+- Browser/device compatibility outside automated tests.
+- Windows EXE build/installer.
+
+Safety invariants verified by source/tests:
+- MotoDB remains active for business data.
+- Generic SQLite business writes remain disabled.
+- Stage 5C remains a read-only diagnostic and is not a prerequisite for invoice edits.
+- No production database migration or source data deletion was performed.
+- No cloud service integration or GitHub push was performed.
