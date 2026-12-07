@@ -1,0 +1,136 @@
+TAP version 13
+# Subtest: SQLite extension SDK registers a new feature, schema, repository and page additively
+ok 1 - SQLite extension SDK registers a new feature, schema, repository and page additively
+  ---
+  duration_ms: 12.337654
+  type: 'test'
+  ...
+# Subtest: SQLite extension SDK rejects duplicate/invalid definitions without changing the registry
+ok 2 - SQLite extension SDK rejects duplicate/invalid definitions without changing the registry
+  ---
+  duration_ms: 7.045538
+  type: 'test'
+  ...
+# Subtest: SQLite extension SDK rolls schema and module registration back when page binding fails
+ok 3 - SQLite extension SDK rolls schema and module registration back when page binding fails
+  ---
+  duration_ms: 3.063835
+  type: 'test'
+  ...
+# Subtest: R2 local-first worker keeps strict official SQLite runtime integrity pins
+ok 4 - R2 local-first worker keeps strict official SQLite runtime integrity pins
+  ---
+  duration_ms: 3.846921
+  type: 'test'
+  ...
+# Subtest: License manager pages load only in-scope duplicated assets
+ok 5 - License manager pages load only in-scope duplicated assets
+  ---
+  duration_ms: 6.280305
+  type: 'test'
+  ...
+# Subtest: Cloud and local license-manager PWAs have separate identities within their own scope
+ok 6 - Cloud and local license-manager PWAs have separate identities within their own scope
+  ---
+  duration_ms: 0.995491
+  type: 'test'
+  ...
+# Subtest: License manager worker and cache are isolated from the ERP root worker
+ok 7 - License manager worker and cache are isolated from the ERP root worker
+  ---
+  duration_ms: 0.582368
+  type: 'test'
+  ...
+# Subtest: License manager has a separate release identity, session key, and IndexedDB registry
+ok 8 - License manager has a separate release identity, session key, and IndexedDB registry
+  ---
+  duration_ms: 0.991154
+  type: 'test'
+  ...
+# Subtest: Windows issuer uses DPAPI and a dedicated LOCALAPPDATA namespace; ERP validates the public signature
+ok 9 - Windows issuer uses DPAPI and a dedicated LOCALAPPDATA namespace; ERP validates the public signature
+  ---
+  duration_ms: 2.632872
+  type: 'test'
+  ...
+# Subtest: Both PWA pre-cache manifests point only to files that exist inside their own app scope
+ok 10 - Both PWA pre-cache manifests point only to files that exist inside their own app scope
+  ---
+  duration_ms: 5.283727
+  type: 'test'
+  ...
+# Subtest: ERP registers its worker immediately after parsing and exposes successful readiness
+ok 11 - ERP registers its worker immediately after parsing and exposes successful readiness
+  ---
+  duration_ms: 7.769378
+  type: 'test'
+  ...
+# Subtest: ERP worker preflight reports HTTP errors and does not attempt invalid registration
+ok 12 - ERP worker preflight reports HTTP errors and does not attempt invalid registration
+  ---
+  duration_ms: 3.111344
+  type: 'test'
+  ...
+# Subtest: ERP worker preflight rejects an incorrect JavaScript MIME type
+ok 13 - ERP worker preflight rejects an incorrect JavaScript MIME type
+  ---
+  duration_ms: 2.688969
+  type: 'test'
+  ...
+# Subtest: V9.3.94 release identity, invoice fallback, manifest and worker cache are synchronized
+ok 14 - V9.3.94 release identity, invoice fallback, manifest and worker cache are synchronized
+  ---
+  duration_ms: 20.666666
+  type: 'test'
+  ...
+# Subtest: V9.3.94 local-only runtime blocks every CloudSync network entry point
+ok 15 - V9.3.94 local-only runtime blocks every CloudSync network entry point
+  ---
+  duration_ms: 3.336372
+  type: 'test'
+  ...
+# Subtest: V9.3.94 service worker uses per-resource pre-cache diagnostics and cache-first static files
+ok 16 - V9.3.94 service worker uses per-resource pre-cache diagnostics and cache-first static files
+  ---
+  duration_ms: 0.60405
+  type: 'test'
+  ...
+# Subtest: V9.3.94 does not fetch SQLite binaries from a remote origin
+ok 17 - V9.3.94 does not fetch SQLite binaries from a remote origin
+  ---
+  duration_ms: 0.862748
+  type: 'test'
+  ...
+# Subtest: V9.3.94 central, invoice, bridge and index cache references are aligned
+ok 18 - V9.3.94 central, invoice, bridge and index cache references are aligned
+  ---
+  duration_ms: 4.691238
+  type: 'test'
+  ...
+# Subtest: V9.3.94 local runtime blocks external and API fetches but allows same-origin app assets
+ok 19 - V9.3.94 local runtime blocks external and API fetches but allows same-origin app assets
+  ---
+  duration_ms: 2.536785
+  type: 'test'
+  ...
+# Subtest: V9.3.94 local CSS font URLs resolve to bundled font files
+ok 20 - V9.3.94 local CSS font URLs resolve to bundled font files
+  ---
+  duration_ms: 1.244438
+  type: 'test'
+  ...
+# Subtest: V9.3.94 future-page registration API remains additive and version-aligned
+ok 21 - V9.3.94 future-page registration API remains additive and version-aligned
+  ---
+  duration_ms: 3.328751
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 209.920773

@@ -1,0 +1,188 @@
+{
+  "release": "V9.3.94 R3.2",
+  "baseline": "V9.3.93 R3.1",
+  "comparison": "byte-for-byte SHA-256 comparison of extracted project file contents and relative paths",
+  "baseline_file_count": 844,
+  "final_file_count": 853,
+  "modified_count": 21,
+  "added_before_manifest_count": 8,
+  "deleted_count": 0,
+  "moved_or_renamed_count": 0,
+  "self_hash_note": "This manifest intentionally does not contain its own hash; its SHA-256 is provided in the external .sha256 sidecar for the ZIP only.",
+  "files": [
+    {
+      "path": "V9.3.94_R3_2_FILE_CHANGE_LIST_AR.md",
+      "action": "added",
+      "bytes": 6975,
+      "sha256": "35eb8ff967242137a06088357bb1c51800a2e1bd921f1d8bd1332e9eed00cabe"
+    },
+    {
+      "path": "V9.3.94_R3_2_FOCUSED_TEST_LOG.txt",
+      "action": "added",
+      "bytes": 4892,
+      "sha256": "49b1177c966c7b3d7d0b60fb4f4e9d8806bc5c908284e3da741c13f023801a50"
+    },
+    {
+      "path": "V9.3.94_R3_2_FULL_TEST_LOG.txt",
+      "action": "added",
+      "bytes": 7518599,
+      "sha256": "e49b5c6912c4eb039869f40d429857a506c4470811cd8aea8aeeadb4a76d66eb"
+    },
+    {
+      "path": "V9.3.94_R3_2_PHASE_ROADMAP_AR.md",
+      "action": "added",
+      "bytes": 6253,
+      "sha256": "3bca666e40c350f6564e7e4f68e888d5c5752c0191b56b0befcc5ad0c5fc4e2d"
+    },
+    {
+      "path": "V9.3.94_R3_2_TEST_RESULTS.txt",
+      "action": "added",
+      "bytes": 2314,
+      "sha256": "932453f8b61b52e00d460159ac37693cf4b70fd7ac8bb71b486b754f1d153203"
+    },
+    {
+      "path": "css/all.min.css",
+      "action": "modified",
+      "bytes": 100699,
+      "sha256": "215f1e5b1243fffdcb8817e6fa081904f7a16ffbe0f2257c1438a63e0c63b769"
+    },
+    {
+      "path": "css/cairo.css",
+      "action": "modified",
+      "bytes": 772,
+      "sha256": "45590f8ab5b9dc71ddccbe948c0366c478c0274d1d329832eaa8d7bb83422a4b"
+    },
+    {
+      "path": "docs/releases/V9.3.94_R3_2_RELEASE_REPORT_AR.md",
+      "action": "added",
+      "bytes": 5853,
+      "sha256": "1902e14274a2c64b6b6dd6375d04acda96139f5f207adc4335f07f607e184bb2"
+    },
+    {
+      "path": "independent-api-repository/tests/v9392-license-manager-isolation.test.js",
+      "action": "modified",
+      "bytes": 3784,
+      "sha256": "298247753487c1b2bccead89360cb482b8d35c5dc874004a7115378a879ab9ca"
+    },
+    {
+      "path": "independent-api-repository/tests/v9393-service-worker-registration.test.js",
+      "action": "modified",
+      "bytes": 4140,
+      "sha256": "f7f490131490b23de596b5e64b323f199c9f78d5afca9bfa1d64d0e10a7f0bca"
+    },
+    {
+      "path": "independent-api-repository/tests/v9394-local-only-offline.test.js",
+      "action": "added",
+      "bytes": 5038,
+      "sha256": "56d9c81d0d54fe8ba7d025cd1abed48ef7c772f9d215d3cdc55a26836413bcb1"
+    },
+    {
+      "path": "index.html",
+      "action": "modified",
+      "bytes": 376043,
+      "sha256": "9d2ee3ba08569ecc5edb9226e1fc3b43144053343f6e9995f0f5896b7d02ec35"
+    },
+    {
+      "path": "js/cloud-sync.js",
+      "action": "modified",
+      "bytes": 85890,
+      "sha256": "fbb48fbd1e1a9933b85152c43d7e77ab317f215062f88f7ff3dc31aac8ffe51a"
+    },
+    {
+      "path": "js/core/app-release.js",
+      "action": "modified",
+      "bytes": 809,
+      "sha256": "97ff8baa96b67d34be23487f55545a058bc0760b74c4bf9a98b9fd68a5821f92"
+    },
+    {
+      "path": "js/data/sqlite-db.dedicated-worker.js",
+      "action": "modified",
+      "bytes": 81265,
+      "sha256": "229eb72cb1ed0f3f4c0d6646bf23f84dfcd472f70342dc75ce19e4cad5d369ad"
+    },
+    {
+      "path": "js/data/sqlite-extension-registration.js",
+      "action": "modified",
+      "bytes": 6424,
+      "sha256": "5baa6d012c7748cfb848486517389dfeeb12fe66643876ee23c0a132281c00e1"
+    },
+    {
+      "path": "js/data/sqlite-runtime-bridge.js",
+      "action": "modified",
+      "bytes": 10052,
+      "sha256": "db102378aee831e0a797f3d15dec1eff3a02b765fa20596aa871d605823678c1"
+    },
+    {
+      "path": "js/modules/auth-login-controller.js",
+      "action": "modified",
+      "bytes": 23869,
+      "sha256": "0bd92fd3be579e7a0244c99338751e530da38b11b6178bb98843a60f3bb63b0c"
+    },
+    {
+      "path": "js/modules/auth.js",
+      "action": "modified",
+      "bytes": 34089,
+      "sha256": "0ac8d3362fb7e4a8dd1b0d46be765bf2ec5f9bba05b485ba25938492bebe019e"
+    },
+    {
+      "path": "js/modules/sales.js",
+      "action": "modified",
+      "bytes": 175581,
+      "sha256": "75211dc99b4b68935b0b2669dc5d78cc962a420121d1ea1355af4feafef39b81"
+    },
+    {
+      "path": "js/modules/settings.js",
+      "action": "modified",
+      "bytes": 233313,
+      "sha256": "02bc94561c1685ef3de77d00788d05d1bfb5d7c99580f0908db798f28d6131ed"
+    },
+    {
+      "path": "js/platform/auth-state-bootstrap.js",
+      "action": "modified",
+      "bytes": 2756,
+      "sha256": "7e8c032afb4c4d1d2958700a9e3b99ae448711e6b8fa3465a370f19bf16f8da2"
+    },
+    {
+      "path": "js/platform/local-runtime-policy.js",
+      "action": "added",
+      "bytes": 3348,
+      "sha256": "1fcc0df426d18797b68ae6c6efc9d0e3b87637aa74f5f26b449858148808d8d9"
+    },
+    {
+      "path": "js/platform/pwa-install.js",
+      "action": "modified",
+      "bytes": 7746,
+      "sha256": "69b1fa0ca407b11de13fd6017f11fedf228ea68566ee0e3908c3498a9d3709d3"
+    },
+    {
+      "path": "js/platform/service-worker-registration.js",
+      "action": "modified",
+      "bytes": 6369,
+      "sha256": "9d1cb7cf73278bb70209167ab98d72901dfebdc295b26f5fc5b495239c837544"
+    },
+    {
+      "path": "manifest.webmanifest",
+      "action": "modified",
+      "bytes": 906,
+      "sha256": "5cfde9db5d26ef73e1db8cd2e4b5fc412fa7b2f566311fecaea0c72563da942d"
+    },
+    {
+      "path": "sqlite-test.html",
+      "action": "modified",
+      "bytes": 24293,
+      "sha256": "0c225d82cba7f3630074d9403e4aad824c9783c4b34c5a4c4c6c544b984782cc"
+    },
+    {
+      "path": "sw.js",
+      "action": "modified",
+      "bytes": 19670,
+      "sha256": "4281cd2df54ce321161fc744d57df302ac9646f8a17e99c3ee78659037ca273c"
+    },
+    {
+      "path": "vendor/sqlite-wasm/3.54.1-build1/README_REQUIRED_ASSETS_AR.md",
+      "action": "modified",
+      "bytes": 1505,
+      "sha256": "6a3b059ad5d1af2ff951b6bf1f729ff1f6cdbcb523586ab26cd811007026b8f8"
+    }
+  ]
+}
