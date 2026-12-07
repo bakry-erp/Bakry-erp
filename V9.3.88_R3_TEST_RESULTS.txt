@@ -1,0 +1,13 @@
+Bakry ERP V9.3.88 R3 — Test Results
+
+Full suite: npm test
+Total: 563
+Passed: 561
+Failed: 0
+Skipped: 2
+
+Dedicated R3 tests: 6 passed, 0 failed
+JavaScript syntax checks: passed
+Manifest JSON parsing: passed
+
+Not performed: real-device install/launch tests on Android, iOS, Windows; end-to-end cloud owner login; end-to-end signed license issuance (private signing key intentionally absent).

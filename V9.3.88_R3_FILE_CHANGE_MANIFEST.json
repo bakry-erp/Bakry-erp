@@ -1,0 +1,48 @@
+{
+  "release": "V9.3.88 R3",
+  "baseline": "V9.3.88 R2",
+  "repository": "bakry-erp/Bakry-erp",
+  "branch": "main",
+  "reviewed_head": "f0f9640f57da22a7aaa55f14e05c6d9418d90fcd",
+  "commit_message": "V9.3.88: isolate owner PWA scope",
+  "replaced_files": [
+    "css/owner-local.css",
+    "independent-api-repository/tests/initial-tenant-provisioning.test.js",
+    "independent-api-repository/tests/modular-architecture.test.js",
+    "independent-api-repository/tests/owner-login-release.test.js",
+    "independent-api-repository/tests/owner-tenant-auth-separation.test.js",
+    "independent-api-repository/tests/sqlite-stage-b5-core-tests.test.js",
+    "independent-api-repository/tests/v9318-tenant-hard-delete-cloud-login-recovery.test.js",
+    "independent-api-repository/tests/v9319-background-sync-trial-finance.test.js",
+    "independent-api-repository/tests/v9322-tenant-provisioning-reset.test.js",
+    "independent-api-repository/tests/v9335-cloud-connection-regression.test.js",
+    "independent-api-repository/tests/v9372-release-centralization-and-stage5c-progress.test.js",
+    "independent-api-repository/tests/v9388-r2-owner-pwa-isolation.test.js",
+    "independent-api-repository/tests/v9388-release-pwa-backup-fixes.test.js",
+    "js/owner/local-license-registry.js",
+    "js/owner/owner-pwa-registration.js",
+    "owner-app/index.html",
+    "owner-app/manifest.webmanifest",
+    "owner-app/sw.js",
+    "owner.html",
+    "owner.manifest.webmanifest",
+    "sw.js"
+  ],
+  "new_files": [
+    "independent-api-repository/tests/v9388-r3-owner-auth-pwa-isolation.test.js"
+  ],
+  "deleted_files": [],
+  "counts": {
+    "replaced": 21,
+    "new": 1,
+    "deleted": 0
+  },
+  "notes": [
+    "Owner entry URL is now a non-installable redirect shim; canonical installable app is /Bakry-erp/owner-app/.",
+    "Owner PWA has an absolute, project-scoped manifest id and scope distinct from the ERP root PWA.",
+    "Owner service-worker registration waits for controllerchange and no longer reloads the page in a one-shot race.",
+    "Local password gate initializes on startup; recovery resets only the local auth record and preserves license records.",
+    "Cloud/local workspace selection is encoded in ?view=cloud|local and survives reload.",
+    "SQLite Live Writes remain disabled; local owner registry remains in its separate IndexedDB database pending approved SQLite write phase."
+  ]
+}
