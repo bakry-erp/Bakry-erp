@@ -1,0 +1,27 @@
+Bakry ERP V9.3.89 R5 — نتائج الاختبارات
+
+الاختبارات الآلية (npm test):
+- الإجمالي: 575
+- ناجح: 573
+- فاشل: 0
+- متخطى: 2
+- النتيجة: نجاح، exit code 0
+
+فحوص إضافية:
+- node --check: اجتاز 13 ملف JavaScript/Worker/اختبار معدل.
+- SQLite schema: PRAGMA integrity_check = ok.
+- SQLite: إنشاء الجداول الأربعة المطلوبة والتحقق من إدخال سجل تفعيل وسجل تاريخ بنجاح.
+- SQLite: رفض تكرار token_fingerprint بواسطة UNIQUE constraint.
+- التوقيع: مفتاح الإصدار الخاص الموجود محلياً يوقع ECDSA P-256/SHA-256 بتنسيق P1363 64-byte؛ WebCrypto verifier بالمفتاح العام المثبت في التطبيق قبل التوقيع بنجاح. لم تُطبع أو تُضمّن مادة المفتاح الخاص.
+- Windows public CNG coordinates: تطابق الإحداثيات العامة في أداة Windows مع المفتاح العام SPKI في التطبيق عبر اختبار Node.
+- HTML/Assets: 112 مرجعاً محلياً في index.html، و20 في owner-app/index.html، و11 في owner-app/local.html، و25 في sqlite-test.html؛ جميعها موجودة.
+- Manifests: ملفات JSON الثلاثة صالحة.
+- Central version/caches: V9.3.89، cache ERP r5، cache Owner PWA r5.
+- فحص الحزمة: لا يوجد ملف .pem أو .pfx أو .p12 أو .cng أو مفتاح خاص داخل المشروع.
+
+ما لم يُختبر ميدانياً:
+- لم تتوفر بيئة Windows PowerShell على بيئة البناء؛ لذلك لم يُشغّل WinForms/DPAPI/CNG فعلياً على Windows 7/10/11.
+- لم يُختبر تثبيت/تشغيل OPFS على هاتف Android فعلياً.
+- لم يُجرَ بعد اختبار عميل كامل: إصدار فعلي على Windows ثم تفعيل Android/Windows ثم انتهاء الاشتراك وإعادة الساعة.
+
+القرار: R5 جاهز لاختبار ميداني مراقب، وليس اعتماداً إنتاجياً نهائياً قبل اختبارات Windows وAndroid المذكورة.
