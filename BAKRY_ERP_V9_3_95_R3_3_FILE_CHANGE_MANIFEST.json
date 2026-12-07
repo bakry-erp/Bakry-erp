@@ -1,0 +1,51 @@
+{
+  "base": "V9.3.94 R3.2",
+  "release": "V9.3.95 R3.3",
+  "date": "2026-12-08",
+  "added": [
+    "BAKRY_ERP_V9_3_95_R3_3_FILE_CHANGE_MANIFEST.json",
+    "BAKRY_ERP_V9_3_95_R3_3_TEST_RESULTS.txt",
+    "docs/releases/V9.3.95_R3.3/IMPLEMENTATION_REPORT_AR.md",
+    "docs/releases/V9.3.95_R3.3/ROADMAP_UPDATE_AR.md",
+    "independent-api-repository/tests/sqlite-json-import-core.test.js",
+    "js/backup/sqlite-backup-engine.js",
+    "js/data/sqlite-json-import-core.js",
+    "js/data/sqlite-json-import-ui.js",
+    "js/platform/local-capability-store.js",
+    "vendor/sqlite-wasm/3.55.0/ASSET_MANIFEST.json",
+    "vendor/sqlite-wasm/3.55.0/README.txt",
+    "vendor/sqlite-wasm/3.55.0/README_REQUIRED_ASSETS_AR.md",
+    "vendor/sqlite-wasm/3.55.0/sqlite3-opfs-async-proxy.js",
+    "vendor/sqlite-wasm/3.55.0/sqlite3.mjs",
+    "vendor/sqlite-wasm/3.55.0/sqlite3.wasm"
+  ],
+  "modified": [
+    "database/sqlite/schema-v1.sql",
+    "independent-api-repository/tests/bakry-v936-regression.test.js",
+    "independent-api-repository/tests/sqlite-runtime-bridge.test.js",
+    "independent-api-repository/tests/v9345-local-audit-storage.test.js",
+    "independent-api-repository/tests/v9350-local-backup-directory.test.js",
+    "index.html",
+    "js/backup/backup-directory-manager.js",
+    "js/core/app-release.js",
+    "js/data/sqlite-db.dedicated-worker.js",
+    "js/data/sqlite-runtime-bridge.js",
+    "js/data/sqlite-storage-engine.js",
+    "manifest.webmanifest",
+    "sw.js"
+  ],
+  "deleted": [],
+  "change_summary": {
+    "sqlite_runtime": "Official SQLite WASM 3.55.0 assets plus hash verification and Service Worker precache",
+    "json_import": "Validated import into isolated shadow SQLite database; production cutover remains disabled",
+    "backup": "Persisted local directory capability handle and verified writes; automatic SQLite snapshots await approved SQLite Live Writes",
+    "safety": "No data migration from MotoDB/IndexedDB, no deletions, no Live Writes, no cloud operations"
+  },
+  "tests": {
+    "focused": "34/34 passed",
+    "syntax": "passed",
+    "full_suite": "554 passed, 55 failed, 2 skipped of 611"
+  },
+  "commit_message_suggestion": "Add SQLite 3.55 shadow import and backups",
+  "commit_or_push_performed": false
+}

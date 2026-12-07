@@ -1,0 +1,38 @@
+Bakry ERP V9.3.95 R3.3 — Test Results
+Date: 2026-12-08
+Base: V9.3.94 R3.2
+
+Focused tests:
+- Command: node --test tests/sqlite-runtime-bridge.test.js tests/sqlite-json-import-core.test.js tests/v9350-local-backup-directory.test.js tests/bakry-v936-regression.test.js tests/v9345-local-audit-storage.test.js
+- Passed: 34
+- Failed: 0
+- Skipped: 0
+
+Syntax checks:
+- Changed frontend modules, dedicated worker, service worker and release module: PASS
+
+Full suite:
+- Command: npm test
+- Total: 611
+- Passed: 554
+- Failed: 55
+- Skipped: 2
+- Exit status: 1
+
+Full-suite failures remain. They include historical version assertions for earlier releases and legacy authentication/owner flows. This report does not claim that the entire test suite passes.
+
+SQLite old-program data check:
+- moto_erp.db PRAGMA integrity_check: ok
+- moto_erp.db PRAGMA foreign_key_check: 0 rows
+- JSON legacy snapshot rows mapped into isolated test schema: 45,413
+- SQLite integrity_check after isolated import: ok
+- foreign_key_check after isolated import: 0 rows
+- This was a local Python/SQLite schema-and-JSON verification, not a browser PWA/OPFS field test.
+
+Not field-tested:
+- Actual PWA SQLite WASM/OPFS startup
+- User's latest JSON inside the browser import UI
+- Every ERP page and all CRUD/financial operations on SQLite
+- Automatic SQLite snapshots of production business data (Live Writes remain disabled)
+- Windows / Android / iOS browser matrix
+- Windows EXE and installer
