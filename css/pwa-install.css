@@ -1,0 +1,12 @@
+/* Bakry ERP install prompt — isolated from license manager styling. */
+.bakry-install-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid rgba(15,118,110,.28);background:rgba(15,118,110,.09);color:var(--text-primary,#0f172a);border-radius:10px;padding:8px 11px;font-family:inherit;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}
+.bakry-install-btn:hover{background:rgba(15,118,110,.16)}
+.bakry-install-panel{position:fixed;inset:0;z-index:12000;background:rgba(15,23,42,.62);display:flex;align-items:center;justify-content:center;padding:18px}
+.bakry-install-panel.hidden{display:none}
+.bakry-install-card{position:relative;width:min(520px,100%);max-height:90vh;overflow:auto;background:var(--bg-surface,#fff);color:var(--text-primary,#0f172a);border:1px solid var(--border-color,#dbe3ee);border-radius:18px;padding:24px;box-shadow:0 24px 70px rgba(0,0,0,.26);font-family:'Cairo',sans-serif}
+.bakry-install-card h2{margin:0 0 10px;font-size:19px}.bakry-install-card p{line-height:1.8}
+.bakry-install-close{position:absolute;inset-inline-start:12px;top:10px;border:0;background:transparent;font-size:25px;cursor:pointer;color:inherit}
+.bakry-install-checks{display:grid;gap:8px;margin:16px 0}.bakry-install-checks div{padding:9px 12px;border-radius:9px;background:rgba(100,116,139,.09);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bakry-install-note{padding:12px;border-radius:10px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);line-height:1.8}
+.bakry-install-actions{display:flex;justify-content:flex-end;margin-top:16px}
+@media(max-width:650px){.bakry-install-btn{padding:7px 9px;font-size:11px}.bakry-install-card{padding:22px 16px}}
