@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#101827">
+  <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="Bakry Local License Manager"><meta name="bakry-owner-app-version" content="pending">
+  <link rel="manifest" href="manifest.webmanifest?v=1.2.0-r3">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/owner-icon-192.png?v=1.2.0-r3">
+  <title>إدارة التراخيص المحلية — Bakry ERP</title>
+  <link rel="stylesheet" href="./assets/css/cairo.css?v=1.2.0-r3"><link rel="stylesheet" href="./assets/css/all.min.css?v=1.2.0-r3">
+  <link rel="stylesheet" href="./assets/css/owner.css?v=1.2.0-r3">
+  <link rel="stylesheet" href="./assets/css/owner-local.css?v=1.2.0-r3">
+</head>
+<body>
+<main class="owner-shell">
+  <header class="owner-header">
+    <img class="brand-mark-image" src="./assets/icons/owner-icon-192.png?v=1.2.0-r3" alt="" width="52" height="52">
+    <div class="owner-brand-copy"><h1>إدارة التراخيص المحلية</h1><p>Bakry ERP — إدارة محلية مستقلة على هذا الجهاز</p></div>
+  </header>
+  <button type="button" data-owner-view="local" hidden aria-hidden="true"></button>
+    <section id="local-admin-view" class="owner-workspace-view" aria-labelledby="local-admin-title">
+      <section id="local-manager-gate" class="panel local-manager-gate">
+        <h2><i class="fa-solid fa-user-shield"></i> دخول مدير التراخيص المحلية</h2>
+        <p id="local-manager-auth-hint" class="muted">هذا الدخول مستقل تماماً عن حساب إدارة الاشتراكات السحابية. عند أول استخدام، أنشئ كلمة مرور محلية لهذا الجهاز.</p>
+        <form id="local-manager-auth-form" class="form-grid" autocomplete="off">
+          <label>اسم المستخدم<input type="text" value="Admin" dir="ltr" readonly></label>
+          <label>كلمة المرور<input id="local-manager-password" type="password" dir="ltr" autocomplete="current-password" minlength="8" maxlength="256" required></label>
+          <label id="local-manager-confirm-wrap" class="hidden">تأكيد كلمة المرور<input id="local-manager-confirm" type="password" dir="ltr" autocomplete="new-password" minlength="8" maxlength="256"></label>
+          <div class="wide local-auth-actions"><button id="local-manager-auth-submit" class="btn btn-primary" type="submit">دخول إدارة التراخيص</button><button id="local-manager-reset-password" class="btn btn-secondary" type="button">نسيت كلمة المرور؟ إعادة ضبط الدخول</button></div>
+          <div id="local-manager-auth-message" class="message wide" role="alert" aria-live="polite"></div>
+        </form>
+      </section>
+      <div id="local-manager-content" class="hidden">
+      <div class="local-manager-heading">
+        <div><h2 id="local-admin-title">إدارة التراخيص المحلية</h2><p>سجل محلي مستقل عن المنشآت والاشتراكات السحابية.</p></div>
+        <div class="local-manager-badge-row"><span class="local-manager-badge"><i class="fa-solid fa-shield-halved"></i> محلي فقط</span><button id="local-manager-lock" type="button" class="btn btn-secondary">قفل</button></div>
+      </div>
+      <section class="panel local-password-panel">
+        <details><summary>تغيير كلمة مرور المدير المحلي</summary>
+          <form id="local-manager-change-password-form" class="form-grid">
+            <label>كلمة المرور الحالية<input id="local-manager-current-password" type="password" dir="ltr" required></label>
+            <label>كلمة المرور الجديدة<input id="local-manager-new-password" type="password" dir="ltr" minlength="8" required></label>
+            <label>تأكيد كلمة المرور الجديدة<input id="local-manager-new-confirm" type="password" dir="ltr" minlength="8" required></label>
+            <div class="wide"><button class="btn btn-secondary" type="submit">حفظ كلمة المرور الجديدة</button></div>
+          </form>
+        </details>
+      </section>
+      <div class="local-manager-notice" role="note">
+        <strong>فصل وأمان المفاتيح</strong>
+        <p>تُحفظ سجلات هذا القسم محلياً بصورة مستقلة، ولا تُرسل إلى نظام المنشآت السحابية. مفتاح التوقيع الخاص موجود على كمبيوتر Windows المخصص للمالك ومحمي بحساب Windows عبر DPAPI، ولا يُضمّن في صفحة الويب أو تطبيق Android. يصدر الكمبيوتر الكود النهائي BKRY1 بعد التحقق من Installation ID، ثم تُستخدم هذه الصفحة لمراجعة الكود الموقّع وتسجيل سجل الإصدار. الهاتف مخصص للاختبار والتحقق فقط.</p>
+      </div>
+      <section class="panel local-request-panel">
+        <h3><i class="fa-solid fa-shield-halved"></i> إصدار الأكواد الرسمي — كمبيوتر Windows</h3>
+        <div class="local-manager-notice" role="note">
+          <strong>مصدر الإصدار المعتمد</strong>
+          <p>إصدار كود الاشتراك النهائي يتم من أداة Bakry ERP License Issuer على كمبيوتر المالك؛ لأنها تحتفظ بمفتاح التوقيع داخل حماية Windows DPAPI. لا يوجد مفتاح خاص داخل صفحة الويب أو تطبيق Android.</p>
+          <p>انسخ Installation ID من شاشة التفعيل في جهاز العميل، أدخله في أداة Windows، اختر مدة الاشتراك واضغط «إصدار كود الاشتراك». بعد ذلك الصق الكود النهائي BKRY1 هنا لتسجيله في سجل المالك.</p>
+          <p><strong>Android:</strong> للاختبار والتحقق من الأكواد فقط، وليس بيئة الإصدار الرسمية.</p>
+        </div>
+        <div class="form-grid" autocomplete="off">
+          <label>اسم العميل (للسجل المحلي)<input id="local-customer-ar" type="text" maxlength="120" placeholder="اسم العميل بالعربية"></label>
+          <label>اسم العميل بالإنجليزية (اختياري)<input id="local-customer-en" type="text" maxlength="120" dir="ltr" placeholder="Customer name"></label>
+          <label class="wide">Installation ID للجهاز المستهدف<input id="local-installation-id" type="text" maxlength="36" dir="ltr" spellcheck="false" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"></label>
+          <div class="wide local-form-actions"><button type="button" id="local-installation-copy" class="btn btn-secondary"><i class="fa-regular fa-copy"></i> نسخ Installation ID</button></div>
+        </div>
+      </section>
+      <section class="panel local-register-panel">
+        <h3><i class="fa-solid fa-file-circle-check"></i> تسجيل كود محلي موقّع</h3>
+        <p class="muted">بعد إصدار الكود النهائي من أداة Windows، الصقه هنا. يتم التحقق من توقيع ECDSA ومطابقة Installation ID ومنع تكرار الترخيص قبل تسجيله.</p>
+        <form id="local-license-import-form" class="form-grid" autocomplete="off">
+          <label class="wide">كود التفعيل المحلي<textarea id="local-license-token" rows="3" dir="ltr" spellcheck="false" placeholder="BKRY1.…" required></textarea></label>
+          <div class="wide"><button type="submit" class="btn btn-primary"><i class="fa-solid fa-shield-check"></i> التحقق وتسجيل الكود</button></div>
+          <div id="local-license-manager-message" class="message wide" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+      <section class="panel local-register-panel">
+        <div class="section-heading"><h3><i class="fa-solid fa-list-check"></i> سجل التراخيص المحلية</h3><div class="local-register-actions"><span id="local-license-record-count" class="counter">0</span><button type="button" class="btn btn-secondary" id="local-license-export-csv">تصدير Excel / CSV</button></div></div>
+        <label class="local-search-label">بحث بالعميل أو Installation ID أو License ID<input id="local-license-search" type="search" placeholder="اكتب للبحث…"></label>
+        <div class="table-wrap"><table class="local-license-table"><thead><tr><th>العميل</th><th>Installation ID</th><th>نوع الاشتراك</th><th>الإصدار</th><th>الانتهاء</th><th>الحالة</th><th>الكود</th></tr></thead><tbody id="local-license-records-body"><tr><td colspan="7" class="empty">لا توجد تراخيص محلية مسجلة على هذا الجهاز.</td></tr></tbody></table></div>
+      </section>
+      </div><!-- /local-manager-content -->
+    </section>
+  <footer>إدارة محلية مستقلة. لا يتم إرسال سجلات التراخيص أو بيانات الدخول إلى أي خدمة سحابية.</footer>
+</main>
+<script src="./assets/js/owner/owner-release.js?v=1.2.0-r3"></script>
+<script src="./assets/js/owner/local-license-registry.js?v=1.2.0-r3"></script>
+<script src="./assets/js/owner/owner-pwa-registration.js?v=1.2.0-r3"></script>
+</body></html>
