@@ -1,0 +1,280 @@
+{
+  "release": "V9.3.93 R3.1",
+  "baseline": "V9.3.92 R3 Full Project",
+  "summary": {
+    "modified": 28,
+    "new": 7,
+    "deleted": 0,
+    "baseline_file_count": 837,
+    "release_file_count": 844
+  },
+  "note": "SHA-256 is provided for every changed/new file except this manifest itself to avoid a self-referential hash. No move, rename, copy, or deletion occurred.",
+  "files": [
+    {
+      "path": "independent-api-repository/tests/local-license-v9387.test.js",
+      "change": "modified",
+      "size_bytes": 6553,
+      "sha256": "ff03ab75a090a1b12d907b0425b616a5d51da279547f015693446887c73d6a39",
+      "previous_size_bytes": 6552,
+      "previous_sha256": "0139a6f40c1a65d0fe7d91fca43e073799d1c124379bab61194c89a8525d1766"
+    },
+    {
+      "path": "independent-api-repository/tests/owner-login-release.test.js",
+      "change": "modified",
+      "size_bytes": 7738,
+      "sha256": "961f7ee64891b0aae83803b33c729b085e852119b388c1c13176646c9316de5d",
+      "previous_size_bytes": 7750,
+      "previous_sha256": "b43ce9a6c923a2020ec7d5de27ed7a349f5b3711ed34e16f5232988f096688fb"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-page-integration-b4.test.js",
+      "change": "modified",
+      "size_bytes": 10402,
+      "sha256": "c2aed0a52e58af12e9638cf6a843fd88ad66badf16c0be5ba7dbf24ec6214350",
+      "previous_size_bytes": 10401,
+      "previous_sha256": "0cc56a00355de1ff80d5a3fe76ef4b2f533641e562939bd84a04c3e663fa8fac"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-repository-core.test.js",
+      "change": "modified",
+      "size_bytes": 10198,
+      "sha256": "701d3aeb9df2347a55797903fe5a00c0cbdb15db3665d5ca756089c868afbd33",
+      "previous_size_bytes": 10197,
+      "previous_sha256": "b3bc2ba10bcae8808d31685652c56e90f3f0350db8d5160f5442eba8db3f66da"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-sale-cascade-relationship-fix.test.js",
+      "change": "modified",
+      "size_bytes": 7134,
+      "sha256": "1a49354a0a165f2dc78539cce7bd73e1119b22216f77afc2e6a8dc3bb956f082",
+      "previous_size_bytes": 7134,
+      "previous_sha256": "1052048b6dd73a42261ff7aebe570fb128e9d2b8047060f4d85cf0a61d519241"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage-b5-core-tests.test.js",
+      "change": "modified",
+      "size_bytes": 7162,
+      "sha256": "1664a11901f0233d09409386d737f01eb8cb3ef97739815263543f6b91a68b6a",
+      "previous_size_bytes": 7161,
+      "previous_sha256": "6dccccde804a5a4551d26c70e0895955b062c6af2b1119c8bc32d67c28eedcdd"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage-b52-stability-tests.test.js",
+      "change": "modified",
+      "size_bytes": 10310,
+      "sha256": "93c95700324d49c08483ebcfcf1fb36952f9dcc8a7b882d0d7ab4831415247a0",
+      "previous_size_bytes": 10309,
+      "previous_sha256": "9e9bae3eb0321bd6d9d4db92ac50f8d38736547b145b46d5de2d46d0532f0ee5"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage3g-multitab-local.test.js",
+      "change": "modified",
+      "size_bytes": 6789,
+      "sha256": "e7a8f65fc20f740179cfa5dbf5fda8fd476a8c9cb2cf3345d8ed0103c1a71fc9",
+      "previous_size_bytes": 6789,
+      "previous_sha256": "5b55026c2837c3af92f10dcd2f67121965bd5350ec944f6ac4d8a989b7ed9592"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage5b-worker-version-handshake.test.js",
+      "change": "modified",
+      "size_bytes": 4953,
+      "sha256": "c5790c55741157b62b634a9f6745e90e59efc32f34163877e97a59817975be81",
+      "previous_size_bytes": 4953,
+      "previous_sha256": "c09194aa3727db6ef41a8d7158a791bf2532ce656ea85b2ed1685fc198ca6bca"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-typed-repository.test.js",
+      "change": "modified",
+      "size_bytes": 6960,
+      "sha256": "d04878b86b66bbe153f15711e569201ac133cad11ffec555ac22acb50ff22dfc",
+      "previous_size_bytes": 6959,
+      "previous_sha256": "182e4bd642eb5ae3a3704d4dd1aaa36b3bb86bcd1a57d59045b688e2cc990495"
+    },
+    {
+      "path": "independent-api-repository/tests/v9326-tenant-defaults-isolation.test.js",
+      "change": "modified",
+      "size_bytes": 7504,
+      "sha256": "884c6243171dcefaa9bfea259f880a0f0d51f008981fab95bdcbf9b56e20f3a1",
+      "previous_size_bytes": 7502,
+      "previous_sha256": "f7e5ef8dd4aa52f0a5ad0a09b1344653d3439c4d9d8e251d38dc09ae43481803"
+    },
+    {
+      "path": "independent-api-repository/tests/v9372-release-centralization-and-stage5c-progress.test.js",
+      "change": "modified",
+      "size_bytes": 7742,
+      "sha256": "f8d9ead6f3ee35b706a01853b920222e2c87ec052233684fc2cdf895279e5603",
+      "previous_size_bytes": 7741,
+      "previous_sha256": "18a7dc2eab343f6b9146ae8576ede66d47366aab0b1cd15bc8b8680952ee8cb1"
+    },
+    {
+      "path": "independent-api-repository/tests/v9373-auth-restore-fail-open.test.js",
+      "change": "modified",
+      "size_bytes": 1564,
+      "sha256": "c8e60e9c78867a19de0b56f04dde29247a35ab3efd5d4ff3e20297484ab8ad08",
+      "previous_size_bytes": 1563,
+      "previous_sha256": "9221af8d38eb29659bfc6f872de112093b79c6c340e07e2967bfa2fbfae32562"
+    },
+    {
+      "path": "independent-api-repository/tests/v9374-release-root-dom-regression.test.js",
+      "change": "modified",
+      "size_bytes": 1917,
+      "sha256": "8b05e6c7b2a839a35bf4a53ac6677af77c5b3be436bf806581fed26c6486f367",
+      "previous_size_bytes": 1917,
+      "previous_sha256": "9d221f7381f0996d6eb4af094fe6240a9b614f49239e9fad73699c940b800488"
+    },
+    {
+      "path": "independent-api-repository/tests/v9388-r3-owner-auth-pwa-isolation.test.js",
+      "change": "modified",
+      "size_bytes": 2225,
+      "sha256": "a9ddce6a26579d44e8c706961bec0152e7e78d7aa184475eab307382c43eb306",
+      "previous_size_bytes": 2224,
+      "previous_sha256": "c4b917a5aa74a1ad9ad804f655181cb4a37b81aa6eed00573027cb647afce600"
+    },
+    {
+      "path": "independent-api-repository/tests/v9388-release-pwa-backup-fixes.test.js",
+      "change": "modified",
+      "size_bytes": 6724,
+      "sha256": "cb3795d5ef1ffd966743ef25bb60d7d9e6d7f38a2d2cf40a6126d11d72f3075a",
+      "previous_size_bytes": 6723,
+      "previous_sha256": "79f07c71f0161fcd121475d0eea325c99e4ae30fb01e0de39e9519853c1289e2"
+    },
+    {
+      "path": "independent-api-repository/tests/v9389-local-owner-separation-auth.test.js",
+      "change": "modified",
+      "size_bytes": 2044,
+      "sha256": "24047a5f387dad9f30f1737deb07bb05170cdc049c90d6038309c3db65a94de0",
+      "previous_size_bytes": 2044,
+      "previous_sha256": "a7bc231838cd628ff5b165115eb312cea8dfff38d4fbb47750cd4377a38a58d7"
+    },
+    {
+      "path": "independent-api-repository/tests/v9390-invoice-edit-guard-regression.test.js",
+      "change": "modified",
+      "size_bytes": 1822,
+      "sha256": "f0706a994d35e8be24c9d62beea2393099c61d7658e11615d3fdac7bfed32307",
+      "previous_size_bytes": 1821,
+      "previous_sha256": "75b19a5a5b2c054591774f2ba3d21ac94ca92bb8cfd93cf7bb5304023a266e01"
+    },
+    {
+      "path": "independent-api-repository/tests/v9391-central-invoice-version.test.js",
+      "change": "modified",
+      "size_bytes": 856,
+      "sha256": "877c1dbac6e5d36a42212d0d42af8db10ced0e7f68f40081a9fb962ea551c0e4",
+      "previous_size_bytes": 856,
+      "previous_sha256": "1ec949a25cb87a4c87c9ad151f3868d556890cfaecb35989f519b66b0c17c690"
+    },
+    {
+      "path": "independent-api-repository/tests/v9392-erp-install-isolation.test.js",
+      "change": "modified",
+      "size_bytes": 2329,
+      "sha256": "b4691bedfc9456b225715c4facea670c709a3231137904fe4fca79c0367bf92d",
+      "previous_size_bytes": 2146,
+      "previous_sha256": "f5b1542ffcf489da5a4c4801e1a5394d8549e8bd0508f9f792df933b88603b0e"
+    },
+    {
+      "path": "index.html",
+      "change": "modified",
+      "size_bytes": 375650,
+      "sha256": "e716c1b793b6801ea55242ea634081d7e3d1f742a16c055bc0a9ddc87ef9346b",
+      "previous_size_bytes": 375646,
+      "previous_sha256": "194f938dc481c73813fc43b57dcc6e13ed4a07e0649c8e86140c165cba8c6253"
+    },
+    {
+      "path": "js/core/app-release.js",
+      "change": "modified",
+      "size_bytes": 809,
+      "sha256": "e3e05a49091522208d25d00da24491b98bc781a3ceee83abd601b5b03a52561d",
+      "previous_size_bytes": 809,
+      "previous_sha256": "edb87d53b8aef8856a67555ed4897b3ba1af2a0ef73d817c2c8731603b704ba2"
+    },
+    {
+      "path": "js/modules/sales.js",
+      "change": "modified",
+      "size_bytes": 175581,
+      "sha256": "1a4bceacec77908b00285089c6ba6a226ab330c0aa0f9a2620ab962712ede442",
+      "previous_size_bytes": 175581,
+      "previous_sha256": "599b8fc39a4dae6b76a51f72065c594a52a2a502fc44212266f3b2920c0707fa"
+    },
+    {
+      "path": "js/platform/pwa-install.js",
+      "change": "modified",
+      "size_bytes": 6330,
+      "sha256": "db48a2f6e149c9f752b64d0d8a67358f5fa59cc5a3e036841fa5e1a8adfaf8f3",
+      "previous_size_bytes": 5057,
+      "previous_sha256": "b920ee9729ddf1e0efc3977cbbeead125866e07788cc93885df2317da85eeea2"
+    },
+    {
+      "path": "js/platform/service-worker-registration.js",
+      "change": "modified",
+      "size_bytes": 5492,
+      "sha256": "3f6669b44465b076c79b7d80c9ddab07fa67697e340f67bbb6567a531c9051b0",
+      "previous_size_bytes": 798,
+      "previous_sha256": "82d6f2b732ad32c4f87db37189ecd272ba388b103bb3144281451d628eaae091"
+    },
+    {
+      "path": "manifest.webmanifest",
+      "change": "modified",
+      "size_bytes": 906,
+      "sha256": "da27434aff819c24cc898d401377cc275128caa23f76cb26264d44bc91b5dfdf",
+      "previous_size_bytes": 903,
+      "previous_sha256": "ea122b566478a3d3bfe3c880eb6c61ff2f2b9c48334ab9c67fe8e4f2c7466716"
+    },
+    {
+      "path": "sqlite-test.html",
+      "change": "modified",
+      "size_bytes": 24286,
+      "sha256": "b30bd19b98d9686b6374de01bc166a6c679be17572aa0214ca9cd12b1d8df400",
+      "previous_size_bytes": 24286,
+      "previous_sha256": "196aec38b79c2a1e83f9d9a7f059998473a725b0da3fa2b4c96df9954f18d57c"
+    },
+    {
+      "path": "sw.js",
+      "change": "modified",
+      "size_bytes": 8652,
+      "sha256": "56e980e1910d10c4bea3c19539f8ed922f44aaf3856052193f0608bf2e3876f5",
+      "previous_size_bytes": 8643,
+      "previous_sha256": "0943477418d6723bdd11ed950ecd00a5b0325d53844c50ace4cbd9f5aafce47f"
+    },
+    {
+      "path": "V9.3.93_R3_1_FILE_CHANGE_LIST_AR.md",
+      "change": "new",
+      "size_bytes": 7080,
+      "sha256": "243759445fd641f701713b8c6d99f03988f888d0b10ad645b0673c897a642a14"
+    },
+    {
+      "path": "V9.3.93_R3_1_FILE_CHANGE_MANIFEST.json",
+      "change": "new",
+      "size_bytes": 3,
+      "sha256": "SELF_HASH_OMITTED"
+    },
+    {
+      "path": "V9.3.93_R3_1_FULL_TEST_LOG.txt",
+      "change": "new",
+      "size_bytes": 139118,
+      "sha256": "ec695186ecbb710162ffd15eaa63fdf8d5071c329eaf17dff70ba12cdbd3ed67"
+    },
+    {
+      "path": "V9.3.93_R3_1_PHASE_ROADMAP_AR.md",
+      "change": "new",
+      "size_bytes": 6809,
+      "sha256": "6c43074f8968d04f84c2ff009febc3964d72114964b5c73ec38d092e67bbb1f6"
+    },
+    {
+      "path": "V9.3.93_R3_1_TEST_RESULTS.txt",
+      "change": "new",
+      "size_bytes": 1214,
+      "sha256": "e113f0770d3c196e95b08609b5d4735f40123048fe747cf5922458cd7277df9f"
+    },
+    {
+      "path": "docs/releases/V9.3.93_R3_1_RELEASE_REPORT_AR.md",
+      "change": "new",
+      "size_bytes": 7961,
+      "sha256": "a2b85c6aa4420826f7a7e17e09cc7a016c8ee2d939f3baed32aa4dcf4e77d2c8"
+    },
+    {
+      "path": "independent-api-repository/tests/v9393-service-worker-registration.test.js",
+      "change": "new",
+      "size_bytes": 3964,
+      "sha256": "5c7125466fc2db32680f140383087e4bae374176daf4bf8f2d7961c92887fcf1"
+    }
+  ]
+}

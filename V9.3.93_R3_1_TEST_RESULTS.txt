@@ -1,0 +1,29 @@
+Bakry ERP V9.3.93 R3.1 — Test Results
+Baseline: V9.3.92 R3 Full Project
+
+Automated tests:
+- Node test files: 597 tests discovered.
+- Passed: 595.
+- Failed: 0.
+- Skipped: 2 (Hyperdrive read-only probe HTTP tests; server HTTP test dependencies are not installed in this environment).
+- Full log: V9.3.93_R3_1_FULL_TEST_LOG.txt
+
+Static checks:
+- JavaScript syntax: 245 files checked; 0 syntax errors.
+- Active PWA manifests: 3/3 valid JSON.
+- ERP Service Worker pre-cache: 149 URLs; 0 missing local paths.
+- PWA install registration simulation: early registration, successful readiness, HTTP 404 failure, and invalid JavaScript MIME failure all passed.
+- Central release/invoice fallback/cache identity: V9.3.93 synchronized.
+
+Field tests:
+- Windows/Chrome install test: NOT RUN.
+- Offline first-run test for SQLite WASM: NOT RUN; official local WASM assets are not included.
+- Mobile install/offline test: NOT RUN.
+
+Important:
+- SQLite business writes remain disabled.
+- MotoDB remains the default business-data provider.
+- JSON-to-SQLite import is not implemented in this release.
+- No MotoDB/IndexedDB data stores were deleted.
+- No cloud services were added or activated.
+- No Git commit or push was performed.
