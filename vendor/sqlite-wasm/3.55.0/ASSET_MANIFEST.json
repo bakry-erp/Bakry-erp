@@ -1,0 +1,25 @@
+{
+  "package": "SQLite WASM 3.55.0 official sqlite-wasm distribution",
+  "source_archive": "sqlite-wasm-3550000.zip",
+  "assets": [
+    {
+      "file": "sqlite3.mjs",
+      "size": 445629,
+      "git_blob_sha1": "fd6861972da129f71e107e8bc6fcd511c6c5de93",
+      "sha256": "6103f185c81a811cec007eb54b836c61166e2e5a7a7aca430b654de128b1c9d5"
+    },
+    {
+      "file": "sqlite3.wasm",
+      "size": 909791,
+      "git_blob_sha1": "7406d6ea1a1d2bb7971905e2f1a3052c4324c7b5",
+      "sha256": "956e1b6f6522f2f52e36855ebf3d2ce81a44dad8ce5df88a6a8873f3892201b1"
+    },
+    {
+      "file": "sqlite3-opfs-async-proxy.js",
+      "size": 24521,
+      "git_blob_sha1": "133d122e88245f274441fefd809b8e4fdc7f0ff7",
+      "sha256": "a06c502651761914e6eaae17de876f528fe1d64305d7780d4cf440402ce18e29"
+    }
+  ],
+  "runtime_policy": "The official ES module is imported from its same-origin URL (not a Blob URL) so import.meta.url-relative OPFS proxy loading remains valid. Business live writes remain disabled."
+}
