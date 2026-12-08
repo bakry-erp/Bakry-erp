@@ -1,0 +1,356 @@
+{
+  "product": "Bakry ERP",
+  "version": "V9.4.1",
+  "release": "R4.5",
+  "baseline": "V9.4.0 R4.4",
+  "generated_at": "2026-12-08",
+  "summary": {
+    "modified": 27,
+    "new": 12,
+    "deleted": 5,
+    "affected_paths": 44
+  },
+  "release_identity": {
+    "worker_build": "9.4.1-r45",
+    "worker_protocol": 11,
+    "service_worker_cache": "bakry-erp-local-v941-r45",
+    "sqlite_runtime_cache": "bakry-sqlite-runtime-3.55.0-r45",
+    "sqlite_runtime": "3.55.0",
+    "database": "bakry_erp_clean_local_v1.sqlite",
+    "schema_version": 5,
+    "schema_changed": false,
+    "data_migrated": false,
+    "invoice_version": "V9.4.1"
+  },
+  "validation": {
+    "targeted_tests": "61/61 passed",
+    "javascript_syntax_files": 259,
+    "javascript_syntax_failures": 0,
+    "pwa_core_resources": 152,
+    "pwa_required_resources": 152,
+    "pwa_required_paths_present": 152,
+    "legacy_suite": {
+      "tests": 669,
+      "passed": 517,
+      "failed": 150,
+      "skipped": 2
+    }
+  },
+  "real_backup_analysis": {
+    "source_file": "Bakry_ERP_Backup_2026-12-08T00-55-05.json",
+    "sha256": "f961444a923d88091dbed880f14b6daa113cc8815ddf9929ed2d57c67835dab1",
+    "size_bytes": 13224511,
+    "source_stores": 16,
+    "total_records": 45419,
+    "operational_candidates": 45419,
+    "archive_only_candidates": 0,
+    "normalization_warnings": 0,
+    "missing_or_duplicate_source_ids": 0,
+    "invoice_chassis_motor_duplicate_excess": 0,
+    "unresolved_unit_supplier_refs": 1,
+    "live_sqlite_restore_performed": false
+  },
+  "github": {
+    "main_repository": "bakry-erp/Bakry-erp",
+    "main_head": "527f8b3d71a7bd0c15926d233914440b83f05ef3",
+    "api_repository": "bakry-erp/Bakry-ERP-API",
+    "api_head": "47653c385dec3c0113e4b6bac1270c6b37d02835",
+    "remote_push_performed": false,
+    "reason": "GitHub connection is pull-only (push=false)"
+  },
+  "entries": [
+    {
+      "status": "modified",
+      "path": "css/release-updater.css",
+      "baseline_sha256": "c8ed287e784a0cfea0cc9da1ed55429ed5db351d821a8707b843b766c292b280",
+      "release_sha256": "8eb56209a032b3728e3c210c8c486aa3100df1c3db941421976e8c258499a5d2",
+      "size_bytes": 3307
+    },
+    {
+      "status": "modified",
+      "path": "database/sqlite/README_AR.md",
+      "baseline_sha256": "48d379f31ccb3b10f6a59b842a771c6a526d1db3be5126eb558b55b6db0c86ac",
+      "release_sha256": "92c709a248cce1363e37e8d855d56bb6eded02cea001491c8cbf399a7a893137",
+      "size_bytes": 5283
+    },
+    {
+      "status": "modified",
+      "path": "independent-api-repository/tests/backup-import-compat.test.js",
+      "baseline_sha256": "5740b89f7cec8d2c840768f5835a9c7b50d29a4f2d0f9508ed6521a7449ea560",
+      "release_sha256": "e3a9ce37d0e5dd4891882cba9ec6746fb88b85e80a2d9dd68eab5989f081be6b",
+      "size_bytes": 4536
+    },
+    {
+      "status": "modified",
+      "path": "index.html",
+      "baseline_sha256": "f46ffa8ca6980a6ed91786fc4c1e5e0458dca9cfd14900b2f24305290a33cc1d",
+      "release_sha256": "969676c073e311472025ed4426288b7ac032b5004b4a4fdb27bff18dab383450",
+      "size_bytes": 377342
+    },
+    {
+      "status": "modified",
+      "path": "js/backup-import-compat.js",
+      "baseline_sha256": "8795558b4dc15832df0109bf346691cad34a37858431c5d30b24efeaad7eab98",
+      "release_sha256": "51905291cc6326b5017f475275b65178abd90681b7860443d5dfebe0ad5eefe1",
+      "size_bytes": 8883
+    },
+    {
+      "status": "modified",
+      "path": "js/backup/local-backup-engine.js",
+      "baseline_sha256": "3d35e1e6cc4bc37de0bd2a2018ee2abcea0a4c1c5038aa6f4378bb287e486155",
+      "release_sha256": "e5a0e44539831cc7c4c75a200e1edd07ea491880452e8e20c70f2f6c1396ef7f",
+      "size_bytes": 7326
+    },
+    {
+      "status": "modified",
+      "path": "js/core/app-release.js",
+      "baseline_sha256": "1c16b31147f8e9aa9098d174892f17ad042dcafec82dadf779f259944ce20eb4",
+      "release_sha256": "d197d47660d12a0eb4fd30825a85fb870e0fb5baef0d4ddac73254de613c59bd",
+      "size_bytes": 654
+    },
+    {
+      "status": "modified",
+      "path": "js/data/moto-db-storage-adapter.js",
+      "baseline_sha256": "c033593c21026e5f18c94ee1978c49a74bf3f5888983edf2545dc96c11dae680",
+      "release_sha256": "6634abce32967bea667531f600d81da78cf588fce58fa2ae46e66e0bcbc0ee8b",
+      "size_bytes": 8795
+    },
+    {
+      "status": "modified",
+      "path": "js/data/sqlite-db.dedicated-worker.js",
+      "baseline_sha256": "62cd317366024f83fcf8fb0ddda8a2bc6c0ac421e0afa55d1a75c53203d52c49",
+      "release_sha256": "fd0aa138854ec8734ae99797e597daea48ff8135c02d267555a48133799b9646",
+      "size_bytes": 106240
+    },
+    {
+      "status": "modified",
+      "path": "js/data/sqlite-domain-schema-catalog.js",
+      "baseline_sha256": "f94f2a662e8193297be1ad21a0843d4b4857c707df306ad9fb822ad1d12eb65f",
+      "release_sha256": "c5a9eeb3b8c0f2a9be22264cfed45d0e9ffcb18afe10c1023f222fcd0f4ab23d",
+      "size_bytes": 11531
+    },
+    {
+      "status": "modified",
+      "path": "js/data/sqlite-extension-registration.js",
+      "baseline_sha256": "b808b58fffe3ec499bf1dc595efb26f7a6e37f45e8bafaa3ecc7a3d74bbfab9b",
+      "release_sha256": "5cc7b281c5a2f39cddb636eae84c19d29c4980c74319c805e2023ef4f1387589",
+      "size_bytes": 6429
+    },
+    {
+      "status": "modified",
+      "path": "js/data/sqlite-license-repository.js",
+      "baseline_sha256": "8ab13095895496a520fc4a3ae497580c3d784089e4b9346bd3362f2817f3bb6e",
+      "release_sha256": "8022da41a46dea8af345ce0b45540693535311f9322d7aae64cc8e282af64a11",
+      "size_bytes": 1644
+    },
+    {
+      "status": "modified",
+      "path": "js/data/sqlite-page-data-router.js",
+      "baseline_sha256": "2ef8a56071c63fd900931d7516de4b0307910b3328af369d7841c4cbc87280ee",
+      "release_sha256": "9eb419bed19d2f6208e222c5b321d4ca89535a64c48a45935ea74e2bc88913d6",
+      "size_bytes": 2870
+    },
+    {
+      "status": "modified",
+      "path": "js/data/sqlite-page-repository-bindings.js",
+      "baseline_sha256": "928203a8e44a284beb491ca84b53c53fca032549ac51f5c7c5927529176f1965",
+      "release_sha256": "04a2aa5d58cd7994dc2257b074bb883026ecc27eec2d0879e240549581440e9c",
+      "size_bytes": 14236
+    },
+    {
+      "status": "modified",
+      "path": "js/data/sqlite-repository-runtime.js",
+      "baseline_sha256": "08ee75ffa4135bfcd20d1a3cc671c7d6fac0c3f4150f165429c624307388f451",
+      "release_sha256": "a2b14cb16c778b8c81a8c90b374bbeb62d4ee3f84548fe512377fdf2288d149f",
+      "size_bytes": 15515
+    },
+    {
+      "status": "modified",
+      "path": "js/data/sqlite-runtime-bridge.js",
+      "baseline_sha256": "580684fb3a5ee302f0e4da5fdec0970d75de63f2d7581b4b9341bd3b03a11c63",
+      "release_sha256": "a017c6b5bc94eb15369665e2590f7ac5429113472e15b6b0611463d5470f93ff",
+      "size_bytes": 24311
+    },
+    {
+      "status": "modified",
+      "path": "js/excel-export-worker.js",
+      "baseline_sha256": "1c8ff81a4ec21f37bb7f34b89793bd00fe91cd51cf22540f61be7f7ad351d4d7",
+      "release_sha256": "d6cd50fd06302325e313f954b1e040195ccd27e282b8fb979cd47e592e87201b",
+      "size_bytes": 14829
+    },
+    {
+      "status": "modified",
+      "path": "js/modules/local-license.js",
+      "baseline_sha256": "5b4dc58370dd2e73fbe165da6ec481ef2b8f19ecd827b8896a3567140bc16f7b",
+      "release_sha256": "427685f3b48a3aaeeebc1efcc3d46406928ff89de78bd9db1c7123143ae1f1f9",
+      "size_bytes": 30992
+    },
+    {
+      "status": "modified",
+      "path": "js/modules/sales.js",
+      "baseline_sha256": "27923c3bbab2dbe42b42dfcf54a268df05862f26d6890b09c83a9df47659b15e",
+      "release_sha256": "38536336e59cb2bd5cfe1d3440a7eb96f759a0af34826d4c99c6e711b50ed199",
+      "size_bytes": 175579
+    },
+    {
+      "status": "modified",
+      "path": "js/modules/settings.js",
+      "baseline_sha256": "3a70c9f289ded7d98cbaa643456cc5bd800896310e08ee4f79a18c7039f3d9de",
+      "release_sha256": "488cf4656a9ebaaee715aac95bc42c685b000e1cffffcd5e2fd3e5a517f81c19",
+      "size_bytes": 202632
+    },
+    {
+      "status": "modified",
+      "path": "js/platform/local-runtime-policy.js",
+      "baseline_sha256": "bb480100ab2ff7d80294bd8d2a6daaf41a6197de404cf33821b916849acc5eca",
+      "release_sha256": "2c3a1d50d4af57256ba48e73ba6f8e508d18b59f414b0e24b4131531c8912160",
+      "size_bytes": 3600
+    },
+    {
+      "status": "modified",
+      "path": "js/platform/pwa-install.js",
+      "baseline_sha256": "69b1fa0ca407b11de13fd6017f11fedf228ea68566ee0e3908c3498a9d3709d3",
+      "release_sha256": "b6e0ad6894c16d04ab741f7d225e35a13dcb22c820fd87c6f0bb80b7ffb8f665",
+      "size_bytes": 7745
+    },
+    {
+      "status": "modified",
+      "path": "js/platform/release-updater.js",
+      "baseline_sha256": "5b6dd4b8588951ed118bdacff1cebaa4fb7d6ee60aa1cc9754cf4b41da1e4fb4",
+      "release_sha256": "41b730ca22b50cdacfbec4f7f493b05ed3df80797ab24153d0bb47a37bcad55e",
+      "size_bytes": 17550
+    },
+    {
+      "status": "modified",
+      "path": "js/platform/service-worker-registration.js",
+      "baseline_sha256": "f7d90e7f448389ddfa95b214284483a921f86c66f86994d5fc5700bb45655dec",
+      "release_sha256": "3b97d7d99c0469f21c40a6f3bdd72d11ce9035f446a9f7ecf0ae80bfe6a3ba9d",
+      "size_bytes": 6855
+    },
+    {
+      "status": "modified",
+      "path": "manifest.webmanifest",
+      "baseline_sha256": "16e6dd7c1b8da8ac2c0ce7ebe80c4b376c3bede95dd371eaf35dc5bd7096d6df",
+      "release_sha256": "98f718347062b6aae82f4aceec374cdf66e6a849fc7e20979953e9f92f435be1",
+      "size_bytes": 903
+    },
+    {
+      "status": "modified",
+      "path": "release.json",
+      "baseline_sha256": "ae721fbadd1cbe3fe35e79792b2aa1a8f7ad85856cc10c38104a092c29e743b4",
+      "release_sha256": "a288f7d2ebe91f6b130f64008bb5a62c075a3af907e82557414fb010a62d605a",
+      "size_bytes": 1650
+    },
+    {
+      "status": "modified",
+      "path": "sw.js",
+      "baseline_sha256": "b69e93b097995c59149b0c3318b467188a97865f8500a28ba7702e43b98b63dd",
+      "release_sha256": "40386357d6cc343eb9c7391c25692ed8c5e1224a01e4d3d1616e7d9e8ba62b80",
+      "size_bytes": 25798
+    },
+    {
+      "status": "new",
+      "path": "docs/development/SQLITE_ADDON_PAGE_CONTRACT_AR.md",
+      "release_sha256": "90ccc7504e7c6e2fc7a82787bd1f442eba5d746ca8b86533f7520add963e624c",
+      "size_bytes": 4515
+    },
+    {
+      "status": "new",
+      "path": "docs/releases/V9.4.1_R4.5/COMMIT_MESSAGE.txt",
+      "release_sha256": "e571e04e36ecc809f07708866cca46258739efcf1fa2495360d0a5930f975d3a",
+      "size_bytes": 37
+    },
+    {
+      "status": "new",
+      "path": "docs/releases/V9.4.1_R4.5/FILE_CHANGE_LIST_AR.md",
+      "release_sha256": "572a6d53d22223a7a012d287e344e286e81f3f64cd19eb032f4668be4267665c",
+      "size_bytes": 2854
+    },
+    {
+      "status": "new",
+      "path": "docs/releases/V9.4.1_R4.5/IMPLEMENTATION_REPORT_AR.md",
+      "release_sha256": "4c92a2427400ca0d2b25f173afb9199c3e2734c8557396d6dbb1ddc79cae9cf7",
+      "size_bytes": 12900
+    },
+    {
+      "status": "new",
+      "path": "docs/releases/V9.4.1_R4.5/ROADMAP_UPDATE_AR.md",
+      "release_sha256": "9af8db141e11feca46252af9dab2842dfda881836ae421727ca77c7259953a3d",
+      "size_bytes": 6546
+    },
+    {
+      "status": "new",
+      "path": "docs/releases/V9.4.1_R4.5/TEST_RESULTS.txt",
+      "release_sha256": "5315786a2eee6916c8b221fa0c5a8c92210e3ddf3a48833843a4436fef6f4be1",
+      "size_bytes": 4975
+    },
+    {
+      "status": "new",
+      "path": "independent-api-repository/tests/sqlite-r45-auth-update.test.js",
+      "release_sha256": "fdff035efee55a8263677b1d6e1c35ac2b6bf7c23675a14fd501559937001114",
+      "size_bytes": 6702
+    },
+    {
+      "status": "new",
+      "path": "independent-api-repository/tests/sqlite-r45-production.test.js",
+      "release_sha256": "6b57e0d40517ed3608e58153b1a828448b15358b1777bd171bd51886208a01af",
+      "size_bytes": 18085
+    },
+    {
+      "status": "new",
+      "path": "independent-api-repository/tests/sqlite-r45-six-fixes.test.js",
+      "release_sha256": "72a5f6eb9690b2ed8a87be36180ede33b93dea1f8ad9cccb0dc20b431e4cdd21",
+      "size_bytes": 11680
+    },
+    {
+      "status": "new",
+      "path": "independent-api-repository/tests/sqlite-r45-tab-audit-backup.test.js",
+      "release_sha256": "a9c6fef9a49c678dafaf235b94ea75ccfa16787319469f404f3f78a2b675cf53",
+      "size_bytes": 10305
+    },
+    {
+      "status": "new",
+      "path": "independent-api-repository/tests/sqlite-worker-lifecycle-r45.test.js",
+      "release_sha256": "f8298697a846e65400d3862532045f98a96e9e9c55072af04b45db4ba86718e3",
+      "size_bytes": 9457
+    },
+    {
+      "status": "deleted",
+      "path": "independent-api-repository/tests/sqlite-r44-auth-update.test.js",
+      "baseline_sha256": "2978d98653550233212236fa3d4549b36115d880242f3e909ec8acf9c3c78f81",
+      "size_bytes": 6166
+    },
+    {
+      "status": "deleted",
+      "path": "independent-api-repository/tests/sqlite-r44-production.test.js",
+      "baseline_sha256": "2449df37f40db25879d7ad1aaa062049823acb114fe6081f545b9555453f45d9",
+      "size_bytes": 12007
+    },
+    {
+      "status": "deleted",
+      "path": "independent-api-repository/tests/sqlite-r44-six-fixes.test.js",
+      "baseline_sha256": "eb18b19695b358575e3427bcbf61d1358ef65e7c191e503865bd4c2970d7e561",
+      "size_bytes": 11152
+    },
+    {
+      "status": "deleted",
+      "path": "independent-api-repository/tests/sqlite-r44-tab-audit-backup.test.js",
+      "baseline_sha256": "fe910c8b3020d020115f53b35b083583c5af77d6819a0bb719a420fec6c07028",
+      "size_bytes": 10305
+    },
+    {
+      "status": "deleted",
+      "path": "independent-api-repository/tests/sqlite-worker-lifecycle-r44.test.js",
+      "baseline_sha256": "d7d7cc144c30e2c4132b47e9bf05423d4e7e95df6b1d43560f4e1fc0bbfa6d73",
+      "size_bytes": 9464
+    },
+    {
+      "status": "new",
+      "path": "docs/releases/V9.4.1_R4.5/FILE_CHANGE_MANIFEST.json",
+      "release_sha256": null,
+      "size_bytes": null,
+      "note": "self hash omitted to avoid a recursive manifest hash"
+    }
+  ],
+  "note": "The real customer backup is not included in this project bundle. Manifest self hash is omitted by design."
+}
