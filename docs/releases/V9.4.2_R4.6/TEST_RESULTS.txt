@@ -1,0 +1,29 @@
+# نتائج الاختبارات — Bakry ERP V9.4.2 R4.6
+
+## المجموعة المركزة
+الأمر:
+```bash
+node --test independent-api-repository/tests/sqlite-r46-safe-clear-startup.test.js independent-api-repository/tests/sqlite-r46-auth-update.test.js independent-api-repository/tests/sqlite-r46-production.test.js independent-api-repository/tests/sqlite-r46-six-fixes.test.js independent-api-repository/tests/sqlite-r46-tab-audit-backup.test.js independent-api-repository/tests/sqlite-worker-lifecycle-r46.test.js independent-api-repository/tests/sqlite-storage-engine.test.js
+```
+النتيجة: **72 نجاحًا، 0 إخفاق، 0 متجاوز**.
+
+الاختبارات الجديدة المباشرة للإصلاح: **4/4 ناجحة**، وتشمل ترتيب الحذف مع المفاتيح الأجنبية، والتراجع الذري، وإزالة مهلة 18 ثانية وزر إعادة المحاولة، وحماية قاعدة الترخيص المستقلة.
+
+## فحص الصياغة والبيانات الوصفية
+- `node --check`: **260 ملف JavaScript، 0 أخطاء صياغة**.
+- `release.json`: JSON صالح.
+- `manifest.webmanifest`: JSON صالح.
+
+## مجموعة الاختبارات الكاملة
+الأمر:
+```bash
+node --test independent-api-repository/tests/*.test.js
+```
+النتيجة: **673 اختبارًا، 514 نجاحًا، 157 إخفاقًا، واختباران متجاوزان**.
+
+لم يتم اعتبار المجموعة كاملة ناجحة، ولم يتم إخفاء الإخفاقات التاريخية. يلزم تحليلها وفرزها في مرحلة مستقلة قبل إعلان اعتماد CI شامل.
+
+## حدود الاختبار
+- استخدمت الاختبارات قاعدة SQLite معزولة في الذاكرة، ولم تفتح قاعدة OPFS للمستخدم أو تمسح أي بياناته.
+- لم يتم الاختبار على متصفح Android أو Windows فعلي.
+- لم يتم نشر الملفات على GitHub Pages؛ صلاحية GitHub المتاحة قراءة فقط.
