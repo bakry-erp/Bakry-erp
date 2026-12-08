@@ -1,0 +1,309 @@
+{
+  "project": "Bakry ERP / معرض البكري",
+  "release": "V9.3.98 R4.2",
+  "baseline": "Bakry_ERP_V9_3_97_R4_1_Full_Project.zip",
+  "scope": "إصلاح المشاكل الست: الأقساط، تهيئة OPFS، مجلد النسخ، التدقيق، ربط الصفحات بـSQLite، والاستعادة الدقيقة دون تخطي/دمج.",
+  "release_identity": {
+    "app_version": "9.3.98",
+    "display_version": "V9.3.98",
+    "worker_build": "9.3.98-r42",
+    "worker_protocol": 8,
+    "schema_version": 5,
+    "cache_namespace": "bakry-erp-local-v9398-r42",
+    "invoice_version": "V9.3.98",
+    "business_database": "bakry_erp_clean_local_v1.sqlite",
+    "business_engine": "SQLite WASM 3.55.0 / OPFS only"
+  },
+  "summary": {
+    "replaced_files": 28,
+    "new_files": 10,
+    "deleted_files": 2,
+    "total_paths_affected": 40
+  },
+  "replaced_files": [
+    {
+      "path": "database/sqlite/README_AR.md",
+      "reason": "تحديث مرجع التشغيل إلى R4.2 ومخطط v5 وشرح حدود OPFS وخزائن القدرات والنسخ الاحتياطي.",
+      "baseline_sha256": "60d36c64b38ed79c1450783e3bffa2de647824a3ca57932b60bcaa32eec575a8",
+      "release_sha256": "2803c833a948990c5bf4bd74648b65069ef56ec7b280b07f383d276586b15001"
+    },
+    {
+      "path": "database/sqlite/schema-migrations.json",
+      "reason": "رفع أحدث مخطط إلى v5 وإضافة ترحيل أرشيف الاستعادة الدقيقة مع بصمة SHA-256.",
+      "baseline_sha256": "e5aefa9e0bd4c09b29041de9d4ea8a0983bed9aea3c014821c0dab22b2fdc0d6",
+      "release_sha256": "1db7aed42af35a7a7b9c2b9ae93023c1291971b7731544fefdb8514681fd49e0"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-browser-vfs-adapter.test.js",
+      "reason": "تحديث اختبارات إعادة المحاولة لنفس VFS وحماية اختيار محرك OPFS المحفوظ من التبديل الصامت.",
+      "baseline_sha256": "6d3de2df5807c7759c58e3aa4599be2a22784d18098d044fd204636075a50bc0",
+      "release_sha256": "f751a62990ad2ad1fc208da6985820974aace81c6b505aee2ab81db7b1bade2a"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-sale-cascade-relationship-fix.test.js",
+      "reason": "مواءمة اختبارات حذف الفاتورة مع سجل التدقيق الذري ومنع أي Outbox سحابي في الوضع المحلي.",
+      "baseline_sha256": "1a49354a0a165f2dc78539cce7bd73e1119b22216f77afc2e6a8dc3bb956f082",
+      "release_sha256": "0c1c23f674fd7ab87acdce7bfec43e25b5c44ecd17725b6fe913bf8e525ef664"
+    },
+    {
+      "path": "index.html",
+      "reason": "تحديث الإصدار المركزي إلى 9.3.98 ومراجع الأصول والكاش إلى r42.",
+      "baseline_sha256": "d77983399402b4a79ed4f2a1ebd1d91a93eefad4f78a517ab3ac16ad941ffe3e",
+      "release_sha256": "0c00be5f8676dfdb1f79c3d5f1bf320e1d2da507f13e87df30feb14221ad1711"
+    },
+    {
+      "path": "js/backup-import-compat.js",
+      "reason": "استبدال منطق التطبيع الذكي بمنظّم فاقد-صفر: لا تعديل سجلات ولا دمج ولا حذف تكرارات، ورفض أي جدول غير معروف يحتوي بيانات.",
+      "baseline_sha256": "561360730034f6cc6452ce00386c316227c8e9dfa02564de58b6fb319658f419",
+      "release_sha256": "8795558b4dc15832df0109bf346691cad34a37858431c5d30b24efeaad7eab98"
+    },
+    {
+      "path": "js/core/app-activity.js",
+      "reason": "ربط تسجيل الأحداث اليدوي بالتدقيق الآلي ومنع التكرار وإصدار حدث تشخيص عند فشل سجل التدقيق.",
+      "baseline_sha256": "877c1cbc5c5c1ebb99dac6f10dfd6fcfd4034f1ab19525d6c1e2efd1d12c6a49",
+      "release_sha256": "c9c4eec039312939ab1b57e5fad9f5586a1a65344d2113b62e6a5b9327bf86c3"
+    },
+    {
+      "path": "js/core/app-release.js",
+      "reason": "رفع رقم الإصدار المركزي إلى V9.3.98.",
+      "baseline_sha256": "e943d06d1e38c773e7490ed264e50bf9ac24c675924cfd6b03609c27dfcddc7f",
+      "release_sha256": "ccdc5352c4d2daf6b10561bb10c9a173c7a8268234c046621b0eba80e77c7af2"
+    },
+    {
+      "path": "js/data/moto-db-core.js",
+      "reason": "تحديث الحد الأدنى لمخطط قاعدة الأعمال إلى v5 مع الحفاظ على جاهزية SQLite الفعلية.",
+      "baseline_sha256": "e2d5f1df6280caa027d299906978c88a8b5101359497de53a17b1b26f4f30e66",
+      "release_sha256": "4b9a790352338cd9f319151c269e6aea7ff49603867b485e0d19023d3d2a573e"
+    },
+    {
+      "path": "js/data/moto-db-records.js",
+      "reason": "إضافة سجل تدقيق ذري لكل CRUD والعمليات المركبة والتحصيل وإعادة الجدولة وحذف الفاتورة.",
+      "baseline_sha256": "8315a49f77216a47628195db82f25858f80fa32346f215b1f8a142112bf09cc7",
+      "release_sha256": "605a754f335a71dc57da3a362aa7fa9a9c26bbcb67ff71aaba17cdde240e27f8"
+    },
+    {
+      "path": "js/data/moto-db-storage-adapter.js",
+      "reason": "تحديث عقد موصل MotoDB المحلي بما يطابق SQLite-only وإصدار التشغيل الحالي.",
+      "baseline_sha256": "4a47a66e691fee91954aeb98aafe4761917b0c97c72f12f3a380dfc7a3c8eb50",
+      "release_sha256": "f286a1c8b749bbcc9b49490d1e4047f05bbef9fb0b2055cac3debd7bfa870cf5"
+    },
+    {
+      "path": "js/data/sqlite-browser-vfs-adapter.js",
+      "reason": "إعادة محاولة فتح نفس VFS مرة واحدة عند أخطاء OPFS المؤقتة دون إنشاء مخزن آخر أو استخدام ذاكرة مؤقتة.",
+      "baseline_sha256": "afe4202cf337e31be7602acd9e5c07995470e9854d527ffb16512ca0334df167",
+      "release_sha256": "fe510ca26159fac193b1fe5d8d8a0a943c43b0bc28a94d6354e2ff5f41b8b26f"
+    },
+    {
+      "path": "js/data/sqlite-db.dedicated-worker.js",
+      "reason": "تحديث Worker إلى r42/protocol 8؛ إضافة إعادة تهيئة OPFS ثالثة آمنة، واستعادة JSON كاملة ذرية مع أرشيف لكل سجل وحفظ المراجع التاريخية الناقصة دون إسقاط.",
+      "baseline_sha256": "48465ff9e5913051ffebc336ea86a9a0879b0038f11ecd6f67e4ec560b5c75e8",
+      "release_sha256": "88bbb3fba9a573b7c75f9d4dd1266bbb45eb608d05e808655230f1aa92520215"
+    },
+    {
+      "path": "js/data/sqlite-domain-schema-catalog.js",
+      "reason": "تحديث سجل المخطط إلى v5 وإبقاء تسجيل الأنظمة والصفحات المستقبلية إضافيًا.",
+      "baseline_sha256": "59909695a23265c1cd5d045665ff70f26eb4d0ed395d9186fb0972460c0b4aed",
+      "release_sha256": "57e9730c09e01b460242a7d9c188ec4a55b2a91d85fc6a440c16c08f80b9c16c"
+    },
+    {
+      "path": "js/data/sqlite-extension-registration.js",
+      "reason": "توحيد إصدار واجهة تسجيل الميزة المستقبلية مع R4.2.",
+      "baseline_sha256": "959a38a910be1f9b2ae25dbb202488c86a6f9fc54b11ee6bfb1e51dfc2adb900",
+      "release_sha256": "a137bf47eb1f30e8dad79bd377768853f4e68383a11fecfb9b80b6b27bfc5acc"
+    },
+    {
+      "path": "js/data/sqlite-license-repository.js",
+      "reason": "مزامنة مراجع إصدار Worker والبروتوكول مع R4.2 دون إغلاق عامل قاعدة الأعمال المشترك.",
+      "baseline_sha256": "10d72545dc2d77f0a575bac0b005d3147e9a0836bac6f188b1f345261c883c00",
+      "release_sha256": "a8cf30e6933f9badf6e9c79d840700bc61d68c4e47a6d193dd4745e4af1ce9a8"
+    },
+    {
+      "path": "js/data/sqlite-page-data-router.js",
+      "reason": "تحديث هوية Router وإصدار مزود بيانات SQLite الوحيد.",
+      "baseline_sha256": "ad5bd55a6644d0fcb1313435ad9038af645b68cd22ee7d231493946cad99a32d",
+      "release_sha256": "706a3f1d34ab5d415a45f8d6ab2516dff6803ec44f6cd29e49de4b100c4fa14b"
+    },
+    {
+      "path": "js/data/sqlite-page-repository-bindings.js",
+      "reason": "تحديث هوية Page Bindings مع الحفاظ على الربط الإضافي دون تعديل الأنظمة الأصلية.",
+      "baseline_sha256": "c2646421b383ea3577e870d282aabca886844662abd4211eb8c9387680aef763",
+      "release_sha256": "8392ffa2199c1c86edfa712126acbb8065e548ba7a238bfae49a9101531bea2c"
+    },
+    {
+      "path": "js/data/sqlite-repository-runtime.js",
+      "reason": "تحديث Runtime v5 وكتابة تدقيق في نفس معاملة Repository للصفحات الجديدة.",
+      "baseline_sha256": "f12cd263036ebbc7c1977776fb9e0f69e0e752b2459adcb70c0627dff11b9e2e",
+      "release_sha256": "bb554ae721d906b1a46622bb1f600ddb12461fcc181d83536965ff7b44ba26f8"
+    },
+    {
+      "path": "js/data/sqlite-runtime-bridge.js",
+      "reason": "تحديث البروتوكول إلى 8 وإضافة محاولتين منضبطتين لإنشاء Worker عند فشل الإقلاع المؤقت.",
+      "baseline_sha256": "8b8700d0ee24e09b4d0adebca39f4ebf760b657617e925ca6a8924c4970c56ff",
+      "release_sha256": "b53790f99f50d8dc8811df631c7c3dd3f8202d0c676b4a3b0c9dac5f4fd4cd7b"
+    },
+    {
+      "path": "js/data/sqlite-storage-engine.js",
+      "reason": "توحيد الحقول البديلة لحالة الأقساط والموردين والمرور، وإتاحة التحقق من العلاقات المرجعية التاريخية فقط إذا كانت محفوظة بأرشيف استعادة دقيق.",
+      "baseline_sha256": "4c5afb7f93321a9167becc7265b708f0f13052eb894b2a38ca84092493766d16",
+      "release_sha256": "ecb8286473c09e8c856ff0beb64ff6a32fdb30ef6d7ed23e614c7966f808fb67"
+    },
+    {
+      "path": "js/db.js",
+      "reason": "تحديث وصف واجهة التوافق لتطابق محرك SQLite الفعلي وعدم الإيحاء بأن IndexedDB مزود أعمال.",
+      "baseline_sha256": "88c4e9d44d6c70e059e3681569211114fe4f5d8c9c25edea3280c7a9dd7985b0",
+      "release_sha256": "096938bddc4f252b789f4e3610585a897020960af32fed93f19648bff69e204a"
+    },
+    {
+      "path": "js/modules/sales.js",
+      "reason": "تحديث الإصدار الاحتياطي المطبوع على الفاتورة إلى V9.3.98.",
+      "baseline_sha256": "1fcb3b3e65315678db7da4384c52fac418744defe08ef7d5167630be93edf237",
+      "release_sha256": "1686696c25216b5901ca21a46b40b3d7da432915c78f0f5b79dfdcc6d7049a1a"
+    },
+    {
+      "path": "js/modules/settings.js",
+      "reason": "استبدال استيراد الدمج باستعادة JSON دقيقة ذرية؛ إظهار حالة إذن مجلد النسخ بدقة وعدم طلب إعادة اختياره بعد Reload، والتمييز بين فشل الاستعادة وفشل تحديث الواجهة بعد COMMIT.",
+      "baseline_sha256": "415c0514824d1ce1b6984f3450df94ba62d1cf2e7df5e2e7d0ce41bd61512904",
+      "release_sha256": "6716697b991e9081f07d2151030563a9a5c8af38fefd727e9c0a30a8a75259d4"
+    },
+    {
+      "path": "js/platform/local-runtime-policy.js",
+      "reason": "توحيد هوية سياسة Local-only مع إصدار R4.2.",
+      "baseline_sha256": "a4652e9ff28c8e573c992fcf727de7315bcd1afa19533b7566c928995cfbe88c",
+      "release_sha256": "3d334092efa40de2f350e0cc498dac38562484ee1efa0b72d9afcbebbec2d429"
+    },
+    {
+      "path": "js/platform/service-worker-registration.js",
+      "reason": "تحديث علامة إعادة التحميل لمرة واحدة حتى لا تختلط ملفات جيلين من الكاش.",
+      "baseline_sha256": "42b3bc78f042661512cb0e91e665e763809c7baa9148944e8f92179c0471356b",
+      "release_sha256": "58f678603abda594adff4984c47daa7c324a9f8ec6eb65e2c369077ce937c914"
+    },
+    {
+      "path": "manifest.webmanifest",
+      "reason": "رفع مراجع manifest والأيقونات إلى إصدار r42.",
+      "baseline_sha256": "4f7feea22227fbb367fbe9dccc117b5548264052eb51833c513c076c89fc215a",
+      "release_sha256": "54d60479451f009ab08adba98e37c781542c377d32f170594e2eb52f179f2bc3"
+    },
+    {
+      "path": "sw.js",
+      "reason": "إصدار Cache جديد وإضافة schema-v5 وتوحيد مراجع الأصول مع 9.3.98-r42.",
+      "baseline_sha256": "3df76f74a6978b5fcf8581be1a69068cb6aea04a3904b30e0481ab462cc5f199",
+      "release_sha256": "7307eb90468073b0a0a6e4c756bc3f5c55efc886d9d0bf23a5c2282d6c3b6b02"
+    }
+  ],
+  "new_files": [
+    {
+      "path": "database/sqlite/schema-v5.sql",
+      "reason": "جداول تحفظ أرشيف النسخة الأصلية ونسخ JSON لكل سجل مستورد، مرتبطة بمعاملة الاستعادة.",
+      "release_sha256": "ea552bc2366f9f1444e35278972a5925270eaf9aa20b879b1eab7248929e4f3e"
+    },
+    {
+      "path": "docs/releases/V9.3.98_R4.2/COMMIT_MESSAGE.txt",
+      "reason": "وثيقة إصدار/اختبار جديدة ضمن R4.2.",
+      "release_sha256": "7ed38370ad66c1bbd937aeca9c1867ec0b7085134fdd3c2da2594ecfe1985d82"
+    },
+    {
+      "path": "docs/releases/V9.3.98_R4.2/FILE_CHANGE_LIST_AR.md",
+      "reason": "وثيقة إصدار/اختبار جديدة ضمن R4.2.",
+      "release_sha256": "a2b66764c08e26d2e234145bca6d2fea513a6b6ab13bd9197b772517c33d13e7"
+    },
+    {
+      "path": "docs/releases/V9.3.98_R4.2/FILE_CHANGE_MANIFEST.json",
+      "reason": "وثيقة إصدار/اختبار جديدة ضمن R4.2."
+    },
+    {
+      "path": "docs/releases/V9.3.98_R4.2/IMPLEMENTATION_REPORT_AR.md",
+      "reason": "وثيقة إصدار/اختبار جديدة ضمن R4.2.",
+      "release_sha256": "56cfb4d8e580def7c0f209690efef76bd23fddd09e7b66621a83c8a6c6473562"
+    },
+    {
+      "path": "docs/releases/V9.3.98_R4.2/ROADMAP_UPDATE_AR.md",
+      "reason": "وثيقة إصدار/اختبار جديدة ضمن R4.2.",
+      "release_sha256": "4fdfe18bd19fdb0ab7a03dcd47a9d7fecf2f36e3dd89f4d7527c283e0e08f34b"
+    },
+    {
+      "path": "docs/releases/V9.3.98_R4.2/TEST_RESULTS.txt",
+      "reason": "وثيقة إصدار/اختبار جديدة ضمن R4.2.",
+      "release_sha256": "375b429019d5e448c2bfc4b6d224dda031cfe5e1d6f4815a81f6bfd7d77cac57"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-r42-production.test.js",
+      "reason": "اختبارات قبول R4.2 للإصدار ومحرك الأعمال والكاش وحماية التشغيل المحلي.",
+      "release_sha256": "a8e56adf5ae8d583189f5d85059972454e803cf0f710ef9ec07d53730c0771e2"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-r42-six-fixes.test.js",
+      "reason": "اختبارات مركزة للإصلاحات الست، بما فيها alias الأقساط والاستيراد الدقيق والتدقيق والتوافق المستقبلي.",
+      "release_sha256": "be99181b659a09d21f8a1a2e06276f27a4e04387d7bf754246f3d4a2a7678c7f"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-worker-lifecycle-r42.test.js",
+      "reason": "اختبارات دورة حياة Worker والترخيص واستعادة جاهزية MotoDB.",
+      "release_sha256": "43b1c3268333d13185125e7d91b77da7e113e9faa8f064c281cfb616a97a3127"
+    }
+  ],
+  "deleted_files": [
+    {
+      "path": "independent-api-repository/tests/sqlite-r41-production.test.js",
+      "reason": "استبدال اسم ملف الاختبار من r41 إلى r42 فقط؛ لا توجد ملفات تشغيل أو بيانات مستخدم محذوفة.",
+      "baseline_sha256": "54a9f983d2bd09c59bc6df4e50c03cf1912b87da6371554bd36d91137e84311f"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-worker-lifecycle-r41.test.js",
+      "reason": "استبدال اسم ملف الاختبار من r41 إلى r42 فقط؛ لا توجد ملفات تشغيل أو بيانات مستخدم محذوفة.",
+      "baseline_sha256": "d81292392e71907ded831c6233b56816dd1eeb968f7a6abbdc22bdedc44c798e"
+    }
+  ],
+  "runtime_policy": {
+    "business_data": "SQLite WASM/OPFS only; no IndexedDB business driver or automatic fallback.",
+    "indexeddb_scope": "خزنة قدرات مقابض الملفات ومفتاح HMAC غير القابل للتصدير لسلامة ساعة الترخيص فقط؛ لا تحتوي سجلات الأعمال.",
+    "cloud": "موقوف في هذا الإصدار المحلي؛ لا Neon ولا Cloudflare ولا Render ولا Sync.",
+    "restore": "exact atomic restore; no skip, merge, replace or delete; unknown non-empty tables and duplicate primary IDs abort the transaction.",
+    "legacy_foreign_keys": "preserved and reported, not dropped."
+  },
+  "verification": {
+    "focused_suite": {
+      "tests": 74,
+      "passed": 74,
+      "failed": 0,
+      "skipped": 0
+    },
+    "full_historical_suite": {
+      "tests": 647,
+      "passed": 502,
+      "failed": 143,
+      "skipped": 2,
+      "note": "إخفاقات تشمل توقعات قديمة لـIndexedDB/cloud/merge/cache releases؛ لم يتم اعتماد كل إخفاق كقديم دون triage."
+    },
+    "javascript_syntax": {
+      "files": 256,
+      "errors": 0
+    },
+    "schema_migration_hashes": {
+      "checked": 4,
+      "matched": 4,
+      "latest_version": 5
+    },
+    "uploaded_backup_simulation": {
+      "source_records": 45419,
+      "restored_rows": 45419,
+      "archived_source_rows": 45419,
+      "skipped": 0,
+      "merged": 0,
+      "replaced": 0,
+      "deleted": 0,
+      "integrity_check": "ok",
+      "preserved_foreign_key_violations": 10,
+      "sqlite_engine": "Python sqlite3 3.46.1 simulation; not browser WASM 3.55.0"
+    }
+  },
+  "field_tests": {
+    "android_chrome_pwa": "not performed",
+    "ios_safari": "not performed",
+    "windows_desktop": "not performed"
+  },
+  "git": {
+    "commit_or_push_performed": false,
+    "reason": "GitHub connection permissions are pull=true, push=false.",
+    "suggested_commit": "Repair SQLite runtime and restore flow"
+  }
+}

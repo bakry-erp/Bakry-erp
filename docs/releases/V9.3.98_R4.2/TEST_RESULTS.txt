@@ -1,0 +1,40 @@
+Bakry ERP V9.3.98 R4.2 — Test Results
+
+Focused R4.2 / SQLite / lifecycle / import / audit / VFS / installment suite:
+- 74 passed
+- 0 failed
+- 0 skipped
+
+Full historical npm test suite:
+- 647 total
+- 502 passed
+- 143 failed
+- 2 skipped
+
+The remaining full-suite failures include legacy assertions requiring the retired IndexedDB live business engine, cloud/tenant synchronization and Outbox paths, smart-merge import behavior, and prior release/cache identities. Not every failure has been certified as obsolete; they remain to be triaged before final phase sign-off.
+
+JavaScript syntax:
+- 256 JavaScript files checked with Node module syntax parser
+- 0 syntax errors
+
+SQLite migration integrity:
+- Schema migrations v2-v5 SHA-256 pins: 4/4 matched
+- Latest schema: v5
+
+Uploaded backup validation / controlled SQLite simulation:
+- Source records: 45,419
+- Imported operational rows in simulation: 45,419
+- Original source records archived: 45,419
+- Skipped / merged / replaced / deleted: 0 / 0 / 0 / 0
+- SQLite integrity_check: ok
+- Historical foreign-key violations preserved and reported: 10
+- Simulation engine: Python sqlite3 3.46.1 (not the bundled browser WASM 3.55.0 runtime)
+- Source JSON SHA-256: f961444a923d88091dbed880f14b6daa113cc8815ddf9929ed2d57c67835dab1
+
+Field tests:
+- Not performed on physical Android, iOS/Safari, or Windows devices in this execution environment.
+- No claim of universal browser/device certification is made.
+
+GitHub:
+- Repositories inspected read-only; push permission unavailable.
+- No commit or push performed.
