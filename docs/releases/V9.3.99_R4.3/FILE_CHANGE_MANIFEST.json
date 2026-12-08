@@ -1,0 +1,262 @@
+{
+  "project": "Bakry ERP / معرض البكري",
+  "release": "V9.3.99 R4.3",
+  "baseline": "V9.3.98 R4.2 Full Project",
+  "scope": "Same-origin multi-tab SQLite owner/proxy, live transactional audit, and SQLite backup size diagnostics/conditional compaction.",
+  "counts": {
+    "replaced": 25,
+    "new": 10,
+    "deleted": 3
+  },
+  "replaced_files": [
+    {
+      "path": "index.html",
+      "baseline_sha256": "0c00be5f8676dfdb1f79c3d5f1bf320e1d2da507f13e87df30feb14221ad1711",
+      "release_sha256": "bb56bcd1123390a51e212572c8f6a8ad09471a25a4a8f6a8398fd2c58bab34c6",
+      "reason": "تحديث رقم الإصدار ومراجع الملفات وإضافة مؤشر حالة حي لسجل العمليات وتقرير حجم SQLite المرئي للمستخدم."
+    },
+    {
+      "path": "manifest.webmanifest",
+      "baseline_sha256": "54d60479451f009ab08adba98e37c781542c377d32f170594e2eb52f179f2bc3",
+      "release_sha256": "3160ddf94952399d8a54158f25cd7ab382e03c0b3c10b461527ad21b80bb4637",
+      "reason": "تحديث مراجع موارد PWA إلى R4.3."
+    },
+    {
+      "path": "sw.js",
+      "baseline_sha256": "7307eb90468073b0a0a6e4c756bc3f5c55efc886d9d0bf23a5c2282d6c3b6b02",
+      "release_sha256": "0a05e816920b0123abb2a7cbb31b53be1fd5d2fb81a7a234cca657423a991f61",
+      "reason": "رفع مساحة الكاش ومراجع الموارد للإصدار R4.3."
+    },
+    {
+      "path": "database/sqlite/README_AR.md",
+      "baseline_sha256": "2803c833a948990c5bf4bd74648b65069ef56ec7b280b07f383d276586b15001",
+      "release_sha256": "d0640ddfa930cc82b265ec685ddb9c3f86fb4afd13ca15b7a62875e0eeb3d911",
+      "reason": "توثيق نموذج مالك SQLite المشترك بين التبويبات وحدود المشاركة المحلية/الشبكية."
+    },
+    {
+      "path": "js/platform/service-worker-registration.js",
+      "baseline_sha256": "58f678603abda594adff4984c47daa7c324a9f8ec6eb65e2c369077ce937c914",
+      "release_sha256": "54779ecce2ce224154229ed1e97716e5e0da3eeb68ff4d569ec33c7d498a43cf",
+      "reason": "تحديث هوية التحديث وإعادة تحميل نظيفة لمراجع R4.3."
+    },
+    {
+      "path": "js/platform/local-runtime-policy.js",
+      "baseline_sha256": "3d334092efa40de2f350e0cc498dac38562484ee1efa0b72d9afcbebbec2d429",
+      "release_sha256": "9af78f2b8af716ee90092ece82feed43ad122f538021d7fe0e9c25a869438de3",
+      "reason": "تحديث هوية إصدار سياسة التشغيل المحلي."
+    },
+    {
+      "path": "js/core/app-release.js",
+      "baseline_sha256": "ccdc5352c4d2daf6b10561bb10c9a173c7a8268234c046621b0eba80e77c7af2",
+      "release_sha256": "ca12258bab0d0ebbff1cce07098e2dca05fbe9ee232607d0d000ffa032d0caee",
+      "reason": "تحديث الإصدار المركزي إلى V9.3.99."
+    },
+    {
+      "path": "js/modules/auth.js",
+      "baseline_sha256": "0ac8d3362fb7e4a8dd1b0d46be765bf2ec5f9bba05b485ba25938492bebe019e",
+      "release_sha256": "0efe6c70ed3d231164f56105e73d37ca652c7dee5ae680f88231b080838b1a52",
+      "reason": "تسجيل الخروج في سجل التدقيق قبل إنهاء الجلسة."
+    },
+    {
+      "path": "js/modules/settings.js",
+      "baseline_sha256": "6716697b991e9081f07d2151030563a9a5c8af38fefd727e9c0a30a8a75259d4",
+      "release_sha256": "3e82e1735bd10376e6b8868dc0c5724c4979ad418fb3ae26fb5d01f709a253d1",
+      "reason": "توحيد توقيت نسختي JSON وSQLite وإظهار تقرير حجم SQLite وصفحات التخزين والمساحة القابلة للاسترداد بعد التحقق."
+    },
+    {
+      "path": "js/modules/audit.js",
+      "baseline_sha256": "8e498b1285f00368df2e5b9e1928d41d0e6bcfddfb9ab9b76b71113f50f72bd1",
+      "release_sha256": "8bb09e78e1186442649e88d1f892a0aa3bbea96a8a126cd544d4294391795aea",
+      "reason": "تحديث سجل العمليات تلقائيًا من أحداث SQLite مع polling محدود أثناء نشاط الصفحة وعرض حالة الاتصال والترتيب الزمني."
+    },
+    {
+      "path": "js/modules/auth-login-controller.js",
+      "baseline_sha256": "0bd92fd3be579e7a0244c99338751e530da38b11b6178bb98843a60f3bb63b0c",
+      "release_sha256": "7470c0ec9702512f224f2ed7ac139eaabd0a4695292c01e49f923f04f6843202",
+      "reason": "تسجيل نجاح وفشل الدخول بصورة صريحة وانتظار حفظ حدث الدخول."
+    },
+    {
+      "path": "js/modules/sales.js",
+      "baseline_sha256": "1686696c25216b5901ca21a46b40b3d7da432915c78f0f5b79dfdcc6d7049a1a",
+      "release_sha256": "28292e9d675914b6325c065132214ab281d5e4c8af5a968ae3bbd7178bb883e4",
+      "reason": "تحديث إصدار الفاتورة إلى V9.3.99."
+    },
+    {
+      "path": "js/backup/local-backup-engine.js",
+      "baseline_sha256": "11a106d3c2b39e25ca0aa01d700a9f7b1c9284b77e148a1bfa8855d1dd2b4cc4",
+      "release_sha256": "3d35e1e6cc4bc37de0bd2a2018ee2abcea0a4c1c5038aa6f4378bb287e486155",
+      "reason": "الاحتفاظ ببيان تحقق صغير بدل تضمين جسم JSON كاملًا داخل قاعدة الأعمال، مع إبقاء ملف JSON الكامل كنسخة منفصلة."
+    },
+    {
+      "path": "js/backup/sqlite-backup-engine.js",
+      "baseline_sha256": "f76f729b1675ea96ec0357c3460543f7f53f8d4ce9ddcdbfc49fe986a74506a3",
+      "release_sha256": "5e85e8a77f48fc728c3913fe59d2cd1aff5e70c904a833697e0236dd43adc6c4",
+      "reason": "تمرير وقت مشترك لتسمية JSON وSQLite وقراءة إحصاءات التخزين بعد التصدير والتحقق."
+    },
+    {
+      "path": "js/data/sqlite-db.dedicated-worker.js",
+      "baseline_sha256": "88bbb3fba9a573b7c75f9d4dd1266bbb45eb608d05e808655230f1aa92520215",
+      "release_sha256": "e9f9414018857aa4ee82128d277e16782120222ab47505e5ac60524b39e68dd7",
+      "reason": "تحديث البروتوكول إلى 9 وإضافة إحصاءات page_size/page_count/freelist_count وضغط VACUUM مشروط بالصفحات الحرة وفحص integrity قبل التصدير."
+    },
+    {
+      "path": "js/data/sqlite-page-data-router.js",
+      "baseline_sha256": "706a3f1d34ab5d415a45f8d6ab2516dff6803ec44f6cd29e49de4b100c4fa14b",
+      "release_sha256": "1dbc59ce5fc68be1bbc99a32e9149b8bc4276e72fbef401cf450f2e19efcc20a",
+      "reason": "تحديث هوية الإصدار المعروضة للأنظمة."
+    },
+    {
+      "path": "js/data/moto-db-records.js",
+      "baseline_sha256": "605a754f335a71dc57da3a362aa7fa9a9c26bbcb67ff71aaba17cdde240e27f8",
+      "release_sha256": "5c70af6251e65fb37ff3be30bec1a220a03def1524dfe36a3ed8db017bb8b378",
+      "reason": "إضافة سجل تدقيق ذري لعمليات CRUD والدفعات والتحصيل، وسجل مستقل لكل قسط في التحصيل الجماعي ضمن نفس معاملة SQLite."
+    },
+    {
+      "path": "js/data/sqlite-runtime-bridge.js",
+      "baseline_sha256": "b53790f99f50d8dc8811df631c7c3dd3f8202d0c676b4a3b0c9dac5f4fd4cd7b",
+      "release_sha256": "6dc87f47ffbb3ced89ee691daa02cfadc6924e0a42bc62d972d923df12800bd5",
+      "reason": "إتاحة مالك Worker واحد لكل origin مع BroadcastChannel RPC للتبويبات الأخرى، وبث تغييرات SQLite وإعادة انتخاب مالك عند إغلاق التبويب المالك."
+    },
+    {
+      "path": "js/data/sqlite-repository-runtime.js",
+      "baseline_sha256": "bb554ae721d906b1a46622bb1f600ddb12461fcc181d83536965ff7b44ba26f8",
+      "release_sha256": "d0c45de69b93f42ee07a9cca3704c1d6c7eac23333bc8ebaa66a865fd105c4e4",
+      "reason": "تحديث هوية إصدار طبقة Repository."
+    },
+    {
+      "path": "js/data/moto-db-storage-adapter.js",
+      "baseline_sha256": "f286a1c8b749bbcc9b49490d1e4047f05bbef9fb0b2055cac3debd7bfa870cf5",
+      "release_sha256": "aa96f86f4a36be6923a78920e8856ca51031eee71c326b3633d21c1ad6380b64",
+      "reason": "تحديث عقد موصل MotoDB إلى R4.3 مع إبقاء SQLite-only."
+    },
+    {
+      "path": "js/data/sqlite-extension-registration.js",
+      "baseline_sha256": "a137bf47eb1f30e8dad79bd377768853f4e68383a11fecfb9b80b6b27bfc5acc",
+      "release_sha256": "c627e11cfdd544b501bd0f33f3380ec366882ecc33628a251daf4f01be6e620b",
+      "reason": "تحديث رقم إصدار عقد تسجيل الأنظمة المستقبلية."
+    },
+    {
+      "path": "js/data/moto-db-core.js",
+      "baseline_sha256": "4b9a790352338cd9f319151c269e6aea7ff49603867b485e0d19023d3d2a573e",
+      "release_sha256": "b408af084526c89c5bd09bcaac24afacccafb8c6b144a6f4b4418b5ea8a62db7",
+      "reason": "قبول حالة shared-owner للتابع مع بقاء قفل Web Lock لدى مالك واحد فقط."
+    },
+    {
+      "path": "js/data/sqlite-page-repository-bindings.js",
+      "baseline_sha256": "8392ffa2199c1c86edfa712126acbb8065e548ba7a238bfae49a9101531bea2c",
+      "release_sha256": "003e26ee7bd3ae623b6f8eb507f4595a5e9ac48c44e5fdb9515227a0bd821d9d",
+      "reason": "تحديث fallback release في ربط الصفحات."
+    },
+    {
+      "path": "js/data/sqlite-domain-schema-catalog.js",
+      "baseline_sha256": "57e9730c09e01b460242a7d9c188ec4a55b2a91d85fc6a440c16c08f80b9c16c",
+      "release_sha256": "60c320eddd934b21315631d2c9206f0f261bd990733d8d403d78ec56968d4b66",
+      "reason": "تحديث هوية الإصدار مع إبقاء المخطط v5 دون ترحيل جديد."
+    },
+    {
+      "path": "js/data/sqlite-license-repository.js",
+      "baseline_sha256": "a8cf30e6933f9badf6e9c79d840700bc61d68c4e47a6d193dd4745e4af1ce9a8",
+      "release_sha256": "ae06e11fcb6f5e8aeb674ee3ee6bde5a38d251559942db6a1d4cd6c89aeb4583",
+      "reason": "تحديث توثيق وهوية الإصدار مع الإبقاء على عزل قاعدة الترخيص عن قاعدة الأعمال."
+    }
+  ],
+  "new_files": [
+    {
+      "path": "independent-api-repository/tests/sqlite-worker-lifecycle-r43.test.js",
+      "release_sha256": "99bfb09a82dc7aa9d38ddce6659e738125819a2e931d5e04bd282d96146d5829",
+      "reason": "اختبارات دورة حياة العامل والترخيص وإعادة الاتصال مع الإصدار الجديد."
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-r43-tab-audit-backup.test.js",
+      "release_sha256": "6b013f16b6d9322daf20590d16150de63ca824bf47c675dd9b92efeb440e8cf6",
+      "reason": "اختبارات تعدد التبويبات والتدقيق الحي والتحصيل الجماعي وإحصاءات النسخ الاحتياطي."
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-r43-six-fixes.test.js",
+      "release_sha256": "7528b950b898f0e9ac54da004ac7a4a34dbce94570bee37577ca6a2b802415a7",
+      "reason": "توسيع اختبارات القبول السابقة للتأكد من بقاء إصلاحات SQLite السابقة متوافقة مع R4.3."
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-r43-production.test.js",
+      "release_sha256": "ea3182f461c3183c57f5dd674d6ca1f1d3e426d9cb304328fc521df98439157a",
+      "reason": "اختبارات قبول إنتاجية محدثة لهوية R4.3 ومصادر SQLite والكاش."
+    },
+    {
+      "path": "docs/releases/V9.3.99_R4.3/COMMIT_MESSAGE.txt",
+      "reason": "رسالة Commit المقترحة.",
+      "release_sha256": "83790cad9ca285d331d7eeb5a69bb6a8b1a11a299e7d9300f4f9d8ce6d772dae"
+    },
+    {
+      "path": "docs/releases/V9.3.99_R4.3/FILE_CHANGE_LIST_AR.md",
+      "reason": "قائمة الملفات المنظمة حسب المجلد.",
+      "release_sha256": "b79eb12489cded31b13ad4351c2418f2b63e709b5d0fd564e41fa5623656695d"
+    },
+    {
+      "path": "docs/releases/V9.3.99_R4.3/FILE_CHANGE_MANIFEST.json",
+      "reason": "هذا البيان التفصيلي لبصمات ومسارات التغييرات."
+    },
+    {
+      "path": "docs/releases/V9.3.99_R4.3/IMPLEMENTATION_REPORT_AR.md",
+      "reason": "تقرير التنفيذ وحدود الاعتماد.",
+      "release_sha256": "8d893bff9038a047884c7a0d93802f378e66d5c411ceb4ffbc3487f3cd05babb"
+    },
+    {
+      "path": "docs/releases/V9.3.99_R4.3/ROADMAP_UPDATE_AR.md",
+      "reason": "تحديث خارطة المراحل المتبقية.",
+      "release_sha256": "6dd8e8511a6bbd0d3f14c4b96c95b4ceaba93ed3ab31c023e98e6e8f7a9a2250"
+    },
+    {
+      "path": "docs/releases/V9.3.99_R4.3/TEST_RESULTS.txt",
+      "reason": "نتائج الاختبارات الآلية.",
+      "release_sha256": "0757fae55d4e89f141d1ee8834772dfdb1efaf784c2e6134afc89349dc30ef72"
+    }
+  ],
+  "deleted_files": [
+    {
+      "path": "independent-api-repository/tests/sqlite-worker-lifecycle-r42.test.js",
+      "baseline_sha256": "43b1c3268333d13185125e7d91b77da7e113e9faa8f064c281cfb616a97a3127",
+      "reason": "أُعيدت تسمية اختبارات R4.2 إلى R4.3 بعد ترقية توقعات الإصدار والبروتوكول."
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-r42-six-fixes.test.js",
+      "baseline_sha256": "be99181b659a09d21f8a1a2e06276f27a4e04387d7bf754246f3d4a2a7678c7f",
+      "reason": "أُعيدت تسمية اختبارات R4.2 إلى R4.3 بعد ترقية توقعات الإصدار والبروتوكول."
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-r42-production.test.js",
+      "baseline_sha256": "a8e56adf5ae8d583189f5d85059972454e803cf0f710ef9ec07d53730c0771e2",
+      "reason": "أُعيدت تسمية اختبارات R4.2 إلى R4.3 بعد ترقية توقعات الإصدار والبروتوكول."
+    }
+  ],
+  "runtime": {
+    "app_version": "V9.3.99",
+    "worker_build": "9.3.99-r43",
+    "worker_protocol": 9,
+    "service_worker_cache": "bakry-erp-local-v9399-r43",
+    "sqlite_worker_cache": "bakry-sqlite-runtime-3.55.0-r43",
+    "invoice_version": "V9.3.99",
+    "sqlite_schema_version": 5,
+    "business_database": "bakry_erp_clean_local_v1.sqlite",
+    "same_origin_tabs": "One Dedicated Worker owner; sibling tabs proxy through BroadcastChannel RPC; one Web Lock owner only.",
+    "lan_multi_device": "Not implemented in the browser-only R4.3 release. Requires the agreed native Windows host (Python 3.12 + SQLite + FastAPI/Uvicorn) and network client API in Phase 3."
+  },
+  "verification": {
+    "focused_tests": "40 passed, 0 failed, 0 skipped",
+    "javascript_syntax": "0 syntax errors in js and independent-api-repository/tests JavaScript files",
+    "full_historical_suite": "652 total; 502 passed, 148 failed, 2 skipped. The failing test names include assertions for retired IndexedDB/cloud paths and earlier release/protocol/cache identities; failures were not all individually classified as harmless and remain open for triage.",
+    "field_tests": "Not run on physical Android/iOS/Windows devices. BroadcastChannel/Web Locks behavior was tested in a Node VM harness, not in a real browser.",
+    "sqlite_backup_size": "The original 90.47 MB backup file itself was not provided as a binary artifact; only screenshots were available. R4.3 now surfaces allocated/used/reclaimable pages and integrity in Settings after the next new backup."
+  },
+  "data_safety": {
+    "operational_data_imported": false,
+    "operational_data_deleted": false,
+    "live_database_modified_by_build": false,
+    "schema_migration_added": false,
+    "sqlite_vacuum": "Runs only while producing a backup and only when free pages >=64 and free ratio >=5%; VACUUM preserves logical records. The user's existing DB is not opened during build or tests."
+  },
+  "git": {
+    "commit_or_push_performed": false,
+    "repository_permissions": "read-only (pull=true, push=false)",
+    "suggested_commit": "Share SQLite tabs and live audit backups"
+  }
+}

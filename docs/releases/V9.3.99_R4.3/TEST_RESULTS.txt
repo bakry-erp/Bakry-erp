@@ -1,0 +1,36 @@
+Bakry ERP V9.3.99 R4.3 — TEST RESULTS
+
+Focused R4.3 tests:
+- tests/sqlite-r43-production.test.js
+- tests/sqlite-r43-six-fixes.test.js
+- tests/sqlite-worker-lifecycle-r43.test.js
+- tests/sqlite-r43-tab-audit-backup.test.js
+Result: 40 passed, 0 failed, 0 skipped.
+
+JavaScript syntax:
+- js/**/*.js and independent-api-repository/tests/**/*.js
+Result: node --check exit 0; no syntax errors.
+
+Full historical test suite:
+- 652 total
+- 502 passed
+- 148 failed
+- 2 skipped
+- exit code 1
+Several failure names explicitly expect retired IndexedDB/CloudSync behavior or earlier version identities. Not all failures have been individually confirmed harmless; triage remains open.
+
+Field validation:
+- Android Chrome: not run on device after R4.3
+- Windows Chrome/Edge: not run on device after R4.3
+- iPhone Safari: not run
+- Same-origin tabs: passed in Node VM mock harness only; not physical-browser field validation
+- LAN multi-device by IP: not implemented in R4.3; belongs to Windows Host/Client implementation in Phase 3.
+
+Backup size:
+- Screenshot values: JSON 15.75 MB, SQLite 90.47 MB
+- Actual .sqlite binary not available, so page_count/freelist_count were not measured for that old file. R4.3 records these values in Settings after next backup.
+- Export verifies SQLite integrity_check and uses conditional VACUUM threshold: >=64 freelist pages and >=5% free ratio.
+
+Data safety:
+- No user data import, deletion, or migration was performed while building this release.
+- No new database schema migration; schema remains v5.
