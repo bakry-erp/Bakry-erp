@@ -1,0 +1,27 @@
+Bakry ERP V9.3.96 R4.0 — Test Results
+
+1) Focused production SQLite suite
+Command: node --test tests/sqlite-r40-production.test.js
+Result: PASS — 15 tests, 15 passed, 0 failed.
+Coverage: release identity, invoice identity, worker bridge protocol, SQLite-only business storage, no IndexedDB business driver, business CRUD path, Service Worker asset presence/cache inclusion, local SQLite WASM/OPFS files, migration manifest, local-only fetch guard, cloud login/backup disabled, hourly JSON+SQLite backup policy, persistent backup-directory capability handle, future module registration, and storage adapter rejection of IndexedDB driver.
+
+2) Full historical repository suite
+Command: npm test
+Result: 626 tests; 511 passed; 113 failed; 2 skipped.
+Interpretation: the suite still contains many assertions for intentionally superseded behavior (IndexedDB as active business engine, cloud backup/login, readonly SQLite, old release numbers/cache URLs, old bridge protocol and previous backup implementation). These failures cannot be counted as product PASS. The full suite therefore remains RED and requires a future suite refresh/triage before release certification. Focused tests do not replace end-to-end field tests.
+
+3) JavaScript syntax
+Command: node --check over all project .js files
+Result: PASS — 254 files checked, 0 syntax failures.
+
+4) SQLite schema/migration verification
+Executed schema-v1.sql and migrations v2, v3, v4 using Python sqlite3 3.46.1 in a temporary in-memory database. All three migration SHA-256 hashes matched schema-migrations.json. PRAGMA user_version was advanced to 4. Result: 33 tables; PRAGMA integrity_check = ok; PRAGMA foreign_key_check returned 0 rows.
+
+5) Static offline asset/cache audit
+Parsed local references in index.html: 119 references found; zero missing files; all 119 references were present in both Service Worker CORE and REQUIRED sets. Local SQLite 3.55.0 WASM/runtime assets are bundled under vendor/sqlite-wasm/3.55.0/.
+
+6) Browser/device integration
+NOT RUN / BLOCKED. Headless Chrome launch to the local test page was blocked by the execution environment policy for localhost. No actual field validation was possible on Windows, Android, iOS Safari, Firefox, or installed PWAs in this session. Do not treat this as passed.
+
+7) Windows EXE
+NOT BUILT. This is phase 3 and is outside this SQLite web/PWA release.

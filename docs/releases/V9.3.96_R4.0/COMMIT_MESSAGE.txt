@@ -1,0 +1,1 @@
+Enable SQLite offline runtime

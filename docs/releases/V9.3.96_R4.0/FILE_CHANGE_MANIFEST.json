@@ -1,0 +1,162 @@
+{
+  "release": "V9.3.96 R4.0",
+  "base_archive": "Bakry_ERP_V9_3_95_R3_3_SQLite_Shadow_Update.zip",
+  "base_project_root": "Bakry_ERP_V9_3_95_R3_3_Full_Project",
+  "comparison_method": "Byte-for-byte comparison against the uploaded source ZIP; UTF-8 legacy ZIP paths normalized.",
+  "counts": {
+    "replaced": 23,
+    "added": 5,
+    "deleted": 0
+  },
+  "replaced": [
+    {
+      "path": "index.html",
+      "size_bytes": 376464,
+      "sha256": "60493e937e16c28ac46a1aba422cec15367f40065b1bb4c908074ed173c221c2"
+    },
+    {
+      "path": "js/backup/backup-directory-manager.js",
+      "size_bytes": 7713,
+      "sha256": "a7277e64aaf1761a8819e127faed4167697e0788afc3dc4eb6e0a5d48f5fdd70"
+    },
+    {
+      "path": "js/backup/local-backup-coordinator.js",
+      "size_bytes": 5833,
+      "sha256": "e35ce70d7ce68f1d006e78385b271e0c19cd651fd967328fe04f2dba7c9ac011"
+    },
+    {
+      "path": "js/backup/sqlite-backup-engine.js",
+      "size_bytes": 4804,
+      "sha256": "f76f729b1675ea96ec0357c3460543f7f53f8d4ce9ddcdbfc49fe986a74506a3"
+    },
+    {
+      "path": "js/core/app-release.js",
+      "size_bytes": 809,
+      "sha256": "b6349e3dffaea3bc4f87b45fc6f4ce65654a45af79164c01f7790576b8438f38"
+    },
+    {
+      "path": "js/data/global-data-consistency.js",
+      "size_bytes": 16451,
+      "sha256": "896a877e708e4b9625a67b61b327f9d3e3d82399ed251eb51ee41ea8ae039701"
+    },
+    {
+      "path": "js/data/moto-db-backups.js",
+      "size_bytes": 2755,
+      "sha256": "6f339c8f7f9ed40530d910cb27d7a22a877613e90a753c1bed9e7cdadbec9799"
+    },
+    {
+      "path": "js/data/moto-db-core.js",
+      "size_bytes": 5491,
+      "sha256": "d6d53b4b2727254f837b87a09642788c0fe6ccba4b5119190996b379c6ae26cb"
+    },
+    {
+      "path": "js/data/moto-db-storage-adapter.js",
+      "size_bytes": 8826,
+      "sha256": "0b4058735ad437456d1f98b3dd45a4b9f099d0baaca10b5194ded9dfdf2c391e"
+    },
+    {
+      "path": "js/data/sqlite-db.dedicated-worker.js",
+      "size_bytes": 86670,
+      "sha256": "5e1744a8d2fd4261c935234b56b6a4114c5d0c86007585ab28d0e5bb35439da7"
+    },
+    {
+      "path": "js/data/sqlite-extension-registration.js",
+      "size_bytes": 6426,
+      "sha256": "7bcae3b517bfa3ff8d2b14ea520ed524c38cd2df8d33b324b78ec014b67bb1a0"
+    },
+    {
+      "path": "js/data/sqlite-page-data-router.js",
+      "size_bytes": 2776,
+      "sha256": "a42e20edddf86ed5ad947d6b04ecf8d3e8836630918e14f35cd9904b148aa5b3"
+    },
+    {
+      "path": "js/data/sqlite-page-repository-bindings.js",
+      "size_bytes": 14237,
+      "sha256": "408921eaca62df57d4ca218ea904f71526f61fb18b202e22e791b6413c8113b5"
+    },
+    {
+      "path": "js/data/sqlite-repository-runtime.js",
+      "size_bytes": 13058,
+      "sha256": "112efcdcef1e21cf58d54f5b954d8a010a1580a6cafa70b179ce1ed6ee173014"
+    },
+    {
+      "path": "js/data/sqlite-runtime-bridge.js",
+      "size_bytes": 11121,
+      "sha256": "6c98920b50f015a884eddac73ee57fdbfec5cecb6899c1b4aaf7401b61f0143d"
+    },
+    {
+      "path": "js/excel-export-worker.js",
+      "size_bytes": 14826,
+      "sha256": "1c8ff81a4ec21f37bb7f34b89793bd00fe91cd51cf22540f61be7f7ad351d4d7"
+    },
+    {
+      "path": "js/modules/sales.js",
+      "size_bytes": 175581,
+      "sha256": "6b3f1aa3666f26e58f07a0062f5ec8be5d372c637a9993ba4ace1aad04a688f4"
+    },
+    {
+      "path": "js/modules/settings.js",
+      "size_bytes": 213336,
+      "sha256": "56c761da3145c4dba181a1ef9bd5f7c83efed494f10db892d39aa85d52bf8509"
+    },
+    {
+      "path": "js/platform/auth-state-bootstrap.js",
+      "size_bytes": 2868,
+      "sha256": "158cd8a48dab2614733bd3e8a4ce60c9dd9ebd5c5016df7db0ca56eefa155138"
+    },
+    {
+      "path": "js/platform/local-capability-store.js",
+      "size_bytes": 3679,
+      "sha256": "6456df88cce953b30e2b51557aa3355de052894d9d7cee9cece09a60ca191800"
+    },
+    {
+      "path": "js/platform/local-runtime-policy.js",
+      "size_bytes": 3601,
+      "sha256": "efdf4a15bd34b5c186198b9da53ce83931b16cfb0624d096af2d4683ac53d8d9"
+    },
+    {
+      "path": "manifest.webmanifest",
+      "size_bytes": 906,
+      "sha256": "56553ddcd861c8ea5eb80e44e18468299e042718964719f803919d65337854f5"
+    },
+    {
+      "path": "sw.js",
+      "size_bytes": 20439,
+      "sha256": "44a3d70ec306fce6251790bfbc13c359e9704e7eee87a6f70abc9c38a5b1f5fb"
+    }
+  ],
+  "added": [
+    {
+      "path": "docs/releases/V9.3.96_R4.0/COMMIT_MESSAGE.txt",
+      "size_bytes": 30,
+      "sha256": "0aa7649a1561049da5b3ece6bb0b14117650716cb31f98c191cec0e9d91e1d48"
+    },
+    {
+      "path": "docs/releases/V9.3.96_R4.0/IMPLEMENTATION_REPORT_AR.md",
+      "size_bytes": 7002,
+      "sha256": "b67b3b6e5eaa2f58ae39b7c3cb851832103138a9323553eb3b3df98787db8a9e"
+    },
+    {
+      "path": "docs/releases/V9.3.96_R4.0/ROADMAP_UPDATE_AR.md",
+      "size_bytes": 2739,
+      "sha256": "66062115b5de50d2ad2c1b3aacb5eac53f48005aebb9561dc4b670be61d086d4"
+    },
+    {
+      "path": "docs/releases/V9.3.96_R4.0/TEST_RESULTS.txt",
+      "size_bytes": 2372,
+      "sha256": "10c5450ed02db1ef1c9f719c4c4bc97c64f5b03192903217921c33453c0fd52b"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-r40-production.test.js",
+      "size_bytes": 10566,
+      "sha256": "3d82d5d681371904804a0c0281f13c923e89daed1620646db71163d4d49fe0a1"
+    }
+  ],
+  "deleted": [],
+  "notes": [
+    "No business data was imported.",
+    "No IndexedDB business database was deleted or migrated.",
+    "No GitHub commit or push was performed.",
+    "Historical API/cloud repository sources remain in the project but are not active business-data providers in local-only runtime."
+  ]
+}
