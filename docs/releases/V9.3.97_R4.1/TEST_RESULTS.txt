@@ -1,0 +1,39 @@
+Bakry ERP V9.3.97 R4.1 — TEST RESULTS
+
+Environment
+- Node.js built-in test runner, independent-api-repository.
+- No physical browser/device test was performed.
+
+Focused R4.1 acceptance
+- Tests: 25
+- Passed: 25
+- Failed: 0
+- Skipped: 0
+- Covered license database isolation, shared Worker lifecycle, worker reconnection after page lifecycle, stale readiness rejection, release cache namespace and exact query matching, and settings runtime-state reporting.
+
+Targeted local runtime regression
+- Tests: 47
+- Passed: 47
+- Failed: 0
+- Skipped: 0
+- Included R4.1 acceptance, local licensing, invoice release identity, Local-only network fences, and additive future-page registration.
+
+JavaScript syntax
+- 253 JavaScript files checked with `node --check`.
+- 0 syntax errors.
+
+Complete historical suite
+- Tests: 636
+- Passed: 513
+- Failed: 121
+- Skipped: 2
+- This suite includes many legacy assertions for superseded IndexedDB-live, cloud-sync and historical version behavior, alongside older unrelated tests. The failures are not silently treated as passed; they remain open for individual triage before declaring the complete phase field-accepted.
+
+Field/platform verification
+- Chromium/Playwright navigation to the local static test server was blocked by the execution environment with `ERR_BLOCKED_BY_ADMINISTRATOR`.
+- No real Android PWA, iOS Safari, Windows browser or Windows EXE field test is claimed.
+- Browser support depends on HTTPS/localhost, OPFS, Dedicated Workers, Web Locks and SQLite WASM VFS availability. Unsupported contexts are explicitly blocked; the app must not silently fall back to IndexedDB for business records.
+
+Exit condition for Phase 1
+- Run login, CRUD, multi-table transactions, backup/restore and offline cold-start on actual Android Chrome PWA, Windows Chrome/Edge, and iOS Safari where supported.
+- Resolve all current release-relevant historical failures; classify the rest as explicitly archived legacy tests only after verifying they don't cover a current shared surface.
