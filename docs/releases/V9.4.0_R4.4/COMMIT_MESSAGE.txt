@@ -1,1 +1,0 @@
-Stabilize local SQLite login and updates
