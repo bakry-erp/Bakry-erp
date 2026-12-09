@@ -1,0 +1,8 @@
+[
+  "desktop/tests/test_native_sqlite.py::test_desktop_ui_host_serves_the_existing_app_and_health_route",
+  "desktop/tests/test_native_sqlite.py::test_loopback_api_requires_expected_origin_and_token",
+  "desktop/tests/test_native_sqlite.py::test_native_backup_is_verified_and_persisted_outside_app",
+  "desktop/tests/test_native_sqlite.py::test_native_database_migrates_to_existing_schema_v7",
+  "desktop/tests/test_native_sqlite.py::test_native_json_import_preserves_archive_and_reports_progress",
+  "desktop/tests/test_native_sqlite.py::test_native_sqlite_crud_and_atomic_rollback"
+]
