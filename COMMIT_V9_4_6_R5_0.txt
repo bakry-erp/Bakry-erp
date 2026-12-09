@@ -1,0 +1,10 @@
+fix(auth): stabilize local multi-tab sessions and SQLite startup
+
+- Share local session state across tabs with a strict 60-minute idle timeout.
+- Avoid per-tab sessionStorage restoring stale local authentication.
+- Delay the login fallback until SQLite owner recovery has a fair chance to complete.
+- Retry transient SQLite owner handoff failures once without opening a fallback database.
+- Use quick_check(1) for normal startup while preserving full integrity diagnostics.
+- Keep license storage isolated and reduce redundant visibility-triggered validation.
+- Remove background release discovery; retain explicit manual update checks only.
+- Align app, invoice, worker, protocol and cache versions at V9.4.6 R5.0.
