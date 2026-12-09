@@ -1,0 +1,1 @@
+fix: validate release assets and preserve offline update

@@ -1,0 +1,37 @@
+Bakry ERP V9.4.4 R4.8 — TEST RESULTS
+====================================
+
+Release manifest validator:
+  PASS — 316 resource URLs
+  PASS — all URLs unique
+  PASS — all resource paths exist
+  PASS — all SHA-256 digests match
+  PASS — release/display/invoice versions aligned
+
+JavaScript syntax:
+  PASS — 235 JS/MJS files checked with node --check
+
+Focused automated test suites:
+  PASS — 29 tests
+  FAIL — 0 tests
+  SKIP — 0 tests
+
+Coverage includes:
+  - duplicate release resource regression
+  - manifest integrity and URL/path validation
+  - explicit update and progress completion contract
+  - legacy R4.6 worker migration bridge and staging cache isolation
+  - JSON import atomicity and no-skip behavior
+  - offline-first startup/reload and optional background check
+  - OPFS primary backup contract
+  - safe SQLite clear and independent subscription preservation
+  - release/cache/invoice consistency and future-page SQLite contract
+
+Not run:
+  - live GitHub Pages/browser installation and activation
+  - physical Chrome Android/Windows end-to-end tests
+  - full historical test suite (focused regression suites only)
+
+Conclusion:
+  The reported duplicate-manifest blocker is fixed in the packaged build and
+  local automated checks pass. Field deployment/activation remains pending.
