@@ -1,0 +1,272 @@
+{
+  "product": "Bakry ERP",
+  "version": "V9.4.3",
+  "release": "R4.7",
+  "baseline": "V9.4.2 R4.6",
+  "generated_at": "2026-12-09",
+  "summary": {
+    "modified": 30,
+    "new": 10,
+    "deleted": 5,
+    "affected_paths": 45
+  },
+  "manifest_self_hash": "omitted_to_avoid_circular_reference",
+  "entries": [
+    {
+      "status": "deleted",
+      "path": "independent-api-repository/tests/sqlite-r46-auth-update.test.js",
+      "baseline_sha256": "03e171724c5ce0e5384bf705483ae4235c819a22dd47c6debcad2572cefb455b"
+    },
+    {
+      "status": "deleted",
+      "path": "independent-api-repository/tests/sqlite-r46-production.test.js",
+      "baseline_sha256": "6fb36aa7e1fb6c818e2c2732f3849731a85906f17f95b092b73c543ab81812ed"
+    },
+    {
+      "status": "deleted",
+      "path": "independent-api-repository/tests/sqlite-r46-six-fixes.test.js",
+      "baseline_sha256": "e621c488e23c8da1dbd3f8907b27342433dd3ee581b9d782e47495ba20548922"
+    },
+    {
+      "status": "deleted",
+      "path": "independent-api-repository/tests/sqlite-r46-tab-audit-backup.test.js",
+      "baseline_sha256": "9e1ec707a2f612f20c8775cec56f33f2050dfd767c7258e68b7b6f9601e8ae12"
+    },
+    {
+      "status": "deleted",
+      "path": "independent-api-repository/tests/sqlite-worker-lifecycle-r46.test.js",
+      "baseline_sha256": "33d02a72ea967c5b310dc15751d18c24884451f762780c39b1df821f2dd9a26d"
+    },
+    {
+      "status": "modified",
+      "path": "database/sqlite/README_AR.md",
+      "baseline_sha256": "92c709a248cce1363e37e8d855d56bb6eded02cea001491c8cbf399a7a893137",
+      "release_sha256": "5f6567de6d405b3e72ec75b9ac7c6c33d7bdc99d8a219a8e4ffb6cc032652c5f"
+    },
+    {
+      "status": "modified",
+      "path": "database/sqlite/schema-migrations.json",
+      "baseline_sha256": "1db7aed42af35a7a7b9c2b9ae93023c1291971b7731544fefdb8514681fd49e0",
+      "release_sha256": "10f770effc71d1264bea73056f8bc2943b0198a75b06d38273ee57284f9598c9"
+    },
+    {
+      "status": "modified",
+      "path": "docs/development/SQLITE_ADDON_PAGE_CONTRACT_AR.md",
+      "baseline_sha256": "90ccc7504e7c6e2fc7a82787bd1f442eba5d746ca8b86533f7520add963e624c",
+      "release_sha256": "19d35366b4c77b25d3d22b3e22fb97db1f091a2b316e4d2821c6286f05965d0f"
+    },
+    {
+      "status": "modified",
+      "path": "index.html",
+      "baseline_sha256": "c0c11ddc0b6a2a7f6f66706325d987e50be41f7a7b4711607bc210c0150495ed",
+      "release_sha256": "2f5dc581655e63d08af2ffff927733e7188af38d5535569798132c903584cecf"
+    },
+    {
+      "status": "modified",
+      "path": "js/backup-import-compat.js",
+      "baseline_sha256": "7eaf8798c701645784cea81bac8e78cbee08a9e747dc396b882ac60ebd8d24e9",
+      "release_sha256": "200961c19a7b3b5f6a6157914cc6058a365b4743ade41ac4e53ea8e538941812"
+    },
+    {
+      "status": "modified",
+      "path": "js/backup/local-backup-coordinator.js",
+      "baseline_sha256": "e35ce70d7ce68f1d006e78385b271e0c19cd651fd967328fe04f2dba7c9ac011",
+      "release_sha256": "57a5592bb0a19ac7b5df96004569117f39becbc3cfef45bf57dcbb0297687ace"
+    },
+    {
+      "status": "modified",
+      "path": "js/backup/local-backup-engine.js",
+      "baseline_sha256": "c7f9cc3ef579ea86c60c645bd9bb4a200b6fd3896bce7bccce8533cd7ff5ed51",
+      "release_sha256": "9609c98657d93d2fa1ce476b687444c073d035c1ba45850b84c6a2ea19af62ba"
+    },
+    {
+      "status": "modified",
+      "path": "js/backup/sqlite-backup-engine.js",
+      "baseline_sha256": "5e85e8a77f48fc728c3913fe59d2cd1aff5e70c904a833697e0236dd43adc6c4",
+      "release_sha256": "9848d41dbfe53234522c26a2aa266e12d12dcb1c5821b3fb0b3b57ba6ac81b74"
+    },
+    {
+      "status": "modified",
+      "path": "js/core/app-release.js",
+      "baseline_sha256": "41dd25ef5c8c6921ac70ef3848596daee6b0d8132eaf579605a9fc70db2e14a5",
+      "release_sha256": "141d121db935b249fe2a7db46927b2d219ac10782b971cbc738cd12ebbea3e9c"
+    },
+    {
+      "status": "modified",
+      "path": "js/core/app-startup.js",
+      "baseline_sha256": "3a189ca42f239393cc81abd0db2d0bcfa09ce5320dc73a6611c7a1db51a3f06c",
+      "release_sha256": "32a087640148d32e5456a2f62d46f960ba1b169e334151cfc5ff8a65a11543d3"
+    },
+    {
+      "status": "modified",
+      "path": "js/data/moto-db-storage-adapter.js",
+      "baseline_sha256": "cfed2c123cbddf50e8a773f653f9531f36b396e0f9d2a7b3656a155a7447196b",
+      "release_sha256": "f4447783c7109e3f0bedd1205a30c629dbd034e0a54c9f81f446f162e873b02f"
+    },
+    {
+      "status": "modified",
+      "path": "js/data/sqlite-db.dedicated-worker.js",
+      "baseline_sha256": "23d1295e265b4214b13d0c2ed9ecd555e6aa01ac5878343242228a0be887454c",
+      "release_sha256": "866f58f57889977fbb8ed164f68bcd9494ecdc4077db9c1b439b42ad0221ea03"
+    },
+    {
+      "status": "modified",
+      "path": "js/data/sqlite-domain-schema-catalog.js",
+      "baseline_sha256": "0cff0a49fd7f339f97ec4771114eae00efe058638f9e60dea77dd94051b86c33",
+      "release_sha256": "6c22430e12b6384c6a146542aa817b434d3bb49978c2190405379d21f6300409"
+    },
+    {
+      "status": "modified",
+      "path": "js/data/sqlite-extension-registration.js",
+      "baseline_sha256": "ec6f08ea1bcd51b2247235e47177194627884d4082dd9b70e2f09aafd024a6f2",
+      "release_sha256": "927b02c77e628e81e4c65a21ffe47761dce23fc9109ae84bebf72da64ef12dd1"
+    },
+    {
+      "status": "modified",
+      "path": "js/data/sqlite-license-repository.js",
+      "baseline_sha256": "992ff6059ee2f8145df5de90c6ab7cc28f9f3ba1b5e060cf683cb31d9350a667",
+      "release_sha256": "965f8b260e84f061998e2b8eee842630889d2584e2e78de3e32ed1f499212762"
+    },
+    {
+      "status": "modified",
+      "path": "js/data/sqlite-page-data-router.js",
+      "baseline_sha256": "2283acd3451c3151011c898f5bdaca5f5dc9eb1a8b5d387786e0f1045272318e",
+      "release_sha256": "08a6b26dd49287afe2f8edd7667a37f9c60b427bd973035fb4348e093c066f9e"
+    },
+    {
+      "status": "modified",
+      "path": "js/data/sqlite-page-repository-bindings.js",
+      "baseline_sha256": "fccee34e880e30a5ff28e2cdedfea3dfaaaaa3ad56d06d162bc529092c371baa",
+      "release_sha256": "2159cbe8c0388f40e77525b63c80b3501c35f2082e806df70061075323183104"
+    },
+    {
+      "status": "modified",
+      "path": "js/data/sqlite-repository-runtime.js",
+      "baseline_sha256": "f2cd9db206797010da350aedce96caa917ade71faea1073c6b7da3d89830ad09",
+      "release_sha256": "8b5e7aa44d874e6c4b8e3a0e8ba83cef77e2b440b7ec8cc1ca3cd9246cb827bf"
+    },
+    {
+      "status": "modified",
+      "path": "js/data/sqlite-runtime-bridge.js",
+      "baseline_sha256": "943ad2aca6e4b59cfa462040abef5689124c26d3222e135e7c485400a73be47e",
+      "release_sha256": "6e26ad48c7ff35fa5fb65b17b724d2ea75d84dcb50e946e307bf7638a3b9e078"
+    },
+    {
+      "status": "modified",
+      "path": "js/excel-export-worker.js",
+      "baseline_sha256": "c5afd7e62238d507be3184b1d998cb0130ee81d526dd0db0a274871d70ded237",
+      "release_sha256": "67ef3852ede2d285eb9a5fd52acbe6092c696e8598ecb9ba0f2cb5f28da0b71b"
+    },
+    {
+      "status": "modified",
+      "path": "js/modules/local-license.js",
+      "baseline_sha256": "3ea58db57c2b771c644eea9d296defe762b4388133e1497aaac95e4fef3de776",
+      "release_sha256": "21e8cd4848c734e17b665e14e0c9b452d672cc4c2cff5b20d64190a1d9c9cdfb"
+    },
+    {
+      "status": "modified",
+      "path": "js/modules/sales.js",
+      "baseline_sha256": "af636e028d02b60bbf67ad08285c741bfad7fda549698d5c3251e15e629df182",
+      "release_sha256": "911768ea7c0fb0d31ac2c4cfd6eeeddd5a9d20d309a27fc7b64e2ad0554c3660"
+    },
+    {
+      "status": "modified",
+      "path": "js/modules/settings.js",
+      "baseline_sha256": "023b8a5623a123867441fb66a43761f8ddaa7fe6031b780be3711c8324718fae",
+      "release_sha256": "baa6b5d1e3632428cf8dee3c83c1f891300b08449514ed69d5236b4d95d47313"
+    },
+    {
+      "status": "modified",
+      "path": "js/platform/local-runtime-policy.js",
+      "baseline_sha256": "41d2324681a3782458bc52c0131cd7cd6ec6a7774f9c947ca479f24ca9a2467e",
+      "release_sha256": "677d7c2e783326ec47bc75f51aa568e57b21aee73236dcd3872172f776cccabe"
+    },
+    {
+      "status": "modified",
+      "path": "js/platform/pwa-install.js",
+      "baseline_sha256": "5e9680a8ccc2c93301e07c29e46a3f9f0c761632287b29a4a01f48dc7d20df9c",
+      "release_sha256": "f701560e5b88a4db7a0d9d3d20ca352d223c49ea0d262c6bb2d2b8500f9b127b"
+    },
+    {
+      "status": "modified",
+      "path": "js/platform/release-updater.js",
+      "baseline_sha256": "b2a51292a9670035bb34fba275a7d64dc7ae83ac828761c709d2558d27cc3fcb",
+      "release_sha256": "7029a710c507ab9f672a677094c24984dd87e9c8de70b8d42e20a20f8e708d86"
+    },
+    {
+      "status": "modified",
+      "path": "js/platform/service-worker-registration.js",
+      "baseline_sha256": "c2378fc7bbb1ce71059715a1e420143b66529a9afe89f2657b690e26c49ea27e",
+      "release_sha256": "347e752263119da1d1e52a57d0d4d3def1b488618afcd99de636185efd47f8ff"
+    },
+    {
+      "status": "modified",
+      "path": "manifest.webmanifest",
+      "baseline_sha256": "d1e65a2ee167b28c23677eb068bbba986d5cb4ce3cf4a4617343c9095a6e44a3",
+      "release_sha256": "12eef838d9dbeca4a67a2d8a01ba03c1fabe7a8131209a2b77bdcaa4ec012786"
+    },
+    {
+      "status": "modified",
+      "path": "release.json",
+      "baseline_sha256": "dc7ce85b8077f98d6bfdb96be47cf6fdec266188a71a363cfc39ed34892948ae",
+      "release_sha256": "bbdae232bea8a2aa9992541ebb5f796bab75268422079e08ae17e9230e24c264"
+    },
+    {
+      "status": "modified",
+      "path": "sw.js",
+      "baseline_sha256": "d67f363fd7f89955ec2efa0fc53a7eeb8e2f131bc2570513de2f723b60c7c5ea",
+      "release_sha256": "822a7db46554e5db75bf9d38d256c68c851d457830ec831875ec645f9be1dd8a"
+    },
+    {
+      "status": "new",
+      "path": "database/sqlite/schema-v6.sql",
+      "release_sha256": "9d791d19c16ea0195ae0825b0d00e5c09ecc74219ab008f137860e99a45d6618"
+    },
+    {
+      "status": "new",
+      "path": "docs/releases/V9.4.3_R4.7/COMMIT_MESSAGE.txt",
+      "release_sha256": "a3005d5df8afc295ebdf68464dac21b5457d92d74df4a9f2fa8305e01f5277d0"
+    },
+    {
+      "status": "new",
+      "path": "docs/releases/V9.4.3_R4.7/FILE_CHANGE_LIST_AR.md",
+      "release_sha256": "57d01a2dda5d34237c52294247986a19dd0f29fc902db8f1e0cc0dacf734197e"
+    },
+    {
+      "status": "new",
+      "path": "docs/releases/V9.4.3_R4.7/FILE_CHANGE_MANIFEST.json",
+      "release_sha256": null,
+      "note": "self hash omitted to avoid circular reference"
+    },
+    {
+      "status": "new",
+      "path": "docs/releases/V9.4.3_R4.7/IMPLEMENTATION_REPORT_AR.md",
+      "release_sha256": "4f76a8a0f19e9e8e1ff857f651b9ccaa78683cbb6767c58f2babfbecb56ab911"
+    },
+    {
+      "status": "new",
+      "path": "docs/releases/V9.4.3_R4.7/ROADMAP_UPDATE_AR.md",
+      "release_sha256": "41628b76644eee26318cdef59f7e5beadf66096c4cdeae2a9109bd914ed5cdc1"
+    },
+    {
+      "status": "new",
+      "path": "docs/releases/V9.4.3_R4.7/TEST_RESULTS.txt",
+      "release_sha256": "5d614262604c88736e4e0e3ce28564eea93d42063946d8c4c50cafeada64676a"
+    },
+    {
+      "status": "new",
+      "path": "independent-api-repository/tests/sqlite-r47-lossless-json-import.test.js",
+      "release_sha256": "6a6d3ebc610fea5f1ab642ae9ba3eb176984279b5252504238938bb4ba31fc06"
+    },
+    {
+      "status": "new",
+      "path": "js/data/sqlite-json-merge-import.js",
+      "release_sha256": "72d2c675395f3022769827ae4d835c229ae314a5f2644d4d1882912d85b404c8"
+    },
+    {
+      "status": "new",
+      "path": "js/platform/release-check.worker.js",
+      "release_sha256": "976830cf58859138310b299b0a0f484e704ca8b18961fbd981f2855c3568ee65"
+    }
+  ]
+}
