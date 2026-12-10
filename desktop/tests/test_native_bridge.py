@@ -1,0 +1,143 @@
+from pathlib import Path
+import hashlib
+
+import pytest
+
+from desktop.native_bridge import DesktopNativeBridge
+
+
+def test_case_image_storage_uses_safe_unique_names_and_can_be_previewed(tmp_path: Path):
+    bridge = DesktopNativeBridge(tmp_path / "user-data")
+    source = tmp_path / "report.png"
+    source.write_bytes(b"\x89PNG\r\n\x1a\n" + b"sample image bytes")
+
+    first = bridge._store_case_image_path(str(source), "أحمد / محمد", "123/2026")
+    second = bridge._store_case_image_path(str(source), "أحمد / محمد", "123/2026")
+    assert first["stored"] and second["stored"]
+    assert first["filename"] != second["filename"]
+    assert (bridge.case_dir / first["filename"]).is_file()
+    preview = bridge.read_case_image(first["filename"])
+    assert preview["mimeType"] == "image/png"
+    assert preview["contentBase64"]
+
+
+def test_case_image_storage_rejects_non_image_and_unsupported_extensions(tmp_path: Path):
+    bridge = DesktopNativeBridge(tmp_path / "user-data")
+    source = tmp_path / "not-image.txt"
+    source.write_text("not an image", encoding="utf-8")
+    with pytest.raises(ValueError):
+        bridge._store_case_image_path(str(source), "عميل", "55")
+
+
+def test_download_host_validation_and_streaming_sha256(tmp_path: Path):
+    assert DesktopNativeBridge._trusted_download_url("https://github.com/owner/repo/releases/download/tag/app.exe").startswith("https://")
+    with pytest.raises(RuntimeError):
+        DesktopNativeBridge._trusted_download_url("http://github.com/app.exe")
+    with pytest.raises(RuntimeError):
+        DesktopNativeBridge._trusted_download_url("https://evil.example/app.exe")
+    target = tmp_path / "installer.exe"
+    payload = b"installer-test-content"
+    target.write_bytes(payload)
+    assert DesktopNativeBridge._sha256_file(target) == hashlib.sha256(payload).hexdigest()
+
+
+def test_windows_installer_architecture_uses_native_os_architecture(monkeypatch):
+    import desktop.native_bridge as bridge_module
+
+    with monkeypatch.context() as patch:
+        patch.setattr(bridge_module.os, "name", "nt")
+        patch.setattr(bridge_module.platform, "release", lambda: "7")
+        patch.setattr(bridge_module.platform, "version", lambda: "6.1.7601")
+        patch.setattr(bridge_module.platform, "machine", lambda: "x86")
+        patch.setenv("PROCESSOR_ARCHITECTURE", "x86")
+        patch.setenv("PROCESSOR_ARCHITEW6432", "AMD64")
+        assert DesktopNativeBridge._windows_target_key() == "windows7_x64"
+    with monkeypatch.context() as patch:
+        patch.setattr(bridge_module.os, "name", "nt")
+        patch.setattr(bridge_module.platform, "release", lambda: "7")
+        patch.setattr(bridge_module.platform, "version", lambda: "6.1.7601")
+        patch.setattr(bridge_module.platform, "machine", lambda: "x86")
+        patch.delenv("PROCESSOR_ARCHITEW6432", raising=False)
+        patch.setenv("PROCESSOR_ARCHITECTURE", "x86")
+        assert DesktopNativeBridge._windows_target_key() == "windows7_x86"
+
+
+def test_backup_directory_is_persisted_across_bridge_restarts_and_never_forgotten_when_unavailable(tmp_path, monkeypatch):
+    import sys
+    from types import SimpleNamespace
+
+    chosen = tmp_path / "external-backups"
+    chosen.mkdir()
+    fake_webview = SimpleNamespace(FOLDER_DIALOG=3)
+    monkeypatch.setitem(sys.modules, "webview", fake_webview)
+
+    class Window:
+        def create_file_dialog(self, dialog_type, **kwargs):
+            assert dialog_type == fake_webview.FOLDER_DIALOG
+            return str(chosen)
+
+    data_dir = tmp_path / "user-data"
+    first = DesktopNativeBridge(data_dir)
+    first.attach_window(Window())
+    selected = first.choose_backup_directory()
+    assert selected["selected"] is True
+    assert Path(selected["path"]) == chosen.resolve()
+
+    restarted = DesktopNativeBridge(data_dir)
+    assert restarted.get_backup_directory_status()["path"] == str(chosen.resolve())
+    assert restarted.get_backup_directory_status()["selected"] is True
+
+    moved = tmp_path / "disconnected-drive"
+    chosen.rename(moved)
+    unavailable = restarted.get_backup_directory_status()
+    assert unavailable["saved"] is True
+    assert unavailable["selected"] is False
+    assert unavailable["path"] == str(chosen.resolve())
+
+
+def test_native_backup_json_save_is_atomic_and_verified_in_selected_folder(tmp_path, monkeypatch):
+    import sys
+    import base64
+    from types import SimpleNamespace
+
+    target_dir = tmp_path / "external"
+    target_dir.mkdir()
+    monkeypatch.setitem(sys.modules, "webview", SimpleNamespace(FOLDER_DIALOG=3))
+
+    class Window:
+        def create_file_dialog(self, dialog_type, **kwargs):
+            return str(target_dir)
+
+    bridge = DesktopNativeBridge(tmp_path / "user-data")
+    bridge.attach_window(Window())
+    bridge.choose_backup_directory()
+    payload = b'{"backup":"verified"}'
+    result = bridge.save_backup_file("Bakry_ERP_Manual_test.json", base64.b64encode(payload).decode("ascii"), "application/json")
+    saved = target_dir / "Bakry_ERP_Manual_test.json"
+    assert result["saved"] is True and result["verified"] is True
+    assert saved.read_bytes() == payload
+    assert result["sha256"] == hashlib.sha256(payload).hexdigest()
+
+
+def test_native_sqlite_backup_mirror_accepts_only_trusted_internal_source(tmp_path):
+    import sqlite3
+
+    data_dir = tmp_path / "user-data"
+    external = tmp_path / "external"
+    external.mkdir()
+    bridge = DesktopNativeBridge(data_dir)
+    bridge._write_desktop_preferences({"backupDirectory": str(external)})
+    source_dir = data_dir / "backups"
+    source_dir.mkdir(parents=True)
+    source = source_dir / "Bakry_ERP_SQLite_Auto_test.sqlite"
+    db = sqlite3.connect(source)
+    db.execute("CREATE TABLE sample(value TEXT)")
+    db.execute("INSERT INTO sample(value) VALUES('ok')")
+    db.commit(); db.close()
+
+    result = bridge.mirror_backup_file(str(source), source.name)
+    copied = external / source.name
+    assert result["saved"] is True and result["verified"] is True
+    assert copied.read_bytes() == source.read_bytes()
+    with pytest.raises(ValueError):
+        bridge.mirror_backup_file(str(tmp_path / "untrusted.sqlite"), "Bakry_ERP_SQLite_Auto_test.sqlite")
