@@ -1,0 +1,164 @@
+{
+  "format": "bakry-erp-sqlite-store-map",
+  "version": 2,
+  "source": {
+    "engine": "IndexedDB",
+    "databaseName": "bakry_erp_local[_tenant_<32-hex>]",
+    "version": 8
+  },
+  "target": {
+    "engine": "SQLite",
+    "databaseName": "bakry_erp_local[_tenant_<32-hex>].sqlite",
+    "rowEncoding": "JSON payload plus extracted primary/index metadata",
+    "schemaVersion": 8
+  },
+  "operationalStores": [
+    "customers",
+    "guarantors",
+    "suppliers",
+    "products",
+    "units",
+    "sales",
+    "installments",
+    "transactions",
+    "supplier_dues",
+    "audit_logs",
+    "branches",
+    "defaults",
+    "traffic",
+    "notifications",
+    "collection_notes",
+    "outgoing_records",
+    "purchases",
+    "purchase_items",
+    "sale_guarantors",
+    "cases_records"
+  ],
+  "objectStores": {
+    "customers": {
+      "keyPath": "id",
+      "autoIncrement": true
+    },
+    "guarantors": {
+      "keyPath": "id",
+      "autoIncrement": true
+    },
+    "suppliers": {
+      "keyPath": "id",
+      "autoIncrement": true
+    },
+    "products": {
+      "keyPath": "id",
+      "autoIncrement": true
+    },
+    "units": {
+      "keyPath": "id",
+      "autoIncrement": true
+    },
+    "sales": {
+      "keyPath": "id",
+      "autoIncrement": true
+    },
+    "installments": {
+      "keyPath": "id",
+      "autoIncrement": true,
+      "indexes": {
+        "bySaleId": "saleId",
+        "byStatus": "status"
+      }
+    },
+    "transactions": {
+      "keyPath": "id",
+      "autoIncrement": true
+    },
+    "supplier_dues": {
+      "keyPath": "id",
+      "autoIncrement": true
+    },
+    "audit_logs": {
+      "keyPath": "id",
+      "autoIncrement": true
+    },
+    "branches": {
+      "keyPath": "id",
+      "autoIncrement": true
+    },
+    "defaults": {
+      "keyPath": "id",
+      "autoIncrement": true
+    },
+    "traffic": {
+      "keyPath": "id",
+      "autoIncrement": true
+    },
+    "notifications": {
+      "keyPath": "id",
+      "autoIncrement": true
+    },
+    "collection_notes": {
+      "keyPath": "id",
+      "autoIncrement": true,
+      "indexes": {
+        "bySaleId": "saleId"
+      }
+    },
+    "outgoing_records": {
+      "keyPath": "id",
+      "autoIncrement": true
+    },
+    "cloud_meta": {
+      "keyPath": "key"
+    },
+    "cloud_outbox": {
+      "keyPath": "operation_uuid"
+    },
+    "backup_snapshots": {
+      "keyPath": "id",
+      "autoIncrement": true
+    },
+    "file_handles": {
+      "keyPath": "key",
+      "specialHandling": "FileSystemDirectoryHandle objects remain in IndexedDB capability vault; local-pref:* values move to SQLite."
+    },
+    "purchases": {
+      "keyPath": "id",
+      "autoIncrement": true
+    },
+    "purchase_items": {
+      "keyPath": "id",
+      "autoIncrement": true
+    },
+    "sale_guarantors": {
+      "keyPath": "id",
+      "autoIncrement": true
+    },
+    "cases_records": {
+      "keyPath": "id",
+      "autoIncrement": true,
+      "indexes": {
+        "byPersonName": "personName",
+        "byNationalId": "nationalId",
+        "byCaseNumber": "caseNumber"
+      }
+    }
+  },
+  "migrationRules": [
+    "Keep original IndexedDB databases untouched until independent restore verification passes.",
+    "Preserve tenant partition names and identities; never merge tenant partitions.",
+    "Compare row counts and checksums for every operational store and cloud outbox before cutover.",
+    "Every JSON import source row must be retained in bakry_import_preserved_records in the same atomic transaction as any operational projection.",
+    "Unknown stores, malformed rows, and unresolved relationships are preserved-only; never skip or pretend they are operational.",
+    "Resolve duplicate IDs with new operational IDs while retaining the unmodified original source record and recording remaps.",
+    "Keep local license/subscription SQLite as an independent database that business imports never open or modify.",
+    "Keep FileSystemDirectoryHandle values in IndexedDB until a dedicated capability-vault design is tested.",
+    "Do not activate SQLite for live writes until all current direct transaction dependencies are removed or adapted."
+  ],
+  "sourcePreservationStore": {
+    "name": "bakry_import_preserved_records",
+    "kind": "sqlite-source-retention",
+    "schemaVersion": 8,
+    "purpose": "Retain every parsed JSON source record, including unmapped, malformed and protected records; never project these into operational stores unless independently validated.",
+    "idempotency": "source_sha256 + source_store + source_ordinal",
+    "localLicensingDatabase": "independent and never opened or mutated by business JSON import"
+  }
+}

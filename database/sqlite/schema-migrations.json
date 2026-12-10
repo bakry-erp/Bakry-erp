@@ -1,0 +1,48 @@
+{
+  "formatVersion": 1,
+  "latestVersion": 8,
+  "migrations": [
+    {
+      "version": 2,
+      "name": "bakry-domain-schema-v2",
+      "file": "schema-v2.sql",
+      "sha256": "4d3809109b61b1663191454ca0cfdefcd64551919d43eece0af2832cc0e12c2e"
+    },
+    {
+      "version": 3,
+      "name": "typed-repository-contracts-v3",
+      "file": "schema-v3.sql",
+      "sha256": "7c119680d954e65f33dc17f2bf9a3997dabc0359fa5221788ce945c3f47ef853"
+    },
+    {
+      "version": 4,
+      "name": "local-subscription-license-schema-v4",
+      "file": "schema-v4.sql",
+      "sha256": "5b113f4e55347ff30e8455294f648c7f40853f5a21ace923e1611f36087801c8"
+    },
+    {
+      "version": 5,
+      "name": "lossless-backup-restore-v5",
+      "file": "schema-v5.sql",
+      "sha256": "ea552bc2366f9f1444e35278972a5925270eaf9aa20b879b1eab7248929e4f3e"
+    },
+    {
+      "version": 6,
+      "name": "lossless-json-merge-import-v6",
+      "file": "schema-v6.sql",
+      "sha256": "9d791d19c16ea0195ae0825b0d00e5c09ecc74219ab008f137860e99a45d6618"
+    },
+    {
+      "version": 7,
+      "name": "lossless-source-record-preservation-v7",
+      "file": "schema-v7.sql",
+      "sha256": "70224f88ae046e24bf77c7ae10e69317ed73f1b85ceb8a4c80aa20ab8daa13d6"
+    },
+    {
+      "version": 8,
+      "name": "desktop-case-records-v8",
+      "file": "schema-v8.sql",
+      "sha256": "e82508a1d9e1bd5f4311911a6e180377ca822fd638207de6379a2c351fe57798"
+    }
+  ]
+}
