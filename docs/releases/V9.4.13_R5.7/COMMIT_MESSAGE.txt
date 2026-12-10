@@ -1,0 +1,9 @@
+fix(release): harden Windows backup, invoice cascade, performance and desktop integration
+
+- Persist the Windows backup directory in native user settings and verify local/external SQLite snapshots.
+- Delete invoice dependents atomically before the sale and preserve customers, guarantors and independent legal cases.
+- Cache page data and normalized search indexes with store-aware invalidation to reduce redundant SQLite reads.
+- Route fullscreen, print and file exports through the Windows native bridge.
+- Add an admin-only audit-log clear operation and improve the case modal layout.
+- Make the Windows release panel local and informational only.
+- Synchronize V9.4.13 R5.7 versions, invoice label, cache keys and release resource hashes.
