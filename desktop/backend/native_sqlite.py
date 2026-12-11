@@ -1,0 +1,1182 @@
+"""Native SQLite implementation for Bakry ERP Desktop.
+
+This module deliberately keeps the JSON record envelope and SQLite schema used by
+js/data/sqlite-storage-engine.js. It accepts only registered store names and a
+fixed RPC vocabulary; no caller-supplied SQL is executed.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import re
+import shutil
+import sqlite3
+import threading
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+CLEAN_DATABASE_NAME = "bakry_erp_clean_local_v1.sqlite"
+LICENSE_DATABASE_NAME = "bakry_local_licenses_v1.sqlite"
+SCHEMA_VERSION = 8
+RECORD_NAME = re.compile(r"^[a-z][a-z0-9_]{1,63}$")
+FIELD_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,63}$")
+COLUMN_NAME = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
+SENSITIVE_META = re.compile(r"token|secret|password|credential", re.I)
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+def json_dump(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+
+
+def json_load(value: str | None) -> Any:
+    return json.loads(value) if value is not None else None
+
+
+class NativeSQLiteEngine:
+    def __init__(self, app_root: Path, data_dir: Path):
+        self.app_root = Path(app_root).resolve()
+        self.schema_dir = self.app_root / "database" / "sqlite"
+        self.data_dir = Path(data_dir).resolve()
+        self.data_dir.mkdir(parents=True, exist_ok=True)
+        self.db_path = self.data_dir / CLEAN_DATABASE_NAME
+        self.license_path = self.data_dir / LICENSE_DATABASE_NAME
+        self.db: sqlite3.Connection | None = None
+        self.db_name: str | None = None
+        self._lock = threading.RLock()
+        self._license_lock = threading.RLock()
+
+    @staticmethod
+    def _json_path_value(document: Any, path: str) -> Any:
+        """Resolve the JSON path subset used by Bakry's SQLite schema/indexes."""
+        if not isinstance(path, str) or not path.startswith("$"):
+            raise ValueError("JSON path must start with $.")
+        if path == "$":
+            return document
+        tokens = re.findall(r'\.([A-Za-z_][A-Za-z0-9_]*)|\[(\d+)\]|\["([^"\\]*(?:\\.[^"\\]*)*)"\]', path[1:])
+        rebuilt = "".join(
+            ("." + (a or c)) if (a or c) else ("[" + b + "]")
+            for a, b, c in tokens
+        )
+        if rebuilt != path[1:]:
+            raise ValueError("Unsupported JSON path.")
+        value = document
+        for key, index, quoted in tokens:
+            if key:
+                if not isinstance(value, dict):
+                    return None
+                value = value.get(key)
+            elif index:
+                if not isinstance(value, list):
+                    return None
+                idx = int(index)
+                value = value[idx] if 0 <= idx < len(value) else None
+            else:
+                if not isinstance(value, dict):
+                    return None
+                value = value.get(quoted.replace('\\\\"', '"').replace('\\\\\\\\', '\\\\'))
+        return value
+
+    @staticmethod
+    def _sqlite_json_type(value: Any) -> str:
+        if value is None:
+            return "null"
+        if value is True:
+            return "true"
+        if value is False:
+            return "false"
+        if isinstance(value, int):
+            return "integer"
+        if isinstance(value, float):
+            return "real"
+        if isinstance(value, str):
+            return "text"
+        if isinstance(value, list):
+            return "array"
+        if isinstance(value, dict):
+            return "object"
+        raise ValueError("Unsupported JSON value type.")
+
+    @classmethod
+    def _register_json_compat(cls, conn: sqlite3.Connection) -> None:
+        """Provide JSON1-compatible functions on SQLite builds without JSON1 (notably Win7)."""
+        def parse(raw: Any) -> Any:
+            if raw is None:
+                return None
+            if isinstance(raw, (bytes, bytearray)):
+                raw = raw.decode("utf-8")
+            return json.loads(str(raw))
+
+        def json_valid(raw: Any) -> int | None:
+            if raw is None:
+                return None
+            try:
+                parse(raw)
+                return 1
+            except (TypeError, ValueError, UnicodeError, json.JSONDecodeError):
+                return 0
+
+        def json_canonical(raw: Any) -> str | None:
+            if raw is None:
+                return None
+            return json_dump(parse(raw))
+
+        def json_quote(value: Any) -> str:
+            # SQLite JSON1 json_quote() serializes an SQL scalar as JSON.
+            if value is None:
+                return "null"
+            if isinstance(value, (bytes, bytearray)):
+                value = value.decode("utf-8")
+            return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+
+        def json_extract(raw: Any, path: str) -> Any:
+            if raw is None:
+                return None
+            value = cls._json_path_value(parse(raw), path)
+            if isinstance(value, (dict, list)):
+                return json_dump(value)
+            if isinstance(value, bool):
+                return int(value)
+            return value
+
+        def json_type(raw: Any, path: str | None = None) -> str | None:
+            if raw is None:
+                return None
+            value = parse(raw)
+            if path is not None:
+                value = cls._json_path_value(value, path)
+            return cls._sqlite_json_type(value)
+
+        # Register the complete subset used by the shipped schema. These Python
+        # fallbacks replace missing JSON1 functions in the SQLite DLL bundled with
+        # Python 3.8 on Windows 7. Register them on EVERY connection, including
+        # backup/export/verification connections, because CHECK constraints are
+        # re-evaluated by PRAGMA integrity_check on those connections.
+        conn.create_function("json", 1, json_canonical, deterministic=True)
+        conn.create_function("json_quote", 1, json_quote, deterministic=True)
+        conn.create_function("json_valid", 1, json_valid, deterministic=True)
+        conn.create_function("json_extract", 2, json_extract, deterministic=True)
+        conn.create_function("json_type", -1, json_type, deterministic=True)
+
+    def _new_connection(self, path: Path, *, uri: bool = False) -> sqlite3.Connection:
+        conn = sqlite3.connect(
+            str(path), timeout=20, isolation_level=None, check_same_thread=False,
+            cached_statements=512, uri=uri,
+        )
+        conn.row_factory = sqlite3.Row
+        self._register_json_compat(conn)
+        return conn
+
+    def _connect(self, path: Path) -> sqlite3.Connection:
+        conn = self._new_connection(path)
+        conn.execute("PRAGMA foreign_keys=ON")
+        conn.execute("PRAGMA busy_timeout=20000")
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA synchronous=NORMAL")
+        conn.execute("PRAGMA temp_store=MEMORY")
+        return conn
+
+    def _backup_before_migration(self, conn: sqlite3.Connection, version: int) -> None:
+        if version <= 0 or not self.db_path.exists() or self.db_path.stat().st_size < 1024:
+            return
+        folder = self.data_dir / "migration-safety"
+        folder.mkdir(exist_ok=True)
+        target = folder / f"Bakry_before_schema_{version}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.sqlite"
+        dst = self._new_connection(target)
+        try:
+            conn.backup(dst)
+        finally:
+            dst.close()
+
+    def _initialize_schema(self, conn: sqlite3.Connection) -> int:
+        manifest_path = self.schema_dir / "schema-migrations.json"
+        base_path = self.schema_dir / "schema-v1.sql"
+        if not manifest_path.is_file() or not base_path.is_file():
+            raise RuntimeError("ملفات مخطط SQLite الأصلية غير مكتملة داخل حزمة البرنامج.")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        target = int(manifest.get("latestVersion", 0))
+        if target != SCHEMA_VERSION:
+            raise RuntimeError(f"إصدار مخطط الحزمة غير متوقع: {target}.")
+        current = int(conn.execute("PRAGMA user_version").fetchone()[0])
+        if current > target:
+            raise RuntimeError(f"قاعدة البيانات بإصدار أحدث ({current}) من البرنامج ({target})؛ تم إيقاف الفتح دون خفض المخطط.")
+        if current == 0:
+            # A brand-new DB only. Refuse to silently adopt a non-empty unversioned file.
+            existing = conn.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchone()[0]
+            if existing:
+                raise RuntimeError("قاعدة SQLite غير مُرقّمة وبها جداول؛ أوقفنا التهيئة منعًا للمساس ببيانات غير معروفة.")
+            sql = base_path.read_text(encoding="utf-8")
+            conn.executescript("BEGIN IMMEDIATE;\n" + sql + "\nPRAGMA user_version=1;\nCOMMIT;")
+            current = 1
+        if current < target:
+            self._backup_before_migration(conn, current)
+        migrations = sorted(manifest.get("migrations", []), key=lambda x: int(x.get("version", 0)))
+        for item in migrations:
+            version = int(item.get("version", 0))
+            if version <= current:
+                continue
+            if version != current + 1:
+                raise RuntimeError(f"تسلسل ترحيلات SQLite غير متصل عند v{version}.")
+            file = str(item.get("file", ""))
+            path = (self.schema_dir / file).resolve()
+            if path.parent != self.schema_dir.resolve() or not path.is_file():
+                raise RuntimeError(f"ملف ترحيل SQLite غير موجود أو غير آمن: {file}.")
+            raw = path.read_bytes()
+            # Git on Windows may check out tracked SQL files with CRLF even when
+            # the repository blob (and its manifest checksum) uses LF. Validate a
+            # canonical LF representation so the same migration has the same SHA-256
+            # on Windows, Linux, and macOS. Content other than line endings remains
+            # protected by the manifest checksum.
+            canonical_raw = raw.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+            digest = hashlib.sha256(canonical_raw).hexdigest()
+            if digest.lower() != str(item.get("sha256", "")).lower():
+                raise RuntimeError(f"فشل التحقق من بصمة ترحيل SQLite {file}.")
+            sql = canonical_raw.decode("utf-8-sig")
+            try:
+                conn.executescript(f"BEGIN IMMEDIATE;\n{sql}\nPRAGMA user_version={version};\nCOMMIT;")
+            except Exception:
+                try:
+                    conn.execute("ROLLBACK")
+                except sqlite3.Error:
+                    pass
+                raise
+            current = version
+        if current != target:
+            raise RuntimeError(f"تعذر الوصول إلى إصدار مخطط SQLite المطلوب {target} (المتاح {current}).")
+        # Durable local change journal. It is an internal operational table, not a
+        # business-record store, so the public schemaVersion remains unchanged.
+        # Rows are inserted in the same SQLite transaction as the matching write.
+        conn.execute("""CREATE TABLE IF NOT EXISTS bakry_local_change_journal (
+            sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+            created_at TEXT NOT NULL,
+            store_name TEXT NOT NULL,
+            operation TEXT NOT NULL,
+            record_id TEXT,
+            before_json TEXT,
+            after_json TEXT
+        )""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS bakry_local_change_state (
+            id INTEGER PRIMARY KEY CHECK(id=1),
+            last_exported_sequence INTEGER NOT NULL DEFAULT 0
+        )""")
+        conn.execute("INSERT OR IGNORE INTO bakry_local_change_state(id,last_exported_sequence) VALUES(1,0)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_bakry_local_change_created ON bakry_local_change_journal(created_at)")
+        integrity = conn.execute("PRAGMA quick_check(1)").fetchone()[0]
+        if integrity != "ok":
+            raise RuntimeError(f"فشل فحص SQLite بعد التهيئة: {integrity}.")
+        return current
+
+    def open_business(self, database_name: str = CLEAN_DATABASE_NAME) -> dict:
+        if database_name != CLEAN_DATABASE_NAME:
+            raise ValueError("نسخة Windows تسمح بقاعدة الأعمال المحلية المعتمدة فقط.")
+        with self._lock:
+            if self.db is not None:
+                return self._open_result(already_open=True)
+            conn = self._connect(self.db_path)
+            try:
+                schema_version = self._initialize_schema(conn)
+                # Historical imports with intentionally unresolved legacy references are
+                # permitted only when existing FK diagnostics show violations. New writes
+                # still go through the same delete/relationship policies.
+                fk = conn.execute("PRAGMA foreign_key_check").fetchall()
+                if fk:
+                    conn.execute("PRAGMA foreign_keys=OFF")
+                self.db = conn
+                self.db_name = database_name
+                return self._open_result(schema_version=schema_version, fk_warnings=len(fk))
+            except Exception:
+                conn.close()
+                raise
+
+    def _open_result(self, already_open: bool = False, schema_version: int | None = None, fk_warnings: int = 0) -> dict:
+        assert self.db is not None
+        v = schema_version or int(self.db.execute("PRAGMA user_version").fetchone()[0])
+        return {
+            "opened": True, "alreadyOpen": already_open, "databaseName": self.db_name or CLEAN_DATABASE_NAME,
+            "engineVersion": "1.0.0-native", "sqliteVersion": sqlite3.sqlite_version,
+            "schemaVersion": v, "storageBackend": "SQLite Native / Local File",
+            "liveWritesEnabled": True, "purpose": "production-local-business-database",
+            "indexedDbTouched": False, "foreignKeyWarnings": fk_warnings,
+        }
+
+    def close_business(self, database_name: str = CLEAN_DATABASE_NAME) -> dict:
+        with self._lock:
+            if self.db is None or self.db_name != database_name:
+                return {"closed": False, "alreadyClosed": True}
+            try:
+                self.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            except sqlite3.Error:
+                pass
+            self.db.close()
+            self.db = None
+            self.db_name = None
+            return {"closed": True, "databaseName": database_name}
+
+    def require_db(self, database_name: str | None = None) -> sqlite3.Connection:
+        if database_name not in (None, CLEAN_DATABASE_NAME):
+            raise ValueError("اسم قاعدة البيانات غير معتمد.")
+        if self.db is None or self.db_name != CLEAN_DATABASE_NAME:
+            raise RuntimeError("قاعدة SQLite الأصلية غير مفتوحة. افتح قاعدة التشغيل أولًا.")
+        return self.db
+
+    def _tables(self, db: sqlite3.Connection) -> set[str]:
+        return {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+
+    def _assert_store(self, db: sqlite3.Connection, store: str) -> str:
+        name = str(store or "")
+        if name in {"cloud_meta", "cloud_outbox", "backup_snapshots", "file_handles"}:
+            return name
+        if not RECORD_NAME.fullmatch(name):
+            raise ValueError(f"اسم مخزن SQLite غير صالح: {name}.")
+        if "bakry_sqlite_store_registry" not in self._tables(db):
+            raise RuntimeError("سجل مخازن SQLite غير جاهز.")
+        row = db.execute("SELECT 1 FROM bakry_sqlite_store_registry WHERE store_name=? AND store_kind='record' AND status='active'", (name,)).fetchone()
+        if not row:
+            raise ValueError(f"مخزن SQLite غير مسجل أو غير نشط: {name}.")
+        return name
+
+    def _assert_sensitive_meta(self, key: Any) -> str:
+        value = str(key or "")
+        if not value or SENSITIVE_META.search(value) or value == "cloud_shared_session_v1":
+            raise ValueError("تم منع تخزين مفتاح اعتماد أو سر داخل SQLite غير المشفرة.")
+        return value
+
+    def _index_descriptor(self, db: sqlite3.Connection, store: str, index_name: str) -> dict:
+        self._assert_store(db, store)
+        row = db.execute("SELECT index_kind,field_path,sql_column FROM bakry_sqlite_index_registry WHERE store_name=? AND index_name=?", (store, index_name)).fetchone()
+        if not row:
+            raise ValueError(f"الفهرس {index_name} غير متاح في {store}.")
+        kind, field_path, sql_column = row
+        if kind == "json":
+            if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)*", str(field_path or "")):
+                raise ValueError("تعريف مسار JSON للفهرس غير آمن.")
+        elif kind == "column":
+            if not COLUMN_NAME.fullmatch(str(sql_column or "")):
+                raise ValueError("تعريف عمود الفهرس غير آمن.")
+        else:
+            raise ValueError("نوع فهرس SQLite غير مدعوم.")
+        return {"kind": kind, "field_path": field_path, "sql_column": sql_column}
+
+    def _range_where(self, column: str, query: Any, params: list) -> str:
+        if query is None:
+            return ""
+        if isinstance(query, dict) and query.get("__bakryKeyRange") is True:
+            clauses = []
+            if "lower" in query:
+                clauses.append(f"{column} {'>' if query.get('lowerOpen') else '>='} ?")
+                params.append(query["lower"])
+            if "upper" in query:
+                clauses.append(f"{column} {'<' if query.get('upperOpen') else '<='} ?")
+                params.append(query["upper"])
+            if not clauses:
+                raise ValueError("نطاق مفتاح SQLite فارغ.")
+            return " WHERE " + " AND ".join(clauses)
+        if not isinstance(query, (str, int, float)) or isinstance(query, bool):
+            raise TypeError("نوع مفتاح القراءة غير مدعوم في SQLite.")
+        params.append(query)
+        return f" WHERE {column}=?"
+
+    def _index_where(self, db: sqlite3.Connection, store: str, index_name: str, query: Any, params: list) -> str:
+        desc = self._index_descriptor(db, store, index_name)
+        if desc["kind"] == "column":
+            expr = desc["sql_column"]
+            return self._range_where(expr, query, params)
+        path = desc["field_path"]
+        json_path = "$." + path
+        type_expr = f"json_type(payload_json, '{json_path}')"
+        value_expr = f"json_extract(payload_json, '{json_path}')"
+        if query is None:
+            return ""
+        if isinstance(query, dict) and query.get("__bakryKeyRange") is True:
+            clauses = []
+            bound = query.get("lower", query.get("upper"))
+            if isinstance(bound, bool) or not isinstance(bound, (str, int, float)):
+                raise TypeError("نطاق الفهرس غير صالح.")
+            jtype = "integer" if isinstance(bound, int) else "real" if isinstance(bound, float) else "text"
+            clauses.append(f"{type_expr}='{jtype}'")
+            if "lower" in query:
+                clauses.append(f"{value_expr} {'>' if query.get('lowerOpen') else '>='} ?")
+                params.append(query["lower"])
+            if "upper" in query:
+                clauses.append(f"{value_expr} {'<' if query.get('upperOpen') else '<='} ?")
+                params.append(query["upper"])
+            return " WHERE " + " AND ".join(clauses)
+        if isinstance(query, bool):
+            jtype, value = ("true" if query else "false"), None
+        elif query is None:
+            jtype, value = "null", None
+        elif isinstance(query, str):
+            jtype, value = "text", query
+        elif isinstance(query, int):
+            jtype, value = "integer", query
+        elif isinstance(query, float):
+            jtype, value = "real", query
+        else:
+            raise TypeError("قيمة الفهرس يجب أن تكون نصًا أو رقمًا أو Boolean أو null.")
+        if value is None:
+            return f" WHERE {type_expr}='{jtype}'"
+        params.append(value)
+        return f" WHERE {type_expr}='{jtype}' AND {value_expr}=?"
+
+    def _field_rules(self, db: sqlite3.Connection, store: str) -> list[sqlite3.Row]:
+        return db.execute("SELECT field_name,sql_column,field_type,nullable,required,min_value,max_value,max_length,aliases_json,default_json FROM bakry_sqlite_field_registry WHERE store_name=? ORDER BY field_name", (store,)).fetchall()
+
+    def _normalize_record(self, db: sqlite3.Connection, store: str, value: Any) -> tuple[dict, dict]:
+        if not isinstance(value, dict):
+            raise TypeError(f"سجل {store} يجب أن يكون كائن JSON.")
+        if any(k in ("__proto__", "prototype", "constructor") for k in value):
+            raise TypeError("اسم حقل غير آمن في السجل.")
+        record = json.loads(json_dump(value))
+        if record.get("id") is not None and (not isinstance(record["id"], int) or isinstance(record["id"], bool) or record["id"] <= 0):
+            raise TypeError("معرف السجل يجب أن يكون عددًا صحيحًا موجبًا.")
+        if record.get("_cloudUuid") is not None and (not isinstance(record["_cloudUuid"], str) or len(record["_cloudUuid"]) > 160):
+            raise TypeError("_cloudUuid يجب أن يكون نصًا لا يتجاوز 160 حرفًا.")
+        if record.get("_cloudRevision") is not None and (not isinstance(record["_cloudRevision"], int) or record["_cloudRevision"] < 0):
+            raise TypeError("_cloudRevision يجب أن يكون عددًا صحيحًا غير سالب.")
+        projection: dict[str, Any] = {}
+        preferred = {
+            "installments": {"paymentStatus": ["status", "payment_status"]},
+            "supplier_dues": {"dueStatus": ["status", "due_status"]},
+            "traffic": {"trafficStatus": ["status", "traffic_status"]},
+        }
+        for rule in self._field_rules(db, store):
+            field, column, kind = str(rule["field_name"]), str(rule["sql_column"]), str(rule["field_type"])
+            if not FIELD_NAME.fullmatch(field) or not COLUMN_NAME.fullmatch(column):
+                raise RuntimeError(f"تعريف حقل SQLite غير آمن في {store}.")
+            aliases = json_load(rule["aliases_json"] or "[]")
+            if not isinstance(aliases, list) or any(not isinstance(x, str) or not FIELD_NAME.fullmatch(x) for x in aliases):
+                raise RuntimeError(f"قائمة أسماء بديلة غير آمنة للحقل {field}.")
+            names = [field, *aliases]
+            prefer = preferred.get(store, {}).get(field, [])
+            chosen = next((n for n in [*prefer, *names] if n in record), None)
+            supplied = [n for n in names if n in record]
+            val = record[chosen] if chosen else None
+            compat = bool(prefer)
+            if chosen is not None and not compat:
+                for alias in supplied:
+                    if alias != chosen and json_dump(record[alias]) != json_dump(val):
+                        raise TypeError(f"تعارض بين الحقل {field} وأحد أسمائه البديلة ({alias}).")
+            if chosen is None:
+                if int(rule["required"] or 0):
+                    raise TypeError(f"الحقل {field} مطلوب في {store}.")
+                if rule["default_json"] is not None:
+                    val = json_load(rule["default_json"])
+                elif int(rule["nullable"] or 0) == 0:
+                    raise TypeError(f"الحقل {field} لا يقبل قيمة فارغة في {store}.")
+            if val is None and int(rule["nullable"] or 0) == 0:
+                raise TypeError(f"الحقل {field} لا يقبل null.")
+            if val is not None:
+                if kind == "text":
+                    if not isinstance(val, str): raise TypeError(f"الحقل {field} يجب أن يكون نصًا.")
+                    if rule["max_length"] is not None and len(val) > int(rule["max_length"]): raise ValueError(f"الحقل {field} تجاوز الحد الأقصى للطول.")
+                elif kind == "integer":
+                    if not isinstance(val, int) or isinstance(val, bool): raise TypeError(f"الحقل {field} يجب أن يكون عددًا صحيحًا.")
+                elif kind == "number":
+                    if not isinstance(val, (int, float)) or isinstance(val, bool): raise TypeError(f"الحقل {field} يجب أن يكون رقمًا.")
+                elif kind == "boolean":
+                    if val not in (True, False, 0, 1): raise TypeError(f"الحقل {field} يجب أن يكون Boolean أو 0/1.")
+                if isinstance(val, (int, float)) and not isinstance(val, bool):
+                    if rule["min_value"] is not None and val < float(rule["min_value"]): raise ValueError(f"الحقل {field} أقل من الحد المسموح.")
+                    if rule["max_value"] is not None and val > float(rule["max_value"]): raise ValueError(f"الحقل {field} أكبر من الحد المسموح.")
+            if chosen is not None or rule["default_json"] is not None:
+                record[field] = val
+                if compat:
+                    for alias in aliases: record[alias] = val
+            projection[column] = (1 if val is True or val == 1 else 0) if kind == "boolean" and val is not None else val
+        # Assert serializability once all aliases/defaults are applied.
+        json_dump(record)
+        return record, projection
+
+    def _delete_policy(self, db: sqlite3.Connection, store: str, record_id: Any) -> dict:
+        self._assert_store(db, store)
+        if store in {"cloud_meta", "cloud_outbox", "backup_snapshots", "file_handles"}:
+            return {"store": store, "id": record_id, "allowed": True, "mode": "allow", "reason": "مخزن نظام.", "blockers": []}
+        if not isinstance(record_id, int) or isinstance(record_id, bool) or record_id <= 0:
+            try: record_id = int(record_id)
+            except Exception: raise TypeError("معرف الحذف غير صالح.")
+        row = db.execute("SELECT policy_mode,reason FROM bakry_sqlite_delete_policy WHERE store_name=?", (store,)).fetchone()
+        mode = str(row["policy_mode"] if row else "deny")
+        reason = str(row["reason"] if row else "لا توجد سياسة حذف معتمدة لهذا المخزن؛ الحذف مرفوض افتراضيًا.")
+        if mode == "deny": return {"store": store, "id": record_id, "allowed": False, "mode": mode, "reason": reason, "blockers": []}
+        if mode == "allow": return {"store": store, "id": record_id, "allowed": True, "mode": mode, "reason": reason, "blockers": []}
+        if mode != "foreign-key": raise RuntimeError(f"سياسة حذف غير معروفة للمخزن {store}.")
+        rels = db.execute("SELECT relationship_id,source_store,source_column FROM bakry_sqlite_relationship_registry WHERE target_store=? AND target_column='id' AND enforcement='foreign-key' ORDER BY relationship_id", (store,)).fetchall()
+        blockers = []
+        for rel in rels:
+            src, col = str(rel["source_store"]), str(rel["source_column"])
+            if not RECORD_NAME.fullmatch(src) or not COLUMN_NAME.fullmatch(col): raise RuntimeError("تعريف علاقة الحذف غير آمن.")
+            self._assert_store(db, src)
+            count = int(db.execute(f"SELECT COUNT(*) FROM {src} WHERE {col}=?", (record_id,)).fetchone()[0])
+            if count: blockers.append({"relationshipId": rel["relationship_id"], "sourceStore": src, "sourceColumn": col, "count": count})
+        return {"store": store, "id": record_id, "allowed": not blockers, "mode": mode, "reason": reason, "blockers": blockers}
+
+    def _system_execute(self, db: sqlite3.Connection, store: str, op: dict) -> Any:
+        method, key, value = op.get("method"), op.get("key"), op.get("value")
+        if store == "cloud_meta":
+            if method == "get":
+                row = db.execute("SELECT value_json FROM bakry_cloud_meta WHERE key=?", (str(key),)).fetchone()
+                return {"key": str(key), "value": json_load(row[0])} if row else None
+            if method == "getAll": return [{"key": r[0], "value": json_load(r[1])} for r in db.execute("SELECT key,value_json FROM bakry_cloud_meta ORDER BY key")]
+            if method == "count": return int(db.execute("SELECT COUNT(*) FROM bakry_cloud_meta").fetchone()[0])
+            if method == "delete": db.execute("DELETE FROM bakry_cloud_meta WHERE key=?", (str(key),)); return None
+            if method == "clear": db.execute("DELETE FROM bakry_cloud_meta"); return None
+            if method in ("add", "put"):
+                if not isinstance(value, dict) or "key" not in value or "value" not in value: raise TypeError("سجل cloud_meta غير صالح.")
+                mk = self._assert_sensitive_meta(value["key"])
+                encoded = json_dump(value["value"])
+                if method == "add": db.execute("INSERT INTO bakry_cloud_meta(key,value_json) VALUES(?,?)", (mk, encoded))
+                else: db.execute("INSERT INTO bakry_cloud_meta(key,value_json) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json", (mk, encoded))
+                return mk
+        if store == "cloud_outbox":
+            if method == "get":
+                row = db.execute("SELECT payload_json FROM bakry_cloud_outbox WHERE operation_uuid=?", (key,)).fetchone(); return json_load(row[0]) if row else None
+            if method == "getAll": return [json_load(r[0]) for r in db.execute("SELECT payload_json FROM bakry_cloud_outbox ORDER BY created_at,operation_uuid")]
+            if method == "count": return int(db.execute("SELECT COUNT(*) FROM bakry_cloud_outbox").fetchone()[0])
+            if method == "delete": db.execute("DELETE FROM bakry_cloud_outbox WHERE operation_uuid=?", (key,)); return None
+            if method == "clear": db.execute("DELETE FROM bakry_cloud_outbox"); return None
+            if method in ("add", "put"):
+                if not isinstance(value, dict) or not value.get("operation_uuid"): raise TypeError("سجل cloud_outbox يحتاج operation_uuid.")
+                fields = [value["operation_uuid"], value.get("store_name"), value.get("record_uuid"), value.get("action"), value.get("tenant_id"), value.get("device_id"), value.get("device_mode"), value.get("created_at"), json_dump(value)]
+                sql = "INSERT INTO bakry_cloud_outbox(operation_uuid,store_name,record_uuid,action,tenant_id,device_id,device_mode,created_at,payload_json) VALUES(?,?,?,?,?,?,?,?,?)"
+                if method == "put": sql += " ON CONFLICT(operation_uuid) DO UPDATE SET store_name=excluded.store_name,record_uuid=excluded.record_uuid,action=excluded.action,tenant_id=excluded.tenant_id,device_id=excluded.device_id,device_mode=excluded.device_mode,created_at=excluded.created_at,payload_json=excluded.payload_json"
+                db.execute(sql, fields); return value["operation_uuid"]
+        if store == "backup_snapshots":
+            if method == "get":
+                row = db.execute("SELECT payload_json FROM bakry_backup_snapshots WHERE id=?", (key,)).fetchone(); return json_load(row[0]) if row else None
+            if method == "getAll": return [json_load(r[0]) for r in db.execute("SELECT payload_json FROM bakry_backup_snapshots ORDER BY id")]
+            if method == "count": return int(db.execute("SELECT COUNT(*) FROM bakry_backup_snapshots").fetchone()[0])
+            if method == "delete": db.execute("DELETE FROM bakry_backup_snapshots WHERE id=?", (key,)); return None
+            if method == "clear": db.execute("DELETE FROM bakry_backup_snapshots"); return None
+            if method in ("add", "put"):
+                if not isinstance(value, dict): raise TypeError("لقطة النسخ الاحتياطي غير صالحة.")
+                item = dict(value); created = str(item.get("created_at") or utc_now())
+                if item.get("id") is None:
+                    cur = db.execute("INSERT INTO bakry_backup_snapshots(created_at,payload_json) VALUES(?,?)", (created, json_dump(item)))
+                    item["id"] = int(cur.lastrowid); db.execute("UPDATE bakry_backup_snapshots SET payload_json=? WHERE id=?", (json_dump(item), item["id"]))
+                    return item["id"]
+                rid = int(item["id"]); data = [rid, created, json_dump(item)]
+                if method == "add": db.execute("INSERT INTO bakry_backup_snapshots(id,created_at,payload_json) VALUES(?,?,?)", data)
+                else: db.execute("INSERT INTO bakry_backup_snapshots(id,created_at,payload_json) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET created_at=excluded.created_at,payload_json=excluded.payload_json", data)
+                return rid
+        if store == "file_handles":
+            if method == "clear": db.execute("DELETE FROM bakry_local_preferences"); return None
+            if method == "getAll": return [{"key": f"local-pref:{r[0]}", "value": json_load(r[1])} for r in db.execute("SELECT key,value_json FROM bakry_local_preferences ORDER BY key")]
+            if method == "count": return int(db.execute("SELECT COUNT(*) FROM bakry_local_preferences").fetchone()[0])
+            pref = value.get("key") if method in ("add", "put") and isinstance(value, dict) else key
+            if not isinstance(pref, str) or not pref.startswith("local-pref:") or len(pref) <= 11: raise ValueError("مقابض المجلدات لا تخزن في SQLite؛ يسمح فقط local-pref:*.")
+            part = pref[len("local-pref:"):]
+            if method == "get":
+                row = db.execute("SELECT value_json FROM bakry_local_preferences WHERE key=?", (part,)).fetchone(); return {"key": pref, "value": json_load(row[0])} if row else None
+            if method == "delete": db.execute("DELETE FROM bakry_local_preferences WHERE key=?", (part,)); return None
+            if method in ("add", "put"):
+                if not isinstance(value, dict) or "value" not in value: raise TypeError("تفضيل SQLite المحلي يحتاج value.")
+                encoded = json_dump(value["value"])
+                if method == "add": db.execute("INSERT INTO bakry_local_preferences(key,value_json) VALUES(?,?)", (part, encoded))
+                else: db.execute("INSERT INTO bakry_local_preferences(key,value_json) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json", (part, encoded))
+                return pref
+        raise ValueError(f"عملية {method} غير مدعومة في {store}.")
+
+    def _execute_one(self, db: sqlite3.Connection, raw_op: dict) -> Any:
+        if not isinstance(raw_op, dict): raise TypeError("عملية التخزين غير صالحة.")
+        store = self._assert_store(db, raw_op.get("store"))
+        method = str(raw_op.get("method") or "")
+        if method not in {"get", "getAll", "count", "getAllByIndex", "getByIndex", "countByIndex", "add", "put", "delete", "clear"}:
+            raise ValueError(f"عملية تخزين غير مسموح بها: {method}.")
+        if store in {"cloud_meta", "cloud_outbox", "backup_snapshots", "file_handles"}:
+            return self._system_execute(db, store, {**raw_op, "method": method})
+        if method == "get":
+            row = db.execute(f"SELECT payload_json FROM {store} WHERE id=?", (raw_op.get("key"),)).fetchone(); return json_load(row[0]) if row else None
+        if method in ("getAll", "count"):
+            params: list[Any] = []; where = self._range_where("id", raw_op.get("query"), params)
+            if method == "count": return int(db.execute(f"SELECT COUNT(*) FROM {store}{where}", params).fetchone()[0])
+            count = raw_op.get("count")
+            if count is not None:
+                if not isinstance(count, int) or count < 0: raise TypeError("حد نتائج getAll غير صالح.")
+                params.append(count)
+            sql = f"SELECT payload_json FROM {store}{where} ORDER BY id" + (" LIMIT ?" if count is not None else "")
+            return [json_load(r[0]) for r in db.execute(sql, params)]
+        if method in ("getAllByIndex", "getByIndex", "countByIndex"):
+            params = []; where = self._index_where(db, store, str(raw_op.get("indexName") or ""), raw_op.get("query"), params)
+            if method == "countByIndex": return int(db.execute(f"SELECT COUNT(*) FROM {store}{where}", params).fetchone()[0])
+            count = raw_op.get("count")
+            if method == "getAllByIndex" and count is not None:
+                if not isinstance(count, int) or count < 0: raise TypeError("حد نتائج الفهرس غير صالح.")
+                params.append(count)
+            sql = f"SELECT payload_json FROM {store}{where} ORDER BY id" + (" LIMIT 1" if method == "getByIndex" else " LIMIT ?" if count is not None else "")
+            rows = [json_load(r[0]) for r in db.execute(sql, params)]
+            return rows[0] if method == "getByIndex" and rows else None if method == "getByIndex" else rows
+        if method in ("add", "put"):
+            record, projection = self._normalize_record(db, store, raw_op.get("value"))
+            rid = record.get("id")
+            cloud_uuid = record.get("_cloudUuid")
+            cloud_revision = record.get("_cloudRevision") or 0
+            columns = [r[1] for r in db.execute(f"PRAGMA table_info({store})")]
+            mapped = {k: v for k, v in projection.items() if k in columns and k not in {"id", "cloud_uuid", "cloud_revision", "payload_json"}}
+            insert_cols = ["cloud_uuid", "cloud_revision", "payload_json", *sorted(mapped)]
+            values = [cloud_uuid, cloud_revision, json_dump(record), *[mapped[k] for k in sorted(mapped)]]
+            if rid is not None: insert_cols.insert(0, "id"); values.insert(0, rid)
+            sql = f"INSERT INTO {store}({','.join(insert_cols)}) VALUES({','.join('?' for _ in insert_cols)})"
+            if method == "put":
+                keycol = "id" if rid is not None else "id"
+                assignments = [f"{c}=excluded.{c}" for c in insert_cols if c != keycol]
+                sql += f" ON CONFLICT(id) DO UPDATE SET {','.join(assignments)}"
+            cur = db.execute(sql, values)
+            final_id = rid or int(cur.lastrowid)
+            if rid is None:
+                record["id"] = final_id
+                db.execute(f"UPDATE {store} SET payload_json=? WHERE id=?", (json_dump(record), final_id))
+            return final_id
+        if method == "delete":
+            policy = self._delete_policy(db, store, raw_op.get("key"))
+            if not policy["allowed"]:
+                detail = " " + "، ".join(f"{x['sourceStore']}.{x['sourceColumn']} ({x['count']})" for x in policy["blockers"]) if policy["blockers"] else ""
+                raise RuntimeError(policy["reason"] + detail)
+            db.execute(f"DELETE FROM {store} WHERE id=?", (raw_op.get("key"),)); return None
+        if method == "clear":
+            db.execute(f"DELETE FROM {store}"); return None
+        raise ValueError(f"عملية {method} غير مدعومة في {store}.")
+
+    def _transaction(self, db: sqlite3.Connection, mode: str, callback):
+        db.execute("BEGIN IMMEDIATE" if mode == "readwrite" else "BEGIN")
+        try:
+            result = callback()
+            db.execute("COMMIT")
+            return result
+        except Exception:
+            db.execute("ROLLBACK")
+            raise
+
+    def _validate_write(self, write: dict, index: int) -> dict:
+        if not isinstance(write, dict): raise TypeError(f"كتابة رقم {index + 1} غير صالحة.")
+        method = str(write.get("method") or "")
+        if method not in {"add", "put", "delete", "clear"}: raise ValueError(f"كتابة غير مدعومة: {method}.")
+        return {**write, "store": write.get("store"), "method": method}
+
+    def _commit_batch(self, db: sqlite3.Connection, payload: dict) -> dict:
+        writes = payload.get("writes") or []
+        if not isinstance(writes, list): raise TypeError("قائمة الكتابات غير صالحة.")
+        normalized = [self._validate_write(x, i) for i, x in enumerate(writes)]
+        outbox = payload.get("outbox") or {}
+        changes = outbox.get("changes") or []
+        if not isinstance(changes, list): raise TypeError("تغييرات طابور المزامنة غير صالحة.")
+        return self._transaction(db, "readwrite", lambda: self._commit_batch_inner(db, normalized, changes, outbox))
+
+    def _journaled_execute_one(self, db: sqlite3.Connection, item: dict) -> Any:
+        """Execute one business write and append its before/after JSON in this transaction."""
+        store = str(item.get("store") or "")
+        method = str(item.get("method") or "")
+        if method not in {"add", "put", "delete", "clear"} or store in {
+            "cloud_meta", "cloud_outbox", "backup_snapshots", "file_handles"
+        }:
+            return self._execute_one(db, item)
+        self._assert_store(db, store)
+        columns = {str(row[1]) for row in db.execute(f"PRAGMA table_info({store})")}
+        if "payload_json" not in columns:
+            return self._execute_one(db, item)
+        captured_before = []
+        if method == "clear":
+            captured_before = [(row["id"], json_load(row["payload_json"])) for row in db.execute(f"SELECT id,payload_json FROM {store} ORDER BY id")]
+        elif method == "delete":
+            before = db.execute(f"SELECT id,payload_json FROM {store} WHERE id=?", (item.get("key"),)).fetchone()
+            if before:
+                captured_before = [(before["id"], json_load(before["payload_json"]))]
+        elif method == "put":
+            value = item.get("value") or {}
+            record_id = value.get("id") if isinstance(value, dict) else None
+            if record_id is not None:
+                before = db.execute(f"SELECT id,payload_json FROM {store} WHERE id=?", (record_id,)).fetchone()
+                if before:
+                    captured_before = [(before["id"], json_load(before["payload_json"]))]
+        result = self._execute_one(db, item)
+        now = utc_now()
+        if method in {"add", "put"}:
+            record_id = result if result is not None else ((item.get("value") or {}).get("id") if isinstance(item.get("value"), dict) else None)
+            after_row = db.execute(f"SELECT id,payload_json FROM {store} WHERE id=?", (record_id,)).fetchone() if record_id is not None else None
+            after = json_load(after_row["payload_json"]) if after_row else None
+            before = captured_before[0][1] if captured_before else None
+            db.execute("INSERT INTO bakry_local_change_journal(created_at,store_name,operation,record_id,before_json,after_json) VALUES(?,?,?,?,?,?)",
+                       (now, store, method, str(record_id or ""), json_dump(before) if before is not None else None, json_dump(after) if after is not None else None))
+        elif method == "delete":
+            for record_id, before in captured_before:
+                db.execute("INSERT INTO bakry_local_change_journal(created_at,store_name,operation,record_id,before_json,after_json) VALUES(?,?,?,?,?,NULL)",
+                           (now, store, "delete", str(record_id), json_dump(before)))
+        elif method == "clear":
+            for record_id, before in captured_before:
+                db.execute("INSERT INTO bakry_local_change_journal(created_at,store_name,operation,record_id,before_json,after_json) VALUES(?,?,?,?,?,NULL)",
+                           (now, store, "delete", str(record_id), json_dump(before)))
+        return result
+
+    def _commit_batch_inner(self, db: sqlite3.Connection, writes: list, changes: list, outbox: dict) -> dict:
+        for item in writes: self._journaled_execute_one(db, item)
+        if changes:
+            pending = self._system_execute(db, "cloud_outbox", {"method": "getAll"}) if outbox.get("coalesce") is not False else []
+            owner = outbox.get("owner") or {}
+            in_flight = set(map(str, outbox.get("inFlightOperationUuids") or []))
+            now = str(outbox.get("now") or utc_now())
+            for change in changes:
+                store, row, action = str(change.get("store") or ""), change.get("row"), change.get("action")
+                if not isinstance(row, dict) or action not in ("put", "delete") or not change.get("operationUuid"):
+                    raise ValueError("أحد تغييرات طابور المزامنة غير صالح.")
+                self._assert_store(db, store)
+                record_uuid = str(row.get("_cloudUuid") or "")
+                if not record_uuid: raise ValueError("سجل المزامنة لا يحتوي على UUID ثابت.")
+                same = [x for x in pending if x.get("store_name") == store and x.get("record_uuid") == record_uuid]
+                same_owner = lambda x: bool(owner.get("tenant_id") and x.get("tenant_id") == owner.get("tenant_id") and x.get("device_id") == owner.get("device_id") and x.get("device_mode") == owner.get("device_mode"))
+                existing = next((x for x in same if same_owner(x) and str(x.get("operation_uuid")) not in in_flight), None)
+                sending = next((x for x in same if same_owner(x) and str(x.get("operation_uuid")) in in_flight), None)
+                clean = dict(row); clean.pop("_cloudUuid", None); clean.pop("_cloudRevision", None)
+                opid = existing.get("operation_uuid") if existing else change["operationUuid"]
+                base = existing.get("base_revision") if existing else (int(sending.get("base_revision", 0)) + 1 if sending else int(row.get("_cloudRevision") or 0))
+                created = existing.get("created_at") if existing else now
+                item = {"operation_uuid": opid, "record_uuid": record_uuid, "store_name": store, "action": action, "base_revision": base, "created_at": created,
+                        **owner, "record_id": int(row.get("id") or 0), **({"record_data": clean} if action == "put" else {"record_snapshot": clean})}
+                self._system_execute(db, "cloud_outbox", {"method": "put", "value": item})
+                pending.append(item)
+        return {"writes": len(writes), "outbox": len(changes)}
+
+
+    def _clear_audit_logs(self, db: sqlite3.Connection, payload: dict) -> dict:
+        """Explicitly empty only audit_logs after the UI's local admin confirmation."""
+        if payload.get("adminConfirmed") is not True:
+            raise PermissionError("يلزم تأكيد مدير النظام قبل مسح سجل العمليات.")
+        table = self._assert_store(db, "audit_logs")
+        def clear_only_audit():
+            count = int(db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0])
+            self._journaled_execute_one(db, {"store": table, "method": "clear"})
+            return {"cleared": True, "deletedCount": count, "store": "audit_logs"}
+        return self._transaction(db, "readwrite", clear_only_audit)
+
+    def _clear_operational_data(self, db: sqlite3.Connection, payload: dict) -> bool:
+        stores = list(dict.fromkeys(payload.get("storesToClear") or []))
+        for name in stores:
+            self._assert_store(db, name)
+            if name not in {r[0] for r in db.execute("SELECT store_name FROM bakry_sqlite_store_registry WHERE store_kind='record' AND status='active'")} and name != "backup_snapshots":
+                raise ValueError(f"لا يسمح بتنظيف مخزن {name} من هذه الواجهة.")
+        if payload.get("outboxStore", "cloud_outbox") != "cloud_outbox" or payload.get("metaStore", "cloud_meta") != "cloud_meta": raise ValueError("أسماء مخازن النظام غير صالحة.")
+        # Child-first topological ordering derived from PRAGMA foreign_key_list.
+        selected = set(stores); deps = {n: set() for n in stores}; incoming = {n: 0 for n in stores}; order_index = {n: i for i,n in enumerate(stores)}
+        for child in stores:
+            for fk in db.execute(f"PRAGMA foreign_key_list({child})"):
+                parent = str(fk[2])
+                if parent in selected and parent != child and parent not in deps[child]: deps[child].add(parent); incoming[parent] += 1
+        ready = [n for n in stores if incoming[n] == 0]; result = []
+        while ready:
+            ready.sort(key=lambda x: order_index[x]); child = ready.pop(0); result.append(child)
+            for parent in deps[child]:
+                incoming[parent] -= 1
+                if incoming[parent] == 0: ready.append(parent)
+        if len(result) != len(stores): raise RuntimeError("تعذر ترتيب تنظيف جداول SQLite بسبب علاقة مرجعية دائرية.")
+        def task():
+            db.execute("PRAGMA defer_foreign_keys=ON")
+            for name in result: self._journaled_execute_one(db, {"store": name, "method": "clear"})
+            keep_outbox = set(map(str, payload.get("preserveOutboxStoreNames") or []))
+            for row in self._system_execute(db, "cloud_outbox", {"method": "getAll"}):
+                if str(row.get("store_name") or "") not in keep_outbox: self._system_execute(db, "cloud_outbox", {"method": "delete", "key": row.get("operation_uuid")})
+            keep_meta = set(map(str, payload.get("preserveMetaKeys") or []))
+            for row in self._system_execute(db, "cloud_meta", {"method": "getAll"}):
+                if str(row.get("key") or "") not in keep_meta: self._system_execute(db, "cloud_meta", {"method": "delete", "key": row.get("key")})
+            for update in payload.get("metaUpdates") or []:
+                self._system_execute(db, "cloud_meta", {"method": "put", "value": {"key": update["key"], "value": update.get("value")}})
+            return True
+        return self._transaction(db, "readwrite", task)
+
+    def _acknowledge_outbox(self, db: sqlite3.Connection, operations: list, conflict_map: dict) -> dict:
+        accepted = [x for x in operations if isinstance(x, dict) and isinstance(x.get("operation_uuid"), str) and x["operation_uuid"]]
+        def task():
+            for operation in accepted:
+                self._system_execute(db, "cloud_outbox", {"method": "delete", "key": operation["operation_uuid"]})
+                store = str(operation.get("store_name") or "")
+                if operation.get("action") != "put" or not self._store_exists_record(db, store): continue
+                rec = operation.get("record_data") or {}; rid = rec.get("id")
+                if not isinstance(rid, int) or rid <= 0: continue
+                current = self._execute_one(db, {"store": store, "method": "get", "key": rid})
+                if not current or current.get("_cloudUuid") != operation.get("record_uuid"): continue
+                current["_cloudRevision"] = max(int(current.get("_cloudRevision") or 0), max(0, int(operation.get("base_revision") or 0)) + 1)
+                self._execute_one(db, {"store": store, "method": "put", "value": current})
+            self._system_execute(db, "cloud_meta", {"method": "put", "value": {"key": "cloud_sync_conflicts", "value": json_dump(conflict_map if isinstance(conflict_map, dict) else {})}})
+            return {"acknowledged": len(accepted)}
+        return self._transaction(db, "readwrite", task)
+
+    def _store_exists_record(self, db: sqlite3.Connection, store: str) -> bool:
+        try:
+            return bool(db.execute("SELECT 1 FROM bakry_sqlite_store_registry WHERE store_name=? AND store_kind='record' AND status='active'", (store,)).fetchone())
+        except sqlite3.Error: return False
+
+    def _meta_lease(self, db: sqlite3.Connection, payload: dict) -> bool:
+        store, key, owner = payload.get("storeName"), payload.get("key"), payload.get("owner")
+        if store != "cloud_meta": raise ValueError("أقفال SQLite تدعم cloud_meta فقط.")
+        key = self._assert_sensitive_meta(key); options = payload.get("options") or {}; mode = options.get("mode")
+        def task():
+            row = self._system_execute(db, "cloud_meta", {"method": "get", "key": key}); value = row.get("value") if row else None; changed = False
+            if mode == "acquire":
+                if not value or float(value.get("expiresAt", 0)) <= float(options.get("now", 0)) or value.get("owner") == owner:
+                    self._system_execute(db, "cloud_meta", {"method": "put", "value": {"key": key, "value": {"owner": owner, "expiresAt": float(options.get("expiresAt"))}}}); changed = True
+            elif mode == "renew":
+                if value and value.get("owner") == owner:
+                    self._system_execute(db, "cloud_meta", {"method": "put", "value": {"key": key, "value": {"owner": owner, "expiresAt": float(options.get("expiresAt"))}}}); changed = True
+            elif mode == "release" and value and value.get("owner") == owner:
+                self._system_execute(db, "cloud_meta", {"method": "delete", "key": key}); changed = True
+            return changed
+        return self._transaction(db, "readwrite", task)
+
+    def _snapshot(self, db: sqlite3.Connection, names: list[str]) -> dict:
+        if not isinstance(names, list) or not names: raise TypeError("قائمة مخازن اللقطة غير صالحة.")
+        unique = list(dict.fromkeys(self._assert_store(db, n) for n in names))
+        def task(): return {name: self._execute_one(db, {"store": name, "method": "getAll"}) or [] for name in unique}
+        return self._transaction(db, "readonly", task)
+
+    def _inspect(self, db: sqlite3.Connection) -> dict:
+        names = [r[0] for r in db.execute("SELECT store_name FROM bakry_sqlite_store_registry WHERE store_kind='record' AND status='active' ORDER BY store_name")]
+        counts = {n: int(db.execute(f"SELECT COUNT(*) FROM {n}").fetchone()[0]) for n in names}
+        integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
+        total = sum(counts.values())
+        return {"databaseName": CLEAN_DATABASE_NAME, "schemaVersion": int(db.execute("PRAGMA user_version").fetchone()[0]),
+                "operationalStoreCount": len(names), "storeCounts": counts, "totalOperationalRows": total,
+                "clean": total == 0, "integrityCheck": integrity, "integrityPassed": integrity == "ok",
+                "sourceDatabaseCopied": False, "indexedDbTouched": False, "liveWritesEnabled": True,
+                "role": "production-local-sqlite-business-database"}
+
+    def _desktop_notification_summary(self, db: sqlite3.Connection, today: str, until: str) -> dict:
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", today) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", until) or until < today:
+            raise ValueError("نطاق تاريخ التنبيهات غير صالح.")
+        status_expr = "lower(COALESCE(payment_status, json_extract(payload_json, '$.paymentStatus'), json_extract(payload_json, '$.status'), ''))"
+        due_expr = "COALESCE(due_date, json_extract(payload_json, '$.dueDate'), '')"
+        overdue_where = f"({status_expr}='overdue' OR ({status_expr}='pending' AND {due_expr}<>'' AND {due_expr}<?))"
+        soon_where = f"({status_expr}='pending' AND {due_expr}>=? AND {due_expr}<=?)"
+        overdue_count = int(db.execute(f"SELECT COUNT(*) FROM installments WHERE {overdue_where}", (today,)).fetchone()[0])
+        soon_count = int(db.execute(f"SELECT COUNT(*) FROM installments WHERE {soon_where}", (today, until)).fetchone()[0])
+        def sample(where: str, params: tuple, limit: int) -> list[dict]:
+            sql = f"""SELECT i.id,
+                COALESCE(json_extract(i.payload_json, '$.customerName'), json_extract(c.payload_json, '$.name'), 'عميل') AS customerName,
+                COALESCE(json_extract(i.payload_json, '$.installmentNumber'), i.installment_number) AS installmentNumber,
+                COALESCE(json_extract(i.payload_json, '$.amount'), i.amount, 0) AS amount,
+                {due_expr.replace('payload_json', 'i.payload_json').replace('due_date', 'i.due_date')} AS dueDate
+                FROM installments i LEFT JOIN customers c ON c.id=i.customer_id
+                WHERE {where.replace('payment_status', 'i.payment_status').replace('payload_json', 'i.payload_json').replace('due_date', 'i.due_date')}
+                ORDER BY dueDate ASC, i.id ASC LIMIT ?"""
+            return [dict(row) for row in db.execute(sql, (*params, limit)).fetchall()]
+        return {
+            "overdueCount": overdue_count,
+            "soonCount": soon_count,
+            "overdue": sample(overdue_where, (today,), 4),
+            "soon": sample(soon_where, (today, until), 3),
+        }
+
+    def dispatch(self, action: str, payload: dict | None = None, progress_callback=None) -> Any:
+        payload = payload or {}
+        with self._lock:
+            if action == "hello":
+                return {"workerVersion": "9.4.14-r58-native", "workerType": "LocalFastAPI", "runtimeVersion": "python-3.12", "engineVersion": "1.0.0-native", "sqliteVersion": sqlite3.sqlite_version, "bridgeProtocol": 13, "originLockRequired": False, "liveWritesEnabled": True, "sourceEngine": "SQLite Native/Python", "storageBackend": "Local File + WAL", "supportedStages": ["desktop-native-sqlite", "manual-update-check", "local-offline"]}
+            if action == "open-clean-database" or action == "open-database":
+                return self.open_business(payload.get("databaseName", CLEAN_DATABASE_NAME))
+            if action in ("close-clean-database", "close-database"):
+                return self.close_business(payload.get("databaseName", CLEAN_DATABASE_NAME))
+            if action == "inspect-clean-database": return self._inspect(self.require_db())
+            if action == "desktop-notification-summary":
+                return self._desktop_notification_summary(self.require_db(payload.get("databaseName")), str(payload.get("today") or ""), str(payload.get("until") or ""))
+            if action == "inspect":
+                opened = self.db is not None
+                return {"status": "ready" if opened else "not-open", "engineLoaded": True, "persistentStorage": True,
+                        "workerType": "LocalFastAPI", "liveWritesEnabled": opened, "businessDatabaseOpened": opened,
+                        "sourceEngine": "SQLite Native/Python", "sqliteVersion": sqlite3.sqlite_version}
+            if action == "smoke-test":
+                db = self.require_db(); marker = str(uuid.uuid4())
+                db.execute("CREATE TABLE IF NOT EXISTS bakry_runtime_probe(id INTEGER PRIMARY KEY, marker TEXT NOT NULL)")
+                db.execute("INSERT INTO bakry_runtime_probe(marker) VALUES(?)", (marker,))
+                row = db.execute("SELECT marker FROM bakry_runtime_probe WHERE marker=?", (marker,)).fetchone()
+                return {"status": "passed" if row and row[0] == marker else "failed", "sqliteVersion": sqlite3.sqlite_version, "sourceEngine": "SQLite Native/Python"}
+            dbname = payload.get("databaseName")
+            if action == "desktop-save-backup":
+                db = self.require_db(dbname)
+                return self.save_backup(db, payload)
+            if action.startswith("database-") or action in ("open-database", "import-json-stage"):
+                if action not in ("database-startup-check",) or dbname is not None:
+                    db = self.require_db(dbname)
+            if action == "database-execute":
+                operations = payload.get("operations") or []
+                if not isinstance(operations, list): raise TypeError("قائمة عمليات التخزين غير صالحة.")
+                options = payload.get("options") or {}
+                mode = options.get("mode") or ("readwrite" if any(x.get("method") in ("add", "put", "delete", "clear") for x in operations if isinstance(x, dict)) else "readonly")
+                if mode not in ("readonly", "readwrite"): raise ValueError("وضع المعاملة غير صالح.")
+                if mode == "readonly" and any(x.get("method") in ("add", "put", "delete", "clear") for x in operations if isinstance(x, dict)):
+                    raise ValueError("لا يمكن تنفيذ كتابة داخل معاملة قراءة فقط.")
+                executor = self._journaled_execute_one if mode == "readwrite" else self._execute_one
+                return self._transaction(db, mode, lambda: [executor(db, x) for x in operations])
+            if action == "database-change-journal-pending":
+                state = db.execute("SELECT last_exported_sequence FROM bakry_local_change_state WHERE id=1").fetchone()
+                after = int(state[0] if state else 0)
+                rows = db.execute("SELECT sequence,created_at,store_name,operation,record_id,before_json,after_json FROM bakry_local_change_journal WHERE sequence>? ORDER BY sequence LIMIT 1000", (after,)).fetchall()
+                records = [{"sequence": int(row[0]), "createdAt": row[1], "store": row[2], "operation": row[3], "recordId": row[4], "before": json_load(row[5]), "after": json_load(row[6])} for row in rows]
+                return {"records": records, "lastExportedSequence": after, "throughSequence": records[-1]["sequence"] if records else after}
+            if action == "database-change-journal-ack":
+                through = int(payload.get("throughSequence") or 0)
+                state = db.execute("SELECT last_exported_sequence FROM bakry_local_change_state WHERE id=1").fetchone()
+                current = int(state[0] if state else 0)
+                maximum = int(db.execute("SELECT COALESCE(MAX(sequence),0) FROM bakry_local_change_journal").fetchone()[0])
+                if through < current or through > maximum:
+                    raise ValueError("موضع تأكيد سجل التغييرات غير صالح.")
+                db.execute("UPDATE bakry_local_change_state SET last_exported_sequence=? WHERE id=1", (through,))
+                return {"acknowledged": True, "throughSequence": through}
+            if action == "database-commit-batch": return self._commit_batch(db, payload.get("payload") or {})
+            if action == "database-clear-operational-data": return self._clear_operational_data(db, payload.get("payload") or {})
+            if action == "database-clear-audit-logs": return self._clear_audit_logs(db, payload.get("payload") or {})
+            if action == "database-acknowledge-outbox":
+                args = payload.get("payload") or {}; return self._acknowledge_outbox(db, args.get("operations") or [], args.get("conflictMap") or {})
+            if action == "database-meta-lease": return self._meta_lease(db, payload.get("payload") or {})
+            if action == "database-snapshot": return self._snapshot(db, (payload.get("payload") or {}).get("storeNames") or [])
+            if action == "database-has-store":
+                name = self._assert_store(db, payload.get("storeName")); return {"supported": True}
+            if action == "database-has-index":
+                try: self._index_descriptor(db, str(payload.get("storeName") or ""), str(payload.get("indexName") or "")); return {"supported": True}
+                except ValueError: return {"supported": False}
+            if action == "database-validate-record":
+                store = self._assert_store(db, payload.get("storeName")); rec, projection = self._normalize_record(db, store, payload.get("record"))
+                return {"store": store, "record": rec, "projection": projection, "fieldsValidated": len(self._field_rules(db, store)), "schemaVersion": SCHEMA_VERSION}
+            if action == "database-delete-policy": return self._delete_policy(db, str(payload.get("storeName") or ""), payload.get("recordId"))
+            if action == "database-startup-check":
+                quick = db.execute("PRAGMA quick_check(1)").fetchone()[0]; return {"quickCheck": quick, "passed": quick == "ok", "businessDatabase": True, "liveWritesEnabled": True}
+            if action == "database-integrity-check":
+                value = db.execute("PRAGMA integrity_check").fetchone()[0]; return {"integrityCheck": value, "passed": value == "ok", "businessDatabase": True, "liveWritesEnabled": True}
+            if action == "database-storage-stats":
+                p = self.db_path; return {"databaseName": CLEAN_DATABASE_NAME, "databaseBytes": p.stat().st_size if p.exists() else 0,
+                                           "sqliteVersion": sqlite3.sqlite_version, "schemaVersion": SCHEMA_VERSION, "journalMode": db.execute("PRAGMA journal_mode").fetchone()[0]}
+            if action == "database-export-snapshot":
+                temp = self.data_dir / f"export-{uuid.uuid4().hex}.sqlite"
+                target = self._new_connection(temp)
+                try:
+                    db.backup(target)
+                    check = target.execute("PRAGMA quick_check(1)").fetchone()[0]
+                    if check != "ok":
+                        raise RuntimeError(f"فشل فحص نسخة التصدير: {check}.")
+                finally:
+                    target.close()
+                try:
+                    raw = temp.read_bytes()
+                    return {"format": "sqlite-base64", "bytesBase64": base64.b64encode(raw).decode("ascii"), "size": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+                finally: temp.unlink(missing_ok=True)
+            if action == "database-import-json-batch": return self.import_json_batch(db, payload, progress_callback)
+            if action in ("license-db-read-atomic", "license-db-activate-atomic", "license-db-touch-atomic", "license-db-inspect-atomic"):
+                return self._license_dispatch(action, payload)
+            if action == "license-db-open": return self._license_open(payload.get("installationId"))
+            if action == "license-db-close": return {"closed": True, "atomicOperations": True}
+            if action == "database-restore-exact": raise RuntimeError("الاستعادة الأرشيفية القديمة غير مفعلة في سطح Windows؛ استخدم استيراد JSON التشغيلي.")
+            if action in ("stage-b5-core-probe", "stage-b52-stability-probe", "stage-b52-timeout-probe", "stage3g-write-record", "stage3g-read-record", "stage5-shadow-start", "stage5-shadow-write-batch", "stage5-shadow-readback", "stage5b-shadow-begin", "stage5b-shadow-write-batch", "stage5b-shadow-finalize", "stage5b-shadow-readback-page", "stage5b-shadow-inspect", "stage5b-shadow-discard"):
+                raise RuntimeError("اختبارات OPFS/Worker القديمة غير جزء من سطح التشغيل الأصلي لبرنامج Windows.")
+            raise ValueError(f"إجراء SQLite غير معروف أو غير مدعوم في سطح Windows: {action}.")
+
+    def save_backup(self, db: sqlite3.Connection, payload: dict) -> dict:
+        automatic = bool(payload.get("automatic", False))
+        folder = self.data_dir / "backups"
+        folder.mkdir(parents=True, exist_ok=True)
+        prefix = "Bakry_ERP_SQLite_Auto_" if automatic else "Bakry_ERP_SQLite_Manual_"
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        target = folder / f"{prefix}{stamp}.sqlite"
+        temp = folder / f".{target.stem}.{uuid.uuid4().hex}.tmp"
+        output = self._new_connection(temp)
+        try:
+            db.backup(output)
+            integrity = output.execute("PRAGMA integrity_check").fetchone()[0]
+            if integrity != "ok":
+                raise RuntimeError(f"فشل فحص قاعدة النسخة الاحتياطية: {integrity}.")
+        finally:
+            output.close()
+        raw = temp.read_bytes()
+        if len(raw) < 100 or raw[:16] != b"SQLite format 3\x00":
+            temp.unlink(missing_ok=True)
+            raise RuntimeError("ملف النسخة الاحتياطية الناتج ليس ملف SQLite صالحًا.")
+        digest = hashlib.sha256(raw).hexdigest()
+        # Read-back before publishing the filename; the previous backup remains untouched.
+        verify_uri = temp.resolve().as_uri() + "?mode=ro"
+        verify = self._new_connection(verify_uri, uri=True)
+        try:
+            result = verify.execute("PRAGMA quick_check(1)").fetchone()[0]
+            if result != "ok": raise RuntimeError(f"فشل التحقق من النسخة الاحتياطية: {result}.")
+        finally:
+            verify.close()
+        temp.replace(target)
+        keep = 5
+        candidates = sorted(folder.glob(f"{prefix}*.sqlite"), key=lambda f: f.name, reverse=True)
+        for stale in candidates[keep:]:
+            try: stale.unlink()
+            except OSError: pass
+        return {"saved": True, "location": str(folder), "path": str(target.resolve()), "filename": target.name, "bytes": len(raw), "sha256": digest,
+                "format": "sqlite", "automatic": automatic, "verified": True, "storageStats": {"databaseBytes": self.db_path.stat().st_size if self.db_path.exists() else 0}}
+
+    def import_json_batch(self, db: sqlite3.Connection, payload: dict, progress_callback=None) -> dict:
+        """Lossless archive-first JSON import for the supported operational projection.
+
+        Every source row is archived. Operational rows are inserted only after schema
+        validation; existing business rows are never overwritten. The full legacy
+        relation-reconciliation importer remains covered by a separate later stage.
+        """
+        entries = payload.get("sourceEntries") or []
+        total = int(payload.get("totalRecords") or 0)
+        source_hash = str(payload.get("sourceSha256") or "").lower()
+        import_id = str(payload.get("importId") or f"import-{uuid.uuid4().hex}")[:100]
+        if not re.fullmatch(r"[a-f0-9]{64}", source_hash): raise ValueError("بصمة ملف JSON غير صالحة.")
+        if not entries or not isinstance(entries, list): raise ValueError("لا توجد سجلات مصدرية للاستيراد.")
+        source_total = sum(len(e.get("records") or []) for e in entries if isinstance(e, dict) and isinstance(e.get("records"), list))
+        if source_total != total: raise ValueError("عدد سجلات المصدر لا يطابق تقرير الاستيراد.")
+        prior = db.execute("SELECT import_id,source_record_count,imported_record_count,operational_record_count,preserved_record_count FROM bakry_json_import_history WHERE source_sha256=?", (source_hash,)).fetchone()
+        if prior:
+            return {"alreadyImported": True, "importedRecordCount": int(prior["preserved_record_count"]), "importedOperationalRecords": int(prior["operational_record_count"]),
+                    "preservedRawRecords": int(prior["preserved_record_count"]), "preservedOnlyRecords": int(prior["preserved_record_count"]-prior["operational_record_count"]), "skippedRecords": 0}
+        active = [r[0] for r in db.execute("SELECT store_name FROM bakry_sqlite_store_registry WHERE store_kind='record' AND status='active' ORDER BY store_name")]
+        table_map = payload.get("tables") or {}
+        counts = {str(k): len(v) for k,v in table_map.items() if isinstance(v,list)}
+        # Keep all original records even when a source key is unknown or protected.
+        imported_at = utc_now(); preserved = 0; operational = 0; preserved_only = 0; imported_counts = {}
+        last_reported = 0
+        def task():
+            nonlocal preserved, operational, preserved_only, last_reported
+            for entry in entries:
+                source_name = str(entry.get("sourceName") or "(empty-key)")
+                target = entry.get("targetStore") if entry.get("targetStore") in active else None
+                records = entry.get("records") or []
+                for ordinal, record in enumerate(records):
+                    candidate = None
+                    reason = "unknown-or-protected-source-store" if not target else "record-not-operationally-projectable"
+                    if target and isinstance(record, dict):
+                        try:
+                            clean = dict(record)
+                            rid = clean.get("id")
+                            if not isinstance(rid, int) or rid <= 0 or db.execute(f"SELECT 1 FROM {target} WHERE id=?", (rid,)).fetchone():
+                                clean["_bakryImportOriginalId"] = rid; clean["_bakryImportIdGenerated"] = True
+                                clean["id"] = max(1, int(db.execute(f"SELECT COALESCE(MAX(id),0)+1 FROM {target}").fetchone()[0]))
+                            candidate = (clean, self._normalize_record(db, target, clean))
+                            reason = None
+                        except Exception as exc:
+                            reason = f"domain-validation:{str(exc)[:240]}"
+                    if candidate:
+                        clean, (validated, projection) = candidate
+                        try:
+                            # Inserts run after parent tables in supplied source order. Missing FK parents remain archived-only.
+                            existing = [n for n in projection if n in {c[1] for c in db.execute(f"PRAGMA table_info({target})")}]
+                            columns = ["id", "cloud_uuid", "cloud_revision", "payload_json", "imported_from_json", *existing]
+                            values = [validated["id"], validated.get("_cloudUuid"), int(validated.get("_cloudRevision") or 0), json_dump(validated), 1, *[projection[x] for x in existing]]
+                            db.execute(f"INSERT INTO {target}({','.join(columns)}) VALUES({','.join('?' for _ in columns)})", values)
+                            db.execute("INSERT INTO bakry_local_change_journal(created_at,store_name,operation,record_id,before_json,after_json) VALUES(?,?,?,?,NULL,?)",
+                                       (imported_at, target, "import", str(validated["id"]), json_dump(validated)))
+                            operational += 1; imported_counts[target] = imported_counts.get(target, 0)+1
+                        except sqlite3.Error as exc:
+                            reason = f"sqlite-projection:{str(exc)[:240]}"
+                    if candidate and reason is None:
+                        disposition, target_id = "operational", validated["id"]
+                    else:
+                        disposition, target_id = "preserved-only", None; preserved_only += 1
+                    db.execute("INSERT INTO bakry_import_preserved_records(import_id,source_sha256,source_store,source_ordinal,source_record_id,record_json,target_store,target_record_id,disposition,reason,imported_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                        (import_id, source_hash, source_name, ordinal, str(record.get("id")) if isinstance(record, dict) and record.get("id") is not None else None, json_dump(record), target, target_id, disposition, reason, imported_at))
+                    preserved += 1
+                    if progress_callback and (preserved - last_reported >= 250 or preserved == total):
+                        last_reported = preserved
+                        try: progress_callback({"phase": "importing", "percent": 18 + (preserved / max(1, total)) * 80, "processed": preserved, "validated": preserved, "total": total, "store": source_name})
+                        except Exception: pass
+            db.execute("INSERT INTO bakry_json_import_history(import_id,source_sha256,source_file_name,imported_at,source_record_count,imported_record_count,table_counts_json,remapped_ids_json,unresolved_relationships_json,operational_record_count,preserved_record_count,preservation_version) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+                (import_id, source_hash, str(payload.get("sourceFileName") or "")[:240], imported_at, total, operational, json_dump(counts), json_dump({}), json_dump([]), operational, preserved, 1))
+            return True
+        self._transaction(db, "readwrite", task)
+        result = {"imported": True, "importId": import_id, "importedRecordCount": preserved, "preservedRawRecords": preserved,
+                "importedOperationalRecords": operational, "preservedOnlyRecords": preserved_only, "skippedRecords": 0,
+                "tableCounts": imported_counts, "integrityCheck": db.execute("PRAGMA integrity_check").fetchone()[0],
+                "foreignKeyViolations": len(db.execute("PRAGMA foreign_key_check").fetchall()), "remappedRecords": 0, "unresolvedRelationships": [],
+                "atomicTransaction": True, "note": "نسخة Windows تستخدم الاستيراد المحافظ archive-first؛ تظل إعادة مطابقة العلاقات المتقدمة مرحلة تحقق منفصلة."}
+        if progress_callback:
+            try: progress_callback({"phase": "complete", "percent": 100, "processed": total, "validated": total, "total": total})
+            except Exception: pass
+        return result
+
+    # Local license functions use a physically separate SQLite file, never the business DB.
+    def _license_open(self, installation_id: str) -> dict:
+        if not re.fullmatch(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}", str(installation_id or "")):
+            raise ValueError("Installation ID غير صحيح.")
+        conn = self._connect(self.license_path)
+        schema = self.schema_dir / "license-schema-v1.sql"
+        if not schema.is_file(): conn.close(); raise RuntimeError("مخطط قاعدة التراخيص غير موجود.")
+        conn.executescript(schema.read_text(encoding="utf-8"))
+        row = conn.execute("SELECT installation_id FROM license_runtime_state WHERE singleton=1").fetchone()
+        if row and row[0] != installation_id: conn.close(); raise RuntimeError("قاعدة التراخيص مرتبطة بتثبيت مختلف؛ تم إيقاف التفعيل.")
+        if not row: conn.execute("INSERT INTO license_runtime_state(singleton,installation_id,active_license_id,last_seen_utc,last_seen_hmac,updated_at) VALUES(1,?,NULL,NULL,NULL,?)", (installation_id, utc_now()))
+        integrity = conn.execute("PRAGMA integrity_check").fetchone()[0]
+        conn.close()
+        if integrity != "ok": raise RuntimeError("فشل فحص قاعدة التراخيص المحلية.")
+        return {"opened": True, "databaseName": LICENSE_DATABASE_NAME, "schemaVersion": 1, "integrityCheck": integrity, "purpose": "local-license-only", "businessDataTouched": False}
+
+    def _license_dispatch(self, action: str, payload: dict) -> dict:
+        data = payload.get("data") or {}; record = payload.get("record") or {}; installation_id = payload.get("installationId") or record.get("installationId") or data.get("installationId")
+        opened = self._license_open(installation_id)
+        conn = self._connect(self.license_path)
+        try:
+            state = conn.execute("SELECT * FROM license_runtime_state WHERE singleton=1").fetchone()
+            if action == "license-db-read-atomic":
+                current = None
+                if state["active_license_id"]:
+                    row = conn.execute("SELECT license_id AS licenseId,installation_id AS installationId,token,token_fingerprint AS tokenFingerprint,plan,plan_label AS planLabel,issued_at AS issuedAt,expires_at AS expiresAt,activated_at AS activatedAt,customer_name AS customerName,issuer_key_id AS issuerKeyId FROM license_activations WHERE license_id=?", (state["active_license_id"],)).fetchone()
+                    current = dict(row) if row else None
+                return {"databaseName": LICENSE_DATABASE_NAME, "state": {"installationId": state["installation_id"], "activeLicenseId": state["active_license_id"], "lastSeenUtc": state["last_seen_utc"], "lastSeenHmac": state["last_seen_hmac"], "updatedAt": state["updated_at"]}, "current": current}
+            if action == "license-db-inspect-atomic":
+                return {"databaseName": LICENSE_DATABASE_NAME, "integrityCheck": conn.execute("PRAGMA integrity_check").fetchone()[0], "integrityPassed": True,
+                        "activationCount": conn.execute("SELECT COUNT(*) FROM license_activations").fetchone()[0], "historyCount": conn.execute("SELECT COUNT(*) FROM license_activation_history").fetchone()[0],
+                        "installationId": state["installation_id"], "activeLicenseId": state["active_license_id"], "persistent": True, "businessDataTouched": False, "liveBusinessWritesEnabled": False}
+            if action == "license-db-touch-atomic":
+                data = payload.get("data") or {}; license_id = str(data.get("licenseId") or "").lower()
+                if not state["active_license_id"] or state["active_license_id"] != license_id or not conn.execute("SELECT 1 FROM license_activations WHERE license_id=?", (license_id,)).fetchone(): raise RuntimeError("لا يمكن تحديث وقت تشغيل ترخيص غير نشط.")
+                incoming = data.get("lastSeenUtc"); hmac_value = str(data.get("lastSeenHmac") or "").lower()
+                if not incoming or not re.fullmatch(r"[a-f0-9]{64}", hmac_value): raise ValueError("بصمة أو تاريخ ساعة الترخيص غير صالح.")
+                prior = state["last_seen_utc"]
+                if prior and incoming < prior: return {"clockRollback": True, "lastSeenUtc": prior, "lastSeenHmac": state["last_seen_hmac"]}
+                if not prior or incoming > prior:
+                    conn.execute("UPDATE license_runtime_state SET last_seen_utc=?,last_seen_hmac=?,updated_at=? WHERE singleton=1", (incoming, hmac_value, utc_now()))
+                    return {"clockRollback": False, "updated": True, "lastSeenUtc": incoming, "lastSeenHmac": hmac_value}
+                return {"clockRollback": False, "updated": False, "lastSeenUtc": prior, "lastSeenHmac": state["last_seen_hmac"]}
+            if action == "license-db-activate-atomic":
+                # License signature verification is intentionally enforced here in native Python,
+                # using the same pinned P-256 SPKI key as the browser Worker.
+                return self._license_activate(conn, state, record)
+        finally:
+            conn.close()
+        raise ValueError("إجراء ترخيص غير معروف.")
+
+    def _license_activate(self, conn: sqlite3.Connection, state: sqlite3.Row, record: dict) -> dict:
+        try:
+            from cryptography.hazmat.primitives import hashes, serialization
+            from cryptography.hazmat.primitives.asymmetric import ec
+            from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
+            from cryptography.exceptions import InvalidSignature
+        except ImportError as exc:
+            raise RuntimeError("مكتبة cryptography مطلوبة للتحقق من توقيع الترخيص.") from exc
+        token = str(record.get("token") or "").strip(); parts = token.split(".")
+        if len(parts) != 3 or parts[0] != "BKRY1" or len(parts[1]) > 8192 or len(parts[2]) > 256: raise ValueError("صيغة كود الترخيص غير صحيحة.")
+        raw_payload = base64.urlsafe_b64decode(parts[1] + "=" * ((4-len(parts[1])%4)%4)); payload = json.loads(raw_payload)
+        pub_der = base64.b64decode("MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmtqcYgRviY5AQDO32qshyoUVdjpD/u/hbMuxigINQCIFOeCxPS3jMdxwYuq2KD3/EuXjyPk4h6Ckq8MIo5kr2w==")
+        public_key = serialization.load_der_public_key(pub_der)
+        signature = base64.urlsafe_b64decode(parts[2] + "=" * ((4-len(parts[2])%4)%4))
+        if len(signature) == 64:  # WebCrypto ECDSA (P-256) uses IEEE-P1363 r||s.
+            signature = encode_dss_signature(int.from_bytes(signature[:32], "big"), int.from_bytes(signature[32:], "big"))
+        try: public_key.verify(signature, parts[1].encode("ascii"), ec.ECDSA(hashes.SHA256()))
+        except InvalidSignature as exc: raise RuntimeError("رفضت طبقة SQLite كودًا لا يحمل توقيع Bakry موثوقًا.") from exc
+        expected_installation = str(state["installation_id"])
+        lid = str(payload.get("licenseId") or "").lower(); plan = payload.get("plan")
+        plans = {"permanent", "annual", "semiannual", "quarterly", "custom"}
+        if payload.get("app") != "bakry-erp-local" or payload.get("version") != 1 or payload.get("installationId") != expected_installation or plan not in plans: raise ValueError("حقول الترخيص أو هوية الجهاز غير صحيحة.")
+        expires = payload.get("expiresAt"); issued = payload.get("issuedAt")
+        if not issued or (plan == "permanent" and expires is not None) or (plan != "permanent" and not expires): raise ValueError("مدة الترخيص غير متوافقة مع نوع الاشتراك.")
+        fingerprint = hashlib.sha256(token.encode("utf-8")).hexdigest()
+        if str(record.get("tokenFingerprint") or "").lower() != fingerprint or str(record.get("licenseId") or "").lower() != lid or str(record.get("plan") or "") != plan: raise ValueError("بيانات التفعيل لا تطابق الكود الموقع.")
+        if conn.execute("SELECT 1 FROM license_activations WHERE license_id=? OR token_fingerprint=?", (lid, fingerprint)).fetchone(): raise RuntimeError("هذا الترخيص مسجل بالفعل.")
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            conn.execute("INSERT INTO license_activations(license_id,installation_id,token,token_fingerprint,plan,plan_label,issued_at,expires_at,activated_at,customer_name,issuer_key_id,source) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+                (lid, expected_installation, token, fingerprint, plan, str(payload.get("planLabel") or plan)[:120], issued, expires, str(record.get("activatedAt") or utc_now()), str(payload.get("customerName") or "")[:160], str(record.get("issuerKeyId") or "bakry-issuer-p256-v1"), "signed-license-code"))
+            conn.execute("INSERT INTO license_activation_history(license_id,installation_id,token_fingerprint,plan,issued_at,expires_at,activated_at,status) VALUES(?,?,?,?,?,?,?,?)",
+                (lid, expected_installation, fingerprint, plan, issued, expires, str(record.get("activatedAt") or utc_now()), "renewed" if state["active_license_id"] else "accepted"))
+            conn.execute("UPDATE license_runtime_state SET active_license_id=?,last_seen_utc=NULL,last_seen_hmac=NULL,updated_at=? WHERE singleton=1", (lid, utc_now()))
+            conn.execute("COMMIT")
+        except Exception:
+            conn.execute("ROLLBACK"); raise
+        return {"saved": True, "licenseId": lid, "installationId": expected_installation, "databaseName": LICENSE_DATABASE_NAME}
