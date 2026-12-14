@@ -1,0 +1,125 @@
+/* V9.4.17 R6.1 internal hotfix 2 — dark/blue themes only. */
+@media screen {
+  html[data-theme="dark"] :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select, textarea, .search-input, .search-box input, .search-filter-card input,
+    .search-filter-card select, .search-filter-card textarea, [class*="search"] input
+  ) {
+    background-color: #111c2d !important;
+    color: #e7edf6 !important;
+    border-color: #394a61 !important;
+    caret-color: #f0c765;
+    color-scheme: dark;
+  }
+  html[data-theme="dark"] :is(input, textarea)::placeholder {
+    color: #9aa9bd !important;
+    opacity: 1;
+  }
+  html[data-theme="dark"] :is(input, select, textarea):focus {
+    border-color: #d5a943 !important;
+    outline: 2px solid rgba(213, 169, 67, .22) !important;
+    outline-offset: 1px;
+    box-shadow: 0 0 0 3px rgba(213, 169, 67, .12) !important;
+  }
+  html[data-theme="dark"] select option { background: #111c2d; color: #e7edf6; }
+  html[data-theme="dark"] :is(input, select, textarea):disabled {
+    background-color: #1b293c !important;
+    color: #91a0b4 !important;
+    opacity: .85;
+  }
+
+  html[data-theme="bluegold"] :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select, textarea, .search-input, .search-box input, .search-filter-card input,
+    .search-filter-card select, .search-filter-card textarea, [class*="search"] input
+  ) {
+    background-color: #102b4b !important;
+    color: #f2f6fc !important;
+    border-color: #496584 !important;
+    caret-color: #e4bd62;
+    color-scheme: dark;
+  }
+  html[data-theme="bluegold"] :is(input, textarea)::placeholder {
+    color: #aebed0 !important;
+    opacity: 1;
+  }
+  html[data-theme="bluegold"] :is(input, select, textarea):focus {
+    border-color: #e2b957 !important;
+    outline: 2px solid rgba(226, 185, 87, .24) !important;
+    outline-offset: 1px;
+    box-shadow: 0 0 0 3px rgba(226, 185, 87, .14) !important;
+  }
+  html[data-theme="bluegold"] select option { background: #102b4b; color: #f2f6fc; }
+  html[data-theme="bluegold"] :is(input, select, textarea):disabled {
+    background-color: #183959 !important;
+    color: #a5b5c8 !important;
+    opacity: .86;
+  }
+
+  /* Invoice preview only. The rules are screen-only so printed paper remains white. */
+  html[data-theme="dark"] #receipt-print-body .receipt-wrapper {
+    background: #0f1725 !important;
+    color: #e7edf6 !important;
+    border: 1px solid #35465d !important;
+    border-radius: 12px;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, .34);
+  }
+  html[data-theme="dark"] #receipt-print-body .receipt-wrapper :is(div, p, span, strong, small, label, td, th, li) {
+    color: #dce5f0 !important;
+  }
+  html[data-theme="dark"] #receipt-print-body .receipt-wrapper :is(h1, h2, h3, h4) {
+    color: #f5f7fb !important;
+  }
+  html[data-theme="dark"] #receipt-print-body .receipt-wrapper :is(
+    [style*="background: #f8fafc"], [style*="background:#f8fafc"],
+    [style*="background: #f9fafb"], [style*="background:#f9fafb"],
+    [style*="background: #eff6ff"], [style*="background:#eff6ff"],
+    [style*="background: white"], [style*="background:#fff"]
+  ) {
+    background: #18263a !important;
+    border-color: #43556d !important;
+  }
+  html[data-theme="dark"] #receipt-print-body .receipt-wrapper :is(table, th, td) {
+    border-color: #475a72 !important;
+  }
+  html[data-theme="dark"] #receipt-print-body .receipt-wrapper .receipt-header,
+  html[data-theme="dark"] #receipt-print-body .receipt-wrapper .receipt-signatures {
+    border-color: #62748b !important;
+  }
+  html[data-theme="dark"] #receipt-print-body .receipt-wrapper :is(h4, .invoice-section-title) {
+    color: #f0c765 !important;
+  }
+
+  html[data-theme="bluegold"] #receipt-print-body .receipt-wrapper {
+    background: #0b2542 !important;
+    color: #f0f5fb !important;
+    border: 1px solid rgba(226, 185, 87, .48) !important;
+    border-radius: 12px;
+    box-shadow: 0 14px 38px rgba(3, 17, 34, .30);
+  }
+  html[data-theme="bluegold"] #receipt-print-body .receipt-wrapper :is(div, p, span, strong, small, label, td, th, li) {
+    color: #e5edf7 !important;
+  }
+  html[data-theme="bluegold"] #receipt-print-body .receipt-wrapper :is(h1, h2, h3, h4) {
+    color: #fff7e4 !important;
+  }
+  html[data-theme="bluegold"] #receipt-print-body .receipt-wrapper :is(
+    [style*="background: #f8fafc"], [style*="background:#f8fafc"],
+    [style*="background: #f9fafb"], [style*="background:#f9fafb"],
+    [style*="background: #eff6ff"], [style*="background:#eff6ff"],
+    [style*="background: white"], [style*="background:#fff"]
+  ) {
+    background: #123658 !important;
+    border-color: rgba(226, 185, 87, .36) !important;
+  }
+  html[data-theme="bluegold"] #receipt-print-body .receipt-wrapper :is(table, th, td) {
+    border-color: rgba(226, 185, 87, .36) !important;
+  }
+  html[data-theme="bluegold"] #receipt-print-body .receipt-wrapper .receipt-header,
+  html[data-theme="bluegold"] #receipt-print-body .receipt-wrapper .receipt-signatures {
+    border-color: rgba(226, 185, 87, .58) !important;
+  }
+  html[data-theme="bluegold"] #receipt-print-body .receipt-wrapper :is(h4, .invoice-section-title) {
+    color: #f0ca70 !important;
+  }
+}
