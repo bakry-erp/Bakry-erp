@@ -1,0 +1,143 @@
+{
+  "project": "Bakry ERP",
+  "release": "V9.4.17 R6.1",
+  "hotfix": "HF7",
+  "baseline": "Bakry_ERP_V9_4_17_R6_1_HOTFIX_HF6_FULL_PROJECT.zip",
+  "summary": {
+    "added": 6,
+    "modified": 19,
+    "deleted": 0
+  },
+  "added_files": [
+    {
+      "path": "css/dashboard-customer-stats.css",
+      "sha256": "54e1a5de9ac596f49c3d82c90e7b13511d365fdc97f64903e1b0a823ab8164c1"
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1/HF6_HISTORICAL_NOTES_AR.md",
+      "sha256": "1ff35ef696f89a7559aec7dadf246bd6321eed6ad05c179ed5a6181574c43970"
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1/HF7_IMPLEMENTATION_REPORT_AR.md",
+      "sha256": "16bd9a1ff034d031062cee0ee70ba38ba5ae9b4b31cd589161224b2665a2e3ba"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf7-customer-installment-status.test.js",
+      "sha256": "b61fae1c5d13095c4603dbfede58ce5a4a9ed63b91230bc77174386d64291ff4"
+    },
+    {
+      "path": "js/data/customer-installment-status.js",
+      "sha256": "6790e5a65cf2eaac31a91cb8d82adcb7bd954e641f3dcf7f6ab4dd70a20c1f27"
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1/HF7_FILE_CHANGE_MANIFEST_AR.json",
+      "sha256": null,
+      "note": "ملف البيان نفسه؛ لا يمكن تضمين بصمته داخله دون مرجع ذاتي."
+    }
+  ],
+  "modified_files": [
+    {
+      "path": "docs/releases/V9.4.17_R6.1/HOTFIX_HISTORY_INDEX_AR.md",
+      "sha256": "25f049a520b5c092afbaa889dafc367a264d3ab0489eb905fefc6de3961aa497",
+      "previous_sha256": "d7bf5745d66c4ee9edaa2fa4f20cd9267c1ff2c76c3c03c63c42078494681021"
+    },
+    {
+      "path": "frontend_bundle.zip",
+      "sha256": "7edada4bb03e90174633e40053bf39d2be81f17ef778802df344a0c744621dac",
+      "previous_sha256": "21caa6abc6e7fb2d6f266e837b160a4e42e6bea8914f451f71f5c3e0006699e9"
+    },
+    {
+      "path": "independent-api-repository/tests/fully-paid-customers-page.test.js",
+      "sha256": "627c27e5a94263943dbc914cf72e10af1e9418137341375e8e715bc952ea7fda",
+      "previous_sha256": "16c4059d0c8b7ff6f02af81fe45a1557a40d44ff0b29acb9c6c10ba08e699145"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-stage5c-global-data-consistency.test.js",
+      "sha256": "7aa3811543d13cc00d2f9169d8be7c75842bd8319ca0a1796e0ef6b23b25213e",
+      "previous_sha256": "2ad7b6f881b0886232df9aded5c1901a6c981e0def5455fd191d00c4c2870913"
+    },
+    {
+      "path": "independent-api-repository/tests/v9388-release-pwa-backup-fixes.test.js",
+      "sha256": "c74b065ed6f1d1675e781d63e7eb0b351bd14deff493d097fb32e704337e47e6",
+      "previous_sha256": "cb3795d5ef1ffd966743ef25bb60d7d9e6d7f38a2d2cf40a6126d11d72f3075a"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf4-scanner-release-ui.test.js",
+      "sha256": "4343941156948463d4992d67a1a449390f15595c07ec147a02f2c57e61f70ede",
+      "previous_sha256": "bef3cbc22388e38b54b5733057fb72750ea83bef8555d55bcf22e798a26f9aba"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf6-cumulative-invoice-footer.test.js",
+      "sha256": "bb5d917b1e89e867947d869bc662dba31c22fe97799dad52e36138a8a78265fd",
+      "previous_sha256": "c723b75a080fceafd95e4d02f856ae6885b074c216a63b9a594ba96e7cc02204"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hotfix-four-updates.test.js",
+      "sha256": "74a77539d1342d57148b136499ecf1a2121b277e820202f0af9996ed28da172d",
+      "previous_sha256": "26ba387e86b98ca92af0cb4b12237d0b89106e4247db8b15e29cc2e5c313ad08"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-invoice-theme-branch-hf3.test.js",
+      "sha256": "f244df32ca597437e5ebbc2d1a66d469ab462e6b6d80b1fd092501bdc9ddbde5",
+      "previous_sha256": "7d7dec36c5a421df13d2564963d552e94db10bd9b78b969ece4f780de68920fe"
+    },
+    {
+      "path": "index.html",
+      "sha256": "8d135c76cfaebc255378657e1c6050ef87479b597994799de7de0ab0936c8a9b",
+      "previous_sha256": "b450855a51f78f9076bc1b6c7850e26f00734dd7900467fa754d5a46d733f275"
+    },
+    {
+      "path": "js/core/app-release.js",
+      "sha256": "f36840df830607925e4df09c6a125d75bbab3675826ba1cd0dca0235611e8277",
+      "previous_sha256": "df217e2cd621891c7c67e21d67b0d66499ed1eba52cc8588886a7a493806d057"
+    },
+    {
+      "path": "js/data/global-data-consistency.js",
+      "sha256": "096037ec630448f58ae1224cf5d0be8efc2a2a60608e826ee8087493ff1ac845",
+      "previous_sha256": "896a877e708e4b9625a67b61b327f9d3e3d82399ed251eb51ee41ea8ae039701"
+    },
+    {
+      "path": "js/data/moto-db-records.js",
+      "sha256": "e289aec1e3dc453ccea49d6bb73749f7e1f0fd755c0b7f61d194757812b0bb32",
+      "previous_sha256": "bdbb66efdee82a5eb07f65989c60cc060ae528eecfd85c8858d4bc1bac7cb247"
+    },
+    {
+      "path": "js/modules/customers.js",
+      "sha256": "8b70026376258def92192d3ae4c4261586c0de0d9efac55019d0c9af3a7b69be",
+      "previous_sha256": "ee7957952d31b61081084474d2dcb815860fecf1d16a38e90f079d0230a9e2be"
+    },
+    {
+      "path": "js/modules/dashboard.js",
+      "sha256": "2e7fc662066e7690dd3287738da347e871b4f79ab978fa6b6aaab96cf3852843",
+      "previous_sha256": "ff0387d3c995a216d228327a6dddb36d640527b765479ddf0a93ecf2f79b112a"
+    },
+    {
+      "path": "js/modules/duplicate-checker.js",
+      "sha256": "c5dad0b362b084376d112098f89ab4c48403c0bcaaa6da88968961497d60817e",
+      "previous_sha256": "6ee58033c8af0d41e470296c3faca053579ca3a666edba321fde3b1aff768444"
+    },
+    {
+      "path": "js/modules/fully-paid-customers.js",
+      "sha256": "705c5b9304d0676fe4878f4b1a5167d093463e679d5f1ed5e7b6695bed8e3c6e",
+      "previous_sha256": "810256ccada305a814539c8efa9177c0460b98b15c09a66fbc96c50098279395"
+    },
+    {
+      "path": "js/modules/guarantors.js",
+      "sha256": "5884ec193da811e43742f0e5369cf0ae1105e92059213a80776a060f13a409cd",
+      "previous_sha256": "2d6d256fd6febffca3a5a7bd1c501102ba5032bfacb753da1b868f37051dd33e"
+    },
+    {
+      "path": "release.json",
+      "sha256": "622f9dc41dedb2c8f1819fbd5ca08b6caa2016de0087327af932800426a6b84c",
+      "previous_sha256": "80fbef164830502134c19f96c17ba3ab17ddfa9fbde7fbdbdc71aa8f22c45908"
+    }
+  ],
+  "deleted_files": [],
+  "compatibility": {
+    "schemaVersion": 8,
+    "workerProtocol": 13,
+    "databaseName": "bakry_erp_clean_local_v1.sqlite",
+    "exeBuildSystemChanged": false,
+    "windowsRequirementsChanged": false
+  }
+}
