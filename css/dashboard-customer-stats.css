@@ -1,0 +1,30 @@
+/* HF7: desktop dashboard client/installment statistics. Mobile surface is intentionally untouched. */
+.dashboard-customer-stats{margin:20px 0 22px;padding:18px 20px;border:1px solid var(--border-color,#dbe3ed);border-radius:16px;background:var(--card-bg,#fff);box-shadow:0 5px 18px rgba(17,24,39,.06)}
+.dashboard-customer-stats-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.dashboard-customer-stats-heading h2{margin:0;font-family:'Cairo',sans-serif;font-size:17px;font-weight:800;color:var(--text-primary,#182230)}
+.dashboard-customer-stats-heading h2 i{margin-left:8px;color:var(--accent-color,#d97706)}
+.dashboard-customer-stats-heading p{margin:3px 0 0;font-size:11px;color:var(--text-secondary,#65758b)}
+.dashboard-customer-stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.dashboard-customer-stat{display:flex;align-items:center;gap:14px;min-height:104px;padding:16px 18px;text-align:right;border:1px solid var(--stat-border);border-radius:13px;background:var(--stat-bg);color:var(--stat-text);cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;font-family:'Cairo',sans-serif}
+.dashboard-customer-stat:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(15,23,42,.11);border-color:var(--stat-accent)}
+.dashboard-customer-stat:focus-visible{outline:3px solid var(--stat-accent);outline-offset:2px}
+.dashboard-customer-stat .stat-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:13px;background:var(--stat-icon-bg);color:var(--stat-accent);font-size:20px}
+.dashboard-customer-stat .stat-copy{display:flex;flex-direction:column;min-width:0;gap:1px}
+.dashboard-customer-stat .stat-label{font-size:13px;font-weight:700;color:var(--stat-text)}
+.dashboard-customer-stat strong{font-size:27px;line-height:1.25;font-weight:900;color:var(--stat-accent);font-variant-numeric:tabular-nums}
+.dashboard-customer-stat small{font-size:10px;color:var(--stat-muted)}
+.dashboard-customer-stat.total{--stat-bg:#f4f8ff;--stat-border:#d6e4fb;--stat-text:#1e3a5f;--stat-muted:#55708f;--stat-icon-bg:#e2edff;--stat-accent:#2563eb}
+.dashboard-customer-stat.remaining{--stat-bg:#fff8ed;--stat-border:#f6dfb9;--stat-text:#704313;--stat-muted:#956d3f;--stat-icon-bg:#ffedcf;--stat-accent:#c46a08}
+.dashboard-customer-stat.paid{--stat-bg:#effaf4;--stat-border:#c8ead6;--stat-text:#14532d;--stat-muted:#4d7a5c;--stat-icon-bg:#d9f3e3;--stat-accent:#16834b}
+html[data-theme="dark"] .dashboard-customer-stats{background:#182230;border-color:#344357}
+html[data-theme="dark"] .dashboard-customer-stats-heading h2{color:#edf3fb}
+html[data-theme="dark"] .dashboard-customer-stats-heading p{color:#9aacc2}
+html[data-theme="dark"] .dashboard-customer-stat.total{--stat-bg:#1b2d47;--stat-border:#355276;--stat-text:#e4efff;--stat-muted:#a8bedb;--stat-icon-bg:#263f62;--stat-accent:#78aaff}
+html[data-theme="dark"] .dashboard-customer-stat.remaining{--stat-bg:#3a2c1d;--stat-border:#725331;--stat-text:#fff0d8;--stat-muted:#d6b889;--stat-icon-bg:#543d23;--stat-accent:#ffc06a}
+html[data-theme="dark"] .dashboard-customer-stat.paid{--stat-bg:#19352a;--stat-border:#356b50;--stat-text:#e0f8e9;--stat-muted:#a3cfb3;--stat-icon-bg:#24513a;--stat-accent:#6ed69b}
+html[data-theme="bluegold"] .dashboard-customer-stats{background:#102538;border-color:#2c536b}
+html[data-theme="bluegold"] .dashboard-customer-stats-heading h2{color:#f0f6fb}
+html[data-theme="bluegold"] .dashboard-customer-stats-heading p{color:#a9bfd0}
+html[data-theme="bluegold"] .dashboard-customer-stat.total{--stat-bg:#173a58;--stat-border:#356889;--stat-text:#e6f4ff;--stat-muted:#b4d2e4;--stat-icon-bg:#225276;--stat-accent:#7cc8ff}
+html[data-theme="bluegold"] .dashboard-customer-stat.remaining{--stat-bg:#3c321e;--stat-border:#806b39;--stat-text:#fff4d7;--stat-muted:#e0c98e;--stat-icon-bg:#594a28;--stat-accent:#ffd36e}
+html[data-theme="bluegold"] .dashboard-customer-stat.paid{--stat-bg:#153a37;--stat-border:#347a6e;--stat-text:#e3fff7;--stat-muted:#aed8cc;--stat-icon-bg:#20564e;--stat-accent:#72ddbd}
