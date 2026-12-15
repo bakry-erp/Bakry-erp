@@ -1,0 +1,229 @@
+/* Bakry ERP V9.3.49 — focused layout for the outgoing register dialog. */
+#outgoing-modal.modal-overlay {
+  box-sizing: border-box !important;
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  padding: max(14px, env(safe-area-inset-top)) max(14px, 3vw) max(14px, env(safe-area-inset-bottom)) !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+
+#outgoing-modal .outgoing-modal-content {
+  box-sizing: border-box !important;
+  width: min(760px, calc(100vw - 28px)) !important;
+  max-width: 760px !important;
+  min-width: 0 !important;
+  max-height: calc(100dvh - 28px) !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  border-radius: 18px !important;
+}
+
+#outgoing-modal .outgoing-modal-header {
+  box-sizing: border-box;
+  direction: ltr;
+  display: grid !important;
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 68px;
+  padding: 12px 18px !important;
+  border-bottom: 1px solid var(--border-color);
+}
+
+#outgoing-modal .outgoing-modal-header h3 {
+  direction: rtl;
+  text-align: center;
+  justify-self: stretch;
+  min-width: 0;
+  margin: 0 !important;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#outgoing-modal .outgoing-close-btn {
+  box-sizing: border-box;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 !important;
+  margin: 0 !important;
+  justify-self: start;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 1px solid #d6deea !important;
+  border-radius: 50% !important;
+  background: #f7f9fc !important;
+  color: #334155 !important;
+  line-height: 0 !important;
+  cursor: pointer;
+  flex: 0 0 40px;
+}
+
+#outgoing-modal .outgoing-close-btn svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#outgoing-modal .outgoing-close-btn:hover {
+  color: #b42318 !important;
+  background: #fff1f0 !important;
+  border-color: #f2b8b5 !important;
+}
+
+#outgoing-modal .outgoing-modal-spacer {
+  width: 42px;
+  height: 1px;
+}
+
+#outgoing-modal #outgoing-form {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#outgoing-modal .outgoing-form-scroll {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 18px 22px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+#outgoing-modal .form-grid {
+  box-sizing: border-box;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+#outgoing-modal .form-group {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0 !important;
+}
+
+#outgoing-modal .form-group label {
+  display: block;
+  margin-bottom: 7px;
+  font-weight: 700;
+}
+
+#outgoing-modal .form-group input {
+  box-sizing: border-box;
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  min-height: 44px;
+}
+
+#outgoing-modal .outgoing-modal-footer {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 14px 22px max(14px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border-color);
+  background: #fff;
+}
+
+#outgoing-modal .outgoing-modal-footer .btn {
+  min-width: 120px;
+}
+
+#outgoing-register-page .data-table {
+  min-width: 1160px;
+}
+
+@media (max-width: 640px) {
+  #outgoing-modal.modal-overlay {
+    padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)) !important;
+    align-items: center !important;
+  }
+
+  #outgoing-modal .outgoing-modal-content {
+    width: calc(100vw - 20px) !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: calc(100dvh - 20px) !important;
+    border-radius: 16px !important;
+  }
+
+  #outgoing-modal .outgoing-modal-header {
+    grid-template-columns: 38px minmax(0, 1fr) 38px;
+    gap: 8px;
+    min-height: 60px;
+    padding: 10px 12px !important;
+  }
+
+  #outgoing-modal .outgoing-close-btn {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px;
+    min-height: 36px;
+    flex-basis: 36px;
+  }
+
+  #outgoing-modal .outgoing-close-btn svg {
+    width: 20px;
+    height: 20px;
+    flex-basis: 20px;
+  }
+
+  #outgoing-modal .outgoing-modal-spacer {
+    width: 38px;
+  }
+
+  #outgoing-modal .outgoing-form-scroll {
+    padding: 14px 14px;
+  }
+
+  #outgoing-modal .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+
+  #outgoing-modal .outgoing-modal-footer {
+    padding: 12px 14px max(12px, env(safe-area-inset-bottom));
+  }
+
+  #outgoing-modal .outgoing-modal-footer .btn {
+    flex: 1 1 120px;
+  }
+}

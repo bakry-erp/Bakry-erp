@@ -1,0 +1,14 @@
+/* Local license-specific surfaces and read-only mode. Cloud mode is unaffected. */
+#local-license-screen, #local-self-password-modal { position: fixed; inset: 0; z-index: 12000; align-items: center; justify-content: center; padding: 18px; background: rgba(4, 8, 20, .94); overflow-y: auto; }
+.local-license-card { width: min(100%, 620px); max-height: calc(100dvh - 36px); overflow-y: auto; padding: clamp(20px, 4vw, 34px); border-radius: 22px; background: var(--card-bg, #fff); color: var(--text-primary, #172033); box-shadow: 0 24px 70px rgba(0,0,0,.32); }
+.local-license-card h2 { margin: 0 0 8px; font-size: clamp(22px, 4vw, 30px); }
+.local-license-card .muted { line-height: 1.8; }
+.local-license-card input, .local-license-card textarea { width: 100%; min-height: 48px; padding: 11px 13px; border: 1px solid var(--border-color, #cbd5e1); border-radius: 10px; background: var(--input-bg, #fff); color: inherit; direction: ltr; text-align: left; }
+.local-license-card textarea { min-height: 110px; resize: vertical; font-family: ui-monospace, monospace; }
+.local-license-card .license-action-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+.local-license-error { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 9px; background: #fee2e2; color: #991b1b; line-height: 1.7; }
+#local-license-readonly-banner { display: none; margin: 10px 14px; padding: 11px 14px; border: 1px solid #f0be61; border-radius: 10px; background: #fff7df; color: #764b00; text-align: center; font-weight: 800; line-height: 1.8; }
+html.bakry-local-unlicensed #app-wrapper [data-permission="write"], html.bakry-local-unlicensed #app-wrapper [data-permission="edit"], html.bakry-local-unlicensed #app-wrapper [data-permission="delete"] { display: none !important; }
+html.bakry-local-unlicensed #app-wrapper form button[type="submit"], html.bakry-local-unlicensed #app-wrapper form input[type="submit"] { display: none !important; }
+#local-license-management-card .license-meta { display: grid; grid-template-columns: minmax(120px, .7fr) 1.3fr; gap: 8px 14px; line-height: 1.9; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .local-license-card { border-radius: 16px; } #local-license-management-card .license-meta { grid-template-columns: 1fr; gap: 2px; } }

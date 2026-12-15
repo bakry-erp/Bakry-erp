@@ -1,0 +1,412 @@
+/* V9.4.17 R6.1 internal hotfix 3 — dark/blue themes only. */
+@media screen {
+  html[data-theme="dark"] :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select, textarea, .search-input, .search-box input, .search-filter-card input,
+    .search-filter-card select, .search-filter-card textarea, [class*="search"] input
+  ) {
+    background-color: #111c2d !important;
+    color: #e7edf6 !important;
+    border-color: #394a61 !important;
+    caret-color: #f0c765;
+    color-scheme: dark;
+  }
+  html[data-theme="dark"] :is(input, textarea)::placeholder {
+    color: #9aa9bd !important;
+    opacity: 1;
+  }
+  html[data-theme="dark"] :is(input, select, textarea):focus {
+    border-color: #d5a943 !important;
+    outline: 2px solid rgba(213, 169, 67, .22) !important;
+    outline-offset: 1px;
+    box-shadow: 0 0 0 3px rgba(213, 169, 67, .12) !important;
+  }
+  html[data-theme="dark"] select option { background: #111c2d; color: #e7edf6; }
+  html[data-theme="dark"] :is(input, select, textarea):disabled {
+    background-color: #1b293c !important;
+    color: #91a0b4 !important;
+    opacity: .85;
+  }
+
+  html[data-theme="bluegold"] :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select, textarea, .search-input, .search-box input, .search-filter-card input,
+    .search-filter-card select, .search-filter-card textarea, [class*="search"] input
+  ) {
+    background-color: #102b4b !important;
+    color: #f2f6fc !important;
+    border-color: #496584 !important;
+    caret-color: #e4bd62;
+    color-scheme: dark;
+  }
+  html[data-theme="bluegold"] :is(input, textarea)::placeholder {
+    color: #aebed0 !important;
+    opacity: 1;
+  }
+  html[data-theme="bluegold"] :is(input, select, textarea):focus {
+    border-color: #e2b957 !important;
+    outline: 2px solid rgba(226, 185, 87, .24) !important;
+    outline-offset: 1px;
+    box-shadow: 0 0 0 3px rgba(226, 185, 87, .14) !important;
+  }
+  html[data-theme="bluegold"] select option { background: #102b4b; color: #f2f6fc; }
+  html[data-theme="bluegold"] :is(input, select, textarea):disabled {
+    background-color: #183959 !important;
+    color: #a5b5c8 !important;
+    opacity: .86;
+  }
+
+  /* Invoice preview only. The rules are screen-only so printed paper remains white. */
+  html[data-theme="dark"] #receipt-print-body .receipt-wrapper {
+    background: #0f1725 !important;
+    color: #e7edf6 !important;
+    border: 1px solid #35465d !important;
+    border-radius: 12px;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, .34);
+  }
+  html[data-theme="dark"] #receipt-print-body .receipt-wrapper :is(div, p, span, strong, small, label, td, th, li) {
+    color: #dce5f0 !important;
+  }
+  html[data-theme="dark"] #receipt-print-body .receipt-wrapper :is(h1, h2, h3, h4) {
+    color: #f5f7fb !important;
+  }
+  html[data-theme="dark"] #receipt-print-body .receipt-wrapper :is(
+    [style*="background: #f8fafc"], [style*="background:#f8fafc"],
+    [style*="background: #f9fafb"], [style*="background:#f9fafb"],
+    [style*="background: #eff6ff"], [style*="background:#eff6ff"],
+    [style*="background: white"], [style*="background:#fff"]
+  ) {
+    background: #18263a !important;
+    border-color: #43556d !important;
+  }
+  html[data-theme="dark"] #receipt-print-body .receipt-wrapper :is(table, th, td) {
+    border-color: #475a72 !important;
+  }
+  html[data-theme="dark"] #receipt-print-body .receipt-wrapper .receipt-header,
+  html[data-theme="dark"] #receipt-print-body .receipt-wrapper .receipt-signatures {
+    border-color: #62748b !important;
+  }
+  html[data-theme="dark"] #receipt-print-body .receipt-wrapper :is(h4, .invoice-section-title) {
+    color: #f0c765 !important;
+  }
+
+  html[data-theme="bluegold"] #receipt-print-body .receipt-wrapper {
+    background: #0b2542 !important;
+    color: #f0f5fb !important;
+    border: 1px solid rgba(226, 185, 87, .48) !important;
+    border-radius: 12px;
+    box-shadow: 0 14px 38px rgba(3, 17, 34, .30);
+  }
+  html[data-theme="bluegold"] #receipt-print-body .receipt-wrapper :is(div, p, span, strong, small, label, td, th, li) {
+    color: #e5edf7 !important;
+  }
+  html[data-theme="bluegold"] #receipt-print-body .receipt-wrapper :is(h1, h2, h3, h4) {
+    color: #fff7e4 !important;
+  }
+  html[data-theme="bluegold"] #receipt-print-body .receipt-wrapper :is(
+    [style*="background: #f8fafc"], [style*="background:#f8fafc"],
+    [style*="background: #f9fafb"], [style*="background:#f9fafb"],
+    [style*="background: #eff6ff"], [style*="background:#eff6ff"],
+    [style*="background: white"], [style*="background:#fff"]
+  ) {
+    background: #123658 !important;
+    border-color: rgba(226, 185, 87, .36) !important;
+  }
+  html[data-theme="bluegold"] #receipt-print-body .receipt-wrapper :is(table, th, td) {
+    border-color: rgba(226, 185, 87, .36) !important;
+  }
+  html[data-theme="bluegold"] #receipt-print-body .receipt-wrapper .receipt-header,
+  html[data-theme="bluegold"] #receipt-print-body .receipt-wrapper .receipt-signatures {
+    border-color: rgba(226, 185, 87, .58) !important;
+  }
+  html[data-theme="bluegold"] #receipt-print-body .receipt-wrapper :is(h4, .invoice-section-title) {
+    color: #f0ca70 !important;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   HF3: invoice paper parity + readable detailed-invoice preview.
+   The installment receipt is intentionally paper-white in every app theme.
+   Detailed sales invoices use theme-aware surfaces only in dark/blue previews.
+   -------------------------------------------------------------------------- */
+
+/* Paper-white installment receipt: same appearance regardless of UI theme. */
+#receipt-print-body .bakry-paper-invoice,
+#receipt-print-body .bakry-paper-invoice * {
+  box-sizing: border-box;
+}
+#receipt-print-body .bakry-paper-invoice {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #94a3b8 !important;
+}
+#receipt-print-body .bakry-paper-invoice :is(
+  div, p, span, strong, small, label, td, th, li, h1, h2, h3, h4
+) {
+  color: #0f172a !important;
+}
+#receipt-print-body .bakry-paper-invoice .a5-brand-info h2 {
+  color: #17365d !important;
+}
+#receipt-print-body .bakry-paper-invoice .a5-brand-info p,
+#receipt-print-body .bakry-paper-invoice .a5-lbl,
+#receipt-print-body .bakry-paper-invoice .s-lbl,
+#receipt-print-body .bakry-paper-invoice .a5-tafqeet-lbl,
+#receipt-print-body .bakry-paper-invoice .a5-footer-sys,
+#receipt-print-body .bakry-paper-invoice .a5-sig-line,
+#receipt-print-body .bakry-paper-invoice .a5-cut-guide {
+  color: #475569 !important;
+}
+#receipt-print-body .bakry-paper-invoice .a5-badge-no {
+  color: #1d4ed8 !important;
+}
+#receipt-print-body .bakry-paper-invoice .a5-box,
+#receipt-print-body .bakry-paper-invoice .a5-grid,
+#receipt-print-body .bakry-paper-invoice .a5-table tbody,
+#receipt-print-body .bakry-paper-invoice .a5-table td {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+}
+#receipt-print-body .bakry-paper-invoice .a5-box-title,
+#receipt-print-body .bakry-paper-invoice .a5-table th {
+  background: #f1f5f9 !important;
+  background-color: #f1f5f9 !important;
+  color: #1e293b !important;
+  border-color: #cbd5e1 !important;
+}
+#receipt-print-body .bakry-paper-invoice .a5-table td {
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+}
+#receipt-print-body .bakry-paper-invoice .a5-amount-cell,
+#receipt-print-body .bakry-paper-invoice .highlight-paid {
+  background: #ecfdf5 !important;
+  background-color: #ecfdf5 !important;
+  border-color: #86efac !important;
+}
+#receipt-print-body .bakry-paper-invoice .a5-amount-cell,
+#receipt-print-body .bakry-paper-invoice .highlight-paid .s-val {
+  color: #15803d !important;
+}
+#receipt-print-body .bakry-paper-invoice .highlight-rem {
+  background: #fef2f2 !important;
+  background-color: #fef2f2 !important;
+  border-color: #fca5a5 !important;
+}
+#receipt-print-body .bakry-paper-invoice .highlight-rem .s-val {
+  color: #b91c1c !important;
+}
+#receipt-print-body .bakry-paper-invoice .a5-tafqeet,
+#receipt-print-body .bakry-paper-invoice .a5-summary-cell:not(.highlight-paid):not(.highlight-rem) {
+  background: #f8fafc !important;
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+#receipt-print-body .bakry-paper-invoice .a5-notes-box {
+  background: #fffbeb !important;
+  background-color: #fffbeb !important;
+  color: #92400e !important;
+  border-color: #fef08a !important;
+}
+#receipt-print-body .bakry-paper-invoice .a5-notes-box * {
+  color: #92400e !important;
+}
+#receipt-print-body .bakry-paper-invoice .a5-signatures-row,
+#receipt-print-body .bakry-paper-invoice .a5-footer,
+#receipt-print-body .bakry-paper-invoice .a5-grid-item {
+  border-color: #cbd5e1 !important;
+}
+
+/* Detailed sales invoice: prevent pale text on light-gray bands in dark theme. */
+html[data-theme="dark"] #receipt-print-body .bakry-detailed-invoice-preview
+:is(.bakry-invoice-info-box, .bakry-invoice-financial-box, .bakry-invoice-guarantor-card, .bakry-invoice-terms-box) {
+  background: #18263a !important;
+  background-color: #18263a !important;
+  color: #e7edf6 !important;
+  border-color: #43556d !important;
+}
+html[data-theme="dark"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-section-heading,
+html[data-theme="dark"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-vehicle-table thead tr,
+html[data-theme="dark"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-vehicle-table th {
+  background: #26384f !important;
+  background-color: #26384f !important;
+  color: #f0c765 !important;
+  border-color: #52647b !important;
+}
+html[data-theme="dark"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-vehicle-table,
+html[data-theme="dark"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-vehicle-table tbody,
+html[data-theme="dark"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-vehicle-table td {
+  background: #17263a !important;
+  background-color: #17263a !important;
+  color: #e7edf6 !important;
+  border-color: #475a72 !important;
+}
+html[data-theme="dark"] #receipt-print-body .bakry-detailed-invoice-preview
+:is(.bakry-invoice-info-box, .bakry-invoice-financial-box, .bakry-invoice-guarantor-card, .bakry-invoice-terms-box, .bakry-invoice-legal-block, .bakry-invoice-signatures-block, .bakry-invoice-footer) * {
+  color: #dce5f0 !important;
+}
+html[data-theme="dark"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-section-heading,
+html[data-theme="dark"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-section-heading * {
+  color: #f0c765 !important;
+}
+html[data-theme="dark"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-legal-block {
+  color: #dce5f0 !important;
+  border-color: #52647b !important;
+}
+html[data-theme="dark"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-signatures-block,
+html[data-theme="dark"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-footer {
+  border-color: #52647b !important;
+}
+
+/* Detailed sales invoice: blue/gold theme surfaces with readable contrast. */
+html[data-theme="bluegold"] #receipt-print-body .bakry-detailed-invoice-preview
+:is(.bakry-invoice-info-box, .bakry-invoice-financial-box, .bakry-invoice-guarantor-card, .bakry-invoice-terms-box) {
+  background: #123658 !important;
+  background-color: #123658 !important;
+  color: #f0f5fb !important;
+  border-color: rgba(226, 185, 87, .42) !important;
+}
+html[data-theme="bluegold"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-section-heading,
+html[data-theme="bluegold"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-vehicle-table thead tr,
+html[data-theme="bluegold"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-vehicle-table th {
+  background: #1b456d !important;
+  background-color: #1b456d !important;
+  color: #ffe7a7 !important;
+  border-color: rgba(226, 185, 87, .48) !important;
+}
+html[data-theme="bluegold"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-vehicle-table,
+html[data-theme="bluegold"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-vehicle-table tbody,
+html[data-theme="bluegold"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-vehicle-table td {
+  background: #102f50 !important;
+  background-color: #102f50 !important;
+  color: #f0f5fb !important;
+  border-color: rgba(226, 185, 87, .38) !important;
+}
+html[data-theme="bluegold"] #receipt-print-body .bakry-detailed-invoice-preview
+:is(.bakry-invoice-info-box, .bakry-invoice-financial-box, .bakry-invoice-guarantor-card, .bakry-invoice-terms-box, .bakry-invoice-legal-block, .bakry-invoice-signatures-block, .bakry-invoice-footer) * {
+  color: #e5edf7 !important;
+}
+html[data-theme="bluegold"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-section-heading,
+html[data-theme="bluegold"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-section-heading * {
+  color: #ffe7a7 !important;
+}
+html[data-theme="bluegold"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-legal-block {
+  color: #e5edf7 !important;
+  border-color: rgba(226, 185, 87, .48) !important;
+}
+html[data-theme="bluegold"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-signatures-block,
+html[data-theme="bluegold"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-footer {
+  border-color: rgba(226, 185, 87, .48) !important;
+}
+
+/* --------------------------------------------------------------------------
+   HF6: finish theme styling for the detailed invoice lower section.
+   These rules affect the on-screen preview only. The printed invoice remains
+   white paper in all themes, and the light theme is deliberately untouched.
+   -------------------------------------------------------------------------- */
+@media screen {
+  html[data-theme="dark"] #receipt-print-modal #receipt-print-body {
+    background: #0b1422 !important;
+    background-color: #0b1422 !important;
+    color: #e7edf6 !important;
+  }
+  html[data-theme="dark"] #receipt-print-body .receipt-wrapper.bakry-detailed-invoice-preview {
+    background: #0f1725 !important;
+    background-color: #0f1725 !important;
+    color: #e7edf6 !important;
+    border: 1px solid #35465d !important;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, .34) !important;
+  }
+  html[data-theme="dark"] #receipt-print-body .bakry-detailed-invoice-preview
+  :is(.bakry-invoice-legal-block, .bakry-invoice-signatures-block, .bakry-invoice-footer) {
+    background: #18263a !important;
+    background-color: #18263a !important;
+    color: #dce5f0 !important;
+    border-color: #52647b !important;
+  }
+  html[data-theme="dark"] #receipt-print-body .bakry-detailed-invoice-preview
+  :is(.bakry-invoice-legal-block, .bakry-invoice-signatures-block, .bakry-invoice-footer) * {
+    color: #dce5f0 !important;
+    border-color: #52647b !important;
+  }
+  html[data-theme="dark"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-legal-block
+  :is(strong, b) {
+    color: #f0c765 !important;
+  }
+  html[data-theme="dark"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-signatures-block
+  :is(span, div) {
+    background-color: transparent !important;
+  }
+  html[data-theme="dark"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-footer {
+    color: #9eacc0 !important;
+  }
+
+  html[data-theme="bluegold"] #receipt-print-modal #receipt-print-body {
+    background: #071a31 !important;
+    background-color: #071a31 !important;
+    color: #f0f5fb !important;
+  }
+  html[data-theme="bluegold"] #receipt-print-body .receipt-wrapper.bakry-detailed-invoice-preview {
+    background: #0b2542 !important;
+    background-color: #0b2542 !important;
+    color: #f0f5fb !important;
+    border: 1px solid rgba(226, 185, 87, .48) !important;
+    box-shadow: 0 14px 38px rgba(3, 17, 34, .30) !important;
+  }
+  html[data-theme="bluegold"] #receipt-print-body .bakry-detailed-invoice-preview
+  :is(.bakry-invoice-legal-block, .bakry-invoice-signatures-block, .bakry-invoice-footer) {
+    background: #123658 !important;
+    background-color: #123658 !important;
+    color: #e5edf7 !important;
+    border-color: rgba(226, 185, 87, .48) !important;
+  }
+  html[data-theme="bluegold"] #receipt-print-body .bakry-detailed-invoice-preview
+  :is(.bakry-invoice-legal-block, .bakry-invoice-signatures-block, .bakry-invoice-footer) * {
+    color: #e5edf7 !important;
+    border-color: rgba(226, 185, 87, .48) !important;
+  }
+  html[data-theme="bluegold"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-legal-block
+  :is(strong, b) {
+    color: #ffe7a7 !important;
+  }
+  html[data-theme="bluegold"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-signatures-block
+  :is(span, div) {
+    background-color: transparent !important;
+  }
+  html[data-theme="bluegold"] #receipt-print-body .bakry-detailed-invoice-preview .bakry-invoice-footer {
+    color: #c1d0e1 !important;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   HF6: explicit white-paper print reset for the detailed invoice footer.
+   This is not theme styling: it prevents older dark/blue text overrides from
+   leaking into print and keeps the legal/signature/footer area legible on paper.
+   -------------------------------------------------------------------------- */
+@media print {
+  #receipt-print-body .receipt-wrapper.bakry-detailed-invoice-preview {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+  }
+  html[data-theme="dark"] #receipt-print-body .bakry-detailed-invoice-preview
+  :is(.bakry-invoice-legal-block, .bakry-invoice-signatures-block, .bakry-invoice-footer),
+  html[data-theme="bluegold"] #receipt-print-body .bakry-detailed-invoice-preview
+  :is(.bakry-invoice-legal-block, .bakry-invoice-signatures-block, .bakry-invoice-footer) {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+  html[data-theme="dark"] #receipt-print-body .bakry-detailed-invoice-preview
+  :is(.bakry-invoice-legal-block, .bakry-invoice-signatures-block, .bakry-invoice-footer) *,
+  html[data-theme="bluegold"] #receipt-print-body .bakry-detailed-invoice-preview
+  :is(.bakry-invoice-legal-block, .bakry-invoice-signatures-block, .bakry-invoice-footer) * {
+    background-color: transparent !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+}
