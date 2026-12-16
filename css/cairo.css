@@ -1,0 +1,35 @@
+/* Locally bundled Cairo font faces. All weights are static WOFF2 files. */
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/cairo_1.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('fonts/cairo_2.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/cairo_3.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('fonts/cairo_4.woff2') format('woff2');
+}
+
+html,
+body {
+  font-family: 'Cairo', 'Tahoma', sans-serif;
+  font-synthesis: none;
+}

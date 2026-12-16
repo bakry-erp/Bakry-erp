@@ -1,0 +1,88 @@
+/* HF13 additive UI refinements: promise picker + stable typography across themes. */
+html, body {
+  font-family: "Cairo", "Tahoma", sans-serif;
+  font-synthesis: none;
+}
+
+/* Keep feature-page typography visually consistent regardless of color theme. */
+html[data-theme="light"] .hf9-feature-page,
+html[data-theme="dark"] .hf9-feature-page,
+html[data-theme="bluegold"] .hf9-feature-page,
+body[data-theme="light"] .hf9-feature-page,
+body[data-theme="dark"] .hf9-feature-page,
+body[data-theme="bluegold"] .hf9-feature-page {
+  font-family: "Cairo", "Tahoma", sans-serif;
+  font-synthesis: none;
+}
+
+.hf13-promise-picker {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  position: relative;
+  color: var(--hf9-text, var(--text-color));
+  font-family: "Cairo", "Tahoma", sans-serif;
+}
+.hf13-picker-search-label,
+.hf13-picker-select-label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  color: var(--hf9-label, var(--text-color));
+  font-size: 13px;
+  font-weight: 600;
+}
+.hf13-picker-search-shell { position: relative; width: 100%; min-width: 0; }
+.hf13-picker-search-input {
+  width: 100%; min-height: 43px; box-sizing: border-box;
+  padding: 10px 12px; border: 1px solid var(--hf9-border, var(--border-color));
+  border-radius: 10px; background: var(--hf9-input, var(--input-bg));
+  color: var(--hf9-text, var(--text-color)); font: inherit; font-weight: 400;
+  outline: none; transition: border-color .12s ease, box-shadow .12s ease;
+}
+.hf13-picker-search-input::placeholder { color: var(--hf9-muted, var(--text-secondary)); opacity: .9; }
+.hf13-picker-search-input:focus {
+  border-color: var(--hf9-accent, var(--primary));
+  box-shadow: 0 0 0 3px var(--hf9-focus, rgba(25,118,168,.14));
+}
+.hf13-picker-results {
+  position: absolute; z-index: 120; top: calc(100% + 5px); inset-inline: 0;
+  max-height: 290px; overflow-y: auto; overscroll-behavior: contain;
+  padding: 5px; border: 1px solid var(--hf9-border, var(--border-color));
+  border-radius: 11px; background: var(--hf9-card, var(--card-bg));
+  color: var(--hf9-text, var(--text-color));
+  box-shadow: 0 12px 28px rgba(15,23,42,.18);
+}
+.hf13-picker-results[hidden] { display: none !important; }
+.hf13-picker-result {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  width: 100%; padding: 9px 10px; border: 0; border-radius: 8px;
+  background: transparent; color: inherit; text-align: right; cursor: pointer;
+  font: inherit; font-weight: 400;
+}
+.hf13-picker-result:hover,
+.hf13-picker-result.is-active { background: var(--hf9-soft, var(--card-bg)); }
+.hf13-picker-result-main { min-width: 0; overflow-wrap: anywhere; font-size: 13px; font-weight: 600; }
+.hf13-picker-result-details { flex: 0 0 auto; max-width: 48%; color: var(--hf9-muted, var(--text-secondary)); font-size: 10px; font-weight: 400; text-align: left; }
+.hf13-picker-empty,
+.hf13-picker-more { display: block; padding: 10px; color: var(--hf9-muted, var(--text-secondary)); font-size: 11px; line-height: 1.7; }
+.hf13-picker-select-label select { width: 100%; min-width: 0; min-height: 43px; }
+.hf13-picker-selected-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 20px; }
+.hf13-picker-selected-text { color: var(--hf9-muted, var(--text-secondary)); font-size: 11px; font-weight: 400; line-height: 1.6; }
+.hf13-picker-clear {
+  flex: 0 0 auto; padding: 4px 8px; border: 1px solid var(--hf9-border, var(--border-color));
+  border-radius: 7px; background: var(--hf9-soft, var(--card-bg));
+  color: var(--hf9-accent, var(--primary)); font: inherit; font-size: 10px; font-weight: 600; cursor: pointer;
+}
+.hf13-picker-clear[hidden] { display: none !important; }
+@media (max-width: 1100px) { .hf13-promise-picker { grid-column: span 2; } }
+@media (max-width: 650px) {
+  .hf13-promise-picker { grid-column: 1 / -1; }
+  .hf13-picker-result { align-items: flex-start; flex-direction: column; gap: 3px; }
+  .hf13-picker-result-details { max-width: 100%; text-align: right; }
+}
+
+.hf13-picker-search-hint { display:block; color:var(--hf9-muted,var(--text-secondary)); font-size:10px; font-weight:400; line-height:1.6; }

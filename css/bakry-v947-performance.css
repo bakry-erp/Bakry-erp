@@ -1,0 +1,14 @@
+/* Bakry ERP V9.3.47 — pagination, new pages and readable light typography. */
+.pagination-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-top:1px solid var(--border-color)}
+.pager-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pagination-row button:disabled{opacity:.45;cursor:not-allowed}
+#outgoing-register-page .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#outgoing-register-page .form-group{margin:0}
+#outgoing-register-page .data-table,#six-month-audit-page .data-table{min-width:1050px}
+#outgoing-register-page .card,#six-month-audit-page .card{overflow:hidden}
+#outgoing-register-page .search-filter-card,#six-month-audit-page .search-filter-card{margin-top:14px}
+#six-month-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:16px 0}
+@media(max-width:700px){#outgoing-register-page .form-grid{grid-template-columns:1fr}.page-title-row{gap:10px;flex-wrap:wrap}}
+html[data-theme="light"] body, body.theme-light{--bakry-light-font-weight:500}
+html[data-theme="light"] .page, html[data-theme="light"] .page p, html[data-theme="light"] .page label, html[data-theme="light"] .page td, html[data-theme="light"] .page th, html[data-theme="light"] .page input, html[data-theme="light"] .page select, html[data-theme="light"] .page textarea, html[data-theme="light"] .sidebar-menu .menu-item, body.theme-light .page, body.theme-light .page p, body.theme-light .page label, body.theme-light .page td, body.theme-light .page th, body.theme-light .page input, body.theme-light .page select, body.theme-light .page textarea, body.theme-light .sidebar-menu .menu-item{font-weight:500}
+html[data-theme="light"] .page h1,html[data-theme="light"] .page h2,html[data-theme="light"] .page h3,html[data-theme="light"] .page strong,html[data-theme="light"] .page .btn,body.theme-light .page h1,body.theme-light .page h2,body.theme-light .page h3,body.theme-light .page strong,body.theme-light .page .btn{font-weight:700}

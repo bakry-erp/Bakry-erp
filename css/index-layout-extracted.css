@@ -1,0 +1,228 @@
+/* Extracted from index.html during modularization; preserve source order. */
+/* Dashboard Metric Cards Lists */
+        .metric-card {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            min-height: 200px;
+        }
+        .metric-card .metric-info {
+            width: 100%;
+        }
+        .metric-card h3 {
+            font-size: 15px;
+            font-weight: 700;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+        }
+        .metric-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+        }
+        .metric-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            padding-bottom: 5px;
+            color: var(--text-primary);
+        }
+        .metric-list-item span {
+            color: var(--text-secondary);
+        }
+        .metric-list-item strong {
+            font-weight: 700;
+        }
+        /* Smart Alerts styling */
+        .smart-alert-card {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            padding: 10px 14px;
+            border-radius: 8px;
+            color: #fca5a5;
+        }
+        .smart-alert-card.warning {
+            background: rgba(245, 158, 11, 0.08);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            color: #fde047;
+        }
+        .smart-alert-card.info {
+            background: rgba(0, 229, 255, 0.05);
+            border: 1px solid rgba(0, 229, 255, 0.15);
+            color: #a5f3fc;
+        }
+        .smart-alert-card.success {
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+        }
+        .smart-alert-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+        .smart-alert-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .smart-alert-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .badge-danger-soft {
+            background: rgba(239, 68, 68, 0.25);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+        .badge-warning-soft {
+            background: rgba(245, 158, 11, 0.25);
+            color: #fde047;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+        .smart-alert-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 4px;
+        }
+        .smart-alert-chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: rgba(15, 23, 42, 0.65);
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 11.5px;
+        }
+        .smart-alert-chip .model-name {
+            direction: ltr;
+            text-align: left;
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+        .smart-alert-chip .stock-pill {
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 10.5px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .stock-pill.out {
+            background: rgba(239, 68, 68, 0.35);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.5);
+        }
+        .stock-pill.low {
+            background: rgba(245, 158, 11, 0.35);
+            color: #fde047;
+            border: 1px solid rgba(245, 158, 11, 0.5);
+        }
+        .smart-alert-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.15);
+            padding: 8px 12px;
+            border-radius: 8px;
+            color: #fca5a5;
+        }
+        .smart-alert-item.warning {
+            background: rgba(245, 158, 11, 0.08);
+            border: 1px solid rgba(245, 158, 11, 0.15);
+            color: #fde047;
+        }
+        .smart-alert-item.info {
+            background: rgba(0, 229, 255, 0.05);
+            border: 1px solid rgba(0, 229, 255, 0.12);
+            color: #a5f3fc;
+        }
+        .smart-alert-item i {
+            font-size: 14px;
+        }
+        
+        /* Customize Stock Distribution Layout to use full width */
+        .chart-container .card-body.centered-flex {
+            display: block !important;
+            width: 100% !important;
+            padding: 15px !important;
+            box-sizing: border-box !important;
+        }
+        .chart-container .custom-chart-wrapper {
+            display: block !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+        }
+        .chart-container .chart-legend {
+            width: 100% !important;
+            max-width: 100% !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 8px !important;
+            box-sizing: border-box !important;
+        }
+        .chart-container .legend-item {
+            width: 100% !important;
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+        }
+        
+        /* Demo Mode Banner styles */
+        #demo-mode-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+            z-index: 999999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(90deg, #ff5722, #e64a19);
+            color: #fff;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 700;
+            direction: rtl;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            font-family: 'Cairo', sans-serif;
+            box-sizing: border-box;
+        }
+        body.has-demo-banner {
+            padding-top: 40px !important;
+        }
+        body.has-demo-banner .sidebar {
+            top: 40px !important;
+            height: calc(100vh - 40px) !important;
+        }
+        body.has-demo-banner .login-wrapper {
+            top: 40px !important;
+            height: calc(100vh - 40px) !important;
+        }
+        body.has-demo-banner .top-header {
+            top: 40px !important;
+        }
