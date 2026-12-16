@@ -1,0 +1,115 @@
+{
+  "release": "V9.4.17 R6.1",
+  "internal_hotfix": "HF10",
+  "baseline_archive": "Bakry_ERP_V9_4_17_R6_1_HOTFIX_HF9_FULL_PROJECT.zip",
+  "comparison_method": "SHA-256 byte comparison between original HF9 ZIP contents and final working tree.",
+  "summary": {
+    "modified": 14,
+    "added": 6,
+    "deleted": 0
+  },
+  "modified": [
+    {
+      "path": "docs/releases/V9.4.17_R6.1/HOTFIX_HISTORY_INDEX_AR.md",
+      "reason": "إضافة سجل HF10 إلى فهرس تاريخ الإصلاحات.",
+      "sha256": "881091ee8bc2d7bcf25ba8807f929b0992a9b1b76245ccaf138734f4110d6ee1"
+    },
+    {
+      "path": "frontend_bundle.zip",
+      "reason": "إعادة بناء الحزمة الأمامية لتضمين أصول HF10 الجديدة والمعدلة.",
+      "sha256": "ab1900434debc01c0661492d19707a75547d95ddb90c464c3f4f23535f43f700"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf4-scanner-release-ui.test.js",
+      "reason": "تحديث توقعات بيانات الإصدار الداخلية إلى HF10 مع الحفاظ على هوية V9.4.17 R6.1.",
+      "sha256": "400fc1229df0ce1e87dd1d3894c95f7994ae3ca955781a14a15f99a5a6f9a531"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf6-cumulative-invoice-footer.test.js",
+      "reason": "تحديث توقعات بيانات الإصدار الداخلية إلى HF10؛ اختبارات سلوك تذييل الفاتورة محفوظة.",
+      "sha256": "d94e384f9a127b8a4e146de218b895747a3f6258b521fbbe35c814530af1b8e3"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf9-feature-pages.test.js",
+      "reason": "تحديث توقعات رقم الإصلاح/بيان الإصدار مع الحفاظ على اختبارات ميزات HF9.",
+      "sha256": "63424c137061f55d983be575df1e567c91b018fffb2a43782925befc8a9a029a"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hotfix-four-updates.test.js",
+      "reason": "تحديث توقعات الإصلاح الداخلي لنظام التحديثات ذات الإصدار نفسه.",
+      "sha256": "299f08bc00d3227a9a3f56904d6d596a053c19057cbca12787911e0c3f065df2"
+    },
+    {
+      "path": "index.html",
+      "reason": "توصيل ملفات HF10 الجديدة وتحديث رموز التخزين المؤقت مع بقاء رقم الإصدار الأساسي ثابتًا.",
+      "sha256": "dfc60b7de86a05bcc92e0718c40cac15f0cbf1d3d82bcdd36fd769626badf137"
+    },
+    {
+      "path": "js/core/app-release.js",
+      "reason": "تحديث سجل الإصلاحات والهوية الداخلية إلى HF10 دون تغيير V9.4.17 R6.1.",
+      "sha256": "ea0ca07ba715148bc066b9e342d68ab6d217ced947ceecd00d76cccf4d97aa8a"
+    },
+    {
+      "path": "js/modules/duplicate-checker.js",
+      "reason": "إعادة استخدام لقطة بيانات الرقم القومي وحماية الفحص من النتائج القديمة المتأخرة.",
+      "sha256": "82f332f0bd47866fc6ca6297fb9e4446942f65aabac56ecc5d0bd349c629cdbd"
+    },
+    {
+      "path": "js/modules/hf9-features.js",
+      "reason": "تزامن عرض فحص الهوية والتقييم الائتماني، وتقطيع القوائم إلى 40 سجلًا، وتطوير بحث وتفاصيل مخاطر الضامنين.",
+      "sha256": "ddc916340ef019c4eaae7f0bc4b9e96e8e511083e8cf6d30db6fd9758a798b75"
+    },
+    {
+      "path": "js/modules/settings.js",
+      "reason": "تطبيق الثيم بصورة متزامنة ومنع بقاء ألوان الثيم السابق أثناء التبديل.",
+      "sha256": "665f3fafb6f2a94f2ee69710a21db3f37c188f4df71071cca864567b88500888"
+    },
+    {
+      "path": "js/sync/sync-diagnostics-ui.js",
+      "reason": "نقل عنصر حالة الوضع المحلي نفسه إلى موضع بطاقة تقرير المزامنة وإزالة زر التقرير من موضعه السابق.",
+      "sha256": "316f5a8c9f6f6375f83cdae28bdb266e45ed9b82ee38cb2a53ef9312dcc73449"
+    },
+    {
+      "path": "js/ui-preferences.js",
+      "reason": "توحيد حالة الثيم على html وbody عند التحميل والتبديل.",
+      "sha256": "60ba74ea8089df26bcf587770237122522914c1fd27c218116bf6ab7c825b562"
+    },
+    {
+      "path": "release.json",
+      "reason": "رفع رقم الإصلاح الداخلي إلى HF10 وتحديث الأصول وSHA-256 مع تثبيت schema/runtime/worker build.",
+      "sha256": "13eea3ed291a8b6bf9ffe4503ca4601031deccfa0a3357de4d104c569b64e32c"
+    }
+  ],
+  "added": [
+    {
+      "path": "css/hf9-followup-ux.css",
+      "reason": "ملف أنماط إضافي لعناصر HF10 والثيمات والبحث والصفحات والتنقل.",
+      "sha256": "663048554f371e582471d583d4b583e9dfe446e2e405fcae27d880af5b7e4ec5"
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1/HF10_FILE_CHANGE_MANIFEST_AR.json",
+      "reason": "هذا الملف هو كشف التغييرات نفسه؛ لا يدرج بصمة ذاتية لأن ذلك ينشئ إحالة دائرية."
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1/HF10_IMPLEMENTATION_REPORT_AR.md",
+      "reason": "توثيق نطاق التنفيذ والقيود الفنية والاختبارات.",
+      "sha256": "3df2e2d2d60a5e39873f3e27d72002ee4b19761ab86b56982623375c8a8ae4ea"
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1/HF10_TEST_RESULTS_AR.txt",
+      "reason": "تسجيل أوامر الاختبار ونتائجها الفعلية وحدود اختبار Windows.",
+      "sha256": "d5d8ec5e58b77d3dbab2c80fc23a6b94dbeadda41db0e27f51a285c3ed39ecb3"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf10-followup.test.js",
+      "reason": "اختبارات مباشرة للتعديلات الستة الجديدة، بما فيها اختبار تفاعلي لقائمة مخاطر الضامنين.",
+      "sha256": "d30fd3caa4d8323bec16fd787bd640ab70b4075ea297887a99746aae3a602164"
+    },
+    {
+      "path": "js/modules/hf9-followup-ux.js",
+      "reason": "إضافة تنقل داخلي، بحث قائمة اختيار العميل في وعود السداد، وتقطيع مساعد للقوائم.",
+      "sha256": "c3d1720a20c19484699727f1d62aa61931da28e7b7f2c60ecc5a7a574ee1ccca"
+    }
+  ],
+  "deleted": []
+}

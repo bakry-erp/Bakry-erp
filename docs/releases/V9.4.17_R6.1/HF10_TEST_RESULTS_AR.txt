@@ -1,0 +1,29 @@
+Bakry ERP V9.4.17 R6.1 — HF10 Test Results
+
+1) Focused HF4-HF10 regression suite
+Command:
+node --test tests/v9417-r61-hf4-scanner-release-ui.test.js tests/v9417-r61-hf5-cases-preview-close-alignment.test.js tests/v9417-r61-hf6-cumulative-invoice-footer.test.js tests/v9417-r61-hf7-customer-installment-status.test.js tests/v9417-r61-hf8-customer-dashboard-and-alias.test.js tests/v9417-r61-hf9-feature-pages.test.js tests/v9417-r61-hf10-followup.test.js tests/v9417-r61-hotfix-four-updates.test.js
+Result: 48 passed, 0 failed, 0 skipped.
+HF10-specific tests: 8 passed.
+
+2) JavaScript syntax checks
+node --check passed for:
+- js/modules/settings.js
+- js/ui-preferences.js
+- js/modules/duplicate-checker.js
+- js/modules/hf9-features.js
+- js/modules/hf9-followup-ux.js
+- js/sync/sync-diagnostics-ui.js
+- js/core/app-release.js
+
+3) Release manifest integrity
+Command: node scripts/release/prepare-release-manifest.mjs --check
+Result: Validated V9.4.17 (R6.1); 338 resources; 0 duplicate URLs removed; 0 hash mismatches; all resource paths exist and SHA-256 values match.
+
+4) Frontend bundle
+Command: python tools/build_frontend_bundle.py
+Result: frontend_bundle.zip rebuilt; 249 files; 6,099,370 bytes.
+Archive integrity and required HF10 asset presence checked separately before packaging.
+
+5) Platform boundary
+No real Windows EXE launch/install test was run in this environment. EXE builder, installer definitions, Windows workflows, SQLite schema, SQLite runtime version, and worker protocol were not changed.
