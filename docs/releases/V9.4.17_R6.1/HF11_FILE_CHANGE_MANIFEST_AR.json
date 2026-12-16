@@ -1,0 +1,40 @@
+{
+  "release": "V9.4.17 R6.1",
+  "hotfix": "HF11",
+  "baseline": "Bakry_ERP_V9_4_17_R6_1_HOTFIX_HF10_FULL_PROJECT.zip",
+  "summary": "تحسين البحث واختيار العميل وعقوده في وعود السداد، فلترة العملاء حسب المديونية مع إبقاء البحث شاملًا، وتطوير التقييم الائتماني اليدوي والعادل دون ترحيل مخطط SQLite.",
+  "modified": [
+    {"path": "css/hf9-followup-ux.css", "purpose": "تنسيق حالة نقص البيانات الائتمانية ومحرر التقييم اليدوي وسجل التغييرات."},
+    {"path": "docs/releases/V9.4.17_R6.1/HOTFIX_HISTORY_INDEX_AR.md", "purpose": "إضافة سجل HF11 إلى فهرس الإصلاحات التراكمي."},
+    {"path": "frontend_bundle.zip", "purpose": "إعادة بناء حزمة الواجهة المحلية لتضمين ملفات HF11."},
+    {"path": "independent-api-repository/tests/v9417-r61-hf10-followup.test.js", "purpose": "تحديث اختبار قائمة اختيار العميل ليتوافق مع الفلترة الافتراضية الجديدة."},
+    {"path": "independent-api-repository/tests/v9417-r61-hf4-scanner-release-ui.test.js", "purpose": "تحديث توقعات رقم الإصلاح الداخلي واسم الكاش وعدد ملاحظات الإصدار إلى HF11."},
+    {"path": "independent-api-repository/tests/v9417-r61-hf6-cumulative-invoice-footer.test.js", "purpose": "تحديث توقعات رقم الإصلاح الداخلي واسم الكاش إلى HF11."},
+    {"path": "independent-api-repository/tests/v9417-r61-hf9-feature-pages.test.js", "purpose": "تحديث توقع رقم الإصلاح الداخلي إلى HF11."},
+    {"path": "independent-api-repository/tests/v9417-r61-hotfix-four-updates.test.js", "purpose": "تحديث توقعات رقم الإصلاح الداخلي واسم الكاش إلى HF11."},
+    {"path": "index.html", "purpose": "تحديث مراجع الأصول ذات cache-busting إلى HF11."},
+    {"path": "js/core/app-release.js", "purpose": "تحديث هوية الإصلاح وملاحظات HF11 مع إبقاء الإصدار العام R6.1."},
+    {"path": "js/modules/hf9-features.js", "purpose": "تحسين تحميل عقود العميل، حالات السداد، عدالة التقييم الائتماني، وإضافة التقييم اليدوي وسجل التغييرات عبر SQLite الحالي."},
+    {"path": "js/modules/hf9-followup-ux.js", "purpose": "فلترة قائمة العملاء حسب المديونية افتراضيًا، وبحث شامل، ومسح الاستعلام عند الاختيار وتحديث العقود."},
+    {"path": "js/modules/inventory-audit.js", "purpose": "استبعاد سجلات تاريخ التقييم الائتماني من إحصاءات ومخرجات ملاحظات التحصيل الاعتيادية."},
+    {"path": "release.json", "purpose": "رفع hotfixRevision إلى 11 وتحديث ملاحظات الإصدار والكاش وبصمات موارد الواجهة."}
+  ],
+  "added": [
+    {"path": "independent-api-repository/tests/v9417-r61-hf11-credit-promise.test.js", "purpose": "خمسة اختبارات مركزة للتقييم الائتماني والبحث وعقود وعود السداد."},
+    {"path": "docs/releases/V9.4.17_R6.1/HF11_IMPLEMENTATION_REPORT_AR.md", "purpose": "تقرير تنفيذ HF11 ونطاقه والقيود التي تم الحفاظ عليها."},
+    {"path": "docs/releases/V9.4.17_R6.1/HF11_TEST_RESULTS_AR.txt", "purpose": "النتائج الفعلية للاختبارات والفحوص مع توضيح حالات فشل المجموعة التاريخية."},
+    {"path": "docs/releases/V9.4.17_R6.1/HF11_FILE_CHANGE_MANIFEST_AR.json", "purpose": "كشف الملفات المعدلة والجديدة والمحذوفة وأسباب تغييرها."}
+  ],
+  "deleted": [],
+  "database": {
+    "schemaVersion": 8,
+    "sqliteRuntime": "3.55.0",
+    "schemaMigrationAdded": false,
+    "newStoresAdded": false
+  },
+  "windowsBuild": {
+    "buildSystemChanged": false,
+    "requirementsChanged": false,
+    "exeExecutedInThisEnvironment": false
+  }
+}
