@@ -1,0 +1,156 @@
+{
+  "project": "Bakry ERP",
+  "release_version": "V9.4.17 R6.1",
+  "hotfix": "HF9",
+  "baseline": "Bakry_ERP_V9_4_17_R6_1_HOTFIX_HF8_FULL_PROJECT.zip",
+  "summary": {
+    "new_files_count": 6,
+    "changed_files_count": 18,
+    "deleted_files_count": 0,
+    "new_files": [
+      {
+        "path": "css/hf9-features.css",
+        "size_bytes": 18046,
+        "sha256": "2458fe78ca99a60ac228dd4d48eb7b2554ae987adb2b7ab664f06a7f07f38c57"
+      },
+      {
+        "path": "docs/releases/V9.4.17_R6.1/HF9_IMPLEMENTATION_REPORT_AR.md",
+        "size_bytes": 9733,
+        "sha256": "6da0828a86fab0effcb91c8ec48e08082b40e2a38f07549d2976358b0309a1f1"
+      },
+      {
+        "path": "docs/releases/V9.4.17_R6.1/HF9_TEST_RESULTS_AR.txt",
+        "size_bytes": 914,
+        "sha256": "79fd757b7c0306da25b171a541c1144f327f79348d9eab58afa6794c7e823081"
+      },
+      {
+        "path": "independent-api-repository/tests/v9417-r61-hf9-feature-pages.test.js",
+        "size_bytes": 11401,
+        "sha256": "b19b684c0c0c6cec88ca58a0127640863147cc9124ed0d492695a80766e159a4"
+      },
+      {
+        "path": "js/backup/sqlite-restore-ui.js",
+        "size_bytes": 7001,
+        "sha256": "abb2641fc8bee4adc608b75c189f22d179aa4aabe613e33fd45e5a52ae4d281c"
+      },
+      {
+        "path": "js/modules/hf9-features.js",
+        "size_bytes": 45146,
+        "sha256": "21f0691d7e394adcfaa480a6c60149cebf098ef80d579bec2d610ab437051422"
+      }
+    ],
+    "manifest_self_entry": "This manifest is intentionally excluded from its own checksum list to avoid a recursive hash.",
+    "changed_files": [
+      {
+        "path": "desktop/backend/api.py",
+        "size_bytes": 10608,
+        "sha256": "8acfc44931e4498387082b22f3714e2a4fa8840e178bd8b4c25323bfdacb3142"
+      },
+      {
+        "path": "desktop/backend/native_sqlite.py",
+        "size_bytes": 114533,
+        "sha256": "a99f78030816e48f66c9cc114c002d222c4b22abd2edaabb698d2fc898eed97e"
+      },
+      {
+        "path": "desktop/tests/test_native_sqlite.py",
+        "size_bytes": 44410,
+        "sha256": "62fe8709ae6fd4687d64bef748ac0b1bfe4c6f9da43ec1b9b9f3e077de223e3e"
+      },
+      {
+        "path": "docs/releases/V9.4.17_R6.1/HOTFIX_HISTORY_INDEX_AR.md",
+        "size_bytes": 2306,
+        "sha256": "80285ac63387488c34027cf4f3894718287019caabc33dbddce81a930dbd0e03"
+      },
+      {
+        "path": "frontend_bundle.zip",
+        "size_bytes": 6088958,
+        "sha256": "d35aad7faee7cfb1560f6cf1ccade41a9dd838e18380ad033422a3b180d80bf5"
+      },
+      {
+        "path": "independent-api-repository/tests/v9417-r61-hf4-scanner-release-ui.test.js",
+        "size_bytes": 3800,
+        "sha256": "0b1499fd9aaff64109f9ec5f0f09537f92280dad21da8328791fb95e6187d673"
+      },
+      {
+        "path": "independent-api-repository/tests/v9417-r61-hf6-cumulative-invoice-footer.test.js",
+        "size_bytes": 3747,
+        "sha256": "236470e61016e114643f071d216630099a8e5c9e8ccf2e33cf5dab732f1b7ce9"
+      },
+      {
+        "path": "independent-api-repository/tests/v9417-r61-hotfix-four-updates.test.js",
+        "size_bytes": 11179,
+        "sha256": "bd17ca72e75d1677e0f2b349cece3bcd8dee13b05e7e36fa156058cf4acaf73d"
+      },
+      {
+        "path": "independent-api-repository/tests/v9417-r61-invoice-theme-branch-hf3.test.js",
+        "size_bytes": 6058,
+        "sha256": "3728216ec758ec2e8b9f354088af63d759c2117e59ee6008a403d9e00ed179e4"
+      },
+      {
+        "path": "index.html",
+        "size_bytes": 404539,
+        "sha256": "49c3edc6b56d4adb9e8170e33d1ed7686adc48cdf524d069768b9d1eb516e34a"
+      },
+      {
+        "path": "js/core/app-navigation.js",
+        "size_bytes": 8936,
+        "sha256": "4bcc875aa2e4a393e82649cf7d79366399f633f264f38f5e066fbdf110e62b85"
+      },
+      {
+        "path": "js/core/app-permissions.js",
+        "size_bytes": 3645,
+        "sha256": "c45cbfc7ce147d5f0a322a8a8a170c1d97b156506732e84c94aa6e8ff571dd8e"
+      },
+      {
+        "path": "js/core/app-release.js",
+        "size_bytes": 1911,
+        "sha256": "56947ed08fd822685f4eab035f2c52c7f6b20d1dfc365f0f7cfab46afbece539"
+      },
+      {
+        "path": "js/data/sqlite-db.dedicated-worker.js",
+        "size_bytes": 115664,
+        "sha256": "05fc132037c19cee6ccf52aa41b9b28df47f4fbafcc59812fcdf950c9789f606"
+      },
+      {
+        "path": "js/data/sqlite-desktop-runtime-bridge.js",
+        "size_bytes": 14006,
+        "sha256": "9ffcea74cd50725747ecaabaac55f6cacb278ab0465ee88606b859bffb5c2313"
+      },
+      {
+        "path": "js/data/sqlite-runtime-bridge.js",
+        "size_bytes": 25467,
+        "sha256": "8ac6936ec4d647b373e7f2975864fd3d4980cbd52c6e5c3ccdfff7aa5a9874ad"
+      },
+      {
+        "path": "js/modules/dashboard.js",
+        "size_bytes": 29086,
+        "sha256": "960cf433c78a2794842e8c7a82811e144ceb1497e728571d6170a66f18937fb1"
+      },
+      {
+        "path": "release.json",
+        "size_bytes": 64078,
+        "sha256": "10e9c8b766e30499ecee73a534f442727c7a04f6f10772dfdd51d71bba4e4f0f"
+      }
+    ],
+    "deleted_files": []
+  },
+  "compatibility": {
+    "sqlite_schema_version": 8,
+    "sqlite_schema_changed": false,
+    "new_sqlite_tables": false,
+    "release_version_changed": false,
+    "exe_build_system_changed": false,
+    "windows_requirements_changed": false,
+    "offline_local_mode_retained": true
+  },
+  "tests": {
+    "desktop_python": "65 passed",
+    "hf9_focused_node": "10 passed",
+    "selected_hf7_hf8_hf9_node": "20 passed",
+    "full_node_hf9": "733 total; 564 passed; 167 failed; 2 skipped",
+    "full_node_hf8_baseline": "723 total; 554 passed; 167 failed; 2 skipped",
+    "failure_comparison": "Same 167 legacy failure names; no new failing test name in HF9. All 10 added HF9 feature tests pass.",
+    "visual_windows_exe_test": "not performed",
+    "live_showroom_database_restore_test": "not performed"
+  }
+}

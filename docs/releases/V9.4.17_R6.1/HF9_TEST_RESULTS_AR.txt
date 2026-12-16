@@ -1,0 +1,15 @@
+Bakry ERP V9.4.17 R6.1 — HF9
+
+Python desktop tests: 65 passed.
+HF9 focused Node tests: 10 passed, 0 failed.
+Selected HF7 + HF8 + HF9 regressions: 20 passed, 0 failed.
+Full Node suite: 733 total; 564 passed; 167 failed; 2 skipped.
+HF8 baseline full Node suite: 723 total; 554 passed; 167 failed; 2 skipped.
+Failure-name comparison: the same 167 legacy failures remain; no additional failure names in HF9. HF9's 10 added feature tests passed.
+JavaScript syntax checks: passed for all changed runtime JS files.
+Python py_compile: passed.
+CSS parsing: 133 rules; 0 parse errors.
+Release manifest validation: 336 resources; 0 duplicates; 0 hash mismatches; all paths exist.
+Frontend bundle: 247 files; ZIP integrity check passed.
+
+Not performed: live Windows EXE/installer test, visual interactive browser QA on Windows, restore against the showroom's live database, or production use against live financial records.
