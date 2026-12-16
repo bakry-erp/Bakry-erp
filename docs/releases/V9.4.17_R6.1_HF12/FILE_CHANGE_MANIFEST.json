@@ -1,0 +1,125 @@
+{
+  "product": "Bakry ERP",
+  "public_version": "V9.4.17 R6.1",
+  "internal_hotfix": "HF12",
+  "baseline": "V9.4.17 R6.1 HF11",
+  "sqlite_schema_version": 8,
+  "summary": "Six fixes: payment promises search, faster credit profile, faster relationship/contract modal, national-ID editing validation, transaction-scoped invoice checks and atomic invoice save, configured purchase branches.",
+  "added_files": [
+    "docs/releases/V9.4.17_R6.1_HF12/COMMIT_MESSAGE.txt",
+    "docs/releases/V9.4.17_R6.1_HF12/FILE_CHANGE_LIST_AR.md",
+    "docs/releases/V9.4.17_R6.1_HF12/FILE_CHANGE_MANIFEST.json",
+    "docs/releases/V9.4.17_R6.1_HF12/IMPLEMENTATION_REPORT_AR.md",
+    "docs/releases/V9.4.17_R6.1_HF12/TEST_RESULTS_AR.md",
+    "independent-api-repository/tests/v9417-r61-hf12-stabilization-speed.test.js"
+  ],
+  "modified_files": [
+    {
+      "path": "css/hf9-followup-ux.css",
+      "before_sha256": "c535cd06d6332de4e9aebf05744321383e54f5f33d71140619bc3259b7ca5f09",
+      "after_sha256": "372f1090c35b24e7a948d691a0f86f1bdee09ece48392b6365b4c999bab86d65"
+    },
+    {
+      "path": "frontend_bundle.zip",
+      "before_sha256": "ccc248f06dba64d58e86dfa82caf6f6373814985b94232f7b5a23b27f7567017",
+      "after_sha256": "fe2f4937107cd05ab78dcb751feeefa662bc2a474465cdb1da72000e580adb1f"
+    },
+    {
+      "path": "independent-api-repository/tests/v9346-local-fixes.test.js",
+      "before_sha256": "2e1a95d1f08ee6cfb4c98ac00c17c695afe28571cf16a6ea79e763e1b9841755",
+      "after_sha256": "d260a3e2f02051dcb509b23e9f847c02458a81cfd4ad560ec022c71a068ecdb7"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf4-scanner-release-ui.test.js",
+      "before_sha256": "6759f27ef9f37b02946e35459b137697e16adc5bd0acd99bc8465be39ac7e66a",
+      "after_sha256": "00d83656c1f46ba61c72a70a8c4a9bed1ff0ea3126cb769cf8e7136ce505355a"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf6-cumulative-invoice-footer.test.js",
+      "before_sha256": "f2f49f93f9a4a456b05b558f37f825e1ca57171838b30b9f1988650ef4e710a7",
+      "after_sha256": "82c97013491366e78d53ce97b9e19f56c42ee2c207048f90ef8220f3f72f93ae"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf9-feature-pages.test.js",
+      "before_sha256": "7507a694c6621235bbc6a99486d711b1a7ded1ebfeec82e15a5c4f73dc204d78",
+      "after_sha256": "1dfd57e2ec9af3597bcdd7381ea275edc394d47cb9a67a582cbe475c9cc7ab58"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hotfix-four-updates.test.js",
+      "before_sha256": "23d1c464376dd4a0780fc5ac67ea3d2ea2bfe67d3b39b06fae7d883b27d95744",
+      "after_sha256": "f9c12303f42a278d8e0d241b89f2e532449f34993df320656b524249104e5115"
+    },
+    {
+      "path": "index.html",
+      "before_sha256": "e0e111e3eaa58f37bdf581b2ea59d549e592fc9fdb0ddbb1bca5c5c0c7d41e8a",
+      "after_sha256": "cf192c9095c2ccd93d67b19c37c8bbf445f170099533dc01ea62636bf5406f42"
+    },
+    {
+      "path": "js/core/app-release.js",
+      "before_sha256": "b829aef4853ee4b5c72742031b90fbc3b27882247f46d2c12ad4cb7761622bee",
+      "after_sha256": "ea66c9cf41119c03e666299cc91a532f4a6f32979018311ceb61b0f47d8023c1"
+    },
+    {
+      "path": "js/data/moto-db-records.js",
+      "before_sha256": "e289aec1e3dc453ccea49d6bb73749f7e1f0fd755c0b7f61d194757812b0bb32",
+      "after_sha256": "8b7f3ea16c701355b479dda062fd01bba74e76e4f3fecfd42b0d04419f8396e9"
+    },
+    {
+      "path": "js/modules/customers.js",
+      "before_sha256": "eedc97a16da65fd5b020364210b75ab662c0fadd6c8ff069d0bf0a2128c1d812",
+      "after_sha256": "514a833aed08fe9f63e3e575ec095fe4931cd6346a059e5338c0c6f6af19bdb1"
+    },
+    {
+      "path": "js/modules/duplicate-checker.js",
+      "before_sha256": "82f332f0bd47866fc6ca6297fb9e4446942f65aabac56ecc5d0bd349c629cdbd",
+      "after_sha256": "773c17a33b9ea382c24752ce7df95e539c649c3ca4356723e3ae8208fafb97b6"
+    },
+    {
+      "path": "js/modules/guarantors.js",
+      "before_sha256": "5884ec193da811e43742f0e5369cf0ae1105e92059213a80776a060f13a409cd",
+      "after_sha256": "d0e6bbb0e46ec2a3919214ede283c85a02992fca38e94cb4b346b7632c0d6600"
+    },
+    {
+      "path": "js/modules/hf9-features.js",
+      "before_sha256": "78b9cf1f4216bbf0e3ec8fae50373954c59279959472cfffa4fcc02aa21dea78",
+      "after_sha256": "b1001e91a73cb0afa79abbbc342d60609c25bc09a06219aab547782b0f917c59"
+    },
+    {
+      "path": "js/modules/hf9-followup-ux.js",
+      "before_sha256": "2913510cf7674ae93377b76b27dd79a908872527febee304baa40189d2e8f071",
+      "after_sha256": "101feedf7911ff57c302ac6a0c4c3a0a48e05ee52e72123deb1c108618d01fb2"
+    },
+    {
+      "path": "js/modules/sales.js",
+      "before_sha256": "ed7e9c126d794f3bbad06a410aa3a6bfb867aba55d4012bbfd172a7041c3935b",
+      "after_sha256": "6917359152e9a2f3a41dcf09d2cf5d7def3e59734fed17e0c25814081e79d195"
+    },
+    {
+      "path": "release.json",
+      "before_sha256": "123af1bda3061cb9be3f88f738a4b5c8b2e142930ddd7f61613fab546f85bc00",
+      "after_sha256": "af0011f5c792d92f066960bdbe24626ef273b5fcf028becd7aa19d962d2399ec"
+    }
+  ],
+  "deleted_files": [],
+  "tests": {
+    "focused_total": 56,
+    "focused_passed": 56,
+    "focused_failed": 0,
+    "full_total": 753,
+    "full_passed": 590,
+    "full_failed": 161,
+    "full_skipped": 2,
+    "baseline_total": 746,
+    "baseline_passed": 583,
+    "baseline_failed": 161,
+    "baseline_skipped": 2,
+    "new_failures_vs_baseline": 0
+  },
+  "build": {
+    "frontend_bundle_files": 249,
+    "release_manifest_resources": 338,
+    "release_manifest_check": "passed",
+    "frontend_bundle_zip_check": "passed"
+  },
+  "windows_exe_runtime_test": "not performed in this non-Windows environment; build system and compatibility requirements unchanged."
+}
