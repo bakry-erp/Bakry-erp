@@ -1,0 +1,112 @@
+{
+  "project": "Bakry ERP",
+  "base_release": "V9.4.17 R6.1 HF7",
+  "target_release": "V9.4.17 R6.1 HF8",
+  "application_version": "V9.4.17",
+  "release_revision": "R6.1",
+  "hotfix_revision": 8,
+  "comparison_source": "Bakry_ERP_V9_4_17_R6_1_HOTFIX_HF7_FULL_PROJECT.zip",
+  "summary": {
+    "modified_files": 15,
+    "added_files_including_manifest": 3,
+    "deleted_files": 0
+  },
+  "added_files": [
+    {
+      "path": "docs/releases/V9.4.17_R6.1/HF8_IMPLEMENTATION_REPORT_AR.md",
+      "sha256": "ba0c55221d2fdfb68b51d4b447ccc2686e0591c7d13a0549805ccdee681ea049"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf8-customer-dashboard-and-alias.test.js",
+      "sha256": "e6eec79d58e3ce975e1ac973bea2df53a7487f154a8688cbcf00127f767a7f23"
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1/HF8_FILE_CHANGE_MANIFEST_AR.json",
+      "sha256": null,
+      "note": "بصمة ذاتية مستبعدة لتجنب المرجعية الدائرية."
+    }
+  ],
+  "modified_files": [
+    {
+      "path": "css/dashboard-customer-stats.css",
+      "previous_sha256": "54e1a5de9ac596f49c3d82c90e7b13511d365fdc97f64903e1b0a823ab8164c1",
+      "sha256": "b59f6d24025bccc25d62dd5cc4711f4814bcbf016edcff0fcd4669faf2cf0a47"
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1/HOTFIX_HISTORY_INDEX_AR.md",
+      "previous_sha256": "25f049a520b5c092afbaa889dafc367a264d3ab0489eb905fefc6de3961aa497",
+      "sha256": "16b2f761fe6489b289725e3444c30331744294a52bd47be71d512aecd17dffe0"
+    },
+    {
+      "path": "frontend_bundle.zip",
+      "previous_sha256": "7edada4bb03e90174633e40053bf39d2be81f17ef778802df344a0c744621dac",
+      "sha256": "addc3127cab6923956e38a6da57eafa1b8e920252da662f46cd404b747087a33"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-storage-engine.test.js",
+      "previous_sha256": "9b7c972bb509521c9d8549d75bbd438b5513760e95c449f608b748abd6d32092",
+      "sha256": "2b61d0709d3ce9bf6fb6c9327acb2a6b40f8b769a9229cefb83ac9d34e1409e2"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf4-scanner-release-ui.test.js",
+      "previous_sha256": "4343941156948463d4992d67a1a449390f15595c07ec147a02f2c57e61f70ede",
+      "sha256": "af802d5840934fc7134fbad9575970afb54e80224566aace5915e22cdfc99b7f"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf6-cumulative-invoice-footer.test.js",
+      "previous_sha256": "bb5d917b1e89e867947d869bc662dba31c22fe97799dad52e36138a8a78265fd",
+      "sha256": "ba535f660977a65c74d1e7835e90c9808cc5d6fc39d6cbd7b24bc615f8bc3e2b"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hotfix-four-updates.test.js",
+      "previous_sha256": "74a77539d1342d57148b136499ecf1a2121b277e820202f0af9996ed28da172d",
+      "sha256": "34e06a37a1936699eaf6bf7a4c5371a07ade27801c3bc4807770993252217881"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-invoice-theme-branch-hf3.test.js",
+      "previous_sha256": "f244df32ca597437e5ebbc2d1a66d469ab462e6b6d80b1fd092501bdc9ddbde5",
+      "sha256": "1f4af4e3832885be99daafef69be40b3f2a242c074dc19942c25bf081543e859"
+    },
+    {
+      "path": "index.html",
+      "previous_sha256": "8d135c76cfaebc255378657e1c6050ef87479b597994799de7de0ab0936c8a9b",
+      "sha256": "11e60c59f277c0d3cfc755a1cdf4559ee4a81bce4fdef935e5ff90bf164d336f"
+    },
+    {
+      "path": "js/core/app-release.js",
+      "previous_sha256": "f36840df830607925e4df09c6a125d75bbab3675826ba1cd0dca0235611e8277",
+      "sha256": "2639a8e811823da224a699ac80487dc2230b09dce8a58376243adc243c6ac506"
+    },
+    {
+      "path": "js/data/customer-installment-status.js",
+      "previous_sha256": "6790e5a65cf2eaac31a91cb8d82adcb7bd954e641f3dcf7f6ab4dd70a20c1f27",
+      "sha256": "23fb3cff9688baf75fa8d6f187725ca730d09c5b15abf7727037f580533e4faa"
+    },
+    {
+      "path": "js/data/global-data-consistency.js",
+      "previous_sha256": "096037ec630448f58ae1224cf5d0be8efc2a2a60608e826ee8087493ff1ac845",
+      "sha256": "739ff835785557b6391eba6a26c510619ce2ad94e5b18973e7e9cf19c5d4150b"
+    },
+    {
+      "path": "js/modules/customers.js",
+      "previous_sha256": "8b70026376258def92192d3ae4c4261586c0de0d9efac55019d0c9af3a7b69be",
+      "sha256": "eedc97a16da65fd5b020364210b75ab662c0fadd6c8ff069d0bf0a2128c1d812"
+    },
+    {
+      "path": "js/modules/dashboard.js",
+      "previous_sha256": "2e7fc662066e7690dd3287738da347e871b4f79ab978fa6b6aaab96cf3852843",
+      "sha256": "6f955152cfb1bfe3f293b2c688f5ff7047c12c76693df9ff4e47ba1567f1586f"
+    },
+    {
+      "path": "release.json",
+      "previous_sha256": "622f9dc41dedb2c8f1819fbd5ca08b6caa2016de0087327af932800426a6b84c",
+      "sha256": "cb1492ddf56f88ce907c0602b1f994dfc94221cdf0b8a58d561e6048fea53771"
+    }
+  ],
+  "deleted_files": [],
+  "notes": [
+    "لم يتم تغيير مخطط SQLite أو محركه أو ملفات بناء EXE ومتطلبات Windows.",
+    "لم يتم حذف أي ملف.",
+    "تم استبعاد مجلدات الكاش والاختبارات المؤقتة مثل __pycache__ و.pytest_cache من مقارنة ملفات التسليم."
+  ]
+}
