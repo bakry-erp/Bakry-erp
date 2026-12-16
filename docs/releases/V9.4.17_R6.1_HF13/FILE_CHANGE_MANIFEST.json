@@ -1,0 +1,178 @@
+{
+  "project": "Bakry ERP",
+  "public_version": "V9.4.17 R6.1",
+  "hotfix": "HF13",
+  "sqlite_schema_version": 8,
+  "summary": {
+    "modified_files": 20,
+    "new_files": 7,
+    "deleted_files": 0
+  },
+  "deleted_files": [],
+  "files": [
+    {
+      "path": "index.html",
+      "change": "modified",
+      "sha256": "0739c6a6fcebcb93ad1ef2b1e5cfdb1e95680cf733254ad2a012b30cc1137f5b",
+      "bytes": 405404
+    },
+    {
+      "path": "css/cairo.css",
+      "change": "modified",
+      "sha256": "6a0f2bf45573ab9b4952ee184026109e7e361514afc6fa2e76f94123b0613498",
+      "bytes": 778
+    },
+    {
+      "path": "css/hf9-features.css",
+      "change": "modified",
+      "sha256": "e2dcaa89f7a26dff5d2e1900d1fe3d2f74fac8e849c1cd0e5e1b94c0dab9d047",
+      "bytes": 18046
+    },
+    {
+      "path": "js/core/app-release.js",
+      "change": "modified",
+      "sha256": "a6884a6374c82fdba59f14bc773ec667f808c59a631dfc6d6517bec83d0f6d84",
+      "bytes": 5705
+    },
+    {
+      "path": "js/modules/duplicate-checker.js",
+      "change": "modified",
+      "sha256": "4fc9879166ceadfe9795a1de1114429d5036adf07e177211fa72349d21dd5846",
+      "bytes": 14026
+    },
+    {
+      "path": "js/modules/customers.js",
+      "change": "modified",
+      "sha256": "54607c70565f7e953f00523568f59d2c8ba1dc66522dc0ccfcb30a5122fc3542",
+      "bytes": 26793
+    },
+    {
+      "path": "js/modules/guarantors.js",
+      "change": "modified",
+      "sha256": "429f24f2d91284a521913f3133fd5ebed44929fef5ceaa737bc69d1f46029158",
+      "bytes": 15051
+    },
+    {
+      "path": "js/modules/hf9-features.js",
+      "change": "modified",
+      "sha256": "8fd395b47ec4ee2304f89c0e4c8d70632ca5b2585c25bc54902202ff99651e17",
+      "bytes": 74199
+    },
+    {
+      "path": "js/modules/hf9-followup-ux.js",
+      "change": "modified",
+      "sha256": "ee1edd34d8042c3924b7f11f8d0bd319d818708b90cd1ed09801afff57cb84b6",
+      "bytes": 21451
+    },
+    {
+      "path": "release.json",
+      "change": "modified",
+      "sha256": "0014d3dda8801db9f301cfc88e3ee3a7f7b9b97dd881c91264dc304ab2060350",
+      "bytes": 69095
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1/HOTFIX_HISTORY_INDEX_AR.md",
+      "change": "modified",
+      "sha256": "46a0b7dde898022b7eecd95b282f77c79f49ec99ec1990233fa6e84bf0da0c70",
+      "bytes": 4182
+    },
+    {
+      "path": "frontend_bundle.zip",
+      "change": "modified",
+      "sha256": "f40fef557e3a85e78286716ec519c49d78b8c819c7ab8ca1cf9d54705c949f81",
+      "bytes": 6110922
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf10-followup.test.js",
+      "change": "modified",
+      "sha256": "37d2e9d5e4b343bede7b966941a84c4463301f78c2000761585bffa7d6286b22",
+      "bytes": 9456
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf11-credit-promise.test.js",
+      "change": "modified",
+      "sha256": "816f82b13f3362cb982aecb8f2a4d6b09040195dffd0fc4fc389cd4924378926",
+      "bytes": 9418
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf12-stabilization-speed.test.js",
+      "change": "modified",
+      "sha256": "59b579f1eaec42e55bd018d36a32dadfc0286de0e63497144842b2b6ea17dc55",
+      "bytes": 11001
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf4-scanner-release-ui.test.js",
+      "change": "modified",
+      "sha256": "5b3e3589824bc7b05b6d8821169cc161996afef2e7dfd4b79cb4533fd5b0cf37",
+      "bytes": 3804
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf6-cumulative-invoice-footer.test.js",
+      "change": "modified",
+      "sha256": "0cbf512f43ab5ff933a5f2f7ee664f72b3ae572935aa455a8d8c744c79584d17",
+      "bytes": 3750
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf7-customer-installment-status.test.js",
+      "change": "modified",
+      "sha256": "3cd4f96ea356aca81cd4da911dcea3e743a3e5fa4113c13c1bce569d90d18b9f",
+      "bytes": 11211
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf9-feature-pages.test.js",
+      "change": "modified",
+      "sha256": "b4401ccfcb1eef69f1b435fae5c5d19aebfd626ec22969bc2cb0bc6194887f21",
+      "bytes": 11641
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hotfix-four-updates.test.js",
+      "change": "modified",
+      "sha256": "3dbe1bd619abbccfa2813a177c5ebda4c7522dd2145ee6ce87807463e3ea0dac",
+      "bytes": 11182
+    },
+    {
+      "path": "css/hf13-refinements.css",
+      "change": "new",
+      "sha256": "abb28964e5ed644dfe303a4da8a188313e084c654cfb4fbd3369df79aaa5399b",
+      "bytes": 4187
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf13-three-fixes.test.js",
+      "change": "new",
+      "sha256": "91e889b6631d08759d95a1d6bbcd602a52ea859c00bd517fe851889eb950c60a",
+      "bytes": 9190
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF13/IMPLEMENTATION_REPORT_AR.md",
+      "change": "new",
+      "sha256": "e66e344320ab413aa83c0c1e268998ae30a3d78a3dc01fda5c24dc8ef5c95c33",
+      "bytes": 4683
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF13/TEST_RESULTS_AR.md",
+      "change": "new",
+      "sha256": "2265ec8cac9b908c64555177827755c0e1de7a88a8ef39e6c4f2b9e07f74e819",
+      "bytes": 3161
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF13/FILE_CHANGE_LIST_AR.md",
+      "change": "new",
+      "sha256": "636ac9bb8ffe41868b5f568f7211a3bcee1fa94d6862a580b34df9d7f987fb92",
+      "bytes": 4955
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF13/COMMIT_MESSAGE.txt",
+      "change": "new",
+      "sha256": "628cbedd2e852a61fccedb5e441778b9e7a33442c0351f1194c10b209dca2ec1",
+      "bytes": 48
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF13/FILE_CHANGE_MANIFEST.json",
+      "change": "new",
+      "sha256": null,
+      "bytes": 5993,
+      "note": "Self-hash omitted to avoid recursive self-reference."
+    }
+  ],
+  "manifest_note": "The manifest lists its own file as new; its own SHA-256 is intentionally null to avoid a recursive self-reference."
+}
