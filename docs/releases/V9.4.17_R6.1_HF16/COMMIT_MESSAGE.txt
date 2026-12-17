@@ -1,0 +1,1 @@
+HF16: stabilize invoice view and printing

@@ -1,0 +1,133 @@
+{
+  "release": "V9.4.17 R6.1",
+  "hotfix": "HF16",
+  "baseline": "HF15",
+  "summary": {
+    "modified": 16,
+    "added": 7,
+    "deleted": 0
+  },
+  "files": [
+    {
+      "path": "index.html",
+      "status": "modified",
+      "sha256": "169954b01c54f2eb67d6d02cd763bb8d603a9a3c420b420c91186c31121e70af"
+    },
+    {
+      "path": "release.json",
+      "status": "modified",
+      "sha256": "d6fb27eaa351992b816de077ece097857962172cbd088ec701b1f56359dc1fb9"
+    },
+    {
+      "path": "js/core/app-release.js",
+      "status": "modified",
+      "sha256": "f5cf730cc402dbd18abf54457231a393e5fbe3f7ecc34ea5e68d6c307255c69e"
+    },
+    {
+      "path": "js/core/app-ui.js",
+      "status": "modified",
+      "sha256": "79f04d94aafa378f4f232e6b70e5d31e2b61af1472158a477557ca4c19a4dbba"
+    },
+    {
+      "path": "js/modules/sales.js",
+      "status": "modified",
+      "sha256": "4954a2bed8c7f810255ebe94e5320c1e6ac22d67bc983d25af406263330fc3b8"
+    },
+    {
+      "path": "js/modules/hf9-features.js",
+      "status": "modified",
+      "sha256": "147acc20ec4e55e66dd6f994b3cc744c014ff5667fc5f347ed0643c7a8f2c386"
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1/HOTFIX_HISTORY_INDEX_AR.md",
+      "status": "modified",
+      "sha256": "e16f7a212bcdb7efe09948c173b323cbfd633cb5c00ce50c102cbb3aba2c0416"
+    },
+    {
+      "path": "frontend_bundle.zip",
+      "status": "modified",
+      "sha256": "222b3767c3bfa8f069f221f493099c2a540845881ae13cb316b3985a4e6b6cfd"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf12-stabilization-speed.test.js",
+      "status": "modified",
+      "sha256": "586db3be61da83e76c3f59cfa2df24b017405ccffcbc1e6ed760fbe0812c3c72"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf13-three-fixes.test.js",
+      "status": "modified",
+      "sha256": "76ddc9b04eab84e4a1872d6ebfb9791d7b416db2b2d734e57314ed2b269f3d99"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf14-five-ui-fixes.test.js",
+      "status": "modified",
+      "sha256": "6d8799a8cc1086ae304906a60ab5e692abb9cfdc97456e205f2bd2b4dc867028"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf15-three-corrections.test.js",
+      "status": "modified",
+      "sha256": "ddf104353c8833baa8d1836ae9b520098f6596566017c12869bf7fd76a84e357"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf4-scanner-release-ui.test.js",
+      "status": "modified",
+      "sha256": "2ac67da1f4bbd9a59ccfc693770b7895ad9b4d2f7cf21527671ae3cf0b325aad"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf6-cumulative-invoice-footer.test.js",
+      "status": "modified",
+      "sha256": "a4499e9851c5833d110f47a5db070d788022b51dbb0ec88b10a71643ba070dc6"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf9-feature-pages.test.js",
+      "status": "modified",
+      "sha256": "64458f2f0c4e56c2f27d65392542052e2394bd70e40884dec5523777a88b087d"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hotfix-four-updates.test.js",
+      "status": "modified",
+      "sha256": "4432713d1e9c4ece769fd5bb29d6afd3389edbed956139324ba9aab0e9112c34"
+    },
+    {
+      "path": "css/hf16-invoice-layout-print.css",
+      "status": "added",
+      "sha256": "e2131a321ae54817834f6ba1c49d5d54ae21dca0c9e0c37c81793b15eb490d97"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf16-invoice-layout-print.test.js",
+      "status": "added",
+      "sha256": "9953c586056833b859728ac2369967a1492120eafa0408d18d5b782856bb7af4"
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF16/IMPLEMENTATION_REPORT_AR.md",
+      "status": "added",
+      "sha256": "6f1e6da24f83348a1b90f9d251b0773eb4cd85a3e90b3e12239efb3231b73c31"
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF16/TEST_RESULTS_AR.md",
+      "status": "added",
+      "sha256": "62d8b4ff29a1a24046ff5f29f5e6750d43e36ae7159b0a155f655b5257fddeb1"
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF16/FILE_CHANGE_LIST_AR.md",
+      "status": "added",
+      "sha256": "3131affe507f9b10cea89c8df5118800b406825844dc240c2fe25e5b9a62230c"
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF16/FILE_CHANGE_MANIFEST.json",
+      "status": "added",
+      "sha256": null,
+      "selfReference": true
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF16/COMMIT_MESSAGE.txt",
+      "status": "added",
+      "sha256": "6867ea513c282f60c0977bc2991ae4be3996a19a924b5bb03648e96d430e8753"
+    }
+  ],
+  "deletedFiles": [],
+  "notes": [
+    "SHA-256 محسوب لكل ملف باستثناء هذا الملف الذي يحتوي على selfReference لتجنب مرجع ذاتي دائري.",
+    "لم يتم تعديل js/modules/installments.js أو محرك SQLite أو ملفات بناء EXE."
+  ]
+}
