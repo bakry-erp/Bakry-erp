@@ -1,0 +1,134 @@
+{
+  "release": "V9.4.17 R6.1",
+  "hotfix": "HF17",
+  "base": "HF16",
+  "publicVersionUnchanged": true,
+  "sqliteSchemaVersion": 8,
+  "modifiedFiles": [
+    {
+      "path": "index.html",
+      "sizeBytes": 406289,
+      "sha256": "36ea1b7dd32695e84f2ef3c46a0a57f98af3536247f48fc7fb28f651fd088148"
+    },
+    {
+      "path": "release.json",
+      "sizeBytes": 71134,
+      "sha256": "91886fc447ce5ffb03793fa3eed2cce9c67334df534d967969a51dbcc47c7477"
+    },
+    {
+      "path": "js/core/app-release.js",
+      "sizeBytes": 7678,
+      "sha256": "d65e9a4c9ef5598a66593744bdd3a0f4ccf4c7fa15c4cdb94638083ffb025e7c"
+    },
+    {
+      "path": "js/modules/hf9-features.js",
+      "sizeBytes": 79619,
+      "sha256": "595246a25d22ec107a03b4e10ac48b505d37933e9d79ff522b304283dea4923a"
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1/HOTFIX_HISTORY_INDEX_AR.md",
+      "sizeBytes": 6355,
+      "sha256": "72e8a51d829ce1cd1bc9ef490a0dd1135b5db8c3da852d263cf039f67a595ac8"
+    },
+    {
+      "path": "frontend_bundle.zip",
+      "sizeBytes": 6121970,
+      "sha256": "0b24e3efdeda5dfcdb1c1607f7c64ebd425b8d14727dd9b322b00d2d5dbcd0f6"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hotfix-four-updates.test.js",
+      "sizeBytes": 11182,
+      "sha256": "1235f29d011c651d1ddc46ef668ed5740274ee1d0fa8ba2ab28842963cec2984"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf14-five-ui-fixes.test.js",
+      "sizeBytes": 7240,
+      "sha256": "abca5e44c9264d0d47ce68f68a9f5ee0894cd2b2a5f9fd593ea2f7212e5a17d8"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf12-stabilization-speed.test.js",
+      "sizeBytes": 11001,
+      "sha256": "1427554c9f41ba68f6806039d8a3c4107dc196300b01f12e0dc70996006635e1"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf16-invoice-layout-print.test.js",
+      "sizeBytes": 3800,
+      "sha256": "c18d7a3ee5a3f2ef01df2027ec22f3faef66f81315f1561dd6de271bfa69a475"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf6-cumulative-invoice-footer.test.js",
+      "sizeBytes": 3750,
+      "sha256": "065dab83c5bff36bfeac5c661f217d9aecccdb10a162da32e598093a5ebf8675"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf9-feature-pages.test.js",
+      "sizeBytes": 11641,
+      "sha256": "370a1f1ea550b607ae599df032585aca8e6c906f2e991029782e653c0c3604ff"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf15-three-corrections.test.js",
+      "sizeBytes": 2900,
+      "sha256": "514c8109a966408fdc1fc7b6768dba3079bf2d672be0f316c0291777b68a2674"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf4-scanner-release-ui.test.js",
+      "sizeBytes": 3804,
+      "sha256": "f046a71359dd0684e947c4ba80e56ea6f55deb25d47108e9f206383da641b743"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf13-three-fixes.test.js",
+      "sizeBytes": 9190,
+      "sha256": "d0bcf2a5feb82c3de7aa4dbb6a17346c0e1f4f3f8ba5758f299dfd4d8ec40847"
+    }
+  ],
+  "newFiles": [
+    {
+      "path": "css/hf17-purchase-invoice-contrast-print.css",
+      "sizeBytes": 15069,
+      "sha256": "dbe49488a8048bcf91e9959344360163b484c6b6869b6c42b77e34f6bb660664"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf17-purchase-print-contrast.test.js",
+      "sizeBytes": 3233,
+      "sha256": "5ae9ab49136c1cc68658ec48d622cb0e17ba20347b799f23609879e5c57d6ca4"
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF17/IMPLEMENTATION_REPORT_AR.md",
+      "sizeBytes": 3047,
+      "sha256": "c01c7dcee28393ec5a3bb95a27e35ace4e96b50a67d103dca783e214579d0378"
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF17/TEST_RESULTS_AR.md",
+      "sizeBytes": 2190,
+      "sha256": "f2d86797480fa5c485a5e6c1e65b4f084946289721f3e2c260ef1f53424be458"
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF17/FILE_CHANGE_LIST_AR.md",
+      "sizeBytes": 5346,
+      "sha256": "b5faa3d388a7aeb61466852630aa5a82f16c1c44c8a8e5bd43da36d7b1cfbc18"
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF17/COMMIT_MESSAGE.txt",
+      "sizeBytes": 46,
+      "sha256": "be609805fd64e9b2c699e47990463ad0fe3a55f8f1374680789d4732e5f0c6a2"
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF17/FILE_CHANGE_MANIFEST.json",
+      "sizeBytes": null,
+      "sha256": null,
+      "note": "Self hash omitted to avoid recursive manifest hashing."
+    }
+  ],
+  "deletedFiles": [],
+  "manifestSelfHashExcluded": true,
+  "protectedFiles": [
+    {
+      "path": "js/modules/installments.js",
+      "unchangedFromBase": true
+    },
+    {
+      "path": "css/hf16-invoice-layout-print.css",
+      "unchangedFromBase": true
+    }
+  ]
+}
