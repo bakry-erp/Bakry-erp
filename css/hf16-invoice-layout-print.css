@@ -1,0 +1,440 @@
+/* HF16 — invoice modal sizing and coherent non-collection invoice printing.
+   The installment collection receipt (.installment-receipt-a5) is deliberately
+   excluded: its proven layout and print rules remain unchanged. */
+
+/* Screen: the dialog owns a bounded viewport; the document scrolls inside it.
+   This avoids the generic mobile .modal-content rules squeezing the receipt
+   when desktop browser zoom changes the CSS viewport width. */
+@media screen {
+  #receipt-print-modal.hf16-invoice-layout-active:not(.hidden) {
+    position: fixed !important;
+    inset: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 12px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active > .modal-content.print-modal {
+    display: flex !important;
+    flex: 0 1 auto !important;
+    flex-direction: column !important;
+    width: min(1120px, calc(100vw - 24px)) !important;
+    max-width: min(1120px, calc(100vw - 24px)) !important;
+    min-width: 0 !important;
+    height: 94vh !important;
+    max-height: calc(100vh - 24px) !important;
+    min-height: 0 !important;
+    margin: auto !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active > .modal-content > .modal-header,
+  #receipt-print-modal.hf16-invoice-layout-active > .modal-content > .modal-footer {
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: clamp(8px, 1.4vw, 18px) !important;
+    overflow: auto !important;
+    overscroll-behavior: contain;
+    box-sizing: border-box !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body > .receipt-wrapper:not(.installment-receipt-a5),
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body > .purchase-invoice {
+    flex: 0 1 auto !important;
+    width: 100% !important;
+    max-width: 980px !important;
+    min-width: 0 !important;
+    margin-inline: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body :is(table, img, svg) {
+    max-width: 100%;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .bakry-detailed-invoice-preview,
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media screen and (max-width: 800px) {
+  #receipt-print-modal.hf16-invoice-layout-active:not(.hidden) {
+    padding: 8px !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active > .modal-content.print-modal {
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+    height: calc(100vh - 16px) !important;
+    max-height: calc(100vh - 16px) !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body {
+    padding: 8px !important;
+  }
+}
+
+/* Print: remove the screen frame and let the invoice flow through A4 pages.
+   These selectors are opt-in and never match the installment collection view. */
+@media print {
+  #receipt-print-modal.hf16-invoice-layout-active {
+    display: block !important;
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active > .modal-content.print-modal {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    animation: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active .modal-header,
+  #receipt-print-modal.hf16-invoice-layout-active .modal-footer {
+    display: none !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: transparent !important;
+    color: inherit !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body > .receipt-wrapper:not(.installment-receipt-a5) {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 auto !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+    page-break-inside: auto !important;
+    break-inside: auto !important;
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body > .receipt-wrapper:not(.installment-receipt-a5) :is(table, tr, img, svg) {
+    max-width: 100% !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body > .receipt-wrapper:not(.installment-receipt-a5) table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body > .receipt-wrapper:not(.installment-receipt-a5) tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  /* Consistent white-paper design for the purchasing invoice, as specified. */
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 auto !important;
+    padding: 5mm !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #172033 !important;
+    box-shadow: none !important;
+    font-size: 9pt !important;
+    line-height: 1.45 !important;
+    overflow: visible !important;
+    page-break-inside: auto !important;
+    break-inside: auto !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice * {
+    box-sizing: border-box !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice-header {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr) !important;
+    gap: 4mm !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice-bottom {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .82fr) !important;
+    gap: 4mm !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-table-wrap {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice-table {
+    display: table !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+    font-size: 7pt !important;
+    background: #ffffff !important;
+    color: #172033 !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice-table th,
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice-table td {
+    padding: 1.5mm 1mm !important;
+    font-size: 7pt !important;
+    line-height: 1.35 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+    vertical-align: middle !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice-table th:nth-child(1) { width: 4% !important; }
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice-table th:nth-child(2) { width: 25% !important; }
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice-table th:nth-child(3) { width: 7% !important; }
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice-table th:nth-child(4) { width: 13% !important; }
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice-table th:nth-child(5) { width: 13% !important; }
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice-table th:nth-child(6) { width: 19% !important; }
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice-table th:nth-child(7) { width: 19% !important; }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice-table thead {
+    display: table-header-group !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice-table tbody tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice-table th {
+    background: #edf3f8 !important;
+    background-color: #edf3f8 !important;
+    color: #17365d !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice-table td,
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice-table tbody tr {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #1f2937 !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice-table tbody tr:nth-child(even) {
+    background: #f8fafc !important;
+    background-color: #f8fafc !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice-table td.purchase-line-total,
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-totals .purchase-grand-total,
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-totals .purchase-grand-total strong {
+    color: #17365d !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-notes,
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-totals,
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-parties-grid > div,
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice-heading {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #334155 !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice :is(h1, h2, h3, strong, span, p, small, div, td, th) {
+    text-shadow: none !important;
+  }
+
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice-signatures,
+  #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .purchase-invoice-footer {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  /* Light theme: clean white paper with readable neutral/blue text. */
+  html[data-theme="light"] #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .receipt-wrapper:not(.installment-receipt-a5) {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #172033 !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  html[data-theme="light"] #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .receipt-wrapper:not(.installment-receipt-a5) * {
+    color: #172033;
+    border-color: #cbd5e1;
+  }
+
+  html[data-theme="light"] #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .receipt-wrapper:not(.installment-receipt-a5) :is(h1, h2, h3, h4, .bakry-invoice-section-heading) {
+    color: #17365d !important;
+  }
+
+  /* Dark theme: preserve the on-screen dark invoice surfaces in print. */
+  html[data-theme="dark"] #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .receipt-wrapper:not(.installment-receipt-a5) {
+    background: #0f1725 !important;
+    background-color: #0f1725 !important;
+    color: #e7edf6 !important;
+    border: 1px solid #52647b !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html[data-theme="dark"] #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .receipt-wrapper:not(.installment-receipt-a5) * {
+    color: #dce5f0 !important;
+    border-color: #52647b !important;
+    text-shadow: none !important;
+  }
+
+  html[data-theme="dark"] #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .receipt-wrapper:not(.installment-receipt-a5) :is(
+    div[style*="background: #f8fafc"], div[style*="background:#f8fafc"],
+    div[style*="background: #f9fafb"], div[style*="background:#f9fafb"],
+    div[style*="background: #eff6ff"], div[style*="background:#eff6ff"],
+    div[style*="background: #e2e8f0"], div[style*="background:#e2e8f0"]
+  ) {
+    background: #18263a !important;
+    background-color: #18263a !important;
+  }
+
+  html[data-theme="dark"] #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .receipt-wrapper:not(.installment-receipt-a5)
+  :is(.bakry-invoice-info-box, .bakry-invoice-financial-box, .bakry-invoice-guarantor-card, .bakry-invoice-terms-box, .bakry-invoice-legal-block, .bakry-invoice-signatures-block, .bakry-invoice-footer) {
+    background: #18263a !important;
+    background-color: #18263a !important;
+    color: #dce5f0 !important;
+    border-color: #52647b !important;
+  }
+
+  html[data-theme="dark"] #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .receipt-wrapper:not(.installment-receipt-a5)
+  :is(.bakry-invoice-section-heading, .bakry-invoice-vehicle-table thead tr, .bakry-invoice-vehicle-table th) {
+    background: #26384f !important;
+    background-color: #26384f !important;
+    color: #f0c765 !important;
+    border-color: #52647b !important;
+  }
+
+  html[data-theme="dark"] #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .receipt-wrapper:not(.installment-receipt-a5)
+  :is(.bakry-invoice-vehicle-table, .bakry-invoice-vehicle-table tbody, .bakry-invoice-vehicle-table td) {
+    background: #17263a !important;
+    background-color: #17263a !important;
+    color: #e7edf6 !important;
+    border-color: #475a72 !important;
+  }
+
+  html[data-theme="dark"] #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .receipt-wrapper:not(.installment-receipt-a5)
+  :is(h1, h2, h3, h4, .bakry-invoice-section-heading, .invoice-section-title) {
+    color: #f0c765 !important;
+  }
+
+  /* Blue/gold theme: consistent navy panels, gold accents and pale text. */
+  html[data-theme="bluegold"] #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .receipt-wrapper:not(.installment-receipt-a5) {
+    background: #0b2542 !important;
+    background-color: #0b2542 !important;
+    color: #f0f5fb !important;
+    border: 1px solid rgba(226, 185, 87, .58) !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html[data-theme="bluegold"] #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .receipt-wrapper:not(.installment-receipt-a5) * {
+    color: #e5edf7 !important;
+    border-color: rgba(226, 185, 87, .42) !important;
+    text-shadow: none !important;
+  }
+
+  html[data-theme="bluegold"] #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .receipt-wrapper:not(.installment-receipt-a5)
+  :is(div[style*="background: #f8fafc"], div[style*="background:#f8fafc"], div[style*="background: #f9fafb"], div[style*="background:#f9fafb"], div[style*="background: #eff6ff"], div[style*="background:#eff6ff"], div[style*="background: #e2e8f0"], div[style*="background:#e2e8f0"]) {
+    background: #123658 !important;
+    background-color: #123658 !important;
+  }
+
+  html[data-theme="bluegold"] #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .receipt-wrapper:not(.installment-receipt-a5)
+  :is(.bakry-invoice-info-box, .bakry-invoice-financial-box, .bakry-invoice-guarantor-card, .bakry-invoice-terms-box, .bakry-invoice-legal-block, .bakry-invoice-signatures-block, .bakry-invoice-footer) {
+    background: #123658 !important;
+    background-color: #123658 !important;
+    color: #e5edf7 !important;
+    border-color: rgba(226, 185, 87, .48) !important;
+  }
+
+  html[data-theme="bluegold"] #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .receipt-wrapper:not(.installment-receipt-a5)
+  :is(.bakry-invoice-section-heading, .bakry-invoice-vehicle-table thead tr, .bakry-invoice-vehicle-table th) {
+    background: #1b456d !important;
+    background-color: #1b456d !important;
+    color: #ffe7a7 !important;
+    border-color: rgba(226, 185, 87, .48) !important;
+  }
+
+  html[data-theme="bluegold"] #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .receipt-wrapper:not(.installment-receipt-a5)
+  :is(.bakry-invoice-vehicle-table, .bakry-invoice-vehicle-table tbody, .bakry-invoice-vehicle-table td) {
+    background: #102f50 !important;
+    background-color: #102f50 !important;
+    color: #f0f5fb !important;
+    border-color: rgba(226, 185, 87, .38) !important;
+  }
+
+  html[data-theme="bluegold"] #receipt-print-modal.hf16-invoice-layout-active #receipt-print-body .receipt-wrapper:not(.installment-receipt-a5)
+  :is(h1, h2, h3, h4, .bakry-invoice-section-heading, .invoice-section-title) {
+    color: #ffe7a7 !important;
+  }
+}
