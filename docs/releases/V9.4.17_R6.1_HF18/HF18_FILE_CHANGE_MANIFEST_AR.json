@@ -1,0 +1,149 @@
+{
+  "project": "Bakry ERP",
+  "public_version": "V9.4.17 R6.1",
+  "internal_hotfix": "HF18",
+  "baseline": "V9.4.17 R6.1 HF17",
+  "summary": "إصلاح اكتشاف عقود التقسيط التي بها اختلاف فعلي في تطابق الرصيد وإظهار العملاء المتأثرين داخل صفحة العملاء غير المصنفين الحالية.",
+  "modified_files": [
+    {
+      "path": "css/hf9-features.css",
+      "reason": "تنسيقات عرض تفاصيل العقود المتأثرة بما يلائم تخطيطات الصفحة والثيمات المدعومة."
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1/HOTFIX_HISTORY_INDEX_AR.md",
+      "reason": "تسجيل HF18 ضمن سجل الإصلاحات التراكمي."
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf12-stabilization-speed.test.js",
+      "reason": "تحديث اختبار قائم ليتوافق مع هوية HF18 أو قواعد التصنيف الصحيحة، مع الإبقاء على اختبار الإصلاحات السابقة وعدم حذفها."
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf13-three-fixes.test.js",
+      "reason": "تحديث اختبار قائم ليتوافق مع هوية HF18 أو قواعد التصنيف الصحيحة، مع الإبقاء على اختبار الإصلاحات السابقة وعدم حذفها."
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf14-five-ui-fixes.test.js",
+      "reason": "تحديث اختبار قائم ليتوافق مع هوية HF18 أو قواعد التصنيف الصحيحة، مع الإبقاء على اختبار الإصلاحات السابقة وعدم حذفها."
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf15-three-corrections.test.js",
+      "reason": "تحديث اختبار قائم ليتوافق مع هوية HF18 أو قواعد التصنيف الصحيحة، مع الإبقاء على اختبار الإصلاحات السابقة وعدم حذفها."
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf16-invoice-layout-print.test.js",
+      "reason": "تحديث اختبار قائم ليتوافق مع هوية HF18 أو قواعد التصنيف الصحيحة، مع الإبقاء على اختبار الإصلاحات السابقة وعدم حذفها."
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf17-purchase-print-contrast.test.js",
+      "reason": "تحديث اختبار قائم ليتوافق مع هوية HF18 أو قواعد التصنيف الصحيحة، مع الإبقاء على اختبار الإصلاحات السابقة وعدم حذفها."
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf4-scanner-release-ui.test.js",
+      "reason": "تحديث اختبار قائم ليتوافق مع هوية HF18 أو قواعد التصنيف الصحيحة، مع الإبقاء على اختبار الإصلاحات السابقة وعدم حذفها."
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf6-cumulative-invoice-footer.test.js",
+      "reason": "تحديث اختبار قائم ليتوافق مع هوية HF18 أو قواعد التصنيف الصحيحة، مع الإبقاء على اختبار الإصلاحات السابقة وعدم حذفها."
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf7-customer-installment-status.test.js",
+      "reason": "تحديث اختبار قائم ليتوافق مع هوية HF18 أو قواعد التصنيف الصحيحة، مع الإبقاء على اختبار الإصلاحات السابقة وعدم حذفها."
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf9-feature-pages.test.js",
+      "reason": "تحديث اختبار قائم ليتوافق مع هوية HF18 أو قواعد التصنيف الصحيحة، مع الإبقاء على اختبار الإصلاحات السابقة وعدم حذفها."
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hotfix-four-updates.test.js",
+      "reason": "تحديث اختبار قائم ليتوافق مع هوية HF18 أو قواعد التصنيف الصحيحة، مع الإبقاء على اختبار الإصلاحات السابقة وعدم حذفها."
+    },
+    {
+      "path": "index.html",
+      "reason": "تحديث مرجع موارد الواجهة لإصدار HF18 حتى لا تُستخدم ملفات HF17 المخزنة مؤقتًا."
+    },
+    {
+      "path": "js/core/app-release.js",
+      "reason": "رفع رقم الإصلاح الداخلي إلى HF18 مع الإبقاء على رقم الإصدار الظاهر V9.4.17 R6.1."
+    },
+    {
+      "path": "js/data/customer-installment-status.js",
+      "reason": "تصحيح منطق المراجعة: مقارنة الرصيد المتبقي الفعلي للعقد بإجمالي المتبقي في جدول الأقساط، وإظهار حالات اختلاف الإجمالي أو غياب الجدول دون اعتبار الدين الطبيعي خطأ."
+    },
+    {
+      "path": "js/modules/dashboard.js",
+      "reason": "ربط مؤشر لوحة التحكم بقائمة العملاء غير المصنفين مع تفعيل فلتر اختلاف الأرصدة."
+    },
+    {
+      "path": "js/modules/hf9-features.js",
+      "reason": "إضافة فلتر «عقود بها مشاكل في تطابق الرصيد» إلى صفحة العملاء غير المصنفين الحالية، وإظهار تفاصيل العقود المتأثرة دون تكرار العميل."
+    },
+    {
+      "path": "release.json",
+      "reason": "تحديث تعريف حزمة التحديث اليدوي والـ cache identity وبصمات موارد الإصدار."
+    }
+  ],
+  "new_files": [
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF18/IMPLEMENTATION_REPORT_AR.md",
+      "reason": "تقرير تنفيذ HF18 ونطاق التعديلات وحدود الحفاظ على التوافق والبيانات."
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF18/TEST_RESULTS_AR.txt",
+      "reason": "نتائج الاختبارات الموجهة وفحص قاعدة البيانات والتحقق من بيان التحديث ومجموعة الاختبارات الكاملة."
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf18-customer-balance-review.test.js",
+      "reason": "اختبارات HF18 الجديدة لمنطق مطابقة الرصيد وفلتر صفحة العملاء غير المصنفين وعرض التفاصيل."
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF18/HF18_FILE_CHANGE_MANIFEST_AR.json",
+      "reason": "قائمة توثيقية تفصيلية بالملفات المستبدلة والجديدة والمحذوفة ونتائج التحقق من HF18."
+    }
+  ],
+  "deleted_files": [],
+  "protected_components": [
+    "لم يتم تعديل قاعدة بيانات SQLite المرفقة أو إضافة أعمدة/جداول/ترحيلات.",
+    "لم يتغير محرك SQLite أو محرك التشغيل المحلي.",
+    "لم يتغير نظام بناء EXE أو إعدادات PyInstaller أو متطلبات Windows 7 وWindows 10/11.",
+    "لم يتم حذف أي إصلاح سابق أو أي ملف مشروع.",
+    "لم يتم تصحيح أي رصيد أو قسط تلقائيًا؛ المراجعة للقراءة فقط."
+  ],
+  "validation": {
+    "focused_hf18_tests": {
+      "total": 7,
+      "passed": 7,
+      "failed": 0
+    },
+    "full_suite": {
+      "total": 785,
+      "passed": 622,
+      "failed": 161,
+      "skipped": 2,
+      "new_failures_vs_hf17": 0,
+      "baseline_hf17": {
+        "total": 778,
+        "passed": 615,
+        "failed": 161,
+        "skipped": 2
+      }
+    },
+    "actual_attached_database_read_only": {
+      "customers": 1445,
+      "installment_sales": 1513,
+      "balance_mismatch_contracts": 71,
+      "outstanding_contracts_missing_schedule": 4,
+      "contracts_requiring_review": 75,
+      "distinct_affected_customers": 75,
+      "classification_difference": 0,
+      "classification_disjoint": true
+    },
+    "release_manifest": {
+      "status": "passed",
+      "resources": 339,
+      "duplicate_urls": 0,
+      "sha256": "all valid"
+    },
+    "node_syntax_checks": "passed"
+  },
+  "commit_message": "fix(customer-balance): classify true installment balance mismatches in unclassified customers [V9.4.17 R6.1 HF18]"
+}
