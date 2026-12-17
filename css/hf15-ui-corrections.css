@@ -1,0 +1,46 @@
+/* HF15 targeted corrections for three HF14 follow-up issues. */
+
+/* Keep the customer, contract and commitment controls on one shared top baseline. */
+#hf9-promises-content .hf14-promise-fields-row {
+  align-items: start !important;
+}
+#hf9-promises-content .hf14-promise-fields-row > label {
+  align-self: start !important;
+  justify-content: flex-start;
+  margin-block: 0 !important;
+  padding-block: 0 !important;
+}
+#hf9-promises-content .hf14-promise-field-caption {
+  display: block;
+  min-height: 22px;
+  line-height: 22px;
+  margin: 0;
+  padding: 0;
+}
+#hf9-promises-content .hf14-promise-fields-row select,
+#hf9-promises-content .hf14-promise-fields-row input {
+  align-self: stretch;
+  margin-block-start: 0 !important;
+}
+#hf9-promises-content .hf14-promise-customer-field .hf13-picker-selected-meta {
+  min-height: 18px;
+  margin-block-start: 0;
+}
+
+/* Chassis and motor identifiers must stay intact on one line. The table wrapper
+   may scroll horizontally when needed; the identifier itself must not wrap. */
+#traffic-table-body .traffic-serial {
+  display: inline-block;
+  width: auto;
+  max-width: none !important;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  vertical-align: middle;
+}
+#traffic-table-body .traffic-serial-chassis,
+#traffic-table-body .traffic-serial-motor {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: center;
+}
