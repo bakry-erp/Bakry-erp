@@ -1,0 +1,133 @@
+/* HF14 visual polish: purchase invoice, promises layout, dashboard stock, smart reports, traffic IDs. */
+
+/* Purchase invoice uses the existing receipt modal and always prints on white paper. */
+#receipt-print-modal.purchase-print-active .modal-content { max-width: 1100px; }
+#receipt-print-modal.purchase-print-active #receipt-print-body { background:#f3f6fa; padding:18px; }
+#receipt-print-body .purchase-invoice,
+#receipt-print-body .purchase-invoice * { box-sizing:border-box; }
+#receipt-print-body .purchase-invoice {
+  width:min(100%, 980px); margin:0 auto; padding:30px; background:#fff!important; color:#172033!important;
+  border:1px solid #d5dde8; border-radius:10px; font-family:"Cairo","Tahoma",sans-serif; font-size:13px; line-height:1.65;
+  box-shadow:0 8px 24px rgba(15,23,42,.08); direction:rtl; -webkit-print-color-adjust:exact; print-color-adjust:exact;
+}
+#receipt-print-body .purchase-invoice :is(h1,h2,h3,p,span,strong,small,td,th,div){color:inherit;}
+#receipt-print-body .purchase-invoice-header{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(220px,.8fr);gap:22px;align-items:start;padding-bottom:18px;border-bottom:2px solid #1c476b;}
+#receipt-print-body .purchase-showroom-identity h1{margin:0 0 7px;font-size:25px;font-weight:800;color:#17365d;}
+#receipt-print-body .purchase-showroom-identity p{margin:2px 0;color:#475569;font-size:12px;}
+#receipt-print-body .purchase-showroom-identity .purchase-branch-line{margin-top:8px;color:#17365d;}
+#receipt-print-body .purchase-invoice-heading{text-align:left;display:flex;flex-direction:column;gap:5px;align-items:flex-start;padding:12px 14px;border:1px solid #d5e0eb;border-radius:9px;background:#f7fafc;}
+#receipt-print-body .purchase-invoice-heading span{font-size:12px;color:#64748b;}
+#receipt-print-body .purchase-invoice-heading strong{font-size:19px;color:#17365d;direction:ltr;}
+#receipt-print-body .purchase-invoice-heading small{font-size:11px;color:#475569;}
+#receipt-print-body .purchase-parties-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0;}
+#receipt-print-body .purchase-parties-grid>div{display:flex;flex-direction:column;gap:3px;min-width:0;padding:10px 12px;border:1px solid #e0e7ef;border-radius:8px;background:#fff;}
+#receipt-print-body .purchase-parties-grid span{font-size:11px;color:#64748b;}
+#receipt-print-body .purchase-parties-grid strong{font-size:13px;color:#1e293b;overflow-wrap:anywhere;}
+#receipt-print-body .purchase-parties-grid small{font-size:11px;color:#475569;}
+#receipt-print-body .purchase-table-wrap{width:100%;overflow-x:auto;}
+#receipt-print-body .purchase-invoice-table{width:100%;border-collapse:collapse;table-layout:auto;}
+#receipt-print-body .purchase-invoice-table th{padding:9px 7px;background:#edf3f8!important;color:#17365d!important;border:1px solid #cbd5e1;font-size:11px;text-align:center;white-space:nowrap;}
+#receipt-print-body .purchase-invoice-table td{padding:8px 7px;border:1px solid #d7dee8;color:#1f2937!important;vertical-align:middle;font-size:11px;}
+#receipt-print-body .purchase-invoice-table tbody tr:nth-child(even){background:#f8fafc;}
+#receipt-print-body .purchase-center{text-align:center;}
+#receipt-print-body .purchase-number{text-align:center;white-space:nowrap;direction:ltr;}
+#receipt-print-body .purchase-line-total{font-weight:800;color:#17365d!important;}
+#receipt-print-body .purchase-subline{display:block;margin-top:3px;color:#64748b;font-size:10px;}
+#receipt-print-body .purchase-serial{font-family:monospace;direction:ltr;text-align:center;overflow-wrap:anywhere;font-size:10px!important;}
+#receipt-print-body .purchase-invoice-bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.72fr);gap:20px;align-items:start;margin-top:18px;}
+#receipt-print-body .purchase-notes{min-height:80px;padding:12px;border:1px solid #e0e7ef;border-radius:8px;color:#475569!important;font-size:11px;}
+#receipt-print-body .purchase-notes p{margin:5px 0;white-space:pre-line;}
+#receipt-print-body .purchase-notes small{display:block;margin-top:9px;color:#64748b;}
+#receipt-print-body .purchase-totals{border:1px solid #d7dee8;border-radius:9px;padding:9px 12px;}
+#receipt-print-body .purchase-totals>div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #edf0f4;color:#475569;font-size:12px;}
+#receipt-print-body .purchase-totals>div:last-child{border-bottom:0;}
+#receipt-print-body .purchase-totals strong{color:#172033;white-space:nowrap;}
+#receipt-print-body .purchase-totals .purchase-grand-total{font-size:14px;font-weight:800;color:#17365d;}
+#receipt-print-body .purchase-totals .purchase-grand-total strong{color:#17365d;}
+#receipt-print-body .purchase-totals .purchase-remaining strong{color:#a12b36;}
+#receipt-print-body .purchase-invoice-signatures{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:28px;}
+#receipt-print-body .purchase-invoice-signatures>div{display:flex;flex-direction:column;gap:25px;text-align:center;color:#475569;font-size:11px;}
+#receipt-print-body .purchase-invoice-signatures i{display:block;width:75%;height:1px;margin:0 auto;border-bottom:1px dashed #94a3b8;}
+#receipt-print-body .purchase-invoice-footer{margin-top:18px;padding-top:8px;border-top:1px solid #e2e8f0;text-align:center;color:#64748b!important;font-size:10px;}
+#receipt-print-modal.purchase-print-active .no-print{display:flex;}
+@media print{
+  #receipt-print-modal.purchase-print-active #receipt-print-body{padding:0!important;background:#fff!important;}
+  #receipt-print-body .purchase-invoice{width:100%;max-width:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;}
+  #receipt-print-body .purchase-invoice-table{table-layout:fixed;}
+  #receipt-print-body .purchase-invoice-table th,#receipt-print-body .purchase-invoice-table td{font-size:9pt;padding:6px 4px;}
+}
+
+/* Promise form: search on its own line; customer, contract and amount aligned together. */
+.hf14-promise-layout{display:flex;flex-direction:column;gap:15px;min-width:0;}
+.hf14-promise-search-slot{width:100%;min-width:0;}
+.hf14-promise-search-row{position:relative;width:100%;min-width:0;z-index:3;}
+.hf14-promise-search-row .hf13-picker-search-label{width:100%;}
+.hf14-promise-search-row .hf13-picker-search-shell{width:100%;}
+.hf14-promise-fields-row{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:14px;align-items:end;min-width:0;}
+.hf14-promise-fields-row>label,.hf14-promise-extra-row>label{display:flex;flex-direction:column;gap:7px;min-width:0;color:var(--hf9-label);font-size:13px;font-weight:700;}
+.hf14-promise-fields-row input,.hf14-promise-fields-row select,.hf14-promise-extra-row input{width:100%;min-width:0;min-height:43px;box-sizing:border-box;padding:10px 12px;border:1px solid var(--hf9-border);border-radius:10px;background:var(--hf9-input);color:var(--hf9-text);font:inherit;font-size:13px;}
+.hf14-promise-fields-row .hf14-promise-customer-field{gap:7px;}
+.hf14-promise-fields-row .hf13-picker-selected-meta{min-height:18px;}
+.hf14-promise-extra-row{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,1.3fr);gap:14px;align-items:end;}
+@media(max-width:850px){.hf14-promise-fields-row{grid-template-columns:repeat(2,minmax(0,1fr));}.hf14-promise-fields-row>label:first-child{grid-column:1/-1;}}
+@media(max-width:600px){.hf14-promise-fields-row,.hf14-promise-extra-row{grid-template-columns:1fr;}.hf14-promise-fields-row>label:first-child{grid-column:auto;}}
+
+/* Dashboard stock model panel: improve legibility only in the white theme. */
+html[data-theme="light"] .bakry-stock-model-card .bakry-stock-model-kpis>.bakry-stock-kpi{background:#fff!important;border:1px solid #dce4ed!important;box-shadow:none!important;}
+html[data-theme="light"] .bakry-stock-model-card .bakry-stock-model-kpis .bakry-stock-kpi>div:first-child{color:#526174!important;font-weight:600;}
+html[data-theme="light"] .bakry-stock-model-card #stock-kpi-total-units{color:#087443!important;}
+html[data-theme="light"] .bakry-stock-model-card #stock-kpi-models-count{color:#1769aa!important;}
+html[data-theme="light"] .bakry-stock-model-card #stock-kpi-out-count{color:#b42335!important;}
+html[data-theme="light"] #dashboard-stock-legend .stock-list-item{background:#fff!important;border:1px solid #dce4ed!important;box-shadow:none!important;}
+html[data-theme="light"] #dashboard-stock-legend .stock-list-item:hover{background:#f7fafc!important;border-color:#b8c8d8!important;}
+html[data-theme="light"] #dashboard-stock-legend .stock-list-item>div:first-child>div:last-child>span{color:#1f2937!important;font-weight:700;}
+html[data-theme="light"] #dashboard-stock-legend .stock-list-item>div:first-child>div:last-child strong{color:#1769aa!important;}
+html[data-theme="light"] #dashboard-stock-legend .stock-list-item>div:first-child>div:first-child{background:#eff6fb!important;border-color:#d5e4f0!important;}
+html[data-theme="light"] #dashboard-stock-legend .stock-list-item>div:first-child>div:first-child i{color:#1769aa!important;}
+html[data-theme="light"] #dashboard-stock-legend .stock-list-item>div:last-child>span{background:#e7f7ee!important;border:1px solid #b9e5cb!important;color:#12623f!important;}
+html[data-theme="light"] #dashboard-stock-legend .empty-state{color:#475569!important;}
+
+/* Smart-report sections: separate, centered visual identities per theme with no text shading. */
+#reports-page .bakry-smart-report-card{display:flex;flex-direction:column;justify-content:center;min-width:0;border-radius:16px;box-shadow:none!important;}
+#reports-page .bakry-smart-report-title{width:100%;text-align:center!important;font-size:15px!important;font-weight:800!important;letter-spacing:.1px;padding:0 0 13px!important;margin:0 0 16px!important;}
+#reports-page .bakry-smart-report-card .card-pnl-row{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:0!important;width:100%;}
+#reports-page .bakry-smart-report-balance .card-pnl-row{grid-template-columns:repeat(3,minmax(0,1fr));}
+#reports-page .bakry-smart-report-metric{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:104px;padding:12px 9px;text-align:center;gap:9px;}
+#reports-page .bakry-smart-report-metric .lbl,#reports-page .bakry-smart-report-metric .val{background:transparent!important;box-shadow:none!important;text-shadow:none!important;}
+#reports-page .bakry-smart-report-metric .lbl{display:block;max-width:100%;font-size:12px;line-height:1.7;font-weight:600;text-align:center;}
+#reports-page .bakry-smart-report-metric .val{display:block;margin:0;font-size:clamp(16px,1.8vw,23px);line-height:1.4;font-weight:800;text-align:center;direction:rtl;overflow-wrap:anywhere;}
+#reports-page .bakry-smart-report-card .separator-v{display:none!important;}
+#reports-page .bakry-smart-report-metric{border-inline-start:1px solid rgba(100,116,139,.18);}
+#reports-page .bakry-smart-report-metric:first-child{border-inline-start:0;}
+html[data-theme="light"] #reports-page .bakry-smart-report-pnl{background:#fff!important;background-image:none!important;color:#24364b!important;border:1px solid #dbe4ee!important;}
+html[data-theme="light"] #reports-page .bakry-smart-report-balance{background:#f6faff!important;background-image:none!important;color:#24364b!important;border:1px solid #cfe0ee!important;}
+html[data-theme="light"] #reports-page .bakry-smart-report-title{color:#17365d!important;border-bottom:1px solid #dbe4ee!important;}
+html[data-theme="light"] #reports-page .bakry-smart-report-metric .lbl{color:#526174!important;}
+html[data-theme="light"] #reports-page .bakry-smart-report-metric .val{color:#18324b!important;}
+html[data-theme="dark"] #reports-page .bakry-smart-report-pnl{background:#142235!important;background-image:none!important;color:#e5edf7!important;border:1px solid #344b66!important;}
+html[data-theme="dark"] #reports-page .bakry-smart-report-balance{background:#182c42!important;background-image:none!important;color:#e5edf7!important;border:1px solid #3b5876!important;}
+html[data-theme="dark"] #reports-page .bakry-smart-report-title{color:#f1f5f9!important;border-bottom:1px solid #3b5068!important;}
+html[data-theme="dark"] #reports-page .bakry-smart-report-metric .lbl{color:#aebed0!important;}
+html[data-theme="dark"] #reports-page .bakry-smart-report-metric .val{color:#f1f5f9!important;}
+html[data-theme="bluegold"] #reports-page .bakry-smart-report-pnl{background:#0d3156!important;background-image:none!important;color:#edf5ff!important;border:1px solid #456a91!important;}
+html[data-theme="bluegold"] #reports-page .bakry-smart-report-balance{background:#123d69!important;background-image:none!important;color:#edf5ff!important;border:1px solid #b48a3f!important;}
+html[data-theme="bluegold"] #reports-page .bakry-smart-report-title{color:#f1d58c!important;border-bottom:1px solid #8f7139!important;}
+html[data-theme="bluegold"] #reports-page .bakry-smart-report-metric .lbl{color:#c4d5e7!important;}
+html[data-theme="bluegold"] #reports-page .bakry-smart-report-metric .val{color:#fff4d5!important;}
+#reports-page .bakry-smart-report-card .text-emerald{color:#12804d!important;}
+#reports-page .bakry-smart-report-card .text-crimson{color:#bf3344!important;}
+#reports-page .bakry-smart-report-card .text-orange{color:#a85a0a!important;}
+html[data-theme="dark"] #reports-page .bakry-smart-report-card .text-emerald{color:#70e0a5!important;}
+html[data-theme="dark"] #reports-page .bakry-smart-report-card .text-crimson{color:#ff9ba7!important;}
+html[data-theme="dark"] #reports-page .bakry-smart-report-card .text-orange{color:#f4bd6a!important;}
+html[data-theme="bluegold"] #reports-page .bakry-smart-report-card .text-emerald{color:#7ce0ae!important;}
+html[data-theme="bluegold"] #reports-page .bakry-smart-report-card .text-crimson{color:#ffadb5!important;}
+html[data-theme="bluegold"] #reports-page .bakry-smart-report-card .text-orange{color:#f4cf7d!important;}
+@media(max-width:850px){#reports-page .bakry-smart-report-card .card-pnl-row,#reports-page .bakry-smart-report-balance .card-pnl-row{grid-template-columns:repeat(2,minmax(0,1fr));}#reports-page .bakry-smart-report-card .separator-v{display:none;}}
+@media(max-width:560px){#reports-page .bakry-smart-report-card .card-pnl-row,#reports-page .bakry-smart-report-balance .card-pnl-row{grid-template-columns:1fr;}#reports-page .bakry-smart-report-metric{min-height:76px;border-bottom:1px solid currentColor;border-color:rgba(100,116,139,.22);}}
+
+/* Traffic letter serial numbers: distinct, high-contrast chips in the light theme. */
+.traffic-serial{display:inline-block;max-width:100%;padding:4px 8px;border:1px solid transparent;border-radius:7px;font:600 12px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.15px;direction:ltr;white-space:normal;overflow-wrap:anywhere;}
+html[data-theme="light"] #traffic-table-body .traffic-serial-chassis{background:#e9f2fb!important;border-color:#bfd3e8!important;color:#174a78!important;}
+html[data-theme="light"] #traffic-table-body .traffic-serial-motor{background:#f1f3f6!important;border-color:#d4dbe4!important;color:#29384a!important;}
+html[data-theme="light"] #traffic-table-body .traffic-serial::selection{background:#174a78;color:#fff;}
