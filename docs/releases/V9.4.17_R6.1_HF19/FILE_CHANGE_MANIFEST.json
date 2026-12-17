@@ -1,0 +1,154 @@
+{
+  "product": "Bakry ERP",
+  "release": "V9.4.17 R6.1",
+  "hotfix": "HF19",
+  "baseline": "V9.4.17 R6.1 HF18 full project",
+  "summary": "Added a read-only treasury reconciliation center and a safe invoice deletion guard. Historical financial records remain unchanged.",
+  "modifiedFiles": [
+    {
+      "path": "docs/releases/V9.4.17_R6.1/HOTFIX_HISTORY_INDEX_AR.md",
+      "sha256": "67103e1ffbcb7d9946d4edf53ab6cd101d6724ae01b7eef506e6569aa04a409b",
+      "sizeBytes": 7566
+    },
+    {
+      "path": "frontend_bundle.zip",
+      "sha256": "ab25925433d6e6214b21f830ad1dfb7add488d22fb0052e0c7d013e274870826",
+      "sizeBytes": 6134558
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf12-stabilization-speed.test.js",
+      "sha256": "7dd9ea94081d0bad9ad4e8190a840677d313f7e15c6fdd8728029052c9fb3336",
+      "sizeBytes": 11019
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf13-three-fixes.test.js",
+      "sha256": "84368883d13b3d510acb99789f9b9255252bf3aa411c4505941f19eb8d929136",
+      "sizeBytes": 9209
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf14-five-ui-fixes.test.js",
+      "sha256": "9977d1ec8930eed822ff0f2e8d05f3638199cdbbf6a23550dd64e72ae80911d9",
+      "sizeBytes": 7259
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf15-three-corrections.test.js",
+      "sha256": "249c4815a26563076ab0b7d685b5c6bd238c2f5f96759092e35ed3d84ad7ed42",
+      "sizeBytes": 2919
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf16-invoice-layout-print.test.js",
+      "sha256": "6c93764abb9ae9224ff11cdb690e31befcec3475a571ecc49edbfa85b2743043",
+      "sizeBytes": 3819
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf17-purchase-print-contrast.test.js",
+      "sha256": "2cd2bcb14c48a93ba6559d8be490712eae1de19784c78e956f6cc16025de0c46",
+      "sizeBytes": 3252
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf18-customer-balance-review.test.js",
+      "sha256": "3d9676662161b66e16c93025f4b314dedbae74b508754102895ab70070c676e8",
+      "sizeBytes": 7279
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf4-scanner-release-ui.test.js",
+      "sha256": "09334e83d93b729dcbab9918c8de61c19092eac3ae4e01c7d9c0b2d13c17ea75",
+      "sizeBytes": 3822
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf6-cumulative-invoice-footer.test.js",
+      "sha256": "625a5ab1b3ffd6a28f4ab46c2df45951d86117ca0efed37f39c2cf31861ebdbe",
+      "sizeBytes": 3768
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf9-feature-pages.test.js",
+      "sha256": "7627a3d680aea24757f8d1ffba19a97c7465ca3c4432def9cbfb9e665c2e32c1",
+      "sizeBytes": 11642
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hotfix-four-updates.test.js",
+      "sha256": "6c05fdb029404fa1020424a128c2061b12aa6d6baacba415a14346fef48dc3e9",
+      "sizeBytes": 11200
+    },
+    {
+      "path": "index.html",
+      "sha256": "a7489a6e41d7fa8f8682151f4e8be0eb00f8dc22a0db4d93029822633fb8cd39",
+      "sizeBytes": 413429
+    },
+    {
+      "path": "js/core/app-release.js",
+      "sha256": "2449926985e7ce8405153e438d39616e7ab05ffc0c30f76fff74c8a0d7db6f7d",
+      "sizeBytes": 8601
+    },
+    {
+      "path": "js/modules/accounting.js",
+      "sha256": "588cae58cb15dfda8cfead62e6cd177340e648c271f3b606f6472a9dc4971b19",
+      "sizeBytes": 27566
+    },
+    {
+      "path": "js/modules/sales.js",
+      "sha256": "8b38eedc2e860a3e2bb3023339400e2b2047f439c9af31d9261c2b1422938564",
+      "sizeBytes": 190520
+    },
+    {
+      "path": "release.json",
+      "sha256": "0210ea285d9be1a4c9ebf434fe80994b03067c97de911f1195ebb87eb4453bfe",
+      "sizeBytes": 72878
+    },
+    {
+      "path": "tools/build_frontend_bundle.py",
+      "sha256": "8f92448ee88b623ff7d2aab93fe97d5c10e37c1a28c0da953e4a9dd0169ad539",
+      "sizeBytes": 2925
+    }
+  ],
+  "newFiles": [
+    {
+      "path": "css/treasury-reconciliation.css",
+      "sha256": "f14648822b3af5337aac38a4a6823c742383f834ccde2095e6cc0120270bf8b8",
+      "sizeBytes": 5435
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF19/COMMIT_MESSAGE.txt",
+      "sha256": "aa94ab3de373a8eb6846d8498be305bd9fc347fff1e3c9caedf245cdd3188685",
+      "sizeBytes": 36
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF19/FILE_CHANGE_LIST_AR.md",
+      "sha256": "0fb2aeade2b84bf28e1a5080637cf22d66b72603e8dfba100b797d849d104c2a",
+      "sizeBytes": 3395
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF19/IMPLEMENTATION_REPORT_AR.md",
+      "sha256": "5f10c31e989f3809bf9716f396c8ef6118e05b65112a64545020a09e6dc16434",
+      "sizeBytes": 7443
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF19/TEST_RESULTS_AR.txt",
+      "sha256": "e4ee1ea277723642b07ca6e4ac0a47dab252267ba3653df98e563d7d99c6e629",
+      "sizeBytes": 2848
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf19-treasury-reconciliation.test.js",
+      "sha256": "4993151e7c13dde7749a792429549e047edcc3b6d040f1ac6b2099615f9bae84",
+      "sizeBytes": 5606
+    },
+    {
+      "path": "js/modules/treasury-reconciliation.js",
+      "sha256": "5d276a32b011c11c67b717bd25beb468557bfa3b6af9bd97f3ab9bbef2ddd589",
+      "sizeBytes": 24852
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF19/FILE_CHANGE_MANIFEST.json",
+      "sha256": null,
+      "sizeBytes": null,
+      "note": "self manifest; digest omitted to avoid recursive self-hashing"
+    }
+  ],
+  "deletedFiles": [],
+  "counts": {
+    "modified": 19,
+    "new": 8,
+    "deleted": 0
+  },
+  "manifestSelfHash": "omitted to avoid recursive self-hashing"
+}
