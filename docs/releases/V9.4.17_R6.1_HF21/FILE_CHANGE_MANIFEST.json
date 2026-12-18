@@ -1,0 +1,108 @@
+{
+  "product": "Bakry ERP",
+  "publicVersion": "V9.4.17 R6.1",
+  "internalHotfix": "HF21",
+  "baseArchive": "Bakry_ERP_V9_4_17_R6_1_HF20_FULL_PROJECT_INDEX_FIXED.zip",
+  "selfHashExcluded": "docs/releases/V9.4.17_R6.1_HF21/FILE_CHANGE_MANIFEST.json",
+  "added": [
+    {
+      "path": "css/hf21-finance-layout.css",
+      "sha256": "df8e84b113942d54189b6d8d5502657812c28e4a94dba16a718bb8ade0c8a93a"
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF21/FILE_CHANGE_LIST_AR.md",
+      "sha256": "4d411a0fcb08941ac67a6ebb97f00408e1b4d35504a6ae28dea01bba03bfbc89"
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF21/IMPLEMENTATION_REPORT_AR.md",
+      "sha256": "3f8edb7bec241ec229a488ec61708c05dd9bd05139678e3d41727f4a2e42a08f"
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF21/TEST_RESULTS_AR.txt",
+      "sha256": "462da63d92e4163d56383a89f7af0a818c61007dae1e0743a3c178caaec96024"
+    }
+  ],
+  "modified": [
+    {
+      "path": "docs/releases/V9.4.17_R6.1/HOTFIX_HISTORY_INDEX_AR.md",
+      "baseSha256": "56b502ca7ebeb30ae56e8570cbf68b9a43398763933be04912c735c070e20264",
+      "sha256": "cdf43581fe018a186b8e567f2de3e78128a7ec4ce36457f7e897d442084eb9d8"
+    },
+    {
+      "path": "frontend_bundle.zip",
+      "baseSha256": "0876a0200248ca30d4d92e29dbeb3a31433313dbfb184e76266623dc2a35c479",
+      "sha256": "3180017c4705ce4ef98d7d41afce29ebcd48950ddbacdd6d24583abb40491d67"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-sale-cascade-relationship-fix.test.js",
+      "baseSha256": "43aa39c4bde3871cffff5d365703dbd1864875697bdef4781024284492d61bc0",
+      "sha256": "69246c3bce6319913299c139d4a22359b980c1a26ed8c5108170f4cfc024421a"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-storage-engine.test.js",
+      "baseSha256": "8e647aaa6e32f0a9ae141d7f8dd0c5a18852195850e6a78ffe63d6876baf0d08",
+      "sha256": "6e8e8d95d4636f177097bfbdb0cd3018664605c27df86205fc186c4d712e8fdb"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf19-treasury-reconciliation.test.js",
+      "baseSha256": "3858369d7c0bb55fad797889ff59e2c7fedfcfad15bfea57dffbcb97f8231e3e",
+      "sha256": "28dd9ec8db12d137e5b0e85875e7905ca6d3e411359a0e8ebd6b44c1bfca551d"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf20-finance-cleanup.test.js",
+      "baseSha256": "73c6221cb2d03ce9861c1ba37e1528a2814a7af03814244107d79e2380811495",
+      "sha256": "d1f3dfa793708b7b5a277b141025f670b3bdefcce57aa5f0e5b41b2282d39826"
+    },
+    {
+      "path": "index.html",
+      "baseSha256": "009f913f727ad5c31baac8884b8c16d6c3447fab1cde3a9d54bafa8c892ca6a5",
+      "sha256": "b08c97ffab6f6abcc2f134f8f3c4670ea07eecd0f6207c7f8f7fc015ab4f0aae"
+    },
+    {
+      "path": "js/core/app-release.js",
+      "baseSha256": "bf07e0f81345ecdf3c55f750f3310953d2d35a3a1ad4a69c19f360b0d34bee62",
+      "sha256": "1f5e78a810ade46979f88896547adfd5a8e5281f0d2a369193ed93456e4d3f0c"
+    },
+    {
+      "path": "js/data/moto-db-records.js",
+      "baseSha256": "755b8df44fa17a160c855af9a739fc9ba7c498462d558e8bcd574805026cccc5",
+      "sha256": "22fb24f9959804a1e1f47bb521a76d98bebe40f93a1eda89d7fb8a9b468dd5d3"
+    },
+    {
+      "path": "js/data/sqlite-db.dedicated-worker.js",
+      "baseSha256": "b8e227049b28131ba566e851bac0c761695db423aa95487be894a5cf911bd8ee",
+      "sha256": "29fd11aece423ab93fe539bf03e2e0f5ae0c26cc00122ec85ea36d6df231d479"
+    },
+    {
+      "path": "js/data/sqlite-storage-engine.js",
+      "baseSha256": "53f3cfc7dda217799ec044ae82ec57581507c910b35787417f8a49255c44edb0",
+      "sha256": "59c90b66524892ceb7a99d7a604efb3a88f9af70696d43bfdfaad46f474384bf"
+    },
+    {
+      "path": "js/modules/accounting.js",
+      "baseSha256": "1313b850d9ab1dc88a22a40d78eef31cf6dd9c8bcd2fd16cf16b7145b225aa8c",
+      "sha256": "3d79efc114f4ec8f114551e86a5733dfac56bbc2b007024712918b985b2e2826"
+    },
+    {
+      "path": "js/modules/sales.js",
+      "baseSha256": "2ff192a76d0f97e2400d351615dbab4b76850fe1ffd5f47e0e90c87149289c80",
+      "sha256": "ce07d58074490fc44bebea4a013443bd3ae13f30babdd0309d5b646a6216fc48"
+    },
+    {
+      "path": "js/modules/treasury-reconciliation.js",
+      "baseSha256": "1ab1dcc72b1c5eea9816c214c2fb9bd510d299a43c301ad45671cb83188e3c20",
+      "sha256": "00a49bfce2f75c2f01cbdc0913b1d2b886f183dcd57ab49731cc5d6e9a268b25"
+    },
+    {
+      "path": "release.json",
+      "baseSha256": "903a6fcf8cc469662c0418e461fde41342cd3ff65a0da1e0c1baa3fdfc9ca90d",
+      "sha256": "3a5159d7a348d6242d9c394ef3c5074cf00deebc98026d3b09660a53d8296040"
+    },
+    {
+      "path": "tools/build_frontend_bundle.py",
+      "baseSha256": "43f5d1eedd92860a484e7e9d4129c5b8259df3609b8dfde9c8e146f5a78337b8",
+      "sha256": "5c5ea416523f6216f2879664ee42ec337cf6ad26361041ef0480789a65aec061"
+    }
+  ],
+  "deleted": []
+}
