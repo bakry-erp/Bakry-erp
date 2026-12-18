@@ -1,0 +1,1036 @@
+/* SQLite-only CRUD, indexed reads, transactional audit and record maintenance. */
+window.MotoDB.registerModule('records', {
+  async _cloudOperationDeviceMeta(){
+    const sync=window.CloudSync;
+    const active=Boolean(sync?.isActive?.());
+    const sessionTenant=active?String(sync?.tenant?.id||'').trim().toLowerCase():'';
+    const partition=String(await this.getMeta('tenant_partition_id').catch(()=> '')||'').trim().toLowerCase();
+    const cloudTenant=String(await this.getMeta('cloud_tenant_id').catch(()=> '')||'').trim().toLowerCase();
+    if(partition && cloudTenant && partition!==cloudTenant) throw new Error('هوية قاعدة البيانات المحلية لا تطابق هوية المنشأة السحابية؛ لم نربط العملية المعلقة بأي منشأة.');
+    if(sessionTenant && ((partition && partition!==sessionTenant)||(cloudTenant && cloudTenant!==sessionTenant))) throw new Error('جلسة المنشأة لا تطابق قاعدة البيانات المحلية؛ أوقفنا إنشاء عملية مزامنة لحماية البيانات.');
+    const tenantId=sessionTenant || (partition && (!cloudTenant || partition===cloudTenant) ? partition : '');
+    let deviceId='';
+    try { deviceId=active?String(sync.getDeviceIdentity?.()||'').trim().toLowerCase():String(localStorage.getItem('bakry_device_identity_v1')||'').trim().toLowerCase(); } catch(_) {}
+    const storedMode=await this.getMeta('cloud_device_mode').catch(()=>null);
+    let deviceMode=active?String(sync.deviceMode||'').trim().toLowerCase():String(storedMode||localStorage.getItem('bakry_cloud_device_mode')||'').trim().toLowerCase();
+    if(!tenantId || !deviceId || !['primary','cloud_only'].includes(deviceMode)) return {};
+    return {tenant_id:tenantId,device_id:deviceId,device_mode:deviceMode};
+  },
+  async _withUserMutationLock(task){
+    if(typeof task!=='function') throw new TypeError('عملية تعديل البيانات غير صالحة.');
+    const sync=window.CloudSync;
+    if(sync?.withSyncLock){
+      const outcome=await sync.withUserMutationLock(task);
+      return outcome;
+    }
+    return task();
+  },
+  _assertUserWriteAllowed(){
+    if (window.BakryLocalLicense?.shouldEnforceLocalMode?.() && !window.BakryLocalLicense?.canWriteSync?.()) {
+      throw new Error('الاشتراك المحلي غير مفعل أو منتهٍ. البرنامج يعمل بوضع القراءة فقط؛ لم يتم حفظ أي تعديل. فعّل اشتراكاً محلياً صالحاً للمتابعة.');
+    }
+    const sync=window.CloudSync;
+    try {
+      const raw=localStorage.getItem('bakry_import_guard_v1');
+      const guard=raw?JSON.parse(raw):null;
+      const currentDatabase=String(this.dbName||this.db?.name||'');
+      const sameDatabase=!guard?.databaseName || !currentDatabase || guard.databaseName===currentDatabase;
+      if(guard?.expiresAt>Date.now() && sameDatabase && !(sync && sync._authorizedImport))
+        throw new Error('هناك عملية استيراد نسخة احتياطية جارية في تبويب آخر من مساحة البيانات نفسها. انتظر اكتمالها؛ لم يتم تغيير أي بيانات.');
+    } catch(error) { if(error instanceof Error && /عملية استيراد/.test(error.message)) throw error; }
+    if(!sync?.isActive?.()) return true;
+    const primaryFetchMayContinue=Boolean(sync.isPrimaryDevice?.() && sync.primarySnapshotLoading && !sync.primaryReconcileInProgress);
+    if(!sync.initialSyncReady && !primaryFetchMayContinue && !sync._authorizedImport) throw new Error(sync.isPrimaryDevice?.() ? 'جارٍ تجهيز النسخة المحلية والسحابية للجهاز الأساسي. انتظر اكتمال المزامنة الأولية؛ لم يتم تغيير أي بيانات.' : 'جارٍ تنزيل نسخة المنشأة السحابية لأول مرة. انتظر اكتمال التحميل قبل إجراء التعديلات؛ لم يتم تغيير أي بيانات.');
+    if(sync.isPrimaryDevice?.()) return true;
+    if(typeof navigator!=='undefined' && !navigator.onLine) throw new Error('هذا الجهاز معتمد للوضع السحابي فقط. اتصل بالإنترنت لإجراء التعديلات؛ لم يتم حفظ تغيير محلي غير قابل للمزامنة.');
+    if(Number(sync.blockedOutboxCount||0)>0) throw new Error('توجد تغييرات قديمة محفوظة محليًا لم تُرفع من هذا الجهاز. استخدم الجهاز الأساسي لمراجعتها ومزامنتها قبل إجراء تعديلات جديدة.');
+    return true;
+  },
+  _activeAuditRole() {
+    try { if (typeof currentRole !== 'undefined' && currentRole) return String(currentRole); } catch (_) {}
+    try { if (window.currentRole) return String(window.currentRole); } catch (_) {}
+    return 'admin';
+  },
+  _createAutomaticAudit(name, method, rows, options = {}) {
+    if (String(name) === 'audit_logs') return null;
+    const records = (Array.isArray(rows) ? rows : [rows]).filter(Boolean);
+    if (!records.length) return null;
+    const labels = {
+      customers: { add: 'إضافة عميل', put: 'تعديل عميل', delete: 'حذف عميل' },
+      guarantors: { add: 'إضافة ضامن', put: 'تعديل ضامن', delete: 'حذف ضامن' },
+      suppliers: { add: 'إضافة مورد', put: 'تعديل مورد', delete: 'حذف مورد' },
+      products: { add: 'إضافة موديل', put: 'تعديل موديل', delete: 'حذف موديل' },
+      units: { add: 'إضافة مكنة', put: 'تعديل مكنة', delete: 'حذف مكنة' },
+      sales: { add: 'تسجيل فاتورة بيع', put: 'تعديل فاتورة', delete: 'حذف فاتورة' },
+      installments: { add: 'إنشاء قسط', put: 'تعديل قسط', delete: 'حذف قسط' },
+      transactions: { add: 'حركة خزينة', put: 'تعديل حركة خزينة', delete: 'حذف حركة خزينة' },
+      supplier_dues: { add: 'تسجيل مديونية مورد', put: 'تعديل مديونية مورد', delete: 'حذف مديونية مورد' },
+      collection_notes: { add: 'إضافة ملاحظة تحصيل', put: 'تعديل ملاحظة تحصيل', delete: 'حذف ملاحظة تحصيل' },
+      branches: { add: 'إضافة فرع', put: 'تعديل فرع', delete: 'حذف فرع' },
+      defaults: { add: 'إضافة إعداد افتراضي', put: 'تعديل إعداد افتراضي', delete: 'حذف إعداد افتراضي' },
+      traffic: { add: 'إضافة سجل مرور', put: 'تعديل سجل مرور', delete: 'حذف سجل مرور' },
+      notifications: { add: 'إنشاء إشعار', put: 'تعديل إشعار', delete: 'حذف إشعار' },
+      outgoing_records: { add: 'إضافة رقم صادر', put: 'تعديل رقم صادر', delete: 'حذف رقم صادر' },
+      purchases: { add: 'تسجيل فاتورة مشتريات', put: 'تعديل فاتورة مشتريات', delete: 'حذف فاتورة مشتريات' },
+      purchase_items: { add: 'إضافة بند مشتريات', put: 'تعديل بند مشتريات', delete: 'حذف بند مشتريات' },
+      sale_guarantors: { add: 'ربط ضامن بفاتورة', put: 'تعديل ربط ضامن', delete: 'إلغاء ربط ضامن' },
+      cases_records: { add: 'إضافة قضية', put: 'تعديل قضية', delete: 'حذف قضية' }
+    };
+    const action = String(options.action || labels[name]?.[method] || `${method} ${name}`);
+    const ids = records.map(row => Number(row.id)).filter(id => Number.isSafeInteger(id) && id > 0);
+    const names = {
+      customers: 'العملاء', guarantors: 'الضامنين', suppliers: 'الموردين', products: 'الموديلات', units: 'المخزون',
+      sales: 'المبيعات', installments: 'الأقساط', transactions: 'الخزينة', supplier_dues: 'مديونيات الموردين',
+      collection_notes: 'ملاحظات التحصيل', branches: 'الفروع', defaults: 'الإعدادات', traffic: 'المرور',
+      notifications: 'الإشعارات', outgoing_records: 'سجل الصادر', purchases: 'المشتريات', purchase_items: 'بنود المشتريات',
+      sale_guarantors: 'ضمانات الفواتير', cases_records: 'القضايا'
+    };
+    const entityText = ids.length === 1 ? `المعرف ${ids[0]}` : `${ids.length} سجلًا`;
+    const sample = records[0] || {};
+    const context = {
+      sales: [sample.invoiceNo ? `الفاتورة ${sample.invoiceNo}` : '', sample.salePrice != null ? `القيمة ${Number(sample.salePrice).toLocaleString('en-US')} ج.م` : '', sample.type ? `النوع ${sample.type}` : ''],
+      installments: [sample.installmentNumber != null ? `القسط رقم ${sample.installmentNumber}` : '', sample.saleId != null ? `الفاتورة الداخلية ${sample.saleId}` : '', sample.amount != null ? `القيمة ${Number(sample.amount).toLocaleString('en-US')} ج.م` : '', sample.status || sample.paymentStatus || ''],
+      transactions: [sample.code ? `الإيصال ${sample.code}` : '', sample.type || '', sample.category || '', sample.amount != null ? `القيمة ${Number(sample.amount).toLocaleString('en-US')} ج.م` : ''],
+      customers: [sample.code ? `كود العميل ${sample.code}` : ''],
+      suppliers: [sample.code ? `كود المورد ${sample.code}` : ''],
+      products: [sample.code ? `كود الموديل ${sample.code}` : '', sample.brand || sample.name || ''],
+      units: [sample.chassis ? `الشاسيه ${sample.chassis}` : '', sample.motor ? `الموتور ${sample.motor}` : '', sample.status || ''],
+      supplier_dues: [sample.invoiceNo ? `الفاتورة ${sample.invoiceNo}` : '', sample.amount != null ? `القيمة ${Number(sample.amount).toLocaleString('en-US')} ج.م` : '', sample.status || '']
+    }[name] || [];
+    const contextText = context.map(value => String(value || '').trim()).filter(Boolean).join(' — ');
+    const details = String(options.details || `${action} في قسم ${names[name] || name} (${entityText})${contextText ? ` — ${contextText}` : ''}.`);
+    const now = new Date();
+    const timestamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+    return {
+      id: this.makeCloudLocalId(), timestamp, user: this._activeAuditRole(),
+      accountCategory: this._activeAuditRole(), accountType: this._activeAuditRole(), role: this._activeAuditRole(),
+      action, details,
+      moduleId: String(name), entityKind: String(name), entityId: ids.length === 1 ? String(ids[0]) : null,
+      entityIds: ids.map(id => ({ store: String(name), id })), correlationId: options.correlationId || this.makeRecordUuid(),
+      operationOutcome: 'success', auditSource: 'sqlite-mutation-transaction',
+      _cloudUuid: this.makeRecordUuid(), _cloudRevision: 0
+    };
+  },
+  _rememberAutomaticAudit(row) {
+    if (!row) return;
+    const queue = window.__bakryRecentSqliteAudits || (window.__bakryRecentSqliteAudits = []);
+    queue.push({ id: row.id, action: row.action, timestampMs: Date.now(), consumed: false });
+    if (queue.length > 50) queue.splice(0, queue.length - 50);
+  },
+  _auditWrite(row) { return row ? { store: 'audit_logs', method: 'add', value: row } : null; },
+async getAll(name) { await this.ensureReady(); return (await this.getStorageDriver().read(name, 'getAll')) || []; },
+async getById(name,id) { await this.ensureReady(); return (await this.getStorageDriver().read(name, 'get', { key: Number(id) })) || null; },
+  async getAllByIndex(name,indexName,key) {
+    await this.ensureReady();
+    const driver = this.getStorageDriver();
+    if (!driver.hasIndex(name, indexName)) {
+      const keyPath = ({ bySaleId: 'saleId', byStatus: 'status' })[indexName];
+      const rows = await this.getAll(name);
+      return keyPath ? rows.filter(row => row[keyPath] === key) : [];
+    }
+    return (await driver.read(name, 'getAllByIndex', { indexName, query: key })) || [];
+  },
+  async _queueLocalChange(name,action,row) {
+    if (!window.CloudSync?.isActive?.() || !row) return;
+    try { await window.CloudSync.enqueue(name,action,row); }
+    catch (error) { console.error('تعذر حفظ تغيير محلي في طابور المزامنة:', error); throw error; }
+  },
+  async _addUnlocked(name,item) {
+    await this.ensureReady();
+    this._assertUserWriteAllowed();
+    const data={...item};
+    data._cloudUuid ||= this.makeRecordUuid();
+    data._cloudRevision = Number(data._cloudRevision)||0;
+    if(data.id===undefined||data.id===null||data.id==='') data.id=this.makeCloudLocalId();
+    const audit = this._createAutomaticAudit(name, 'add', data);
+    const writes = [{ store: name, method: 'add', value: data }];
+    const auditWrite = this._auditWrite(audit); if (auditWrite) writes.push(auditWrite);
+    await this.getStorageDriver().commitBatch({ writes });
+    this._rememberAutomaticAudit(audit);
+    const id = data.id;
+    window.App?.invalidateDataSnapshot?.(name);
+    if (audit) window.App?.invalidateDataSnapshot?.('audit_logs');
+    await this._queueLocalChange(name, 'put', { ...data, id });
+    return id;
+  },
+  async _addBatchUnlocked(name, items, options = {}) {
+    await this.ensureReady();
+    this._assertUserWriteAllowed();
+    if (typeof name !== 'string' || !name.trim() || !Array.isArray(items) || !items.length) throw new Error('قائمة السجلات المطلوب حفظها غير صالحة.');
+    const rows = items.map(item => {
+      const data={...item}; data._cloudUuid ||= this.makeRecordUuid(); data._cloudRevision=Number(data._cloudRevision)||0;
+      if(data.id===undefined||data.id===null||data.id==='') data.id=this.makeCloudLocalId();
+      else data.id=Number(data.id);
+      return data;
+    });
+    const cloudQueueAvailable = Boolean(window.CloudSync?.isActive?.());
+    const operationMeta=cloudQueueAvailable?await this._cloudOperationDeviceMeta():{};
+    const audit = this._createAutomaticAudit(name, 'add', rows, { details: `إضافة دفعة من ${rows.length} سجلًا إلى قسم ${name}.` });
+    const writes = rows.map(row => ({ store: name, method: 'add', value: row }));
+    const auditWrite = this._auditWrite(audit); if (auditWrite) writes.push(auditWrite);
+    const outboxChanges = cloudQueueAvailable ? rows.map(row => ({ store: name, row, action: 'put', operationUuid: this.makeRecordUuid() })) : [];
+    if (cloudQueueAvailable && audit) outboxChanges.push({ store: 'audit_logs', row: audit, action: 'put', operationUuid: this.makeRecordUuid() });
+    await this.getStorageDriver().commitBatch({
+      writes,
+      ...(cloudQueueAvailable ? { outbox: {
+        changes: outboxChanges,
+        coalesce: options.freshIdentities !== true,
+        owner: operationMeta,
+        inFlightOperationUuids: [...(window.CloudSync?.inFlight || [])],
+        now: new Date().toISOString()
+      } } : {})
+    });
+    this._rememberAutomaticAudit(audit);
+    window.App?.invalidateDataSnapshot?.(name);
+    if (audit) window.App?.invalidateDataSnapshot?.('audit_logs');
+    if (cloudQueueAvailable) Promise.resolve(window.MotoDB.getOutbox()).then(list => {
+      window.__bakryPendingCount = list.length;
+      window.CloudSync?.updateBadge?.();
+      if (window.CloudSync?.isActive?.()) window.CloudSync.schedule?.(250);
+    }).catch(() => {});
+    return rows.map(row => row.id);
+  },
+  async _updateUnlocked(name,item) {
+    await this.ensureReady();
+    this._assertUserWriteAllowed();
+    const data={...item};
+    if(item.id===undefined||item.id===null) throw new Error('معرّف السجل غير موجود');
+    data.id=Number(item.id); data._cloudUuid ||= this.makeRecordUuid(); data._cloudRevision=Number(data._cloudRevision)||0;
+    const audit = this._createAutomaticAudit(name, 'put', data);
+    const writes = [{ store: name, method: 'put', value: data }];
+    const auditWrite = this._auditWrite(audit); if (auditWrite) writes.push(auditWrite);
+    await this.getStorageDriver().commitBatch({ writes });
+    this._rememberAutomaticAudit(audit);
+    window.App?.invalidateDataSnapshot?.(name);
+    if (audit) window.App?.invalidateDataSnapshot?.('audit_logs');
+    await this._queueLocalChange(name, 'put', data);
+    return data.id;
+  },
+  async _updateBatchUnlocked(name,items) {
+    await this.ensureReady();
+    this._assertUserWriteAllowed();
+    const saved=[];
+    (items||[]).forEach(item=>{ if(item.id!==undefined&&item.id!==null){const data={...item,id:Number(item.id)};data._cloudUuid ||= this.makeRecordUuid();data._cloudRevision=Number(data._cloudRevision)||0;saved.push(data);} });
+    if (!saved.length) return true;
+    const audit = this._createAutomaticAudit(name, 'put', saved, { details: `تعديل دفعة من ${saved.length} سجلًا في قسم ${name}.` });
+    const writes = saved.map(value => ({ store: name, method: 'put', value }));
+    const auditWrite = this._auditWrite(audit); if (auditWrite) writes.push(auditWrite);
+    await this.getStorageDriver().commitBatch({ writes });
+    this._rememberAutomaticAudit(audit);
+    window.App?.invalidateDataSnapshot?.(name);
+    if (audit) window.App?.invalidateDataSnapshot?.('audit_logs');
+    for (const item of saved) await this._queueLocalChange(name, 'put', item);
+    return true;
+  },
+  async _deleteUnlocked(name,id) {
+    await this.ensureReady();
+    this._assertUserWriteAllowed();
+    const prior=await this.getById(name,id);
+    if (prior) { prior._cloudUuid ||= this.makeRecordUuid(); prior._cloudRevision=Number(prior._cloudRevision)||0; }
+    const audit = prior ? this._createAutomaticAudit(name, 'delete', prior) : null;
+    const writes = [{ store: name, method: 'delete', key: Number(id) }];
+    const auditWrite = this._auditWrite(audit); if (auditWrite) writes.push(auditWrite);
+    await this.getStorageDriver().commitBatch({ writes });
+    this._rememberAutomaticAudit(audit);
+    if(prior) window.App?.invalidateDataSnapshot?.(name);
+    if (audit) window.App?.invalidateDataSnapshot?.('audit_logs');
+    if(prior) await this._queueLocalChange(name, 'delete', prior);
+    return true;
+  },
+  async _deleteSaleCascadeUnlocked({ sale, installments = [], transactions = [], legacyTransactions = [], collectionNotes = [], saleGuarantors = [], linkedCases = [], linkedTraffic = [], unit = null, deleteUnit = false, cleanupCustomerIfOrphan = false } = {}) {
+    await this.ensureReady();
+    this._assertUserWriteAllowed();
+    if (!sale || !Number.isSafeInteger(Number(sale.id)) || Number(sale.id) <= 0) {
+      throw new TypeError('فاتورة البيع غير صالحة للحذف؛ لم يتم تغيير أي بيانات.');
+    }
+    for (const [label, rows] of [['الأقساط', installments], ['المعاملات', transactions], ['الحركات التاريخية', legacyTransactions], ['ملاحظات التحصيل', collectionNotes], ['ضمانات الفاتورة', saleGuarantors], ['القضايا المرتبطة', linkedCases], ['سجلات المرور المرتبطة', linkedTraffic]]) {
+      if (!Array.isArray(rows)) throw new TypeError(`قائمة ${label} غير صالحة؛ لم يتم تغيير أي بيانات.`);
+    }
+    if (unit && (!Number.isSafeInteger(Number(unit.id)) || Number(unit.id) <= 0)) {
+      throw new TypeError('قطعة المخزون المرتبطة بالفاتورة غير صالحة؛ لم يتم تغيير أي بيانات.');
+    }
+    if (deleteUnit && !unit) throw new Error('تعذر تأكيد قطعة البيع المباشر المراد حذفها؛ لم يتم تغيير أي بيانات.');
+
+    const prepareRow = (row, label) => {
+      if (!row || !Number.isSafeInteger(Number(row.id)) || Number(row.id) <= 0) {
+        throw new TypeError(`يوجد سجل غير صالح ضمن ${label}؛ أوقفنا الحذف قبل الكتابة.`);
+      }
+      return {
+        ...row,
+        id: Number(row.id),
+        _cloudUuid: row._cloudUuid || this.makeRecordUuid(),
+        _cloudRevision: Number(row._cloudRevision) || 0
+      };
+    };
+    const uniqueRows = rows => {
+      const byId = new Map();
+      for (const row of rows) {
+        const prepared = prepareRow(row, 'السجلات المرتبطة');
+        if (byId.has(prepared.id)) {
+          throw new Error('يوجد معرّف تابع مكرر؛ أوقفنا الحذف قبل أي كتابة لمراجعة سلامة العلاقة.');
+        }
+        byId.set(prepared.id, prepared);
+      }
+      return [...byId.values()];
+    };
+
+    const preparedSale = prepareRow(sale, 'فاتورة البيع');
+    const preparedInstallments = uniqueRows(installments);
+    const installmentIdsForSale = new Set(preparedInstallments.map(row => Number(row.id)));
+    const preparedTransactions = uniqueRows(transactions);
+    const preparedLegacyTransactions = uniqueRows(legacyTransactions);
+    const preparedLegacyIds = new Set(preparedLegacyTransactions.map(row => Number(row.id)));
+    const preparedTransactionIds = new Set(preparedTransactions.map(row => Number(row.id)));
+    for (const row of preparedLegacyTransactions) if (preparedTransactionIds.has(Number(row.id))) throw new Error('حركة تاريخية مكررة ضمن خطة حذف الفاتورة؛ لم يتم تغيير أي بيانات.');
+    const allPreparedTransactions = [...preparedTransactions, ...preparedLegacyTransactions];
+    const preparedNotes = uniqueRows(collectionNotes);
+    const preparedSaleGuarantors = uniqueRows(saleGuarantors);
+    const preparedLinkedCases = uniqueRows(linkedCases);
+    const preparedLinkedTraffic = uniqueRows(linkedTraffic);
+    const preparedUnit = unit ? prepareRow(unit, 'قطعة المخزون') : null;
+
+    // Guard the cascade at the storage boundary as well as in the UI caller.
+    // A caller cannot accidentally include a note/installment belonging to another sale.
+    for (const row of preparedInstallments) {
+      if (Number(row.saleId) !== preparedSale.id) {
+        throw new Error('يوجد قسط لا يتبع الفاتورة المحددة؛ أوقفنا الحذف قبل أي كتابة.');
+      }
+    }
+    for (const row of preparedNotes) {
+      const linkedToSale = Number(row.saleId) === preparedSale.id;
+      const linkedToInstallment = installmentIdsForSale.has(Number(row.installmentId));
+      if (!linkedToSale && !linkedToInstallment) {
+        throw new Error('توجد ملاحظة تحصيل لا تتبع الفاتورة أو أحد أقساطها؛ أوقفنا الحذف قبل أي كتابة.');
+      }
+    }
+    for (const row of preparedSaleGuarantors) {
+      if (Number(row.saleId) !== preparedSale.id) {
+        throw new Error('يوجد ضامن لا يتبع الفاتورة المحددة؛ أوقفنا الحذف قبل أي كتابة.');
+      }
+    }
+    for (const row of preparedLinkedTraffic) {
+      if (Number(row.saleId) !== preparedSale.id) {
+        throw new Error('يوجد مستند مرور لا يرتبط بالفاتورة المحددة؛ أوقفنا الحذف قبل أي كتابة.');
+      }
+    }
+    for (const row of allPreparedTransactions) {
+      const category = String(row.category || '');
+      const refId = Number(row.refId);
+      const directlyLinked = Number(row.saleId) === preparedSale.id || installmentIdsForSale.has(Number(row.installmentId));
+      const legacySaleLink = ['مبيعات كاش', 'مقدم قسط'].includes(category) && refId === preparedSale.id;
+      const legacyInstallmentLink = ['قسط شهري', 'عكس تحصيل قسط'].includes(category) && installmentIdsForSale.has(refId);
+      const directUnitCostLink = Boolean(deleteUnit && unit) && category === 'شراء بضاعة' && refId === Number(unit.id);
+      const verifiedLegacyCandidate = preparedLegacyIds.has(Number(row.id)) && !Number(row.saleId) && !Number(row.installmentId) &&
+        ['مبيعات كاش', 'مقدم قسط', 'قسط شهري', 'عكس تحصيل قسط'].includes(category);
+      if (!directlyLinked && !legacySaleLink && !legacyInstallmentLink && !directUnitCostLink && !verifiedLegacyCandidate) {
+        throw new Error('توجد حركة خزنة لا يمكن إثبات ارتباطها بالفاتورة أو بأحد أقساطها؛ أوقفنا الحذف لحماية الحسابات.');
+      }
+    }
+    for (const row of preparedLinkedCases) {
+      if (Number(row.linkedSaleId) !== preparedSale.id || String(row.partyType || '') !== 'guarantor') {
+        throw new Error('توجد قضية لا ترتبط كضامن بالفاتورة المحددة؛ أوقفنا الحذف قبل أي كتابة.');
+      }
+    }
+    if (preparedUnit && sale.unitId != null && Number(preparedUnit.id) !== Number(sale.unitId)) {
+      throw new Error('قطعة المخزون لا تطابق الفاتورة المحددة؛ أوقفنا الحذف قبل أي كتابة.');
+    }
+    // Delete deepest dependents before their parent sale; SQLite enforces FK references
+    // at each statement even though the complete write batch is transactional.
+    const detachedCases = preparedLinkedCases.map(row => ({
+      ...row, linkedSaleId: null, guarantorSlot: null,
+      linkedLabel: 'ضامن — تم فك ارتباط الفاتورة المحذوفة؛ بيانات القضية محفوظة بشكل مستقل'
+    }));
+    const detachedTraffic = preparedLinkedTraffic.map(row => ({
+      ...row, saleId: null,
+      linkNote: row.linkNote || 'تم الاحتفاظ بمستند المرور وفك ارتباطه بالفاتورة المحذوفة.'
+    }));
+    const writes = [
+      ...detachedCases.map(row => ({ store: 'cases_records', method: 'put', value: row })),
+      ...detachedTraffic.map(row => ({ store: 'traffic', method: 'put', value: row })),
+      // Protected financial dependents are removed only by the SQLite invoice-cascade
+      // capability below; ordinary repository DELETE remains denied for these stores.
+      { store: 'sales', method: 'delete', key: preparedSale.id }
+    ];
+    const changes = [
+      ...detachedCases.map(row => ({ store: 'cases_records', row, action: 'put' })),
+      ...detachedTraffic.map(row => ({ store: 'traffic', row, action: 'put' })),
+      ...allPreparedTransactions.map(row => ({ store: 'transactions', row, action: 'delete' })),
+      ...preparedNotes.map(row => ({ store: 'collection_notes', row, action: 'delete' })),
+      ...preparedInstallments.map(row => ({ store: 'installments', row, action: 'delete' })),
+      ...preparedSaleGuarantors.map(row => ({ store: 'sale_guarantors', row, action: 'delete' })),
+      { store: 'sales', row: preparedSale, action: 'delete' }
+    ];
+
+    if (preparedUnit) {
+      if (deleteUnit) {
+        writes.push({ store: 'units', method: 'delete', key: preparedUnit.id });
+        changes.push({ store: 'units', row: preparedUnit, action: 'delete' });
+      } else {
+        writes.push({ store: 'units', method: 'put', value: preparedUnit });
+        changes.push({ store: 'units', row: preparedUnit, action: 'put' });
+      }
+    }
+
+    // Remove the customer master only when this was their final sale and no other
+    // operational rows still reference them. The decision and delete share the same
+    // atomic commit as the invoice cascade; otherwise the customer is preserved.
+    let deletedCustomerId = null;
+    let deletedCustomerSnapshot = null;
+    if (cleanupCustomerIfOrphan && preparedSale.customerId !== null && preparedSale.customerId !== undefined) {
+      const customerId = Number(preparedSale.customerId);
+      const [customer, allSales, allInstallments, allNotes, allTransactions, allGuarantors, allSaleGuarantors, allCases] = await Promise.all([
+        this.getById('customers', customerId), this.getAll('sales'), this.getAll('installments'),
+        this.getAll('collection_notes'), this.getAll('transactions'), this.getAll('guarantors'),
+        this.getAll('sale_guarantors'), this.getAll('cases_records')
+      ]);
+      const otherSales = allSales.some(row => Number(row.id) !== preparedSale.id && Number(row.customerId) === customerId);
+      const otherInstallments = allInstallments.some(row => Number(row.saleId) !== preparedSale.id && Number(row.customerId) === customerId);
+      const otherNotes = allNotes.some(row => Number(row.saleId) !== preparedSale.id && Number(row.customerId) === customerId);
+      const otherTransactions = allTransactions.some(row => !allPreparedTransactions.some(deleted => Number(deleted.id) === Number(row.id)) && Number(row.customerId) === customerId);
+      const otherGuarantorLinks = allGuarantors.some(row => Number(row.customerId) === customerId);
+      const otherSaleGuarantorLinks = allSaleGuarantors.some(row =>
+        !preparedSaleGuarantors.some(deleted => Number(deleted.id) === Number(row.id)) && Number(row.customerId) === customerId
+      );
+      const otherLegalCases = allCases.some(row => Number(row.linkedCustomerId || row.linkedPersonId) === customerId);
+      if (customer && !otherSales && !otherInstallments && !otherNotes && !otherTransactions && !otherGuarantorLinks && !otherSaleGuarantorLinks && !otherLegalCases) {
+        const preparedCustomer = prepareRow(customer, 'العميل المرتبط');
+        writes.push({ store: 'customers', method: 'delete', key: preparedCustomer.id });
+        changes.push({ store: 'customers', row: preparedCustomer, action: 'delete' });
+        deletedCustomerId = preparedCustomer.id;
+        deletedCustomerSnapshot = preparedCustomer;
+      }
+    }
+
+    const deletedGuarantorIds = [];
+    const guarantorMastersToDelete = [];
+    if (preparedSaleGuarantors.some(row => Number(row.guarantorId) > 0)) {
+      const [allGuarantors, allSaleGuarantorLinks, allLegalCases] = await Promise.all([
+        this.getAll('guarantors'), this.getAll('sale_guarantors'), this.getAll('cases_records')
+      ]);
+      const candidateGuarantorIds = [...new Set(preparedSaleGuarantors.map(row => Number(row.guarantorId)).filter(id => Number.isSafeInteger(id) && id > 0))];
+      for (const guarantorId of candidateGuarantorIds) {
+        const stillLinkedToOtherSale = allSaleGuarantorLinks.some(link => Number(link.guarantorId) === guarantorId && Number(link.saleId) !== preparedSale.id);
+        const stillLinkedToLegalCase = allLegalCases.some(row => Number(row.linkedGuarantorId || row.guarantorId) === guarantorId);
+        const master = allGuarantors.find(row => Number(row.id) === guarantorId);
+        if (master && !stillLinkedToOtherSale && !stillLinkedToLegalCase) {
+          const prepared = prepareRow(master, 'ملف الضامن');
+          guarantorMastersToDelete.push(prepared);
+          deletedGuarantorIds.push(guarantorId);
+        }
+      }
+    }
+    const cascadeAudit = this._createAutomaticAudit('sales', 'delete', preparedSale, {
+      action: 'حذف فاتورة بيع',
+      details: `حذف فاتورة البيع ${preparedSale.invoiceNo || preparedSale.id} مع ${preparedInstallments.length} قسط و${allPreparedTransactions.length} حركة خزينة (منها ${preparedLegacyTransactions.length} حركة تاريخية مثبتة) و${preparedNotes.length} ملاحظة تحصيل و${preparedSaleGuarantors.length} ارتباط ضامن، وحذف ${guarantorMastersToDelete.length} ملف ضامن يتيم، وفك ارتباط ${detachedCases.length} قضية و${detachedTraffic.length} مستند مرور محفوظة.`
+    });
+    if (cascadeAudit) {
+      cascadeAudit.deletedInvoiceSnapshot = {
+        sale: preparedSale,
+        installments: preparedInstallments,
+        transactions: allPreparedTransactions,
+        collectionNotes: preparedNotes,
+        saleGuarantors: preparedSaleGuarantors,
+        deletedGuarantors: guarantorMastersToDelete,
+        deletedCustomer: deletedCustomerSnapshot
+      };
+    }
+    for (const row of guarantorMastersToDelete) {
+      writes.push({ store: 'guarantors', method: 'delete', key: row.id });
+      changes.push({ store: 'guarantors', row, action: 'delete' });
+    }
+    if (cascadeAudit) {
+      writes.push({ store: 'audit_logs', method: 'add', value: cascadeAudit });
+      changes.push({ store: 'audit_logs', row: cascadeAudit, action: 'put' });
+    }
+
+    const cloudQueueAvailable = Boolean(window.CloudSync?.isActive?.());
+    const operationMeta = cloudQueueAvailable ? await this._cloudOperationDeviceMeta() : {};
+    const driver = this.getStorageDriver();
+    if (typeof driver.commitBatch !== 'function') {
+      throw new Error('محرك التخزين لا يدعم الحذف الذري للفاتورة ومتعلقاتها؛ أوقفنا العملية دون حذف متتابع قد يترك علاقات يتيمة.');
+    }
+    await driver.commitBatch({
+      writes,
+      financialCascade: {
+        type: 'sale-invoice-delete-v1',
+        saleId: preparedSale.id,
+        installmentIds: preparedInstallments.map(row => row.id),
+        transactionIds: allPreparedTransactions.map(row => row.id),
+        legacyTransactionIds: preparedLegacyTransactions.map(row => row.id),
+        collectionNoteIds: preparedNotes.map(row => row.id),
+        saleGuarantorIds: preparedSaleGuarantors.map(row => row.id),
+        deleteUnit: Boolean(deleteUnit),
+        unitId: deleteUnit ? preparedUnit.id : null
+      },
+      ...(cloudQueueAvailable ? {
+        outbox: {
+          changes: changes.map(change => ({ ...change, operationUuid: this.makeRecordUuid() })),
+          owner: operationMeta,
+          inFlightOperationUuids: [...(window.CloudSync?.inFlight || [])],
+          now: new Date().toISOString()
+        }
+      } : {})
+    });
+    this._rememberAutomaticAudit(cascadeAudit);
+
+    for (const name of ['sales', 'installments', 'transactions', 'collection_notes', 'sale_guarantors', 'audit_logs', ...(detachedCases.length ? ['cases_records'] : []), ...(detachedTraffic.length ? ['traffic'] : []), ...(preparedUnit ? ['units'] : []), ...(deletedCustomerId !== null ? ['customers'] : []), ...(guarantorMastersToDelete.length ? ['guarantors'] : [])]) {
+      window.App?.invalidateDataSnapshot?.(name);
+    }
+    if (cloudQueueAvailable) {
+      Promise.resolve(window.MotoDB.getOutbox()).then(rows => {
+        window.__bakryPendingCount = rows.length;
+        window.CloudSync?.updateBadge?.();
+        if (window.CloudSync?.isActive?.()) window.CloudSync.schedule?.(250);
+      }).catch(() => {});
+    }
+    return {
+      saleId: preparedSale.id,
+      deletedInstallments: preparedInstallments.length,
+      deletedTransactions: allPreparedTransactions.length,
+      deletedLegacyTransactions: preparedLegacyTransactions.length,
+      deletedGuarantorIds,
+      deletedCollectionNotes: preparedNotes.length,
+      deletedSaleGuarantors: preparedSaleGuarantors.length,
+      unlinkedCases: detachedCases.length,
+      unlinkedTraffic: detachedTraffic.length,
+      unitAction: !preparedUnit ? 'none' : deleteUnit ? 'deleted' : 'restored',
+      deletedCustomerId
+    };
+  },
+  // Explicit conflict recovery: erase only this verified tenant's local replica,
+  // after the user downloads a rescue export. This does not touch Neon or R2.
+  async _deleteLegacyOrphanTransactionsUnlocked({ invoiceNo, customerName, transactions = [] } = {}) {
+    await this.ensureReady();
+    this._assertUserWriteAllowed();
+    const invoice = String(invoiceNo || '').trim().toUpperCase();
+    const name = String(customerName || '').trim();
+    if (!/^INV-[A-Z0-9-]+$/.test(invoice) || !name || !Array.isArray(transactions) || !transactions.length) {
+      throw new TypeError('بيانات الفاتورة التاريخية غير صالحة؛ لم يتم حذف أي حركة.');
+    }
+    const normalize = value => String(value || '').trim().replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').toLocaleLowerCase('ar-EG');
+    const tokenFrom = value => { const m = String(value || '').match(/\b(INV-[A-Z0-9-]+)\b/i); return m ? m[1].toUpperCase() : ''; };
+    const nameFrom = value => { const m = String(value || '').match(/(?:للعميل|العميل)\s*\(([^)]*)\)/); return m ? m[1].trim() : ''; };
+    const allowed = new Set(['مبيعات كاش', 'مقدم قسط', 'قسط شهري', 'عكس تحصيل قسط']);
+    const [allTransactions, allSales, allCustomers] = await Promise.all([this.getAll('transactions'), this.getAll('sales'), this.getAll('customers')]);
+    const customersById = new Map(allCustomers.map(row => [Number(row.id), row]));
+    if (allSales.some(row => String(row.invoiceNo || '').trim().toUpperCase() === invoice && normalize(customersById.get(Number(row.customerId))?.name) === normalize(name))) {
+      throw new Error('توجد فاتورة حالية لنفس العميل ورقم الفاتورة؛ لم نعتبر الحركات يتيمة.');
+    }
+    const candidates = allTransactions.filter(tx => allowed.has(String(tx.category || '')) && tokenFrom(tx.description) === invoice && normalize(nameFrom(tx.description)) === normalize(name));
+    const ambiguous = allTransactions.filter(tx => allowed.has(String(tx.category || '')) && tokenFrom(tx.description) === invoice && !nameFrom(tx.description));
+    if (ambiguous.length) throw new Error('توجد حركات بنفس رقم الفاتورة دون اسم عميل واضح؛ راجعها يدويًا قبل الحذف.');
+    const ids = rows => rows.map(row => Number(row.id)).sort((a,b)=>a-b);
+    const expectedIds = ids(transactions), actualIds = ids(candidates);
+    if (!actualIds.length || actualIds.length !== expectedIds.length || actualIds.some((id,index)=>id !== expectedIds[index])) {
+      throw new Error('تغيرت مجموعة الحركات منذ فتح التقرير أو لا تطابق كل الحركات القديمة المؤكدة؛ لم يتم حذف أي بيانات. أعد الفحص.');
+    }
+    const preparedTransactions = candidates.map(row => ({ ...row, _cloudUuid: row._cloudUuid || this.makeRecordUuid(), _cloudRevision: Number(row._cloudRevision) || 0 }));
+    const audit = this._createAutomaticAudit('transactions', 'delete', preparedTransactions, {
+      action: 'إلغاء حركات فاتورة تاريخية يتيمة',
+      details: `إزالة ${preparedTransactions.length} حركة تاريخية يتيمة للفاتورة ${invoice} والعميل ${name} من الرصيد التشغيلي بعد التحقق من عدم وجود فاتورة حالية مطابقة.`
+    });
+    if (audit) audit.deletedLegacyOrphanSnapshot = { invoiceNo: invoice, customerName: name, transactions: preparedTransactions };
+    const writes = [];
+    if (audit) writes.push({ store: 'audit_logs', method: 'add', value: audit });
+    const changes = preparedTransactions.map(row => ({ store: 'transactions', row, action: 'delete' }));
+    if (audit) changes.push({ store: 'audit_logs', row: audit, action: 'put' });
+
+    // Remove the customer master only when this name resolves uniquely and no other
+    // operational record, invoice, guarantor link, legal case, or receipt still refers to it.
+    const matchingCustomers = allCustomers.filter(row => normalize(row.name) === normalize(name));
+    let cleanupCustomerId = null, customerSnapshot = null;
+    if (matchingCustomers.length === 1) {
+      const candidate = matchingCustomers[0], customerId = Number(candidate.id);
+      const [remainingSales, allInstallments, allNotes, allGuarantors, allLinks, allCases] = await Promise.all([
+        this.getAll('sales'), this.getAll('installments'), this.getAll('collection_notes'), this.getAll('guarantors'), this.getAll('sale_guarantors'), this.getAll('cases_records')
+      ]);
+      const removedIds = new Set(preparedTransactions.map(row => Number(row.id)));
+      const remainingTransactions = allTransactions.filter(row => !removedIds.has(Number(row.id)));
+      const hasReferences = remainingSales.some(row => Number(row.customerId) === customerId) ||
+        allInstallments.some(row => Number(row.customerId) === customerId) ||
+        allNotes.some(row => Number(row.customerId) === customerId) ||
+        remainingTransactions.some(row => Number(row.customerId) === customerId || normalize(nameFrom(row.description)) === normalize(name)) ||
+        allGuarantors.some(row => Number(row.customerId) === customerId) ||
+        allLinks.some(row => Number(row.customerId) === customerId || Number(row.guarantorId) === customerId) ||
+        allCases.some(row => Number(row.linkedCustomerId || row.linkedPersonId) === customerId);
+      if (!hasReferences) { cleanupCustomerId = customerId; customerSnapshot = candidate; }
+    }
+    if (customerSnapshot && audit) audit.deletedLegacyOrphanSnapshot.customer = customerSnapshot;
+
+    const cloudQueueAvailable = Boolean(window.CloudSync?.isActive?.());
+    const operationMeta = cloudQueueAvailable ? await this._cloudOperationDeviceMeta() : {};
+    await this.getStorageDriver().commitBatch({
+      writes,
+      financialCascade: {
+        type: 'legacy-orphan-transactions-delete-v1', invoiceNo: invoice, customerName: name,
+        transactionIds: preparedTransactions.map(row => row.id), cleanupCustomerId
+      },
+      ...(cloudQueueAvailable ? {
+        outbox: { changes: changes.concat(cleanupCustomerId ? [{ store: 'customers', row: customerSnapshot, action: 'delete' }] : []).map(change => ({ ...change, operationUuid: this.makeRecordUuid() })),
+          owner: operationMeta, inFlightOperationUuids: [...(window.CloudSync?.inFlight || [])], now: new Date().toISOString() }
+      } : {})
+    });
+    this._rememberAutomaticAudit(audit);
+    window.App?.invalidateDataSnapshot?.('transactions');
+    window.App?.invalidateDataSnapshot?.('audit_logs');
+    if (cleanupCustomerId !== null) window.App?.invalidateDataSnapshot?.('customers');
+    if (cloudQueueAvailable) {
+      Promise.resolve(window.MotoDB.getOutbox()).then(rows => { window.__bakryPendingCount = rows.length; window.CloudSync?.updateBadge?.(); if (window.CloudSync?.isActive?.()) window.CloudSync.schedule?.(250); }).catch(() => {});
+    }
+    return { deletedTransactions: preparedTransactions.length, deletedCustomerId: cleanupCustomerId, netCashEffect: preparedTransactions.reduce((sum,row) => sum + (String(row.type || row.transactionType || '') === 'قبض' ? (Number(row.amount) || 0) : -(Number(row.amount) || 0)), 0) };
+  },
+
+  async clearTenantReplicaForCloudRestore(tenantId, remoteGeneration = 1) {
+    this._assertUserWriteAllowed();
+    const id=String(tenantId||'').trim().toLowerCase();
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+      throw new Error('معرّف المنشأة غير صالح؛ لم نمسح أي بيانات محلية.');
+    }
+    await this.ensureReady();
+    const partition=await this.getMeta('tenant_partition_id');
+    const cloudTenant=await this.getMeta('cloud_tenant_id');
+    if(String(partition||'').toLowerCase()!==id || (cloudTenant && String(cloudTenant).toLowerCase()!==id)) {
+      throw new Error('قاعدة البيانات المحلية لا تطابق المنشأة المسجلة في جلسة الدخول؛ أوقفنا الاستعادة لحماية بيانات منشأة أخرى.');
+    }
+    const clearStores=[...this.stores];
+    await this.getStorageDriver().clearOperationalData({
+      storesToClear: clearStores,
+      preserveMetaKeys: ['tenant_partition_id','cloud_tenant_id','cloud_refresh_token','cloud_refresh_saved_at'],
+      metaUpdates: [
+        { key: 'tenant_partition_id', value: id },
+        { key: 'cloud_tenant_id', value: id },
+        { key: 'cloud_data_generation', value: String(Math.max(1,Number(remoteGeneration)||1)) }
+      ]
+    });
+    clearStores.forEach(name=>window.App?.invalidateDataSnapshot?.(name));
+    return true;
+  },
+
+  async clearAll(options = {}) {
+    await this.ensureReady();
+    this._assertUserWriteAllowed();
+    // Preserve audit history, stable branch identities, local defaults, and
+    // tenant/session markers. Pending branch/default changes remain queued.
+    const protectedStores = new Set(['audit_logs', 'branches', 'defaults']);
+    const clearStores = this.stores.filter(name => !protectedStores.has(name));
+    const identityKeys = ['tenant_partition_id','cloud_tenant_id','cloud_data_generation','cloud_refresh_token','cloud_refresh_saved_at'];
+    const metaUpdates = Array.isArray(options.metaUpdates) ? options.metaUpdates : [];
+    await this.getStorageDriver().clearOperationalData({
+      storesToClear: clearStores,
+      preserveOutboxStoreNames: [...protectedStores],
+      preserveMetaKeys: identityKeys,
+      metaUpdates
+    });
+    clearStores.forEach(name => window.App?.invalidateDataSnapshot?.(name));
+    return true;
+  },
+
+  // Commit installment(s), treasury transaction(s), sale balance and the audit event
+  // in one SQLite transaction. The local-only runtime never uses a cloud outbox.
+  async clearVerifiedTenantPartition(tenantId, remoteGeneration = 1) {
+    this._assertUserWriteAllowed();
+    const id = String(tenantId || '').trim().toLowerCase();
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+      throw new Error('معرّف المنشأة غير صالح؛ لم يتم مسح أي قاعدة محلية.');
+    }
+    const targetName = `bakry_erp_local_tenant_${id.replace(/-/g, '')}`;
+    await this._switchDatabaseName(targetName);
+    const existingPartition = await this.getMeta('tenant_partition_id').catch(() => null);
+    const existingCloudTenant = await this.getMeta('cloud_tenant_id').catch(() => null);
+    if ((existingPartition && String(existingPartition).toLowerCase() !== id) ||
+        (existingCloudTenant && String(existingCloudTenant).toLowerCase() !== id)) {
+      throw new Error('قاعدة البيانات المحلية المستهدفة تحمل معرّف منشأة مختلفًا؛ لم يتم مسح أي بيانات.');
+    }
+    const generation = Math.max(1, Number(remoteGeneration) || 1);
+    await this.clearAll({ metaUpdates: [
+      { key: 'tenant_partition_id', value: id },
+      { key: 'cloud_tenant_id', value: id },
+      { key: 'cloud_data_generation', value: String(generation) }
+    ] });
+    return { dbName: this.dbName, tenantId: id, dataGeneration: generation, clearedAfterServerVerification: true };
+  },
+
+  async _applyDataConsistencyBatchUnlocked({ updates = [], action = 'تعديل بيانات مترابط', details = '' } = {}) {
+    await this.ensureReady();
+    this._assertUserWriteAllowed();
+    if (!Array.isArray(updates) || !updates.length) throw new Error('لا توجد تغييرات صالحة للحفظ.');
+    const allowedStores = new Set(['customers','suppliers','products','units','sales','installments','transactions','supplier_dues','collection_notes','guarantors','cases_records']);
+    const seen = new Set();
+    const prepared = [];
+    for (const item of updates) {
+      const store = String(item?.store || '');
+      const row = item?.row;
+      const id = Number(row?.id);
+      if (!allowedStores.has(store) || !Number.isSafeInteger(id) || id <= 0) {
+        throw new Error('يوجد سجل أو مخزن غير صالح ضمن التعديل المترابط؛ لم يتم حفظ أي تغيير.');
+      }
+      const token = `${store}:${id}`;
+      if (seen.has(token)) throw new Error(`تكرر السجل ${token} داخل خطة التعديل؛ أوقفنا الحفظ لمنع تضارب الكتابات.`);
+      seen.add(token);
+      const current = await this.getById(store, id);
+      if (!current) throw new Error(`السجل ${store} رقم ${id} لم يعد موجودًا؛ أوقفنا العملية قبل الكتابة.`);
+      if (item.expectedCloudRevision !== undefined && Number(current._cloudRevision || 0) !== Number(item.expectedCloudRevision || 0)) {
+        throw new Error(`تغير السجل ${store} رقم ${id} منذ فتح شاشة التعديل؛ أعد تحميل بياناته قبل الحفظ.`);
+      }
+      const merged = {
+        ...current,
+        ...row,
+        id,
+        _cloudUuid: current._cloudUuid || row._cloudUuid || this.makeRecordUuid(),
+        _cloudRevision: Number(current._cloudRevision ?? row._cloudRevision) || 0
+      };
+      const changedFields = Object.keys(row).filter(key => !['id','_cloudUuid','_cloudRevision'].includes(key) && JSON.stringify(current[key]) !== JSON.stringify(merged[key]));
+      prepared.push({ store, row: merged, before: Object.fromEntries(changedFields.map(key => [key, current[key]])), after: Object.fromEntries(changedFields.map(key => [key, merged[key]])), action: 'put' });
+    }
+
+    const now = new Date();
+    const timestamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    const user = this._activeAuditRole();
+    const audit = {
+      id: this.makeCloudLocalId(),
+      timestamp,
+      user,
+      action: String(action || 'تعديل بيانات مترابط'),
+      details: String(details || `حفظ ${prepared.length} سجل/سجلات في معاملة مترابطة.`),
+      entityType: 'global-data-consistency',
+      rollbackSafe: true,
+      entityIds: prepared.map(item => ({ store: item.store, id: item.row.id })),
+      changedFields: prepared.map(item => ({ store: item.store, id: item.row.id, fields: Object.keys(item.after || {}) })),
+      changeSet: prepared.map(item => ({ store: item.store, id: item.row.id, before: item.before || {}, after: item.after || {} })),
+      correlationId: this.makeRecordUuid(),
+      _cloudUuid: this.makeRecordUuid(),
+      _cloudRevision: 0
+    };
+    const allChanges = [...prepared, { store: 'audit_logs', row: audit, action: 'put' }];
+    const writes = [
+      ...prepared.map(item => ({ store: item.store, method: 'put', value: item.row })),
+      { store: 'audit_logs', method: 'add', value: audit }
+    ];
+    const cloudQueueAvailable = Boolean(window.CloudSync?.isActive?.());
+    const operationMeta = cloudQueueAvailable ? await this._cloudOperationDeviceMeta() : {};
+    await this.getStorageDriver().commitBatch({
+      writes,
+      ...(cloudQueueAvailable ? { outbox: {
+        changes: allChanges.map(item => ({ store: item.store, row: item.row, action: item.action, operationUuid: this.makeRecordUuid() })),
+        owner: operationMeta,
+        inFlightOperationUuids: [...(window.CloudSync?.inFlight || [])],
+        now: new Date().toISOString()
+      } } : {})
+    });
+
+    this._rememberAutomaticAudit(audit);
+    const touched = new Set([...prepared.map(item => item.store), 'audit_logs']);
+    for (const store of touched) window.App?.invalidateDataSnapshot?.(store);
+    if (cloudQueueAvailable) Promise.resolve(window.MotoDB.getOutbox()).then(rows => {
+      window.__bakryPendingCount = rows.length;
+      window.CloudSync?.updateBadge?.();
+      if (window.CloudSync?.isActive?.()) window.CloudSync.schedule?.(250);
+    }).catch(() => {});
+    return { updated: prepared.map(item => ({ store: item.store, id: item.row.id })), auditId: audit.id, correlationId: audit.correlationId };
+  },
+
+  async applyDataConsistencyBatch(...args) {
+    return this._withUserMutationLock(() => this._applyDataConsistencyBatchUnlocked(...args));
+  },
+
+  async _applyInstallmentScheduleChangeUnlocked({ sale, expectedSaleRevision, expectedInstallmentRows = [], deleteInstallments = [], installments = [], additionalUpdates = [], additionalTransactions = [], auditDetails = 'تعديل الفاتورة وجدول الأقساط والبيانات المرتبطة في معاملة واحدة.' } = {}) {
+    await this.ensureReady();
+    this._assertUserWriteAllowed();
+    if (!sale || !Number.isFinite(Number(sale.id)) || Number(sale.id) <= 0) throw new Error('عقد البيع غير صالح لإعادة الجدولة.');
+    if (!Array.isArray(expectedInstallmentRows) || !Array.isArray(deleteInstallments) || !Array.isArray(installments) || !Array.isArray(additionalUpdates) || !Array.isArray(additionalTransactions)) throw new Error('بيانات إعادة الجدولة غير صالحة.');
+    const priorSale = await this.getById('sales', Number(sale.id));
+    if (!priorSale) throw new Error('فاتورة البيع لم تعد موجودة؛ أوقفنا إعادة الجدولة.');
+    if (expectedSaleRevision !== undefined && Number(priorSale._cloudRevision || 0) !== Number(expectedSaleRevision || 0)) throw new Error('تغيرت الفاتورة منذ فتح شاشة التعديل؛ أعد فتحها قبل إعادة الجدولة. لم يتم حفظ أي تغيير.');
+    const preparedSale={...priorSale,...sale,id:Number(sale.id),_cloudUuid:priorSale._cloudUuid||sale._cloudUuid||this.makeRecordUuid(),_cloudRevision:Number(priorSale._cloudRevision??sale._cloudRevision)||0};
+    const preparedExpectedRows = expectedInstallmentRows.map(row => ({ ...row, id: Number(row.id), _cloudRevision: Number(row._cloudRevision) || 0 }));
+    if (preparedExpectedRows.some(row => !Number.isSafeInteger(row.id) || row.id <= 0) || new Set(preparedExpectedRows.map(row => row.id)).size !== preparedExpectedRows.length) throw new Error('قائمة الأقساط الأصلية غير صالحة لإعادة الجدولة.');
+    const expectedIds = new Set(preparedExpectedRows.map(row => row.id));
+    const preparedDeletes=deleteInstallments.map(row=>({...row,id:Number(row.id),_cloudUuid:row._cloudUuid||this.makeRecordUuid(),_cloudRevision:Number(row._cloudRevision)||0}));
+    if (preparedDeletes.some(row => !expectedIds.has(row.id)) || new Set(preparedDeletes.map(row => row.id)).size !== preparedDeletes.length) throw new Error('قائمة الأقساط المطلوب إعادة بنائها لا تطابق الأقساط الأصلية.');
+    const preparedAdds=installments.map(row=>({...row,id:row.id===undefined?this.makeCloudLocalId():Number(row.id),_cloudUuid:row._cloudUuid||this.makeRecordUuid(),_cloudRevision:Number(row._cloudRevision)||0}));
+    const seenExtra = new Set([`sales:${preparedSale.id}`,...preparedDeletes.map(row=>`installments:${row.id}`),...preparedAdds.map(row=>`installments:${row.id}`)]);
+    const preparedExtras = [];
+    for (const item of additionalUpdates) {
+      const store = String(item?.store || '');
+      const row = item?.row;
+      const id = Number(row?.id);
+      if (!['customers','suppliers','products','units','installments','transactions','guarantors','supplier_dues','collection_notes'].includes(store) || !Number.isSafeInteger(id) || id <= 0) {
+        throw new Error('يوجد سجل إضافي غير صالح ضمن تعديل الفاتورة؛ لم يتم حفظ أي تغيير.');
+      }
+      const token = `${store}:${id}`;
+      if (seenExtra.has(token)) throw new Error(`تكرر السجل ${token} داخل معاملة تعديل الفاتورة.`);
+      seenExtra.add(token);
+      const current = await this.getById(store, id);
+      if (!current) throw new Error(`السجل ${store} رقم ${id} لم يعد موجودًا؛ أوقفنا تعديل الفاتورة.`);
+      if (item.expectedCloudRevision !== undefined && Number(current._cloudRevision || 0) !== Number(item.expectedCloudRevision || 0)) {
+        throw new Error(`تغير السجل ${store} رقم ${id} أثناء تعديل الفاتورة؛ أعد فتح شاشة التعديل.`);
+      }
+      const merged = { ...current, ...row, id, _cloudUuid: current._cloudUuid || row._cloudUuid || this.makeRecordUuid(), _cloudRevision: Number(current._cloudRevision ?? row._cloudRevision) || 0 };
+      const fields = Object.keys(row).filter(key => !['id','_cloudUuid','_cloudRevision'].includes(key) && JSON.stringify(current[key]) !== JSON.stringify(merged[key]));
+      preparedExtras.push({ store, row: merged, before: Object.fromEntries(fields.map(key => [key,current[key]])), after: Object.fromEntries(fields.map(key => [key,merged[key]])), action: 'put' });
+    }
+    // New treasury settlements are added atomically with the schedule update.
+    // Existing receipt rows are deliberately never rewritten during invoice edits.
+    const preparedTransactionAdds = [];
+    const knownTransactionCodes = new Set((await this.getAll('transactions')).map(row => String(row.code || '').trim()).filter(Boolean));
+    for (const item of additionalTransactions) {
+      const row = item?.row || item;
+      const expectedReceiptCategory = String(preparedSale.type || '') === 'cash' ? 'مبيعات كاش' : 'مقدم قسط';
+      if (String(item?.store || 'transactions') !== 'transactions' || !row || !['قبض','صرف'].includes(String(row.type || '')) || String(row.category || '') !== expectedReceiptCategory || Number(row.refId) !== Number(preparedSale.id) || !(Number.isFinite(Number(row.amount)) && Number(row.amount) > 0) || !String(row.code || '').trim()) {
+        throw new Error('حركة التسوية النقدية الإضافية غير صالحة أو لا تتبع نوع الفاتورة؛ لم يتم حفظ أي تغيير.');
+      }
+      const code = String(row.code).trim();
+      if (knownTransactionCodes.has(code)) throw new Error(`رقم إيصال التسوية ${code} مستخدم بالفعل؛ أعد المحاولة.`);
+      knownTransactionCodes.add(code);
+      const id = row.id === undefined || row.id === null ? this.makeCloudLocalId() : Number(row.id);
+      if (!Number.isSafeInteger(id) || id <= 0 || seenExtra.has(`transactions:${id}`)) throw new Error('معرّف حركة التسوية النقدية غير صالح أو مكرر.');
+      const exists = await this.getById('transactions', id);
+      if (exists) throw new Error(`حركة الخزينة رقم ${id} موجودة بالفعل؛ لم يتم حفظ أي تغيير.`);
+      seenExtra.add(`transactions:${id}`);
+      const prepared = { ...row, id, _cloudUuid: row._cloudUuid || this.makeRecordUuid(), _cloudRevision: 0 };
+      preparedTransactionAdds.push({ store: 'transactions', row: prepared, before: null, after: prepared, action: 'put' });
+    }
+    const auditNow = new Date();
+    const auditRow = {
+      id: this.makeCloudLocalId(),
+      timestamp: `${auditNow.getFullYear()}-${String(auditNow.getMonth()+1).padStart(2,'0')}-${String(auditNow.getDate()).padStart(2,'0')} ${String(auditNow.getHours()).padStart(2,'0')}:${String(auditNow.getMinutes()).padStart(2,'0')}`,
+      user: this._activeAuditRole(), action: 'تعديل مترابط للفاتورة', details: String(auditDetails),
+      entityType: 'global-data-consistency',
+      rollbackSafe: preparedDeletes.length === 0 && preparedAdds.length === 0 && preparedTransactionAdds.length === 0,
+      rollbackBlockReason: preparedDeletes.length || preparedAdds.length ? 'تغيير هيكلي في جدول الأقساط؛ التراجع الآلي موقوف حتى لا تُفقد أقساط أو إيصالات.' : preparedTransactionAdds.length ? 'تسوية خزينة جديدة مرتبطة بتعديل العقد؛ راجع حركة التسوية قبل أي تراجع.' : '',
+      entityIds: [{ store: 'sales', id: preparedSale.id }, ...preparedDeletes.map(row => ({ store: 'installments', id: row.id })), ...preparedAdds.map(row => ({ store: 'installments', id: row.id })), ...preparedExtras.map(item => ({ store: item.store, id: item.row.id })), ...preparedTransactionAdds.map(item => ({ store: item.store, id: item.row.id }))],
+      changeSet: [{ store: 'sales', id: preparedSale.id, before: Object.fromEntries(Object.keys(sale).filter(key => !['id','_cloudUuid','_cloudRevision'].includes(key) && JSON.stringify(priorSale[key]) !== JSON.stringify(preparedSale[key])).map(key => [key,priorSale[key]])), after: Object.fromEntries(Object.keys(sale).filter(key => !['id','_cloudUuid','_cloudRevision'].includes(key) && JSON.stringify(priorSale[key]) !== JSON.stringify(preparedSale[key])).map(key => [key,preparedSale[key]])) }, ...preparedDeletes.map(row => ({ store:'installments',id:row.id,before:row,after:null })), ...preparedAdds.map(row => ({ store:'installments',id:row.id,before:null,after:row })), ...preparedExtras.map(item => ({ store:item.store,id:item.row.id,before:item.before,after:item.after })), ...preparedTransactionAdds.map(item => ({ store:item.store,id:item.row.id,before:null,after:item.row }))],
+      correlationId: this.makeRecordUuid(), _cloudUuid: this.makeRecordUuid(), _cloudRevision: 0
+    };
+    const cloudQueueAvailable=Boolean(window.CloudSync?.isActive?.());
+    const operationMeta=cloudQueueAvailable?await this._cloudOperationDeviceMeta():{};
+    const changes=[
+      {store:'sales',row:preparedSale,action:'put'},
+      ...preparedDeletes.map(row=>({store:'installments',row,action:'delete'})),
+      ...preparedAdds.map(row=>({store:'installments',row,action:'put'})),
+      ...preparedExtras,
+      ...preparedTransactionAdds,
+      {store:'audit_logs',row:auditRow,action:'put'}
+    ];
+    const writes=[
+      {store:'sales',method:'put',value:preparedSale},
+      ...preparedDeletes.map(row=>({store:'installments',method:'delete',key:row.id})),
+      ...preparedAdds.map(row=>({store:'installments',method:'add',value:row})),
+      ...preparedExtras.map(item=>({store:item.store,method:'put',value:item.row})),
+      ...preparedTransactionAdds.map(item=>({store:item.store,method:'add',value:item.row})),
+      {store:'audit_logs',method:'add',value:auditRow}
+    ];
+    await this.getStorageDriver().commitBatch({
+      writes,
+      installmentReschedule: {
+        type: 'unpaid-installment-schedule-replacement-v1',
+        saleId: preparedSale.id,
+        invoiceNo: String(preparedSale.invoiceNo || ''),
+        expectedSaleRevision: Number(priorSale._cloudRevision || 0),
+        expectedInstallmentIds: preparedExpectedRows.map(row => row.id),
+        expectedInstallmentRows: preparedExpectedRows.map(row => ({ id: row.id, _cloudRevision: row._cloudRevision })),
+        deleteInstallmentIds: preparedDeletes.map(row => row.id)
+      },
+      ...(cloudQueueAvailable ? { outbox: {
+        changes: changes.map(change=>({...change,operationUuid:this.makeRecordUuid()})),
+        owner: operationMeta,
+        inFlightOperationUuids: [...(window.CloudSync?.inFlight || [])],
+        now: new Date().toISOString()
+      } } : {})
+    });
+    this._rememberAutomaticAudit(auditRow);
+    window.App?.invalidateDataSnapshot?.('sales');
+    window.App?.invalidateDataSnapshot?.('installments');
+    window.App?.invalidateDataSnapshot?.('audit_logs');
+    for (const item of [...preparedExtras, ...preparedTransactionAdds]) window.App?.invalidateDataSnapshot?.(item.store);
+    if(cloudQueueAvailable) Promise.resolve(window.MotoDB.getOutbox()).then(rows=>{
+      window.__bakryPendingCount=rows.length;window.CloudSync?.updateBadge?.();if(window.CloudSync?.isActive?.())window.CloudSync.schedule?.(250);
+    }).catch(()=>{});
+    return {sale:preparedSale,deletedInstallments:preparedDeletes,installments:preparedAdds,additionalUpdates:preparedExtras.map(item=>({store:item.store,id:item.row.id})),additionalTransactions:preparedTransactionAdds.map(item=>({store:item.store,id:item.row.id})),auditId:auditRow.id,correlationId:auditRow.correlationId};
+  },
+
+  async _applyInstallmentPaymentBatchUnlocked({ installments = [], sale = null, transactions = [], updatedTransactions = [], deletedTransactions = [] } = {}) {
+    await this.ensureReady();
+    this._assertUserWriteAllowed();
+    if (!Array.isArray(installments) || !installments.length) throw new Error('لا توجد أقساط لتحديثها.');
+    if (!Array.isArray(transactions) || (transactions.length && transactions.length !== installments.length && !(installments.length === 1 && transactions.length <= 50))) throw new Error('عدد إيصالات التحصيل لا يطابق عدد الأقساط أو يتجاوز الحد الآمن للإلغاء.');
+
+    const preparedInstallments = installments.map(item => {
+      if (!item || !Number.isFinite(Number(item.id)) || Number(item.id) <= 0) throw new Error('معرّف قسط غير صالح.');
+      return { ...item, id: Number(item.id), _cloudUuid: item._cloudUuid || this.makeRecordUuid(), _cloudRevision: Number(item._cloudRevision) || 0 };
+    });
+    const preparedSale = sale ? { ...sale, id: Number(sale.id), _cloudUuid: sale._cloudUuid || this.makeRecordUuid(), _cloudRevision: Number(sale._cloudRevision) || 0 } : null;
+    const preparedTransactions = transactions.map(item => ({
+      ...item, id: item.id === undefined || item.id === null ? this.makeCloudLocalId() : Number(item.id),
+      _cloudUuid: item._cloudUuid || this.makeRecordUuid(), _cloudRevision: Number(item._cloudRevision) || 0
+    }));
+    const preparedUpdatedTransactions = updatedTransactions.map(item => {
+      if (!item || !Number.isFinite(Number(item.id)) || Number(item.id) <= 0) throw new Error('معرّف إيصال مطلوب لتعديله.');
+      return { ...item, id: Number(item.id), _cloudUuid: item._cloudUuid || this.makeRecordUuid(), _cloudRevision: Number(item._cloudRevision) || 0 };
+    });
+    const preparedDeletedTransactions = deletedTransactions.map(item => {
+      if (!item || !Number.isFinite(Number(item.id)) || Number(item.id) <= 0) throw new Error('معرّف إيصال مطلوب لحذفه.');
+      return { ...item, id: Number(item.id), _cloudUuid: item._cloudUuid || this.makeRecordUuid(), _cloudRevision: Number(item._cloudRevision) || 0 };
+    });
+
+    const cloudQueueAvailable = Boolean(window.CloudSync?.isActive?.());
+    const operationMeta=cloudQueueAvailable?await this._cloudOperationDeviceMeta():{};
+    const changes=[
+      ...preparedInstallments.map(row=>({store:'installments',row,action:'put'})),
+      ...preparedTransactions.map(row=>({store:'transactions',row,action:'put'})),
+      ...preparedUpdatedTransactions.map(row=>({store:'transactions',row,action:'put'})),
+      ...preparedDeletedTransactions.map(row=>({store:'transactions',row,action:'delete'})),
+      ...(preparedSale?[{store:'sales',row:preparedSale,action:'put'}]:[])
+    ];
+    const cancellationOnly = preparedTransactions.length === 0 && preparedUpdatedTransactions.length === 0
+      && preparedInstallments.length > 0
+      && preparedInstallments.every(row => String(row.status || row.paymentStatus || '') === 'pending' && Number(row.paidAmount || 0) === 0);
+    const paymentAction = preparedDeletedTransactions.length || cancellationOnly || preparedTransactions.some(row => row.category === 'عكس تحصيل قسط')
+      ? 'إلغاء تحصيل قسط'
+      : preparedUpdatedTransactions.length
+        ? 'تعديل إيصال تحصيل قسط'
+        : preparedTransactions.length > 1
+          ? 'تحصيل جماعي للأقساط'
+          : 'تحصيل قسط شهري';
+    const correlationId = this.makeRecordUuid();
+    const receiptRows = [...preparedTransactions, ...preparedUpdatedTransactions, ...preparedDeletedTransactions];
+    // Resolve customer labels from canonical customer records for newly-created audit rows.
+    // Older audit entries are intentionally left untouched; no financial history is rewritten.
+    let auditSale = preparedSale;
+    if (!auditSale) {
+      const linkedSaleId = Number(preparedInstallments.find(row => Number(row.saleId) > 0)?.saleId || 0);
+      if (linkedSaleId) auditSale = await this.getById('sales', linkedSaleId);
+    }
+    const customerNameCache = new Map();
+    const resolveInstallmentCustomerName = async installment => {
+      const customerId = Number(installment.customerId || auditSale?.customerId || 0);
+      if (customerId > 0) {
+        if (!customerNameCache.has(customerId)) {
+          const customer = await this.getById('customers', customerId);
+          customerNameCache.set(customerId, String(customer?.name || '').trim());
+        }
+        const canonicalName = customerNameCache.get(customerId);
+        if (canonicalName) return canonicalName;
+      }
+      return String(installment.customerName || auditSale?.customerName || '—').trim() || '—';
+    };
+    const resolvedCustomerNames = await Promise.all(preparedInstallments.map(resolveInstallmentCustomerName));
+
+    // One audit row per installment means a bulk payment remains individually traceable.
+    // All rows still commit atomically with the installment, treasury receipts and sale balance.
+    const paymentAudits = preparedInstallments.map((installment, index) => {
+      const linked = receiptRows.filter(row => Number(row.refId) === Number(installment.id) && !row.reversedAt && !row.reversedByTransactionId);
+      const selectedReceipts = linked.length ? linked : (preparedInstallments.length === 1 ? receiptRows : [receiptRows[index]].filter(Boolean));
+      const receiptAmount = selectedReceipts.reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
+      const details = `${paymentAction}: القسط رقم (${installment.installmentNumber ?? installment.id})، العميل (${resolvedCustomerNames[index] || '—'})، قيمة الإيصال (${receiptAmount.toFixed(2)} جنيه)، حالة القسط (${installment.status || installment.paymentStatus || 'غير محددة'}).`;
+      return this._createAutomaticAudit('installments', 'put', [installment], {
+        action: paymentAction,
+        details,
+        correlationId
+      });
+    }).filter(Boolean);
+    const writes=[
+      ...preparedInstallments.map(value=>({store:'installments',method:'put',value})),
+      ...preparedTransactions.map(value=>({store:'transactions',method:'add',value})),
+      ...preparedUpdatedTransactions.map(value=>({store:'transactions',method:'put',value})),
+      ...preparedDeletedTransactions.map(row=>({store:'transactions',method:'delete',key:row.id})),
+      ...(preparedSale?[{store:'sales',method:'put',value:preparedSale}]:[]),
+      ...paymentAudits.map(row=>({store:'audit_logs',method:'add',value:row}))
+    ];
+    for (const row of paymentAudits) changes.push({store:'audit_logs',row,action:'put'});
+    await this.getStorageDriver().commitBatch({
+      writes,
+      ...(cloudQueueAvailable ? { outbox: {
+        changes: changes.map(change=>({...change,operationUuid:this.makeRecordUuid()})),
+        owner: operationMeta,
+        inFlightOperationUuids: [...(window.CloudSync?.inFlight || [])],
+        now: new Date().toISOString()
+      } } : {})
+    });
+    if (paymentAudits.length) this._rememberAutomaticAudit(paymentAudits[0]);
+    window.App?.invalidateDataSnapshot?.('installments');
+    if (paymentAudits.length) window.App?.invalidateDataSnapshot?.('audit_logs');
+    if(preparedTransactions.length || preparedUpdatedTransactions.length || preparedDeletedTransactions.length) window.App?.invalidateDataSnapshot?.('transactions');
+    if(preparedSale) window.App?.invalidateDataSnapshot?.('sales');
+    if(cloudQueueAvailable) Promise.resolve(window.MotoDB.getOutbox()).then(rows=>{
+      window.__bakryPendingCount=rows.length;window.CloudSync?.updateBadge?.();if(window.CloudSync?.isActive?.())window.CloudSync.schedule?.(250);
+    }).catch(()=>{});
+    return { installments: preparedInstallments, transactions: preparedTransactions, updatedTransactions: preparedUpdatedTransactions, deletedTransactions: preparedDeletedTransactions, sale: preparedSale };
+  },
+
+  async _commitBusinessBundleUnlocked(items, options = {}) {
+    await this.ensureReady();
+    this._assertUserWriteAllowed();
+    if (!Array.isArray(items) || !items.length) throw new Error('حزمة الحفظ المطلوبة فارغة أو غير صالحة.');
+    const prepared = items.map(item => {
+      if (!item || typeof item.store !== 'string' || !item.store.trim()) throw new Error('توجد عملية حفظ بدون اسم جدول صالح.');
+      const method = item.method === 'put' ? 'put' : item.method === 'add' ? 'add' : null;
+      if (!method) throw new Error('نوع عملية الحفظ داخل الحزمة غير مدعوم.');
+      const row = { ...(item.value || {}) };
+      if (method === 'put' && (row.id === undefined || row.id === null || row.id === '')) throw new Error(`معرّف سجل ${item.store} غير موجود.`);
+      if (row.id === undefined || row.id === null || row.id === '') row.id = this.makeCloudLocalId();
+      if (method === 'put') row.id = Number(row.id);
+      row._cloudUuid ||= this.makeRecordUuid();
+      row._cloudRevision = Number(row._cloudRevision) || 0;
+      return { store: item.store, method, value: row };
+    });
+
+    // Keep a single compact automatic audit row per changed store/action.
+    const groups = new Map();
+    for (const item of prepared) {
+      const key = `${item.store}:${item.method}`;
+      if (!groups.has(key)) groups.set(key, { store: item.store, method: item.method, rows: [] });
+      groups.get(key).rows.push(item.value);
+    }
+    const writes = [...prepared];
+    const audits = [];
+    for (const group of groups.values()) {
+      const audit = this._createAutomaticAudit(group.store, group.method,
+        group.rows.length === 1 ? group.rows[0] : group.rows,
+        { details: options.details || `حفظ معاملة مترابطة تضم ${group.rows.length} سجلًا في قسم ${group.store} ضمن عملية SQLite ذرية.` });
+      if (audit) { audits.push(audit); writes.push(this._auditWrite(audit)); }
+    }
+
+    const cloudQueueAvailable = Boolean(window.CloudSync?.isActive?.());
+    const operationMeta = cloudQueueAvailable ? await this._cloudOperationDeviceMeta() : {};
+    const outboxChanges = cloudQueueAvailable
+      ? writes.map(write => ({ store: write.store, row: write.value, action: 'put', operationUuid: this.makeRecordUuid() }))
+      : [];
+    await this.getStorageDriver().commitBatch({
+      writes,
+      ...(cloudQueueAvailable ? { outbox: {
+        changes: outboxChanges,
+        coalesce: false,
+        owner: operationMeta,
+        inFlightOperationUuids: [...(window.CloudSync?.inFlight || [])],
+        now: new Date().toISOString()
+      } } : {})
+    });
+
+    for (const audit of audits) this._rememberAutomaticAudit(audit);
+    for (const name of new Set(writes.map(write => write.store))) window.App?.invalidateDataSnapshot?.(name);
+    if (cloudQueueAvailable) Promise.resolve(window.MotoDB.getOutbox()).then(rows => {
+      window.__bakryPendingCount = rows.length;
+      window.CloudSync?.updateBadge?.();
+      if (window.CloudSync?.isActive?.()) window.CloudSync.schedule?.(250);
+    }).catch(() => {});
+    return prepared.map(item => ({ store: item.store, method: item.method, value: item.value, id: item.value.id }));
+  },
+  async commitBusinessBundle(items, options = {}) {
+    return this._withUserMutationLock(() => this._commitBusinessBundleUnlocked(items, options));
+  },
+
+  async add(...args) { return this._withUserMutationLock(() => this._addUnlocked(...args)); },
+  async addBatch(...args) { return this._withUserMutationLock(() => this._addBatchUnlocked(...args)); },
+  async update(...args) { return this._withUserMutationLock(() => this._updateUnlocked(...args)); },
+  async updateBatch(...args) { return this._withUserMutationLock(() => this._updateBatchUnlocked(...args)); },
+  async delete(...args) { return this._withUserMutationLock(() => this._deleteUnlocked(...args)); },
+  async deleteSaleCascade(...args) { return this._withUserMutationLock(() => this._deleteSaleCascadeUnlocked(...args)); },
+  async deleteLegacyOrphanTransactions(...args) { return this._withUserMutationLock(() => this._deleteLegacyOrphanTransactionsUnlocked(...args)); },
+  async applyInstallmentScheduleChange(...args) { return this._withUserMutationLock(() => this._applyInstallmentScheduleChangeUnlocked(...args)); },
+  async applyInstallmentPaymentBatch(...args) { return this._withUserMutationLock(() => this._applyInstallmentPaymentBatchUnlocked(...args)); },
+  async generateNextCode(name,prefix) { const rows=await this.getAll(name); let max=1000; rows.forEach(x=>{const m=String(x.code||'').match(/-(\d+)$/);if(m)max=Math.max(max,Number(m[1]));}); return `${prefix}-${max+1}`; },
+  async generateNextInvoiceNo() { const rows=await this.getAll('sales'); let max=1000; rows.forEach(x=>{const m=String(x.invoiceNo||'').match(/-(\d+)$/);if(m)max=Math.max(max,Number(m[1]));}); return `INV-${max+1}`; },
+  async generateNextTxCode() { return this.generateNextCode('transactions','TX'); },
+  async checkAndSeedData() { await this.ensureReady(); return true; }
+});
