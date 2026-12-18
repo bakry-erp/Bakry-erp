@@ -1,0 +1,31 @@
+{
+  "publicVersion": "V9.4.17 R6.1",
+  "hotfix": "HF20",
+  "changedFiles": [
+    "frontend_bundle.zip",
+    "release.json",
+    "index.html",
+    "tools/build_frontend_bundle.py",
+    "js/modules/treasury-reconciliation.js",
+    "js/modules/sales.js",
+    "js/modules/accounting.js",
+    "js/data/moto-db-records.js",
+    "js/data/sqlite-db.dedicated-worker.js",
+    "js/data/sqlite-storage-engine.js",
+    "js/core/app-release.js",
+    "independent-api-repository/tests/sqlite-sale-cascade-relationship-fix.test.js",
+    "independent-api-repository/tests/sqlite-storage-engine.test.js",
+    "independent-api-repository/tests/v9417-r61-hf19-treasury-reconciliation.test.js"
+  ],
+  "addedFiles": [
+    "independent-api-repository/tests/v9417-r61-hf20-finance-cleanup.test.js",
+    "docs/releases/V9.4.17_R6.1_HF20/IMPLEMENTATION_REPORT_AR.md",
+    "docs/releases/V9.4.17_R6.1_HF20/TEST_RESULTS_AR.txt",
+    "docs/releases/V9.4.17_R6.1_HF20/FILE_CHANGE_LIST_AR.md",
+    "docs/releases/V9.4.17_R6.1_HF20/FILE_CHANGE_MANIFEST.json"
+  ],
+  "deletedFiles": [],
+  "sqliteSchemaVersion": 8,
+  "destructiveCleanupMode": "admin-confirmed-atomic-audited; ambiguous legacy transactions are preserved",
+  "commit": "fix: legacy invoice cleanup and cash audit"
+}
