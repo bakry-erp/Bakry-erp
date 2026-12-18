@@ -1,0 +1,68 @@
+#!/usr/bin/env python
+"""Build the offline frontend archive used by Bakry ERP desktop bundles."""
+from __future__ import print_function
+import argparse
+import os
+from pathlib import Path
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+ROOT_FILES = (
+    "index.html", "desktop-tabs.html", "owner.html", "sqlite-test.html",
+    "manifest.webmanifest", "owner.manifest.webmanifest", "release.json", "sw.js",
+    "docs/releases/V9.4.17_R6.1/HOTFIX_HISTORY_INDEX_AR.md",
+)
+ASSET_DIRS = ("css", "fonts", "icons", "js", "owner-app", "vendor", "webfonts")
+EXCLUDED_DIRS = {"__pycache__", ".git", "node_modules", "tests", "test", "fixtures", "coverage"}
+EXCLUDED_SUFFIXES = {".pyc", ".pyo", ".map", ".md", ".txt", ".log"}
+
+
+def build(output=None):
+    destination = Path(output) if output else ROOT / "frontend_bundle.zip"
+    if not destination.is_absolute(): destination = ROOT / destination
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    files = []
+    for name in ROOT_FILES:
+        path = ROOT / name
+        if path.is_file(): files.append((path, name))
+    for directory in ASSET_DIRS:
+        base = ROOT / directory
+        if not base.is_dir(): continue
+        for path in sorted(base.rglob("*")):
+            if not path.is_file(): continue
+            relative = path.relative_to(base)
+            if any(part.lower() in EXCLUDED_DIRS for part in relative.parts): continue
+            if path.suffix.lower() in EXCLUDED_SUFFIXES: continue
+            if path.name.endswith("~") or path.name.startswith("."): continue
+            files.append((path, (Path(directory) / relative).as_posix()))
+    files.sort(key=lambda item: item[1])
+    temp = destination.with_name(destination.name + ".tmp")
+    with zipfile.ZipFile(str(temp), "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+        for source, arcname in files:
+            archive.write(str(source), arcname)
+    os.replace(str(temp), str(destination))
+    with zipfile.ZipFile(str(destination), "r") as archive:
+        bad = archive.testzip()
+        names = set(archive.namelist())
+        if bad: raise RuntimeError("Corrupt bundled resource: " + bad)
+        if "index.html" not in names: raise RuntimeError("index.html missing from frontend bundle")
+        if "js/modules/fully-paid-customers.js" not in names: raise RuntimeError("new page module missing from frontend bundle")
+        if "js/modules/treasury-reconciliation.js" not in names: raise RuntimeError("HF19 treasury reconciliation module missing from frontend bundle")
+        if "css/treasury-reconciliation.css" not in names: raise RuntimeError("HF19 treasury reconciliation styles missing from frontend bundle")
+        for required in ("js/modules/sales.js", "js/modules/accounting.js", "js/data/moto-db-records.js", "js/data/sqlite-storage-engine.js"):
+            if required not in names: raise RuntimeError("HF20 financial cleanup dependency missing from frontend bundle: " + required)
+        bundled_sales = archive.read("js/modules/sales.js").decode("utf-8")
+        bundled_accounting = archive.read("js/modules/accounting.js").decode("utf-8")
+        if "fromTreasuryReview" not in bundled_sales or "deletedInvoiceSnapshot" not in archive.read("js/data/moto-db-records.js").decode("utf-8"):
+            raise RuntimeError("HF20 invoice cleanup/audit code missing from frontend bundle")
+        if "showExpenseBreakdown" not in bundled_accounting or "totalReversals" not in bundled_accounting:
+            raise RuntimeError("HF20 expense classification code missing from frontend bundle")
+    print("Frontend bundle:", destination, "files:", len(files), "bytes:", destination.stat().st_size)
+    return destination
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", default=None)
+    args = parser.parse_args()
+    build(args.output)
