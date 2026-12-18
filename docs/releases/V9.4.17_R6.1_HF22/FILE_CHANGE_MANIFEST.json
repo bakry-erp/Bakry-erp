@@ -1,0 +1,106 @@
+{
+  "release": "V9.4.17 R6.1",
+  "hotfix": "HF22",
+  "baseline": "Bakry_ERP_V9_4_17_R6_1_HF21_FULL_PROJECT.zip",
+  "comparison": "SHA-256 comparison against extracted HF21 project",
+  "summary": {
+    "modified_files": 15,
+    "new_files_including_this_manifest": 4,
+    "deleted_files": 0
+  },
+  "modified": [
+    {
+      "path": "docs/releases/V9.4.17_R6.1/HOTFIX_HISTORY_INDEX_AR.md",
+      "before_sha256": "cdf43581fe018a186b8e567f2de3e78128a7ec4ce36457f7e897d442084eb9d8",
+      "after_sha256": "52479a0ebf099d15593b1298a7137a7b65a36e23db6dd0ffba6d42431adaab0f"
+    },
+    {
+      "path": "frontend_bundle.zip",
+      "before_sha256": "3180017c4705ce4ef98d7d41afce29ebcd48950ddbacdd6d24583abb40491d67",
+      "after_sha256": "a2a5d4f9f4f3ea9f01b9dd7b930432675bc2c8aec7bbfe7296a05166e4f958d2"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-sale-cascade-relationship-fix.test.js",
+      "before_sha256": "69246c3bce6319913299c139d4a22359b980c1a26ed8c5108170f4cfc024421a",
+      "after_sha256": "45fc0b9eccb19583ace41de2369414b84e4472201dd4558dc1bf75fde5a2a814"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-storage-engine.test.js",
+      "before_sha256": "6e8e8d95d4636f177097bfbdb0cd3018664605c27df86205fc186c4d712e8fdb",
+      "after_sha256": "7fa1335a1fceaf08df7063074959cc7bec4e460c30af5a9c2b855c03c72f7e7f"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf19-treasury-reconciliation.test.js",
+      "before_sha256": "28dd9ec8db12d137e5b0e85875e7905ca6d3e411359a0e8ebd6b44c1bfca551d",
+      "after_sha256": "2846eb05b4b3de2870ddbd0940c18c7d558a469423517a92b0a7bea58a4febc1"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf20-finance-cleanup.test.js",
+      "before_sha256": "d1f3dfa793708b7b5a277b141025f670b3bdefcce57aa5f0e5b41b2282d39826",
+      "after_sha256": "e19cb51bad4575e55e3f79264501b2c1b27167aeabbc94dd6941cbc2bbaefcc0"
+    },
+    {
+      "path": "index.html",
+      "before_sha256": "b08c97ffab6f6abcc2f134f8f3c4670ea07eecd0f6207c7f8f7fc015ab4f0aae",
+      "after_sha256": "9299e8a2cff6cfa493de5807975dd52c648cbbf981a7a0c9e7c3d6478fb14a55"
+    },
+    {
+      "path": "js/core/app-release.js",
+      "before_sha256": "1f5e78a810ade46979f88896547adfd5a8e5281f0d2a369193ed93456e4d3f0c",
+      "after_sha256": "cf87516e453ccc17151e60cba5c33cc900fd5cd8e6f6a4ec715942493d22e887"
+    },
+    {
+      "path": "js/data/sqlite-db.dedicated-worker.js",
+      "before_sha256": "29fd11aece423ab93fe539bf03e2e0f5ae0c26cc00122ec85ea36d6df231d479",
+      "after_sha256": "a2814c4310628cd39f51f296e228da3f2eec59adf26da87f17cfa3dd125ae229"
+    },
+    {
+      "path": "js/data/sqlite-runtime-bridge.js",
+      "before_sha256": "8ac6936ec4d647b373e7f2975864fd3d4980cbd52c6e5c3ccdfff7aa5a9874ad",
+      "after_sha256": "791e17354ce25e64f26303fd80aa1ec3117b029cae7838579eddfebc919cce11"
+    },
+    {
+      "path": "js/data/sqlite-storage-engine.js",
+      "before_sha256": "59c90b66524892ceb7a99d7a604efb3a88f9af70696d43bfdfaad46f474384bf",
+      "after_sha256": "751e26e43137f9f77eaff6b609604cdcbb84e0e0c3db557b6ced0912032c917d"
+    },
+    {
+      "path": "js/modules/sales.js",
+      "before_sha256": "ce07d58074490fc44bebea4a013443bd3ae13f30babdd0309d5b646a6216fc48",
+      "after_sha256": "16bfdd2ec4395387f02919aab217ef9e8e5b9fcd89172c8d2a148aecce2b6c7a"
+    },
+    {
+      "path": "js/modules/treasury-reconciliation.js",
+      "before_sha256": "00a49bfce2f75c2f01cbdc0913b1d2b886f183dcd57ab49731cc5d6e9a268b25",
+      "after_sha256": "4c855a0d9f4fff5b058110c096790b31a06b2a15558b8b01acdd6cdde5ba6bc3"
+    },
+    {
+      "path": "release.json",
+      "before_sha256": "3a5159d7a348d6242d9c394ef3c5074cf00deebc98026d3b09660a53d8296040",
+      "after_sha256": "bac87889f2f9f987394f42d3507415678dc9957d9669c8748e8a1f21b105b164"
+    },
+    {
+      "path": "tools/build_frontend_bundle.py",
+      "before_sha256": "5c5ea416523f6216f2879664ee42ec337cf6ad26361041ef0480789a65aec061",
+      "after_sha256": "c1cb6013260bf796e5c6989825dc9ad35a4864d7c63acab7420c9e06148bf327"
+    }
+  ],
+  "new_files": [
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF22/FILE_CHANGE_LIST_AR.md",
+      "before_sha256": null,
+      "after_sha256": "1e19a720a8338e519e751a002663aaa6e15912e10d1dad30d9461cdb22747b5e"
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF22/IMPLEMENTATION_REPORT_AR.md",
+      "before_sha256": null,
+      "after_sha256": "33e24ba0df35d7070563f94ecb47be0cfce8af6015925051731b935084f248a3"
+    },
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF22/TEST_RESULTS_AR.txt",
+      "before_sha256": null,
+      "after_sha256": "45df0718b3e9f8c28624ac2e766493e73cdd531c5659298866f474806b77347e"
+    }
+  ],
+  "deleted": []
+}
