@@ -1,0 +1,13 @@
+HF24.1 / V9.4.17 R6.1
+
+Focused JavaScript treasury + SQLite engine tests: 41 passed, 0 failed.
+Desktop/Native SQLite tests: 68 passed, 0 failed.
+Full JavaScript suite: 826 total, 663 passed, 161 failed, 2 skipped.
+Baseline HF24 full suite: 822 total, 659 passed, 161 failed, 2 skipped.
+Focused JS failure delta: none; baseline failure count unchanged.
+SQLite database clone test (browser engine): INV-2487 1/1, INV-1431 5/5, INV-1961 4/4 removed and archived; PRAGMA integrity_check=ok.
+SQLite database clone test (native engine): INV-2487 1/1, INV-1431 5/5, INV-1961 4/4 removed and archived; PRAGMA integrity_check=ok.
+Frontend bundle build: passed, 258 files.
+Python syntax compilation: passed.
+Original uploaded SQLite and JSON files: not modified.
+Deleted project files: none.

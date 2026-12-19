@@ -1,0 +1,61 @@
+{
+  "release": "V9.4.17 R6.1",
+  "hotfix": "HF24.1",
+  "hotfixRevision": 25,
+  "changed_files": [
+    "desktop/backend/native_sqlite.py",
+    "desktop/tests/test_native_sqlite.py",
+    "frontend_bundle.zip",
+    "independent-api-repository/tests/sqlite-sale-cascade-relationship-fix.test.js",
+    "independent-api-repository/tests/sqlite-storage-engine.test.js",
+    "independent-api-repository/tests/v9417-r61-hf19-treasury-reconciliation.test.js",
+    "independent-api-repository/tests/v9417-r61-hf20-finance-cleanup.test.js",
+    "independent-api-repository/tests/v9417-r61-hf24-treasury-cleanup.test.js",
+    "index.html",
+    "js/core/app-release.js",
+    "js/data/moto-db-records.js",
+    "js/data/sqlite-db.dedicated-worker.js",
+    "js/data/sqlite-runtime-bridge.js",
+    "js/data/sqlite-storage-engine.js",
+    "release.json",
+    "tools/build_frontend_bundle.py",
+    "docs/releases/V9.4.17_R6.1/HOTFIX_HISTORY_INDEX_AR.md",
+    "docs/releases/V9.4.17_R6.1_HF24/IMPLEMENTATION_REPORT_AR.md"
+  ],
+  "new_files": [
+    "docs/releases/V9.4.17_R6.1_HF24.1/IMPLEMENTATION_REPORT_AR.md",
+    "docs/releases/V9.4.17_R6.1_HF24.1/FILE_CHANGE_LIST_AR.md",
+    "docs/releases/V9.4.17_R6.1_HF24.1/FILE_CHANGE_MANIFEST_AR.json",
+    "docs/releases/V9.4.17_R6.1_HF24.1/TEST_RESULTS_AR.txt",
+    "docs/releases/V9.4.17_R6.1_HF24.1/COMMIT_MESSAGE.txt"
+  ],
+  "deleted_files": [],
+  "tests": {
+    "focused_javascript_total": 41,
+    "focused_javascript_passed": 41,
+    "focused_javascript_failed": 0,
+    "desktop_total": 68,
+    "desktop_passed": 68,
+    "desktop_failed": 0,
+    "full_javascript_total": 828,
+    "full_javascript_passed": 665,
+    "full_javascript_failed": 161,
+    "full_javascript_skipped": 2,
+    "previous_hf24_full_suite": {
+      "total": 822,
+      "passed": 659,
+      "failed": 161,
+      "skipped": 2
+    },
+    "actual_database_clone_groups": {
+      "INV-2487": 1,
+      "INV-1431": 5,
+      "INV-1961": 4
+    },
+    "integrity_check": "ok",
+    "frontend_bundle_files": 258
+  },
+  "sqlite_schema_version": 8,
+  "exe_build_system_changed": false,
+  "original_user_databases_modified": false
+}
