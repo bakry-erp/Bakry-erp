@@ -1,0 +1,32 @@
+HF24 — V9.4.17 R6.1
+
+1) اختبارات HF24 + اختبارات HF19/HF20 وعلاقات الفاتورة:
+   node --test independent-api-repository/tests/v9417-r61-hf24-treasury-cleanup.test.js independent-api-repository/tests/v9417-r61-hf19-treasury-reconciliation.test.js independent-api-repository/tests/v9417-r61-hf20-finance-cleanup.test.js independent-api-repository/tests/sqlite-sale-cascade-relationship-fix.test.js
+   النتيجة: 44 اختبارًا ناجحًا، 0 فشل، 0 متجاوز.
+
+2) اختبار ملف HF24 وحده:
+   13 اختبارًا ناجحًا، 0 فشل.
+
+3) فحوص بناء الواجهة:
+   python tools/build_frontend_bundle.py
+   النتيجة: نجاح؛ تم بناء frontend_bundle.zip بعدد 258 ملفًا وبحجم 6,167,557 بايت.
+
+4) اختبار تكاملي إضافي على SQLite فعلية داخل الذاكرة (Node.js node:sqlite)، باستخدام محول اختبار ينفذ عقد commitBatch في معاملة SQLite حقيقية:
+   - تنظيف حركة فاتورة يتيمة من جدول transactions وحفظ نسخة السند كاملة في audit_logs.
+   - تحديث paidAmount للقسط وremainingAmount للفاتورة ذريًا مع بقاء سند القبض الأصلي دون حذف.
+   النتيجة: الاختباران ناجحان. هذا اختبار تكاملي لحدود المعاملة والتخزين، وليس اختبار تشغيل Worker أو EXE الفعلي.
+
+5) فحوص صياغة JavaScript:
+   node --check js/data/moto-db-records.js
+   node --check js/modules/sales.js
+   node --check js/modules/treasury-reconciliation.js
+   النتيجة: نجاح دون أخطاء صياغة.
+
+6) مجموعة اختبارات المستودع كاملة:
+   npm test داخل independent-api-repository
+   النتيجة: 822 اختبارًا؛ 659 ناجحًا؛ 161 فاشلًا؛ 2 متجاوزان.
+   خط الأساس السابق المسجل قبل HF24: 809 اختبارًا؛ 644 ناجحًا؛ 163 فاشلًا؛ 2 متجاوزان.
+   أي أن عدد الاختبارات الناجحة زاد 15، وعدد الإخفاقات انخفض 2 مقارنة بخط الأساس. لا توجد إخفاقات في اختبارات HF24 المركزة أو مجموعة HF19/HF20 وعلاقات الفاتورة المركزة.
+   المجموعة الكاملة ما زالت غير خضراء بسبب اختبارات توافق تاريخية قديمة في المستودع؛ لذلك لا ندعي نجاح جميع اختبارات المشروع.
+
+7) لم يتم اختبار تشغيل EXE على Windows 7 أو Windows 10/11 فعليًا، ولم يتم اختبار واجهة يدوية على جهاز المستخدم أو قاعدة بياناته التشغيلية. لم تُعدّل قواعد بيانات المستخدم أو ملفات JSON الأصلية أثناء هذا التحديث.

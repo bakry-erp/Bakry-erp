@@ -1,0 +1,47 @@
+{
+  "release": "V9.4.17 R6.1",
+  "hotfix": "HF24",
+  "changed_files": [
+    "index.html",
+    "js/core/app-release.js",
+    "js/data/moto-db-records.js",
+    "js/modules/sales.js",
+    "js/modules/treasury-reconciliation.js",
+    "release.json",
+    "tools/build_frontend_bundle.py",
+    "frontend_bundle.zip",
+    "independent-api-repository/tests/sqlite-sale-cascade-relationship-fix.test.js",
+    "independent-api-repository/tests/v9417-r61-hf19-treasury-reconciliation.test.js",
+    "independent-api-repository/tests/v9417-r61-hf20-finance-cleanup.test.js",
+    "docs/releases/V9.4.17_R6.1/HOTFIX_HISTORY_INDEX_AR.md"
+  ],
+  "new_files": [
+    "independent-api-repository/tests/v9417-r61-hf24-treasury-cleanup.test.js",
+    "docs/releases/V9.4.17_R6.1_HF24/IMPLEMENTATION_REPORT_AR.md",
+    "docs/releases/V9.4.17_R6.1_HF24/FILE_CHANGE_LIST_AR.md",
+    "docs/releases/V9.4.17_R6.1_HF24/TEST_RESULTS_AR.txt",
+    "docs/releases/V9.4.17_R6.1_HF24/FILE_CHANGE_MANIFEST_AR.json",
+    "docs/releases/V9.4.17_R6.1_HF24/COMMIT_MESSAGE.txt"
+  ],
+  "deleted_files": [],
+  "tests": {
+    "focused_passed": 44,
+    "focused_failed": 0,
+    "full_suite_total": 822,
+    "full_suite_passed": 659,
+    "full_suite_failed": 161,
+    "full_suite_skipped": 2,
+    "full_suite_baseline": {
+      "total": 809,
+      "passed": 644,
+      "failed": 163,
+      "skipped": 2
+    },
+    "sqlite_integration_checks": 2,
+    "sqlite_integration_passed": 2,
+    "sqlite_integration_failed": 0
+  },
+  "sqlite_schema_version": 8,
+  "exe_build_system_changed": false,
+  "original_user_databases_modified": false
+}
