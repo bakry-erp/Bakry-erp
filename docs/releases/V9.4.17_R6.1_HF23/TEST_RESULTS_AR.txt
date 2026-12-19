@@ -1,0 +1,11 @@
+HF23 test results
+=================
+Full Python test suite: 66 passed
+Focused native invoice cascade/return tests: 2 passed
+Real SQLite reproduction: INV-1385 passed on an isolated database copy
+- Archived original receipts: 3
+- Refund voucher: 19,000 EGP
+- Sale removed: yes (test copy only)
+- Unit 399 returned to inventory status: available (test copy only)
+- Original uploaded SQLite file modified: no
+Windows EXE build: not executed in this environment

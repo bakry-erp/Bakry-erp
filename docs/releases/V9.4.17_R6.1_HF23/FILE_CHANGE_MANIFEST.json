@@ -1,0 +1,17 @@
+{
+  "release": "V9.4.17 R6.1",
+  "hotfix": "HF23",
+  "base": "HF22",
+  "modified_or_added": {
+    "desktop/backend/native_sqlite.py": "044ae62a79c3f610e5c651e64afb5514cb8a65dfdc8e338912b8fdccd5291d78",
+    "desktop/tests/test_native_sqlite.py": "80a10f7d99d037481f1c5ebcd5c8ade1afa5e681b1c4414050737718bff8f6f8",
+    "release.json": "d6a02f99b3df7831120727b701b2492bb7ed36cff134f3d18ec0cc8e0943a2b3",
+    "js/core/app-release.js": "7548acb7673f94d3591167c6134f08b847e0ea1be243179f8e647c1269c0eb2b",
+    "docs/releases/V9.4.17_R6.1/HOTFIX_HISTORY_INDEX_AR.md": "9b8499a3a62a4b035230d95393c4e83e99d0db17891df9a4ff9442a546578e47",
+    "docs/releases/V9.4.17_R6.1_HF23/IMPLEMENTATION_REPORT_AR.md": "f286ce1cbcd2d5403d1812c00cbaf556576fef2be9d39038ccc3af80b950ec97",
+    "docs/releases/V9.4.17_R6.1_HF23/TEST_RESULTS_AR.txt": "dc058ab74fb3e0de63822fbf3cc9feff74aa9cfc4ce79a963d05b1fb0771553d",
+    "docs/releases/V9.4.17_R6.1_HF23/FILE_CHANGE_LIST_AR.md": "d27d85ec2e27c8ea3e4e37f4ed2da3039b3a9d2cf6a1a97da6a9c8fdd20a9dcf",
+    "frontend_bundle.zip": "c9d6032f8263337ce183f0b8ac1bdac5e11ca6bfd079b307191e162795704e39"
+  },
+  "deleted": []
+}
