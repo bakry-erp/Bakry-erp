@@ -1,0 +1,29 @@
+Bakry ERP V9.4.17 R6.1 — HF26
+
+Focused regression suite:
+53 tests, 53 passed, 0 failed, 0 skipped.
+
+New HF26 tests:
+8 tests covering treasury KPI formulas, reversal classification, partial installment collection,
+sales and branch metrics, supplier dues, customer classification, SQLite event-driven updates,
+and offline release resource inclusion.
+
+Full project suite:
+HF24.1 baseline: 826 total, 663 passed, 161 failed, 2 skipped.
+HF26:           834 total, 671 passed, 161 failed, 2 skipped.
+Failure-name comparison: identical set of 161 failures; no new failing test names.
+
+Frontend bundle:
+260 files; build succeeded.
+
+Release manifest:
+345 resources; 0 duplicate URLs; all local resources exist; all SHA-256 hashes match.
+
+JavaScript syntax checks:
+Passed for live-metrics.js, dashboard.js, accounting.js, treasury-reconciliation.js, app-release.js.
+
+SQLite:
+Schema version remains 8. HF26 KPI path is read-only and does not mutate application records.
+
+Not performed:
+Native EXE GUI smoke test on physical Windows 7/10/11 devices.

@@ -1,0 +1,62 @@
+{
+  "product": "Bakry ERP",
+  "visible_release": "V9.4.17 R6.1",
+  "internal_hotfix": "HF26",
+  "baseline_archive": "Bakry_ERP_V9_4_17_R6_1_HF24_1_CLEANUP_FIX_FULL_PROJECT.zip",
+  "sqlite_schema_version": 8,
+  "summary": {
+    "modified_files": 14,
+    "new_files": 8,
+    "deleted_files": 0
+  },
+  "modified_files": [
+    "docs/releases/V9.4.17_R6.1/HOTFIX_HISTORY_INDEX_AR.md",
+    "frontend_bundle.zip",
+    "independent-api-repository/tests/sqlite-sale-cascade-relationship-fix.test.js",
+    "independent-api-repository/tests/v9417-r61-hf19-treasury-reconciliation.test.js",
+    "independent-api-repository/tests/v9417-r61-hf20-finance-cleanup.test.js",
+    "index.html",
+    "js/core/app-release.js",
+    "js/data/sqlite-db.dedicated-worker.js",
+    "js/data/sqlite-runtime-bridge.js",
+    "js/modules/accounting.js",
+    "js/modules/dashboard.js",
+    "js/modules/treasury-reconciliation.js",
+    "release.json",
+    "tools/build_frontend_bundle.py"
+  ],
+  "new_files": [
+    "css/hf26-live-finance-dashboard.css",
+    "docs/releases/V9.4.17_R6.1_HF26/COMMIT_MESSAGE.txt",
+    "docs/releases/V9.4.17_R6.1_HF26/FILE_CHANGE_LIST_AR.md",
+    "docs/releases/V9.4.17_R6.1_HF26/FILE_CHANGE_MANIFEST_AR.json",
+    "docs/releases/V9.4.17_R6.1_HF26/IMPLEMENTATION_REPORT_AR.md",
+    "docs/releases/V9.4.17_R6.1_HF26/TEST_RESULTS_AR.txt",
+    "independent-api-repository/tests/v9417-r61-hf26-live-kpis.test.js",
+    "js/modules/live-metrics.js"
+  ],
+  "deleted_files": [],
+  "sha256": {
+    "css/hf26-live-finance-dashboard.css": "9909becc1ca0a0c3de652493d4efb8892072869c10ff51dd2ab90241b9a0362d",
+    "docs/releases/V9.4.17_R6.1/HOTFIX_HISTORY_INDEX_AR.md": "a655da331c8a760c0e51ae1d54b717cafc131fa4ee4557f484c515c531cadd88",
+    "docs/releases/V9.4.17_R6.1_HF26/COMMIT_MESSAGE.txt": "fb0a0c84d31096ff12fcc494e112c19948e593484a41fc3a0b71f5750850bde0",
+    "docs/releases/V9.4.17_R6.1_HF26/FILE_CHANGE_LIST_AR.md": "4ba5eff733bf85ec234f6b32d2e212333bf0f3c66322c897b0ec29614af9fd28",
+    "docs/releases/V9.4.17_R6.1_HF26/IMPLEMENTATION_REPORT_AR.md": "eedb6bda1137739f2a7f3054bcb2bef8bd03569c78f3802292399c9bbc873090",
+    "docs/releases/V9.4.17_R6.1_HF26/TEST_RESULTS_AR.txt": "cbf5fa2ed09e53c6063b52eac481dee92756356f7f1d5d856378b036175f2390",
+    "frontend_bundle.zip": "a01fd23dee6da24facc100398362d3d3ded4b4ea210e284f33ccd78d66a0176c",
+    "independent-api-repository/tests/sqlite-sale-cascade-relationship-fix.test.js": "3fb43d6cce65dc2896bc22c359f7d7abd54a8c2c562db7c145164318b3937e1d",
+    "independent-api-repository/tests/v9417-r61-hf19-treasury-reconciliation.test.js": "2b62071a3e7394032d54a518a1f9ebcfeef5c513e380dbcbdf15545e95eb518e",
+    "independent-api-repository/tests/v9417-r61-hf20-finance-cleanup.test.js": "d58c8251feeb6fd0fe376d478795c9ec18874da10141f0aa7591432d79a5d99c",
+    "independent-api-repository/tests/v9417-r61-hf26-live-kpis.test.js": "adda6dcf2a0b74c089cd02025920029cda4da1c7b83908faf14c79eb152e5b43",
+    "index.html": "5c6311d5e8f6d77588860b8aa56438d545298e6e46d38a74e01be9efdb6f9aa9",
+    "js/core/app-release.js": "6e2a974a2caf71aefd43f29b94fc5232fffcfb4c09768934c316570f578ff724",
+    "js/data/sqlite-db.dedicated-worker.js": "5d26d4221e98b745068e837a72daf32e5c8177db412ecc66c15a9dfce9b01f84",
+    "js/data/sqlite-runtime-bridge.js": "e3c269ddeff588bc8c130067af2c11f4c35bece824674a5d2a809c60807fb14d",
+    "js/modules/accounting.js": "3e5bd7dc8dcaad6f3e7ce53e8c82acc21824ecafa1144f98136a73674c93fa3f",
+    "js/modules/dashboard.js": "7ec2c499c8cef451747b16635beca850e76d52a1d592bd8bb89f47ff9538425c",
+    "js/modules/live-metrics.js": "2d3e3364f2303a8bed12e53564ec80f60c2280743ebd7ae23fd5d20d75717359",
+    "js/modules/treasury-reconciliation.js": "de1678dc7e910121d80e2306d265a81bc4673989567359885fc9a139411fb89c",
+    "release.json": "68e8f1a67ee8f37691a57e5ab12f5e1d2290c73c164e47486b276132847e4f97",
+    "tools/build_frontend_bundle.py": "959767da3cbe0b5fd60a58526c00a837150dfb9ee82dc5c29b9c012aa280a8d9"
+  }
+}
