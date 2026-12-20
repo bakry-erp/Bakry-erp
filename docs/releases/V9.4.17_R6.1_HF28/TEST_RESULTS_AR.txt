@@ -1,0 +1,22 @@
+HF28 TEST RESULTS — 2026-12-20
+
+1) Node focused suite:
+   Command: node --test [HF24 treasury cleanup] [HF26 live KPIs] [HF27 desktop notifications] [HF28 financial tools]
+   Result: 39 tests passed, 0 failed, 0 skipped.
+
+2) Native SQLite desktop tests:
+   Command: python -m pytest desktop/tests -q
+   Result: 69 passed, 0 failed.
+
+3) Static / package checks:
+   - node --check for changed JavaScript modules: passed.
+   - python -m py_compile tools/build_frontend_bundle.py: passed.
+   - python tools/build_frontend_bundle.py: passed; frontend bundle contains 277 files.
+   - Release manifest resource paths and SHA-256 values: checked against files.
+   - Main frontend ZIP integrity: checked after final packaging.
+
+4) Schema and compatibility:
+   - release.json schemaVersion remains 8.
+   - SQLite worker protocol remains 13.
+   - EXE packaging/build configuration and Windows requirements unchanged.
+   - No Windows host/installer execution was performed in this environment.
