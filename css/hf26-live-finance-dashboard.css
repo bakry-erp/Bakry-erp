@@ -1,0 +1,90 @@
+/* HF26 — compact treasury safe and four live financial KPIs. */
+#accounting-page .accounting-grid {
+  grid-template-columns: minmax(190px, .72fr) minmax(0, 2.28fr);
+  align-items: stretch;
+  gap: 14px;
+}
+#accounting-page .accounting-grid > .accounting-summary-card:first-child {
+  min-height: 142px;
+  padding: 16px 17px;
+  justify-content: center;
+  gap: 8px;
+}
+#accounting-page .accounting-grid > .accounting-summary-card:first-child .summary-top { font-size: 12px; }
+#accounting-page .accounting-grid > .accounting-summary-card:first-child .summary-top i { font-size: 20px; }
+#accounting-page .accounting-grid > .accounting-summary-card:first-child h1 {
+  margin: 8px 0;
+  font-size: clamp(23px, 2.1vw, 29px);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+#accounting-page .accounting-grid > .accounting-summary-card:first-child .summary-footer { font-size: 10px; }
+#accounting-page .card-pnl-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1.1fr) 1px minmax(0, 1fr) 1px minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(7px, .9vw, 13px);
+  min-height: 142px;
+}
+#accounting-page .card-pnl-row > div:not(.separator-v) {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 4px;
+}
+#accounting-page .card-pnl-row .lbl {
+  min-height: 0;
+  margin: 0;
+  font-size: clamp(10px, .78vw, 12px);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+#accounting-page .card-pnl-row .val {
+  margin: 0;
+  font-size: clamp(17px, 1.35vw, 23px);
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+#accounting-page .card-pnl-row .separator-v { height: 76px; align-self: center; }
+#accounting-page .acc-kpi-note {
+  display: block;
+  max-width: 100%;
+  color: var(--text-muted);
+  font-size: 9px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.dashboard-branch-live-detail {
+  display: block;
+  margin-top: 3px;
+  color: var(--text-secondary);
+  font-size: 9px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  min-height: 1.3em;
+}
+#accounting-page [aria-live], #dashboard-page [aria-live] { font-variant-numeric: tabular-nums; }
+@media (max-width: 1100px) {
+  #accounting-page .accounting-grid { grid-template-columns: minmax(165px, .62fr) minmax(0, 2.38fr); }
+  #accounting-page .card-pnl-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  #accounting-page .card-pnl-row .separator-v { display: none; }
+}
+@media (max-width: 760px) {
+  #accounting-page .accounting-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  #accounting-page .accounting-grid > .accounting-summary-card:first-child { min-height: 112px; }
+  #accounting-page .card-pnl-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #accounting-page .card-pnl-row > div:not(.separator-v) {
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--bg-surface) 88%, transparent);
+  }
+  #accounting-page .card-pnl-row .val { font-size: clamp(17px, 4.5vw, 22px); }
+}
+@media (max-width: 420px) {
+  #accounting-page .card-pnl-row { grid-template-columns: minmax(0, 1fr); }
+}
