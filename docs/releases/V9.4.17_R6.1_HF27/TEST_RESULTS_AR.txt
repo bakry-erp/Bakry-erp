@@ -1,0 +1,10 @@
+HF27 focused JavaScript tests: 6 passed / 6 total.
+Desktop Python/Windows tests: 69 passed / 69 total.
+Active Node suite after archiving obsolete IndexedDB tests: 824 total, 677 passed, 145 failed, 2 skipped.
+HF26 baseline: 834 total, 671 passed, 161 failed, 2 skipped.
+Archived as obsolete IndexedDB engine tests: 16 cases in 2 files; source tests retained in tests/archive/retired-indexeddb-architecture/.
+All 145 remaining failures are identical by test name and source location to the pre-existing HF26 failures after excluding the archived IndexedDB tests. No new failing test was introduced.
+Release manifest: 350 resources; all paths exist and SHA-256 checks passed.
+Frontend bundle: 268 files; build succeeded.
+SQLite schemaVersion: 8 (unchanged).
+Public version: V9.4.17 R6.1 (unchanged); internal hotfix revision: HF27.

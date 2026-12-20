@@ -1,0 +1,88 @@
+{
+  "base_archive": "Bakry_ERP_V9_4_17_R6_1_HF26_LIVE_DASHBOARD_FULL_PROJECT.zip",
+  "public_version": "V9.4.17 R6.1",
+  "internal_hotfix": "HF27",
+  "sqlite_schema_version": 8,
+  "modified_files": [
+    "css/hf26-live-finance-dashboard.css",
+    "desktop/backend/native_sqlite.py",
+    "desktop/tests/test_native_sqlite.py",
+    "frontend_bundle.zip",
+    "independent-api-repository/tests/sqlite-sale-cascade-relationship-fix.test.js",
+    "independent-api-repository/tests/v9417-r61-hf19-treasury-reconciliation.test.js",
+    "independent-api-repository/tests/v9417-r61-hf20-finance-cleanup.test.js",
+    "independent-api-repository/tests/v9417-r61-hf26-live-kpis.test.js",
+    "index.html",
+    "js/core/app-release.js",
+    "js/data/sqlite-db.dedicated-worker.js",
+    "js/data/sqlite-runtime-bridge.js",
+    "js/modules/accounting.js",
+    "js/modules/hf9-features.js",
+    "js/modules/installments.js",
+    "js/modules/sales.js",
+    "js/platform/desktop-notifications.js",
+    "release.json",
+    "tools/build_frontend_bundle.py"
+  ],
+  "new_files_before_manifest": [
+    "assets/notification-sounds/bell.wav",
+    "assets/notification-sounds/cash.wav",
+    "assets/notification-sounds/gentle.wav",
+    "assets/notification-sounds/reminder.wav",
+    "assets/notification-sounds/success.wav",
+    "assets/notification-sounds/urgent.wav",
+    "css/desktop-notification-center.css",
+    "docs/releases/V9.4.17_R6.1_HF27/COMMIT_MESSAGE.txt",
+    "docs/releases/V9.4.17_R6.1_HF27/IMPLEMENTATION_REPORT_AR.md",
+    "docs/releases/V9.4.17_R6.1_HF27/TEST_RESULTS_AR.txt",
+    "independent-api-repository/tests/archive/retired-indexeddb-architecture/README_AR.md",
+    "independent-api-repository/tests/archive/retired-indexeddb-architecture/local-db-init.test.js",
+    "independent-api-repository/tests/archive/retired-indexeddb-architecture/moto-db-storage-adapter.test.js",
+    "independent-api-repository/tests/v9417-r61-hf27-desktop-notification-center.test.js",
+    "js/platform/desktop-notification-center.js"
+  ],
+  "archived_test_moves": {
+    "independent-api-repository/tests/local-db-init.test.js": "independent-api-repository/tests/archive/retired-indexeddb-architecture/local-db-init.test.js",
+    "independent-api-repository/tests/moto-db-storage-adapter.test.js": "independent-api-repository/tests/archive/retired-indexeddb-architecture/moto-db-storage-adapter.test.js"
+  },
+  "permanently_deleted_files": [],
+  "test_audit": {
+    "baseline_node": {
+      "total": 834,
+      "passed": 671,
+      "failed": 161,
+      "skipped": 2
+    },
+    "hf27_active_node": {
+      "total": 824,
+      "passed": 677,
+      "failed": 145,
+      "skipped": 2
+    },
+    "archived_legacy_indexeddb_cases": 16,
+    "remaining_failures_identical_to_baseline_after_archive": true,
+    "new_failures": 0,
+    "desktop_python": {
+      "passed": 69,
+      "total": 69
+    },
+    "hf27_focused_js": {
+      "passed": 6,
+      "total": 6
+    }
+  },
+  "release_resources": 350,
+  "frontend_bundle_files": 268,
+  "commit": "Add local desktop alerts and treasury sorting",
+  "added_files_count": 17,
+  "modified_files_count": 19,
+  "archived_test_moves_count": 2,
+  "permanently_deleted_files_count": 0,
+  "documentation_files": [
+    "docs/releases/V9.4.17_R6.1_HF27/IMPLEMENTATION_REPORT_AR.md",
+    "docs/releases/V9.4.17_R6.1_HF27/FILE_CHANGE_LIST_AR.md",
+    "docs/releases/V9.4.17_R6.1_HF27/FILE_CHANGE_MANIFEST_AR.json",
+    "docs/releases/V9.4.17_R6.1_HF27/TEST_RESULTS_AR.txt",
+    "docs/releases/V9.4.17_R6.1_HF27/COMMIT_MESSAGE.txt"
+  ]
+}
