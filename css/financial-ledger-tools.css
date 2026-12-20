@@ -1,0 +1,26 @@
+/* HF28 — dedicated local financial registers, isolated from legacy pages. */
+.treasury-audit-operation-status{margin-top:8px;min-height:20px;font-size:12px;font-weight:700;color:var(--text-secondary);}
+.expense-ledger-toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px;}
+.expense-ledger-toolbar input{flex:1;min-width:220px;max-width:520px;padding:10px 12px;border:1px solid var(--border-color);border-radius:9px;background:var(--bg-input);color:var(--text-primary);}
+.expense-ledger-summary{padding:11px 13px;margin:10px 0 14px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-surface);color:var(--text-primary);font-weight:700;font-size:13px;}
+.expense-ledger-footnote{display:block;margin-top:12px;color:var(--text-secondary);line-height:1.7;}
+.expense-ledger-reversed{color:var(--success-color,#16a34a);font-weight:800;white-space:nowrap;}
+.purchase-return-dialog{width:min(900px,96vw);max-height:92vh;overflow:auto;}
+.purchase-return-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px;border:1px solid var(--border-color);border-radius:10px;margin-bottom:12px;background:var(--bg-surface);color:var(--text-primary);}
+.purchase-return-summary span{font-size:12px;color:var(--text-secondary);}
+.purchase-return-items{display:grid;gap:7px;max-height:32vh;overflow:auto;margin:10px 0;padding:2px;}
+.purchase-return-item{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 11px;border:1px solid var(--border-color);border-radius:9px;cursor:pointer;background:var(--bg-surface);}
+.purchase-return-item span{display:grid;gap:3px;min-width:0;}
+.purchase-return-item small{font-size:11px;color:var(--text-secondary);}
+.purchase-return-item b{white-space:nowrap;color:var(--text-primary);}
+.purchase-return-total{padding:10px 12px;border-radius:9px;background:rgba(16,185,129,.12);color:var(--success-color,#059669);font-weight:800;margin:10px 0;}
+.purchase-return-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0;}
+.purchase-return-form label{display:grid;gap:6px;color:var(--text-primary);font-size:12px;font-weight:700;}
+.purchase-return-form input,.purchase-return-form textarea{width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-primary);}
+.purchase-return-wide{grid-column:1/-1;}
+.purchase-return-error{min-height:22px;margin-top:8px;color:var(--danger-color,#dc2626);font-weight:700;font-size:12px;}
+html[data-theme="dark"] .expense-ledger-summary,html[data-theme="bluegold"] .expense-ledger-summary{color:#f8fafc;}
+html[data-theme="dark"] .purchase-return-summary,html[data-theme="bluegold"] .purchase-return-summary{color:#f8fafc;}
+@media(max-width:650px){.purchase-return-summary{grid-template-columns:repeat(2,minmax(0,1fr));}.purchase-return-form{grid-template-columns:1fr;}.purchase-return-wide{grid-column:auto;}.purchase-return-item{grid-template-columns:22px minmax(0,1fr);}.purchase-return-item b{grid-column:2;}}
+
+.purchase-return-history-list{display:grid;gap:10px}.purchase-return-history-item{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:12px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-surface);color:var(--text-primary)}.purchase-return-history-item strong{grid-column:1/-1;color:var(--primary-color)}.purchase-return-history-item span{font-size:12px;color:var(--text-secondary)}
