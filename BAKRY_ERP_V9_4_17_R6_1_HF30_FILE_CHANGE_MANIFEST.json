@@ -1,0 +1,207 @@
+{
+  "project": "Bakry ERP",
+  "version": "V9.4.17",
+  "build": "R6.1",
+  "hotfixRevision": 30,
+  "delivery": "HF30",
+  "baseline": {
+    "sourceProjectZip": "BakryERP-Windows7-x64-V9.4.17-R6.1-30-1.zip",
+    "sourceProjectZipSha256": "507e7fa2def8988e443ef37b2ca05a0056250c16878cb923475e239a39033f03",
+    "sqliteBackup": "Bakry_ERP_SQLite_Auto_20261220_204357.sqlite",
+    "sqliteBackupSha256": "30ca609747089c0dc008065fe850c01a878938d21a83f3665c1982cf94b129a8",
+    "sqliteBackupBytes": 91541504,
+    "sqliteSchemaVersion": 8,
+    "originalSqliteBackupWasReadOnly": true
+  },
+  "summary": {
+    "modifiedCount": 40,
+    "addedCount": 3,
+    "removedCount": 0,
+    "originalProjectFiles": 1188,
+    "currentFilesExcludingManifest": 1190
+  },
+  "modified": [
+    {
+      "path": "docs/releases/V9.4.17_R6.1/HOTFIX_HISTORY_INDEX_AR.md",
+      "sha256": "e3043e9b797c18e4af555b9bf861eb91d62e33f482d47add96f1052941ffb81a"
+    },
+    {
+      "path": "frontend_bundle.zip",
+      "sha256": "0ff5cc794137d9340d3e40b7b35767c71ade706510acbd67526fbc5dd458cea2"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-storage-engine.test.js",
+      "sha256": "632a56cfdb6db37ace7063ad788978516341e49e39e412a17ccfafcacde1dc29"
+    },
+    {
+      "path": "independent-api-repository/tests/v9317-payment-clear-r2-regression.test.js",
+      "sha256": "3134e5ac08b9a5cd329b02efa649e27e9eb93b78aa1f00e332b56e0b0766e1c2"
+    },
+    {
+      "path": "independent-api-repository/tests/v9345-local-audit-storage.test.js",
+      "sha256": "45abeef48476c9ac226f7699b94da82c2289106127d9d3a08c3f721d2894e3fb"
+    },
+    {
+      "path": "independent-api-repository/tests/v9347-operations-performance.test.js",
+      "sha256": "ca690de8effb263bf7b1d25882d52478615accde64657ebd083537eab312f10e"
+    },
+    {
+      "path": "independent-api-repository/tests/v9349-outgoing-license-modal.test.js",
+      "sha256": "3bda74b5f62a3c3ae0adb730bc7bc9359662713e0aaf22e7c50525dcc347968f"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf10-followup.test.js",
+      "sha256": "2d2fbb49949948d7987550d048c02004262dd57a9a1b148f2b742d1a51d647e2"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf26-live-kpis.test.js",
+      "sha256": "775d0be765825dc7b776dbb982cff1aa0c2f354ad78b531695db74c824958e4b"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf27-desktop-notification-center.test.js",
+      "sha256": "0ffad5994c4c4e8582323afbc6654a320cf98caf3edbed0ed07f5a7077394a96"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf9-feature-pages.test.js",
+      "sha256": "8ecdd5f8100977550f8f98f4c262e44c648993c02f743f40af43856f1815905f"
+    },
+    {
+      "path": "index.html",
+      "sha256": "9f3738edea8f8275f1208329908d0a10d3a27a6b8446426e6f322dee5e5e7c02"
+    },
+    {
+      "path": "js/core/app-data.js",
+      "sha256": "8245eb82ab1d9aa98a72044fc8ef03d94f9247c765f0a73d0603b061c3a4c319"
+    },
+    {
+      "path": "js/core/app-navigation.js",
+      "sha256": "0ceb0f7cc08020735256e2b75bac800023e18b1080cb6d9668aa45ed130007f4"
+    },
+    {
+      "path": "js/core/app-permissions.js",
+      "sha256": "3a46652a59e3fcecb709478a8e80d7ecd1c7b9b6e4902f3b7fe5535255cd0cb1"
+    },
+    {
+      "path": "js/core/app-release.js",
+      "sha256": "365e17a03ffadbf5651da067c2bbe0ab16dd1a3d333954f266b5c35b75ae7bc0"
+    },
+    {
+      "path": "js/data/moto-db-records.js",
+      "sha256": "67910ded79fb63e1cf2151aacd0e70e6933283ab135a47f617f8c977403509b2"
+    },
+    {
+      "path": "js/data/sqlite-db.dedicated-worker.js",
+      "sha256": "1e1cc0488e85cc547b54a814cfd943462188c7baea789cca1ff308e37f744850"
+    },
+    {
+      "path": "js/data/sqlite-runtime-bridge.js",
+      "sha256": "208e17431d571871ededdb91cc1814e99d3adc2c7add4160343ac57c74148269"
+    },
+    {
+      "path": "js/data/sqlite-storage-engine.js",
+      "sha256": "fa64520a96bf050b5a0a4854026d9169a8402c9a33d58bb860445cd0d0d910c9"
+    },
+    {
+      "path": "js/modules/accounting.js",
+      "sha256": "497a7464093c030817c51abf1309776c214cbe077ff746473c75a8ebb5386092"
+    },
+    {
+      "path": "js/modules/audit.js",
+      "sha256": "c29403b68746103aff916c94e36c6c49e73ad8b61f22634f73c40b7d954ac11d"
+    },
+    {
+      "path": "js/modules/cases.js",
+      "sha256": "97cd9cd26824801c782e9c2b60b357ece89e572b6e8d4d863825d9f8e3deed21"
+    },
+    {
+      "path": "js/modules/customers.js",
+      "sha256": "f4010f61fdc8a35a437951586773a0cc7e5afed995eb4dd3e31f4ab4ef669a0f"
+    },
+    {
+      "path": "js/modules/defaults.js",
+      "sha256": "264c4ca44819f4f96f04b75e4dae0c201b546bd2021596d7b4e7349585bdc855"
+    },
+    {
+      "path": "js/modules/fully-paid-customers.js",
+      "sha256": "3ea55961853c926fd9e158ab40eb4178fd17c8fd848310a9001c2876e093d7c5"
+    },
+    {
+      "path": "js/modules/guarantors.js",
+      "sha256": "eaafc5fcf7b4293f61cdd74bfd8f4ed88aaaafb40485f823dec543ef7f892a66"
+    },
+    {
+      "path": "js/modules/hf9-features.js",
+      "sha256": "bf93067ae4342dd30269b1f3d49c0a4c55756196f80087042d45e47fdb41a6ea"
+    },
+    {
+      "path": "js/modules/hf9-followup-ux.js",
+      "sha256": "067f59c410cb72d745d50deae1bd401ade0c21ebbda32b8b7b1dcb756b04c74c"
+    },
+    {
+      "path": "js/modules/installments.js",
+      "sha256": "4ce8639f07fdd8d8031c1922a48c3d52fc96762f0770b5443cbdafc41fe1adef"
+    },
+    {
+      "path": "js/modules/inventory-audit.js",
+      "sha256": "a963776ec36bd79bb3e6fd96473840a256d9d76b21a5f64cb2776f70b121bc7d"
+    },
+    {
+      "path": "js/modules/outgoing-register.js",
+      "sha256": "6dde0b84184d5a4a6f548095b5fddf5e1f764030dc5ea4b8ef9fb3bea856fca7"
+    },
+    {
+      "path": "js/modules/products.js",
+      "sha256": "51cf0682ccfad1fb79d4fe95db8a88380f6e04f377b123a0ce697ec72385614a"
+    },
+    {
+      "path": "js/modules/sales.js",
+      "sha256": "e38979da3c33104ae5551de6a0915c3e7c9cca5cf248fa61d44a2a983169ed28"
+    },
+    {
+      "path": "js/modules/six-month-audit.js",
+      "sha256": "084917062c126160d86057aa66bd552a5ffbff201ffa3c58c72cdd415465b2de"
+    },
+    {
+      "path": "js/modules/suppliers.js",
+      "sha256": "1c85bf9d610e6c27780749957f4bb6a302b1db611b139bd9a6564f5da6ca565c"
+    },
+    {
+      "path": "js/modules/traffic.js",
+      "sha256": "d6cff50dea39b9e5f1fe11cc481215af1d13816d3ff399fa7ff860d877ff87a0"
+    },
+    {
+      "path": "js/modules/treasury-reconciliation.js",
+      "sha256": "17dc6abea5c73375093cf14906e09d9222671e4a3dff6934f1f5df191741ac4e"
+    },
+    {
+      "path": "release.json",
+      "sha256": "d5b7489fcafee2f5f141dd389b67b9aaad7353e4bb31a52c162f98e4c3b81c5c"
+    },
+    {
+      "path": "tools/build_frontend_bundle.py",
+      "sha256": "a8e44d1ce7537f8400636cb965d99645ce8b0abab8d67e0401083daac3be5c4b"
+    }
+  ],
+  "added": [
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF30/IMPLEMENTATION_REPORT_AR.md",
+      "sha256": "5aa7182c965ace2a1a0b28e7f415eab3978a0c0a2f10bb483a92464d7d38909b"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf30-returns-pagination.test.js",
+      "sha256": "2921936aaa6fd13f9ef0f2c0300617dec266ab294700a4a528bfd0d2c8677762"
+    },
+    {
+      "path": "BAKRY_ERP_V9_4_17_R6_1_HF30_FILE_CHANGE_MANIFEST.json",
+      "sha256": "excluded-self-reference"
+    }
+  ],
+  "removed": [],
+  "notes": [
+    "No original project file was deleted.",
+    "The normal invoice return flow remains separate from full invoice cancellation.",
+    "The Windows EXE build configuration and requirements were not changed.",
+    "The SQLite backup supplied by the user was inspected read-only and not modified.",
+    "The manifest excludes its own content hash to avoid a self-referential hash."
+  ]
+}
