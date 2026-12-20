@@ -1,0 +1,326 @@
+/* V9.4.17 R6.1 — HF26 live finance/dashboard metrics. No schema changes. */
+(function (global) {
+  'use strict';
+
+  const REVERSAL_CATEGORIES = new Set([
+    'عكس تحصيل قسط', 'عكس مقدم بيع', 'رد مقدم بيع',
+    'مرتجع تحصيل', 'استرداد عميل', 'مرتجع فاتورة'
+  ]);
+  const number = value => {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : 0;
+  };
+  const roundMoney = value => Math.round((number(value) + Number.EPSILON) * 100) / 100;
+  const formatMoney = value => `${roundMoney(value).toLocaleString('ar-EG', { maximumFractionDigits: 2 })} ج.م`;
+  const formatCount = value => number(value).toLocaleString('ar-EG');
+  const movementType = tx => String(tx?.type || tx?.transactionType || '').trim();
+  const paymentMethodIsBank = method => /بنك|بنكي|فيزا|visa|bank|card/i.test(String(method || ''));
+
+  function calculateTreasury(transactions = []) {
+    let income = 0;
+    let cashOutflow = 0;
+    let operatingOutflow = 0;
+    let reversals = 0;
+    let receiptCount = 0;
+    let paymentCount = 0;
+    let reversalCount = 0;
+    let cashBalance = 0;
+    let bankBalance = 0;
+
+    for (const tx of Array.isArray(transactions) ? transactions : []) {
+      const amount = Math.max(0, number(tx?.amount));
+      const type = movementType(tx);
+      const bank = paymentMethodIsBank(tx?.paymentMethod);
+      if (type === 'قبض') {
+        income += amount;
+        receiptCount += 1;
+        if (bank) bankBalance += amount; else cashBalance += amount;
+      } else if (type === 'صرف') {
+        cashOutflow += amount;
+        paymentCount += 1;
+        if (REVERSAL_CATEGORIES.has(String(tx?.category || '').trim())) {
+          reversals += amount;
+          reversalCount += 1;
+        } else {
+          operatingOutflow += amount;
+        }
+        if (bank) bankBalance -= amount; else cashBalance -= amount;
+      }
+    }
+
+    income = roundMoney(income);
+    cashOutflow = roundMoney(cashOutflow);
+    operatingOutflow = roundMoney(operatingOutflow);
+    reversals = roundMoney(reversals);
+    cashBalance = roundMoney(cashBalance);
+    bankBalance = roundMoney(bankBalance);
+    const netMovement = roundMoney(income - cashOutflow);
+    return Object.freeze({
+      income, cashOutflow, operatingOutflow, reversals, reversalCount,
+      receiptCount, paymentCount, transactionCount: receiptCount + paymentCount,
+      netMovement, safeBalance: netMovement, cashBalance, bankBalance
+    });
+  }
+
+  function calculateInstallments(installments = []) {
+    let totalDue = 0;
+    let collected = 0;
+    let remaining = 0;
+    let remainingCount = 0;
+    let fullyPaidCount = 0;
+    for (const item of Array.isArray(installments) ? installments : []) {
+      const amount = Math.max(0, number(item?.amount));
+      const status = String(item?.status || item?.paymentStatus || item?.payment_status || '').toLowerCase();
+      const rawPaid = item?.paidAmount ?? item?.paid_amount;
+      const paid = rawPaid == null
+        ? (status === 'paid' || status === 'مسدد' ? amount : 0)
+        : Math.min(amount, Math.max(0, number(rawPaid)));
+      const balance = Math.max(0, amount - paid);
+      totalDue += amount;
+      collected += paid;
+      remaining += balance;
+      if (balance > 0.009) remainingCount += 1;
+      else fullyPaidCount += 1;
+    }
+    return Object.freeze({
+      totalDue: roundMoney(totalDue), collected: roundMoney(collected),
+      remaining: roundMoney(remaining), remainingCount, fullyPaidCount
+    });
+  }
+
+  function calculateSales(sales = [], now = new Date()) {
+    const rows = Array.isArray(sales) ? sales : [];
+    const year = String(now.getFullYear());
+    const monthPrefix = `${year}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    let totalValue = 0;
+    let monthCount = 0;
+    let yearCount = 0;
+    const activeMonths = new Set();
+    const branchMap = new Map();
+    for (const sale of rows) {
+      const date = String(sale?.saleDate || '');
+      const price = Math.max(0, number(sale?.salePrice));
+      totalValue += price;
+      if (date.startsWith(monthPrefix)) monthCount += 1;
+      if (date.startsWith(year)) yearCount += 1;
+      if (date.length >= 7) activeMonths.add(date.slice(0, 7));
+      const branchName = String(sale?.branch || sale?.invoiceBranch || '').trim() || 'غير محدد';
+      const current = branchMap.get(branchName) || { name: branchName, count: 0, value: 0 };
+      current.count += 1;
+      current.value += price;
+      branchMap.set(branchName, current);
+    }
+    const branches = [...branchMap.values()].sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, 'ar'));
+    const visibleMonths = Math.max(1, activeMonths.size);
+    return Object.freeze({
+      totalValue: roundMoney(totalValue), monthCount, yearCount,
+      monthlyAverage: roundMoney(totalValue / visibleMonths),
+      branchCount: branches.filter(item => item.name !== 'غير محدد').length,
+      branchSalesCount: rows.length,
+      branches: Object.freeze(branches.map(item => Object.freeze({ ...item, value: roundMoney(item.value) })))
+    });
+  }
+
+  function calculateSupplierDues(dues = [], now = new Date()) {
+    const monthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    let totalDue = 0;
+    let dueThisMonth = 0;
+    let openCount = 0;
+    for (const item of Array.isArray(dues) ? dues : []) {
+      const balance = roundMoney(Math.max(0, number(item?.totalAmount) - number(item?.paidAmount)));
+      if (balance <= 0.009) continue;
+      totalDue += balance;
+      openCount += 1;
+      if (String(item?.dueDate || '').startsWith(monthPrefix)) dueThisMonth += balance;
+    }
+    return Object.freeze({ totalDue: roundMoney(totalDue), dueThisMonth: roundMoney(dueThisMonth), openCount });
+  }
+
+  function calculateCustomerStats(customers = [], sales = [], installments = []) {
+    const engine = global.BakryCustomerInstallmentStatus;
+    if (!engine || typeof engine.summarizeCustomers !== 'function') return null;
+    return engine.summarizeCustomers(customers, sales, installments);
+  }
+
+  global.BakryLiveMetrics = Object.freeze({
+    REVERSAL_CATEGORIES,
+    roundMoney,
+    formatMoney,
+    formatCount,
+    calculateTreasury,
+    calculateInstallments,
+    calculateSales,
+    calculateSupplierDues,
+    calculateCustomerStats
+  });
+
+  const App = global.App;
+  if (!App || global.__BAKRY_LIVE_METRICS_BOUND__) return;
+  global.__BAKRY_LIVE_METRICS_BOUND__ = true;
+
+  function readStore(name, force = false) {
+    if (App.PageData?.get) return App.PageData.get(name, force ? { force: true } : {});
+    return MotoDB.getAll(name);
+  }
+  function setText(id, value) {
+    const node = document.getElementById(id);
+    if (node) node.textContent = value;
+  }
+  function dashboardActive() {
+    return Boolean(document.getElementById('dashboard-page')?.classList.contains('active'));
+  }
+  function accountingActive() {
+    return Boolean(document.getElementById('accounting-page')?.classList.contains('active'));
+  }
+
+  let dashboardSequence = 0;
+  let dashboardTimer = null;
+  let accountingTimer = null;
+  let pendingDashboardStores = new Set();
+  let pendingAccountingStores = new Set();
+
+  async function refreshDashboardMetrics(requestedStores = null, force = false) {
+    if (!dashboardActive()) return false;
+    const all = !requestedStores || requestedStores.size === 0 || requestedStores.has('*');
+    const stores = requestedStores || new Set(['sales', 'installments', 'transactions', 'supplier_dues', 'customers']);
+    const refreshSales = all || stores.has('sales') || stores.has('branches');
+    const refreshInstallments = all || stores.has('installments');
+    const refreshTreasury = all || stores.has('transactions');
+    const refreshSuppliers = all || stores.has('supplier_dues') || stores.has('purchases');
+    const refreshCustomers = all || stores.has('customers') || stores.has('sales') || stores.has('installments');
+    const sequence = ++dashboardSequence;
+    const requests = [];
+    const keys = [];
+    if (refreshSales) { keys.push('sales'); requests.push(readStore('sales', force)); }
+    if (refreshInstallments) { keys.push('installments'); requests.push(readStore('installments', force)); }
+    if (refreshTreasury) { keys.push('transactions'); requests.push(readStore('transactions', force)); }
+    if (refreshSuppliers) { keys.push('supplier_dues'); requests.push(readStore('supplier_dues', force)); }
+    if (refreshCustomers) {
+      for (const key of ['customers', 'sales', 'installments']) {
+        if (!keys.includes(key)) { keys.push(key); requests.push(readStore(key, force)); }
+      }
+    }
+    const values = await Promise.all(requests);
+    if (sequence !== dashboardSequence || !dashboardActive()) return false;
+    const data = Object.fromEntries(keys.map((key, index) => [key, values[index]]));
+    const now = new Date();
+
+    if (refreshSales && data.sales) {
+      const sales = calculateSales(data.sales, now);
+      setText('metric-sales-month-count', `${formatCount(sales.monthCount)} قطعة`);
+      setText('metric-sales-year-count', `${formatCount(sales.yearCount)} قطعة`);
+      setText('metric-sales-total-value', formatMoney(sales.totalValue));
+      setText('metric-sales-monthly-avg', formatMoney(sales.monthlyAverage));
+      setText('metric-sales-branches', `${formatCount(sales.branchCount)} فرع`);
+      const details = sales.branches.slice(0, 4).map(item => `${item.name}: ${formatMoney(item.value)} (${formatCount(item.count)} عملية)`).join(' • ');
+      const detailNode = document.getElementById('metric-sales-branches-detail');
+      if (detailNode) {
+        detailNode.textContent = details || 'لا توجد مبيعات مسجلة حسب الفرع';
+        detailNode.title = sales.branches.map(item => `${item.name}: ${formatMoney(item.value)} — ${formatCount(item.count)} عملية`).join('\n');
+      }
+    }
+
+    if (refreshInstallments && data.installments) {
+      const metrics = calculateInstallments(data.installments);
+      setText('metric-inst-total-due', formatMoney(metrics.totalDue));
+      setText('metric-inst-collected', formatMoney(metrics.collected));
+      setText('metric-inst-remaining', formatMoney(metrics.remaining));
+    }
+
+    if (refreshTreasury && data.transactions) {
+      const metrics = calculateTreasury(data.transactions);
+      setText('metric-treasury-balance', formatMoney(metrics.safeBalance));
+      setText('metric-treasury-cash', formatMoney(metrics.cashBalance));
+      setText('metric-treasury-bank', formatMoney(metrics.bankBalance));
+    }
+
+    if (refreshSuppliers && data.supplier_dues) {
+      const metrics = calculateSupplierDues(data.supplier_dues, now);
+      setText('metric-suppliers-total-due', formatMoney(metrics.totalDue));
+      setText('metric-suppliers-due-month', formatMoney(metrics.dueThisMonth));
+    }
+
+    if (refreshCustomers && data.customers && data.sales && data.installments) {
+      const stats = calculateCustomerStats(data.customers, data.sales, data.installments);
+      if (stats) {
+        setText('dashboard-customer-total', formatCount(stats.totalCustomers));
+        setText('dashboard-customer-remaining', formatCount(stats.customersWithRemaining));
+        setText('dashboard-customer-paid', formatCount(stats.customersFullyPaid));
+        setText('dashboard-customer-cash-only', formatCount(stats.customersCashOnly));
+        const status = document.getElementById('dashboard-customer-stats-status');
+        if (status) {
+          const gap = stats.customersUnclassified;
+          const formatLink = (reason, count) => `<button type="button" class="hf9-dashboard-status-link" onclick="App.HF9Features.openUnclassified('${reason}')">${formatCount(count)}</button>`;
+          const gapText = gap
+            ? ` — غير مصنف: ${formatLink('all', gap)} (بدون مبيعات: ${formatLink('no-sales', stats.customersWithoutSales)}، عقود تحتاج مراجعة: ${formatLink('unresolved-installment-contract', stats.customersWithUnresolvedInstallments)}، اختلاف تطابق الرصيد: ${formatLink('balance-mismatch', stats.customersWithBalanceMismatch)}، نوع بيع غير معروف: ${formatLink('unknown-sale-type', stats.customersWithUnknownSaleType)})`
+            : ' — كل العملاء مصنفون دون تداخل';
+          const integrityText = stats.classificationIsDisjoint && stats.classificationDifference === 0
+            ? ' — إجمالي التصنيفات مطابق للإجمالي'
+            : ` — يلزم مراجعة المطابقة (فرق ${formatCount(stats.classificationDifference)})`;
+          status.innerHTML = `إحصائيات مباشرة من SQLite${gapText}${integrityText}`;
+          status.title = `مبيعات يتيمة غير مرتبطة بعميل: ${stats.orphanSalesCount}`;
+        }
+      }
+    }
+    return true;
+  }
+
+  async function refreshAccountingMetrics(stores = new Set(['transactions'])) {
+    if (!accountingActive()) return;
+    const transactionRelated = !stores.size || stores.has('*') || stores.has('transactions') || stores.has('purchases');
+    const supplierRelated = !stores.size || stores.has('*') || stores.has('supplier_dues') || stores.has('suppliers');
+    if (transactionRelated) await App.Accounting?.updateSafeMetrics?.();
+    if (supplierRelated && App.Accounting?.activeSubTab === 'supplier-dues') {
+      await App.Accounting.renderSupplierDues?.();
+    }
+    if (transactionRelated && App.Accounting?.activeSubTab === 'transactions') {
+      await App.Accounting.renderTransactions?.(true);
+    }
+    if ((transactionRelated || supplierRelated) && App.Accounting?.activeSubTab === 'treasury-audit') {
+      await App.TreasuryReconciliation?.render?.();
+    }
+  }
+
+  function queueDashboardRefresh(stores) {
+    for (const store of stores) pendingDashboardStores.add(store);
+    if (dashboardTimer) clearTimeout(dashboardTimer);
+    dashboardTimer = setTimeout(() => {
+      dashboardTimer = null;
+      const queued = pendingDashboardStores;
+      pendingDashboardStores = new Set();
+      refreshDashboardMetrics(queued).catch(error => console.warn('Live dashboard metrics update failed:', error));
+    }, 90);
+  }
+  function queueAccountingRefresh(stores) {
+    for (const store of stores) pendingAccountingStores.add(store);
+    if (accountingTimer) clearTimeout(accountingTimer);
+    accountingTimer = setTimeout(() => {
+      accountingTimer = null;
+      const queued = pendingAccountingStores;
+      pendingAccountingStores = new Set();
+      refreshAccountingMetrics(queued).catch(error => console.warn('Live accounting metrics update failed:', error));
+    }, 110);
+  }
+
+  if (App.Dashboard) {
+    // Initial page render already owns a consistent SQLite snapshot and updates
+    // its metrics from that snapshot in dashboard.js. Avoid a duplicate read.
+    // This entry point is for explicit/manual refresh only; normal updates are event-driven.
+    App.Dashboard.refreshLiveMetrics = (options = {}) => refreshDashboardMetrics(null, options.force === true);
+  }
+
+  global.addEventListener('bakry:sqlite-change', event => {
+    const reported = Array.isArray(event?.detail?.stores) ? event.detail.stores.map(String) : [];
+    const stores = reported.length ? new Set(reported) : new Set(['*']);
+    const dashboardStores = ['sales', 'installments', 'transactions', 'supplier_dues', 'purchases', 'customers', 'branches'];
+    if ([...stores].some(store => store === '*' || dashboardStores.includes(store)) && dashboardActive()) {
+      queueDashboardRefresh(stores);
+    }
+    const accountingStores = ['transactions', 'purchases', 'supplier_dues', 'suppliers'];
+    if ([...stores].some(store => store === '*' || accountingStores.includes(store)) && accountingActive()) {
+      queueAccountingRefresh(stores);
+    }
+  });
+
+  global.BakryLiveMetricsController = Object.freeze({ refreshDashboardMetrics, refreshAccountingMetrics });
+})(window);
