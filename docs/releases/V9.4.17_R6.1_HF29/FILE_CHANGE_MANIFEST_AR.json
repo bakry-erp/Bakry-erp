@@ -1,0 +1,30 @@
+{
+  "release": "V9.4.17 R6.1",
+  "hotfix": "HF29",
+  "baseline": "HF28 user-provided package",
+  "modified": [
+    "js/modules/live-metrics.js",
+    "js/modules/financial-ledger-tools.js",
+    "js/modules/accounting.js",
+    "index.html",
+    "js/core/app-release.js",
+    "release.json",
+    "docs/releases/V9.4.17_R6.1/HOTFIX_HISTORY_INDEX_AR.md",
+    "frontend_bundle.zip",
+    "independent-api-repository/tests/v9417-r61-hf20-finance-cleanup.test.js",
+    "independent-api-repository/tests/v9417-r61-hf26-live-kpis.test.js"
+  ],
+  "added": [
+    "independent-api-repository/tests/v9417-r61-hf29-expense-ledger.test.js",
+    "docs/releases/V9.4.17_R6.1_HF29/COMMIT_MESSAGE.txt",
+    "docs/releases/V9.4.17_R6.1_HF29/FILE_CHANGE_LIST_AR.md",
+    "docs/releases/V9.4.17_R6.1_HF29/FILE_CHANGE_MANIFEST_AR.json",
+    "docs/releases/V9.4.17_R6.1_HF29/IMPLEMENTATION_REPORT_AR.md",
+    "docs/releases/V9.4.17_R6.1_HF29/TEST_RESULTS_AR.txt"
+  ],
+  "deleted": [],
+  "sqliteSchemaVersion": 8,
+  "workerProtocolVersion": 13,
+  "visibleVersionChanged": false,
+  "exeBuildSystemChanged": false
+}
