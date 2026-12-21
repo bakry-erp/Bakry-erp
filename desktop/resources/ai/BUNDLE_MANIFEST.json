@@ -1,0 +1,66 @@
+{
+  "product": "Bakry AI",
+  "mode": "offline-only",
+  "adaptiveSelection": true,
+  "automaticNetworkDownloads": false,
+  "operationalDatabaseMigration": false,
+  "modelStorage": "models/",
+  "runtimeStorage": "runtimes/",
+  "speechStorage": "speech/",
+  "components": [
+    {
+      "id": "llama-cpp-runtime-win-x64",
+      "type": "runtime",
+      "status": "binary-not-bundled",
+      "target": "Windows x64 except Windows 7",
+      "license": "MIT",
+      "source": "https://github.com/ggml-org/llama.cpp"
+    },
+    {
+      "id": "llama-cpp-runtime-win7-x64",
+      "type": "runtime",
+      "status": "special-legacy-build-required",
+      "target": "Windows 7 x64",
+      "license": "MIT",
+      "source": "https://github.com/ggml-org/llama.cpp"
+    },
+    {
+      "id": "llama-cpp-runtime-win-x86",
+      "type": "runtime",
+      "status": "special-legacy-build-required",
+      "target": "Windows x86",
+      "license": "MIT",
+      "source": "https://github.com/ggml-org/llama.cpp"
+    },
+    {
+      "id": "qwen2.5-0.5b-instruct-q4-k-m",
+      "type": "language-model",
+      "status": "binary-not-bundled",
+      "expectedFile": "Qwen2.5-0.5B-Instruct-Q4_K_M.gguf",
+      "approximateSize": "491 MB",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF"
+    },
+    {
+      "id": "whisper-cpp-runtime",
+      "type": "speech-recognition-runtime",
+      "status": "binary-not-bundled",
+      "license": "MIT",
+      "source": "https://github.com/ggml-org/whisper.cpp"
+    },
+    {
+      "id": "whisper-arabic-model",
+      "type": "speech-recognition-model",
+      "status": "model-not-bundled",
+      "license": "verify-model-and-redistribution-terms",
+      "source": "https://github.com/ggml-org/whisper.cpp"
+    },
+    {
+      "id": "piper-runtime-and-arabic-voice",
+      "type": "text-to-speech",
+      "status": "not-bundled-license-review-required",
+      "license": "GPL-3.0-or-later-project; each voice has its own license",
+      "source": "https://github.com/OHF-Voice/piper1-gpl"
+    }
+  ]
+}
