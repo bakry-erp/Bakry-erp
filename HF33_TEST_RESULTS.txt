@@ -1,0 +1,13 @@
+Bakry ERP V9.4.17 R6.1 — HF33
+
+Python desktop tests: 95 passed
+Python compileall: PASS
+Python 3.8 grammar parse: PASS (19 files)
+Node syntax checks: PASS
+Release manifest: PASS (352 resources; 0 missing; 0 hash mismatch; 0 duplicate URLs)
+Frontend bundle: rebuilt; AI UI, local runtime policy, desktop bridge, theme CSS present
+llama.cpp archive: extracted and PE architecture inspected (Windows x64 CPU)
+GGUF model: NOT INCLUDED / pending user upload
+Native Windows EXE build: NOT RUN in this environment
+GitHub Actions rerun: NOT RUN (GitHub write access denied with 403)
+Windows 7 runtime execution: NOT TESTED; supplied runtime is modern Windows x64 only
