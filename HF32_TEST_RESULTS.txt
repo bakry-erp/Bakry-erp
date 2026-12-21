@@ -1,0 +1,36 @@
+Bakry ERP V9.4.17 R6.1 / HF32 — Test Results
+
+Python desktop suite:
+  python -m pytest desktop/tests -q
+  86 passed
+
+HF32 adaptive-AI unit suite:
+  python -m pytest desktop/tests/test_hf32_ai_adaptive.py -q
+  7 passed
+  Note: model execution is tested with a fake runner and a placeholder model file; no real GGUF inference is validated.
+
+Focused JS regressions:
+  node --test independent-api-repository/tests/v9417-r61-hf9-feature-pages.test.js independent-api-repository/tests/v9417-r61-hf30-returns-pagination.test.js independent-api-repository/tests/hf31-additive-regressions.test.js
+  26 passed
+
+Full JS suite:
+  node --test independent-api-repository/tests/*.test.js
+  859 tests; 700 passed; 157 failed; 2 skipped
+  Comparison with the uploaded HF31 baseline: 859 tests; 699 passed; 158 failed; 2 skipped.
+  Failure-name comparison: no new failures; one previously failing release-dialog test is now passing.
+
+Syntax and resource checks:
+  python -m compileall -q desktop/backend: PASS
+  node --check js/modules/bakry-ai.js: PASS
+  node --check js/data/sqlite-page-repository-bindings.js: PASS
+  node --check js/modules/hf9-features.js: PASS
+  python -m json.tool release.json: PASS
+  release.json resources: 354 declared, 354 files present, SHA-256 refreshed
+  frontend_bundle.zip: rebuilt, 280 files
+
+Not performed:
+  - Real GGUF model inference (no model/runtime binaries bundled).
+  - Real Whisper.cpp/Piper voice round-trip.
+  - EXE build and on-device Windows 7/10/11 testing.
+  - Validation against the user's production SQLite database.
+  - End-to-end accounting verification for every financial path.
