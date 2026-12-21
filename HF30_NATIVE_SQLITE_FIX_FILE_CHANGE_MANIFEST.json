@@ -1,0 +1,54 @@
+{
+  "project": "Bakry ERP",
+  "baseline_archive": "BakryERP-Windows7-x64-V9.4.17-R6.1-HF30(1).zip",
+  "display_version": "V9.4.17 R6.1",
+  "hotfix_scope": "HF30 native SQLite full-cancellation repair",
+  "change_summary": {
+    "modified_count": 3,
+    "added_count": 2,
+    "removed_count": 0
+  },
+  "modified": [
+    {
+      "path": "desktop/backend/native_sqlite.py",
+      "before_sha256": "387f35e32a652545e8a5bb362831bc792b9482d580229b16a3f77fe0eeb1c186",
+      "after_sha256": "3c5bfd047a08fc7042a5f72d27a27673fa08470fb188fc673085996f0ba785aa"
+    },
+    {
+      "path": "desktop/tests/test_native_sqlite.py",
+      "before_sha256": "99bc8c506e14e7b6f1fb11f8136c4566261a21e0de22474c2e9002aea5f46ba6",
+      "after_sha256": "cea7113cba2d31198d5cda2a10313d97275da9ec67372c90cdb2caa863b6f292"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf30-returns-pagination.test.js",
+      "before_sha256": "2921936aaa6fd13f9ef0f2c0300617dec266ab294700a4a528bfd0d2c8677762",
+      "after_sha256": "5219bff78ccf28e68156b8bd10b653dcf7318fc60c7c49be2bb7c971926eab76"
+    }
+  ],
+  "added": [
+    {
+      "path": "docs/releases/V9.4.17_R6.1_HF30_NATIVE_SQLITE_FIX/REPORT_AR.md",
+      "sha256": "78263514ed22b468bf63c7a698558c54f6d292194291ac87f11298dc542c6a3e"
+    }
+  ],
+  "removed": [],
+  "tests": {
+    "desktop_pytest": "73 passed",
+    "focused_node_regression": "6 passed",
+    "full_api_baseline": "696 passed, 151 failed, 849 total",
+    "full_api_after": "697 passed, 151 failed, 850 total",
+    "full_suite_delta": "+1 passing regression test; same 151 pre-existing failures",
+    "native_python_compile": "passed",
+    "windows_exe_build": "not run in this Linux environment"
+  },
+  "safety": {
+    "user_sqlite_backup_modified": false,
+    "pyinstaller_spec_modified": false,
+    "windows_requirements_modified": false,
+    "normal_invoice_return_path_replaced": false
+  },
+  "generated_manifest": {
+    "path": "HF30_NATIVE_SQLITE_FIX_FILE_CHANGE_MANIFEST.json",
+    "note": "This manifest is a new deliverable and is listed separately rather than including a self-hash in its own added array."
+  }
+}
