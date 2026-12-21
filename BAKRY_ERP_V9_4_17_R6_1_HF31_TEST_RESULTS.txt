@@ -1,0 +1,35 @@
+BAKRY ERP V9.4.17 R6.1 — HF31 TEST RESULTS
+
+Source baseline: HF30-NATIVEFIX uploaded in this run
+Public version unchanged: V9.4.17 R6.1
+Internal hotfix: HF31
+SQLite schema version: 8
+
+DESKTOP PYTHON TESTS
+79 passed
+
+BROWSER SQLITE ENGINE
+30 passed; includes HF31 partial collection, duplicate operation,
+overpayment, receipt mismatch and atomic rollback verification.
+
+HF31 FOCUSED JAVASCRIPT TESTS
+8 passed
+
+CREDIT PROFILE REGRESSION TESTS
+7 passed
+
+FULL NODE TEST SUITE
+Current: 859 total, 706 passed, 151 failed, 2 skipped.
+Original baseline: 850 total, 697 passed, 151 failed, 2 skipped.
+Failure-name comparison: 0 new failures; 0 baseline failures resolved; 151 same failing test names.
+The npm suite exits nonzero because the 151 baseline failures remain.
+
+STATIC / PACKAGE CHECKS
+Python compileall: passed.
+Modified JavaScript node --check: passed.
+Frontend bundle build: passed (280 files).
+Release asset audit: 354 resources; 0 missing; 0 hash mismatches.
+
+ENVIRONMENT LIMITATIONS
+No actual Windows 7/10/11 EXE smoke test was available in this run.
+No user's SQLite database was included in the uploaded ZIP; no user DB data was edited.

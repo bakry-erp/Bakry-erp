@@ -1,0 +1,170 @@
+{
+  "product": "Bakry ERP",
+  "publicVersion": "V9.4.17 R6.1",
+  "hotfix": "HF31",
+  "sqliteSchemaVersion": 8,
+  "baselineZip": "BakryERP-Windows7-x64-V9.4.17-R6.1-HF30-NATIVEFIX.zip",
+  "counts": {
+    "modified": 26,
+    "newFromBaseline": 6,
+    "deleted": 0,
+    "additionalDeliveryDocuments": 3
+  },
+  "modified": [
+    {
+      "path": "desktop/backend/api.py",
+      "sha256": "2aa31ea8bff0cbbf979d89f7f09fd5f47eb4123fef2c978f14c0d62161bafe52"
+    },
+    {
+      "path": "desktop/backend/native_sqlite.py",
+      "sha256": "9872fcfda30f9889d0360247714eb93b693941fc8b23940af343d149cf1e14e6"
+    },
+    {
+      "path": "desktop/ui_server.py",
+      "sha256": "ad49182df349ecb597b821ba926d276c9ca73f1cec0535555d865b8c48394a29"
+    },
+    {
+      "path": "frontend_bundle.zip",
+      "sha256": "32ba2d095b1dde73deff496262ece93679e57a66e5f723a0c536d79a63146862"
+    },
+    {
+      "path": "independent-api-repository/tests/sqlite-storage-engine.test.js",
+      "sha256": "bbafd96a6229bc1fea1c4c79a4fa0181eb5ea404069c4677f0148c24f635c936"
+    },
+    {
+      "path": "independent-api-repository/tests/v9317-payment-clear-r2-regression.test.js",
+      "sha256": "6e4cfa348568f3a39db915ee8d59638b4c1a304facb6e25654f366101a7ce9e1"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf12-stabilization-speed.test.js",
+      "sha256": "b98f96812273ffa69efa1f81227fe7e41430a847c4a849c1554ad7db4764c945"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf26-live-kpis.test.js",
+      "sha256": "4adf9cfbd739108bc62d8b219a5ea66eaa4421fdae0bee886374c8dc69a000ad"
+    },
+    {
+      "path": "independent-api-repository/tests/v9417-r61-hf30-returns-pagination.test.js",
+      "sha256": "06bb15f74d62a43731f0d877d6a5ca62a100ee80f83d3d5c4f6061fc9347b149"
+    },
+    {
+      "path": "index.html",
+      "sha256": "9beebcb6805769e429fc8bf08f5fee1a1b2152567c1c9a09213547b931c1797e"
+    },
+    {
+      "path": "js/core/app-navigation.js",
+      "sha256": "0c78f53696cc9ed792f88383965fd84a2c9a701b979f06ed527f83f46edf284c"
+    },
+    {
+      "path": "js/core/app-permissions.js",
+      "sha256": "6c12fcea8fc64308d6fb8cde145bc5d32e602f9223c2438261f62a735123f0cd"
+    },
+    {
+      "path": "js/core/app-release.js",
+      "sha256": "fa60c143c42c81a5ac3a3d51cd33be5eeab41eb98e0cfc60faa2b4d6831297c2"
+    },
+    {
+      "path": "js/data/moto-db-records.js",
+      "sha256": "89bac2f458547c21fc7473916ca7bdacb02643853e31a152ffc9b52f4b637cd6"
+    },
+    {
+      "path": "js/data/sqlite-db.dedicated-worker.js",
+      "sha256": "a604275e3b49f75b2d50a9a0e2f80a74c12c8b5a99245d293d4750d59ec2698d"
+    },
+    {
+      "path": "js/data/sqlite-runtime-bridge.js",
+      "sha256": "1e4f26a14e8d60c8f73739427a362f930cb0d6dee6114b02971b2fcf7ad08137"
+    },
+    {
+      "path": "js/data/sqlite-storage-engine.js",
+      "sha256": "8d579cdc53826ac92ce8ca964c47cd4cd8740e0051a67a61020095e60f054aff"
+    },
+    {
+      "path": "js/modules/financial-ledger-tools.js",
+      "sha256": "40d89052a3082fceb1cfa223c3d99a9aca67f84ba4bdadf0aca958bc05ec078f"
+    },
+    {
+      "path": "js/modules/hf9-features.js",
+      "sha256": "8c1bcccf412ae44ef9c48b7f55fee5154344d6809238e333740354617c5909cb"
+    },
+    {
+      "path": "js/modules/installments.js",
+      "sha256": "4eb158c5d636a93315e978a85999ab772f615782bb9a2ee1dcdccdef82b82a19"
+    },
+    {
+      "path": "js/modules/purchase-returns.js",
+      "sha256": "d18bc723f30ea034f6b12dce24f97fd4af90ad8d5d8b810239287e066e8a2c4f"
+    },
+    {
+      "path": "js/modules/sales.js",
+      "sha256": "01ef3a74f5cf7f666784fc766c70f3be93fe0227279b1537f4fc32941414cb43"
+    },
+    {
+      "path": "js/modules/treasury-reconciliation.js",
+      "sha256": "780edff196737ba1e7e0c31dd871e20ba6518aabb2332a4ce91a51bac612e637"
+    },
+    {
+      "path": "js/platform/desktop-native-bridge.js",
+      "sha256": "55be0d904a7bee71f1d58ed9ec526d6edadb2965ce7f200624fbf65c4e01a9d4"
+    },
+    {
+      "path": "release.json",
+      "sha256": "1faa903f14e1894de244904210509c1dd315fb9dc4807b48207f035d41f95ed0"
+    },
+    {
+      "path": "tools/build_frontend_bundle.py",
+      "sha256": "07f9ad8e0fe353277b0538521d2840eee872b625868208d07f69da63b2f59a6e"
+    }
+  ],
+  "new": [
+    {
+      "path": "css/hf31-credit-ai.css",
+      "sha256": "c4a4dedb6dcf739f964685ef98d5de0bbe38866a4dfe1a673a5787f2d0292808"
+    },
+    {
+      "path": "desktop/backend/local_ai.py",
+      "sha256": "05c11383fdd07d47b2b173e587c07e27cdbaa723f223f709739f5a31ad88303c"
+    },
+    {
+      "path": "desktop/tests/test_hf31_regressions.py",
+      "sha256": "18b7df91c3ee2361aa390ca66f3a76e68ea71464de97224fefdd03313a4d7d79"
+    },
+    {
+      "path": "independent-api-repository/tests/hf31-additive-regressions.test.js",
+      "sha256": "d26a0e422980d1e7e0f19b739cc4c2720d87ca8918626318dcf3c836bfaf9f2b"
+    },
+    {
+      "path": "js/modules/bakry-ai.js",
+      "sha256": "014064401c289fd746aaea783a4e57d5fe868bb744fdbdd7bd74a2375e0a0725"
+    },
+    {
+      "path": "js/modules/hf31-supplier-sales.js",
+      "sha256": "a4f7d7190a77ffb2b5fd7b08bf197466a310ae46af5bcbdc515b2430e8f97534"
+    }
+  ],
+  "deliveryDocuments": [
+    "BAKRY_ERP_V9_4_17_R6_1_HF31_IMPLEMENTATION_REPORT_AR.md",
+    "BAKRY_ERP_V9_4_17_R6_1_HF31_TEST_RESULTS.txt",
+    "BAKRY_ERP_V9_4_17_R6_1_HF31_FILE_MANIFEST.json"
+  ],
+  "deleted": [],
+  "nodeTestBaseline": {
+    "total": 850,
+    "passed": 697,
+    "failed": 151,
+    "skipped": 2
+  },
+  "nodeTestCurrent": {
+    "total": 859,
+    "passed": 706,
+    "failed": 151,
+    "skipped": 2,
+    "newFailureNames": 0
+  },
+  "notes": [
+    "No schema migration.",
+    "The original uploaded project contains no SQLite database file.",
+    "No actual Windows EXE smoke test was run.",
+    "No historical financial records were bulk-modified."
+  ]
+}
