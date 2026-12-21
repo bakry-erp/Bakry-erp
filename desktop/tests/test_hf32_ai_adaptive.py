@@ -1,0 +1,260 @@
+from __future__ import annotations
+
+import ctypes
+import json
+import os
+import platform
+import subprocess
+from pathlib import Path
+from unittest.mock import patch
+
+import pytest
+
+from desktop.backend.ai_memory import AIConversationMemory
+from desktop.backend.local_ai import LocalAIEngine
+
+
+def test_device_selector_chooses_highest_fitting_tier(tmp_path):
+    engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
+    with patch.object(engine, "_total_memory_bytes", return_value=32 * 1024**3), \
+         patch.object(engine, "_available_memory_bytes", return_value=24 * 1024**3), \
+         patch.object(engine, "_gpu_available", return_value=True), \
+         patch("desktop.backend.local_ai.platform.machine", return_value="AMD64"), \
+         patch("desktop.backend.local_ai.platform.system", return_value="Windows"), \
+         patch("desktop.backend.local_ai.platform.release", return_value="10"):
+        device = engine.detect_device()
+    assert device["recommendedTier"] == "pro"
+    assert device["gpuAvailable"] is True
+    # is64Bit describes the current Python/EXE process, not the host OS.
+    # The Windows 7 x86 build is intentionally a 32-bit process on the same
+    # Windows 2022 runner image, so this must be portable across both matrix legs.
+    assert device["architecture"] == "amd64"
+    assert device["is64Bit"] is (ctypes.sizeof(ctypes.c_void_p) == 8)
+
+
+def test_low_memory_device_falls_back_without_breaking_erp(tmp_path):
+    engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
+    with patch.object(engine, "_total_memory_bytes", return_value=2 * 1024**3), \
+         patch.object(engine, "_available_memory_bytes", return_value=450 * 1024**2), \
+         patch.object(engine, "_gpu_available", return_value=False):
+        device = engine.detect_device()
+    assert device["recommendedTier"] == "rules-only"
+    status = engine.status()
+    assert status["ready"] is False
+    assert status["networkRequired"] is False
+
+
+def test_model_selector_uses_available_memory_not_only_total_ram(tmp_path):
+    app_root = tmp_path / "app"
+    models = app_root / "desktop" / "resources" / "ai" / "models"
+    models.mkdir(parents=True)
+    for name, size in (("Qwen2.5-0.5B-Q4.gguf", 450_000_000),
+                       ("Qwen2.5-1.5B-Q4.gguf", 1_200_000_000),
+                       ("Qwen2.5-7B-Q4.gguf", 4_500_000_000)):
+        model_path = models / name
+        with model_path.open("wb") as handle:
+            handle.write(b"GGUF\x03\x00\x00\x00")
+            handle.truncate(size)
+    engine = LocalAIEngine(tmp_path / "data", app_root=app_root)
+    device = {"ramGb": 32, "availableRamBytes": 2 * 1024**3, "availableRamGb": 2}
+    with patch.object(engine, "_model_dirs", return_value=[models]):
+        selected = engine._discover_model({}, device)
+    assert selected is not None
+    assert "0.5B" in selected.name
+
+
+def test_memory_sidecar_indexes_and_searches_without_main_db_migration(tmp_path):
+    path = tmp_path / "ai" / "conversation-memory.sqlite"
+    memory = AIConversationMemory(path)
+    inserted = memory.add_many([
+        {"role": "user", "text": "عاوز أراجع الأقساط المتأخرة", "at": "2026-12-21T10:00:00"},
+        {"role": "assistant", "text": "نراجعها مع بعض خطوة خطوة", "at": "2026-12-21T10:00:02"},
+    ])
+    assert inserted == 2
+    results = memory.search("الأقساط المتأخرة")
+    assert results
+    assert any("الأقساط" in item["text"] for item in results)
+    # Replacing the snapshot must not duplicate the same conversation.
+    memory.add_many([{ "role": "user", "text": "عاوز أراجع الأقساط المتأخرة" }])
+    assert len(memory.search("الأقساط")) == 1
+    memory.clear()
+    assert memory.search("الأقساط") == []
+    assert path.exists()
+
+
+def test_context_sanitization_never_exposes_provenance(tmp_path):
+    engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
+    safe = json.loads(engine._clean_context({
+        "salesTotal": 1200,
+        "sources": ["sales"],
+        "tableNames": ["installments"],
+        "files": ["customers.sqlite"],
+        "counts": {"customers": 3},
+    }))
+    assert safe == {"salesTotal": 1200, "counts": {"customers": 3}}
+
+
+def test_purchases_is_registered_as_core_sqlite_page_not_hf9_extra():
+    root = Path(__file__).resolve().parents[2]
+    bindings = (root / "js/data/sqlite-page-repository-bindings.js").read_text(encoding="utf-8")
+    hf9 = (root / "js/modules/hf9-features.js").read_text(encoding="utf-8")
+    assert "key: 'purchases'" in bindings
+    assert "'purchase-items'" not in bindings
+    pages_block = hf9[hf9.find("const pages = ["):hf9.find("for (const page of pages)")]
+    assert "key:'purchases'" not in pages_block
+
+
+def test_local_model_execution_uses_history_and_scrubs_internal_sources(tmp_path):
+    app_root = tmp_path / "app"
+    models = app_root / "desktop" / "resources" / "ai" / "models"
+    runtime = app_root / "desktop" / "resources" / "ai" / "runtimes" / "portable-test"
+    models.mkdir(parents=True)
+    runtime.mkdir(parents=True)
+    model = models / "qwen-0.5b-instruct-q4.gguf"
+    model.write_bytes(b"GGUF\x03\x00\x00\x00test-model-placeholder")
+    # The executable is deliberately a placeholder: subprocess invocation is
+    # mocked, so the same test runs in Windows x86, Windows x64 and Linux CI.
+    runner_name = "llama-cli.exe" if os.name == "nt" else "llama-cli"
+    runner = runtime / runner_name
+    runner.write_bytes(b"test-runner-placeholder")
+    engine = LocalAIEngine(tmp_path / "data", app_root=app_root)
+    device = {"os":platform.system(), "osRelease":"test", "architecture":platform.machine(),
+              "is64Bit":ctypes.sizeof(ctypes.c_void_p) == 8, "isWindows7":False,
+              "ramBytes":8*1024**3, "ramGb":8,
+              "availableRamBytes":6*1024**3, "availableRamGb":6, "cpuCores":4,
+              "gpuAvailable":False, "recommendedTier":"balanced", "recommendedLabel":"متوازن",
+              "recommendedContext":2048}
+    completed = subprocess.CompletedProcess([], 0, stdout="أهلًا بيك. راجعت الأرقام المتاحة.", stderr="")
+    with patch.object(engine, "detect_device", return_value=device), \
+         patch.object(engine, "_runtime_dirs", return_value=[runtime]), \
+         patch.object(engine, "_model_dirs", return_value=[models]), \
+         patch("desktop.backend.local_ai.subprocess.run", return_value=completed) as run:
+        configured = engine.auto_configure()
+        assert configured["ready"] is True
+        result = engine.chat("عامل إيه؟", {"salesTotal": 123, "sources": ["customers.sqlite"]},
+                             [{"role":"user","content":"أهلاً"}])
+    assert result["available"] is True
+    assert "أهلًا بيك" in result["answer"]
+    command = run.call_args[0][0]
+    prompt = command[command.index("-p") + 1]
+    assert "أهلاً" in prompt
+    assert "salesTotal" in prompt
+    assert "customers.sqlite" not in prompt
+    assert LocalAIEngine._sanitize_user_facing_answer("المصدر: installments\nالبيانات من customers") == "البيانات من"
+
+
+def test_runtime_policy_allows_only_local_ai_and_sqlite_api_namespaces():
+    root = Path(__file__).resolve().parents[2]
+    policy = (root / "js/platform/local-runtime-policy.js").read_text(encoding="utf-8")
+    assert "isLocalAiApi" in policy
+    assert r"^\/api\/local-ai(?:\/|$)" in policy
+    assert r"^\/api\/local-sqlite(?:\/|$)" in policy
+    assert "isApiRoute && !(isLocalSqliteApi || isLocalAiApi)" in policy
+    assert "DESKTOP_LOOPBACK_HOSTS" in policy and "url.port === '18080'" in policy
+
+
+def test_local_ai_can_save_engine_before_gguf_is_uploaded(tmp_path):
+    runtime = tmp_path / "runtime"
+    runtime.mkdir()
+    runner = runtime / ("llama-cli.exe" if os.name == "nt" else "llama-cli")
+    runner.write_bytes(b"runner-placeholder")
+    engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
+    status = engine.configure(str(runner), "")
+    assert status["runnerAvailable"] is True
+    assert status["modelAvailable"] is False
+    assert status["ready"] is False
+    assert status["awaitingModel"] is True
+    assert status["runtimePath"] == str(runner.resolve())
+
+
+def test_local_ai_rejects_invalid_gguf_signature(tmp_path):
+    runtime = tmp_path / "runtime"
+    runtime.mkdir()
+    runner = runtime / ("llama-cli.exe" if os.name == "nt" else "llama-cli")
+    runner.write_bytes(b"runner-placeholder")
+    invalid_model = tmp_path / "bad-model.gguf"
+    invalid_model.write_bytes(b"not-a-model" * 8)
+    engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
+    with pytest.raises(ValueError, match="GGUF صالح"):
+        engine.configure(str(runner), str(invalid_model))
+
+
+def test_rightnow_arabic_half_billion_model_is_auto_detected(tmp_path):
+    app_root = tmp_path / "app"
+    models = app_root / "resources" / "ai" / "models"
+    models.mkdir(parents=True)
+    model = models / "RightNow-Arabic-0.5B-Turbo-q4_k_m.gguf"
+    with model.open("wb") as stream:
+        stream.write(b"GGUF\x03\x00\x00\x00")
+        stream.truncate(424 * 1024 * 1024)
+    engine = LocalAIEngine(tmp_path / "data", app_root=app_root)
+    device = {"ramGb": 8, "availableRamBytes": 5 * 1024**3, "availableRamGb": 5}
+    with patch.object(engine, "_model_dirs", return_value=[models]):
+        selected = engine._discover_model({}, device)
+    assert selected == model.resolve()
+
+
+def test_ai_settings_have_explicit_engine_and_model_path_pickers():
+    root = Path(__file__).resolve().parents[2]
+    source = (root / "js/modules/bakry-ai.js").read_text(encoding="utf-8")
+    assert 'id="bakry-ai-runner-path"' in source
+    assert 'id="bakry-ai-model-path"' in source
+    assert 'id="bakry-ai-pick-runner"' in source
+    assert 'id="bakry-ai-pick-model"' in source
+    assert "chooseAiRuntimeFile" in source and "chooseAiModelFile" in source
+    assert "حفظ المسارات المحددة" in source
+
+
+def test_ai_config_endpoint_can_store_runtime_before_model(tmp_path):
+    from fastapi.testclient import TestClient
+    from desktop.backend.api import create_api_app
+
+    root = Path(__file__).resolve().parents[2]
+    data_dir = tmp_path / "user-data"
+    runner_dir = tmp_path / "runtime"
+    runner_dir.mkdir()
+    runner_name = "llama-cli.exe" if os.name == "nt" else "llama-cli"
+    runner = runner_dir / runner_name
+    runner.write_bytes(b"runner-placeholder")
+    token = "test-desktop-token-" + ("x" * 48)
+    app = create_api_app(root, data_dir, desktop_token=token)
+    headers = {"Origin": "http://127.0.0.1:18080", "X-Bakry-Desktop-Token": token}
+    with TestClient(app, base_url="http://127.0.0.1:18081") as client:
+        response = client.post("/ai/config", json={"runner": str(runner), "model": ""}, headers=headers)
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["runnerAvailable"] is True
+    assert payload["modelAvailable"] is False
+    assert payload["awaitingModel"] is True
+    assert payload["ready"] is False
+
+
+def test_local_ai_ui_proxy_accepts_loopback_alias_and_rejects_remote_origin(tmp_path):
+    from fastapi.testclient import TestClient
+    from desktop.ui_server import create_ui_app
+    import httpx
+
+    calls = []
+
+    class FakeAPIClient:
+        async def request(self, method, url, **kwargs):
+            calls.append((method, url, kwargs))
+            return httpx.Response(200, json={"available": False, "engine": "light"})
+
+        async def aclose(self):
+            return None
+
+    app = create_ui_app(tmp_path)
+    with TestClient(app, base_url="http://localhost:18080") as client:
+        app.state.api_client = FakeAPIClient()
+        allowed = client.get("/api/local-ai/status", headers={"Origin": "http://localhost:18080"})
+        denied = client.get("/api/local-ai/status", headers={"Origin": "https://outside.example"})
+    assert allowed.status_code == 200
+    assert allowed.json()["available"] is False
+    assert denied.status_code == 403
+    assert len(calls) == 1
+    method, url, kwargs = calls[0]
+    assert method == "GET"
+    assert url == "http://127.0.0.1:18081/ai/status"
+    assert kwargs["headers"]["origin"] == "http://127.0.0.1:18080"
+    assert kwargs["headers"]["host"] == "127.0.0.1:18081"
