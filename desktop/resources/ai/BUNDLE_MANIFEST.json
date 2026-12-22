@@ -11,9 +11,10 @@
     {
       "id": "llama-cpp-runtime-win-x64-cpu",
       "type": "runtime",
-      "status": "bundled-from-user-provided-archive; binary-format-inspected; runtime-execution-pending-Windows-test",
-      "target": "Windows x64 CPU; not selected for Windows 7 or Windows x86",
-      "entrypoint": "runtimes/win-x64-cpu/llama-cli.exe",
+      "status": "bundled-from-user-provided-archive; PE32+-inspected; llama-completion-executed-with-official-GGUF-on-Windows-10-host; full-Windows-7-to-11-matrix-not-verified",
+      "target": "Windows 10/11 x64 CPU; not selected for Windows 7/8/8.1 or Windows x86",
+      "entrypoint": "runtimes/win-x64-cpu/llama-completion.exe",
+      "version": "1.2.0-dev (build 13569, commit 00c5b836c)",
       "archive": "llama-b13569-bin-win-cpu-x64.zip",
       "archiveSha256": "778bfaefae5324ce9f5d1e188a5ed58890de06c9bc136510b7829e8318aceccc",
       "license": "MIT for llama.cpp; LLVM OpenMP notice included in distribution",
@@ -36,6 +37,17 @@
       "source": "https://github.com/ggml-org/llama.cpp"
     },
     {
+      "id": "llama-cpp-runtime-win7-community-x64-candidate",
+      "type": "runtime-candidate-not-bundled",
+      "status": "official-GGUF-inference-tested-on-current-Windows-10-host; actual-Windows-7-test-and-redistribution-review-pending",
+      "target": "Community release claims Windows 7 x64; Windows 8/8.1 compatibility is unverified",
+      "entrypoint": "llama-completion.exe",
+      "archive": "llama-cpp-win7-sse42.zip",
+      "archiveSha256": "5a0573c6a63aa3b3c4e860e7135f9d3284b9d90923fcd5c851828f6414c69529",
+      "license": "Release archive contains no license file; redistribution clearance required",
+      "source": "https://github.com/cloudwithax/llama-cpp-win7/releases/tag/b10333"
+    },
+    {
       "id": "llama-cpp-runtime-win-x86",
       "type": "runtime",
       "status": "special-legacy-build-required",
@@ -46,10 +58,11 @@
     {
       "id": "rightnow-arabic-0.5b-turbo-q4-k-m",
       "type": "language-model",
-      "status": "not-bundled-awaiting-user-GGUF-upload",
+      "status": "not-bundled; official-artifact-verified-and-inference-tested; select-local-file-in-Bakry-AI-settings",
       "expectedFile": "RightNow-Arabic-0.5B-Turbo-q4_k_m.gguf",
       "approximateSize": "424 MiB (from the user-selected Q4_K_M variant)",
-      "license": "Exact model artifact license and redistribution permission must be verified before commercial bundling.",
+      "officialFileSha256": "03a58f3cb23af68dbe4247ac2f3f67fdeb8bc3df8bb7e41e0ac0049f8b5211a1",
+      "license": "Model repository lists Apache-2.0; retain the license and notices if redistributing the model.",
       "source": "https://huggingface.co/RightNowAI/RightNow-Arabic-0.5B-Turbo"
     },
     {

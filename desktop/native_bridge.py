@@ -317,13 +317,13 @@ class DesktopNativeBridge:
         selected = self._dialog_path(
             webview.OPEN_DIALOG, directory=str(Path.home() / "Downloads"),
             allow_multiple=False,
-            file_types=("llama.cpp CLI (llama-cli.exe)", "Windows executables (*.exe)", "All files (*.*)"),
+            file_types=("llama.cpp runtime (llama-completion.exe, llama-cli.exe)", "Windows executables (*.exe)", "All files (*.*)"),
         )
         if not selected:
             return {"selected": False, "cancelled": True, "path": ""}
         target = Path(selected).expanduser().resolve()
-        if not target.is_file() or target.name.lower() not in {"llama-cli.exe", "llama.exe"}:
-            raise ValueError("اختر llama-cli.exe أو llama.exe من مجلد المحرك.")
+        if not target.is_file() or target.name.lower() not in {"llama-completion.exe", "llama-cli.exe", "llama.exe"}:
+            raise ValueError("اختر llama-completion.exe أو llama-cli.exe أو llama.exe من مجلد المحرك.")
         return {"selected": True, "path": str(target), "filename": target.name}
 
     def choose_ai_model_file(self) -> dict:

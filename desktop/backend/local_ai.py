@@ -113,7 +113,9 @@ class LocalAIEngine:
         machine = platform.machine().lower() or "unknown"
         is_64bit = ctypes.sizeof(ctypes.c_void_p) == 8
         release = platform.release()
-        win7 = os.name == "nt" and platform.version().startswith("6.1")
+        windows_version = platform.version()
+        legacy_windows = os.name == "nt" and windows_version.startswith(("6.1", "6.2", "6.3"))
+        win7 = os.name == "nt" and windows_version.startswith("6.1")
         profile = next((p for p in reversed(self.MODEL_PROFILES) if ram_gb >= p["min_ram_gb"]), None)
         available = self._available_memory_bytes()
         available_gb = round(available / (1024 ** 3), 2) if available else 0
@@ -121,7 +123,7 @@ class LocalAIEngine:
             profile = None
         return {
             "os": platform.system(), "osRelease": release, "architecture": machine,
-            "is64Bit": is_64bit, "isWindows7": win7, "ramBytes": total,
+            "is64Bit": is_64bit, "isWindows7": win7, "isLegacyWindows": legacy_windows, "ramBytes": total,
             "ramGb": ram_gb, "availableRamBytes": available, "availableRamGb": available_gb,
             "cpuCores": max(1, os.cpu_count() or 1),
             "gpuAvailable": self._gpu_available(),
@@ -142,7 +144,7 @@ class LocalAIEngine:
         if os.name == "nt":
             if not device["is64Bit"]:
                 names = ["win-x86-legacy"]
-            elif device["isWindows7"]:
+            elif device.get("isLegacyWindows", device["isWindows7"]):
                 names = ["win-x64-win7", "win-x64-legacy"]
             elif device.get("gpuAvailable"):
                 names = ["win-x64-cuda", "win-x64-vulkan", "win-x64", "win-x64-cpu"]
@@ -166,7 +168,7 @@ class LocalAIEngine:
 
     @staticmethod
     def _runner_candidates(directory: Path) -> list[Path]:
-        names = ("llama-cli.exe", "llama.exe", "llama-cli", "llama") if os.name == "nt" else ("llama-cli", "llama")
+        names = ("llama-completion.exe", "llama-cli.exe", "llama.exe", "llama-completion", "llama-cli", "llama") if os.name == "nt" else ("llama-completion", "llama-cli", "llama")
         found: list[Path] = []
         for name in names:
             direct = directory / name
@@ -179,8 +181,12 @@ class LocalAIEngine:
 
     def _discover_runner(self, config: dict[str, Any], device: dict[str, Any]) -> Path | None:
         configured = Path(str(config.get("runner") or ""))
-        allowed_names = {name.lower() for name in (("llama-cli.exe", "llama.exe") if os.name == "nt" else ("llama-cli", "llama"))}
+        allowed_names = {name.lower() for name in (("llama-completion.exe", "llama-cli.exe", "llama.exe") if os.name == "nt" else ("llama-completion", "llama-cli", "llama"))}
         if configured.is_file() and configured.name.lower() in allowed_names:
+            if configured.name.lower() in {"llama-cli.exe", "llama.exe", "llama-cli", "llama"}:
+                sibling = configured.with_name("llama-completion.exe" if os.name == "nt" else "llama-completion")
+                if sibling.is_file():
+                    return sibling.resolve()
             return configured.resolve()
         for directory in self._runtime_dirs(device):
             runners = self._runner_candidates(directory)
@@ -274,9 +280,13 @@ class LocalAIEngine:
         config = dict(current)
         if runner_value:
             runner_path = Path(runner_value).expanduser().resolve()
-            allowed = {"llama-cli.exe", "llama.exe"} if os.name == "nt" else {"llama-cli", "llama"}
+            allowed = {"llama-completion.exe", "llama-cli.exe", "llama.exe"} if os.name == "nt" else {"llama-completion", "llama-cli", "llama"}
             if not runner_path.is_file() or runner_path.name.lower() not in allowed:
                 raise ValueError("ملف تشغيل المحرك المحلي غير موجود أو غير صالح؛ اختر llama-cli الصحيح من الحزمة المحلية.")
+            if runner_path.name.lower() in {"llama-cli.exe", "llama.exe", "llama-cli", "llama"}:
+                sibling = runner_path.with_name("llama-completion.exe" if os.name == "nt" else "llama-completion")
+                if sibling.is_file():
+                    runner_path = sibling.resolve()
             config["runner"] = str(runner_path)
         if model_value:
             model_path = Path(model_value).expanduser().resolve()
@@ -348,9 +358,13 @@ class LocalAIEngine:
         )
         runtime_lower = str(runner).lower()
         gpu_layers = 99 if device.get("gpuAvailable") and not device.get("isWindows7") and ("cuda" in runtime_lower or "vulkan" in runtime_lower) else 0
-        command = [runner, "-m", model, "-p", full_prompt, "-n", "384", "-c", str(context),
-                   "-t", str(threads), "-cnv", "--no-display-prompt", "-ngl", str(gpu_layers)]
-        if device.get("isWindows7"):
+        if Path(runner).name.lower().startswith("llama-completion"):
+            command = [runner, "-m", model, "-p", full_prompt, "-n", "384", "-c", str(context),
+                       "-t", str(threads), "-cnv", "-st", "--simple-io", "--no-display-prompt", "-ngl", str(gpu_layers)]
+        else:
+            command = [runner, "-m", model, "-p", full_prompt, "-n", "384", "-c", str(context),
+                       "-t", str(threads), "-cnv", "--no-display-prompt", "-ngl", str(gpu_layers)]
+        if device.get("isLegacyWindows", device.get("isWindows7")):
             command.append("--no-mmap")
         startupinfo = None
         creationflags = 0
