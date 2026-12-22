@@ -317,7 +317,7 @@ class DesktopNativeBridge:
         selected = self._dialog_path(
             webview.OPEN_DIALOG, directory=str(Path.home() / "Downloads"),
             allow_multiple=False,
-            file_types=("llama.cpp runtime (llama-completion.exe, llama-cli.exe)", "Windows executables (*.exe)", "All files (*.*)"),
+            file_types=("Windows executables (*.exe)", "All files (*.*)"),
         )
         if not selected:
             return {"selected": False, "cancelled": True, "path": ""}

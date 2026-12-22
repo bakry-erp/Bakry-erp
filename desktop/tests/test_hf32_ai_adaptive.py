@@ -104,7 +104,7 @@ def test_purchases_is_registered_as_core_sqlite_page_not_hf9_extra():
     assert "key:'purchases'" not in pages_block
 
 
-def test_local_model_execution_uses_history_and_scrubs_internal_sources(tmp_path):
+def test_local_model_keeps_general_questions_clear_and_scopes_showroom_context(tmp_path):
     app_root = tmp_path / "app"
     models = app_root / "desktop" / "resources" / "ai" / "models"
     runtime = app_root / "desktop" / "resources" / "ai" / "runtimes" / "portable-test"
@@ -131,15 +131,32 @@ def test_local_model_execution_uses_history_and_scrubs_internal_sources(tmp_path
          patch("desktop.backend.local_ai.subprocess.run", return_value=completed) as run:
         configured = engine.auto_configure()
         assert configured["ready"] is True
-        result = engine.chat("عامل إيه؟", {"salesTotal": 123, "sources": ["customers.sqlite"]},
-                             [{"role":"user","content":"أهلاً"}])
-    assert result["available"] is True
-    assert "أهلًا بيك" in result["answer"]
-    command = run.call_args[0][0]
-    prompt = command[command.index("-p") + 1]
-    assert "أهلاً" in prompt
-    assert "salesTotal" in prompt
-    assert "customers.sqlite" not in prompt
+        result = engine.chat("ما الفرق بين البيع النقدي والتقسيط؟", {"salesTotal": 123, "sources": ["customers.sqlite"]},
+                             [{"role":"user","content":"إجمالي المبيعات 123"}, {"role":"assistant","content":"الإجمالي 123"}])
+        assert result["available"] is True
+        assert "أهلًا بيك" in result["answer"]
+        command = run.call_args[0][0]
+        prompt = command[command.index("-p") + 1]
+        assert "salesTotal" not in prompt
+        assert "إجمالي المبيعات 123" not in prompt
+        assert command[command.index("-n") + 1] == "160"
+
+        engine.chat("ما إجمالي المبيعات المسجلة؟", {"salesTotal": 123, "sources": ["customers.sqlite"]},
+                    [{"role":"user","content":"سؤال قديم لا يخص الطلب"}])
+        prompt = run.call_args[0][0][run.call_args[0][0].index("-p") + 1]
+        assert '"salesTotal":123' in prompt
+        assert "سؤال قديم لا يخص الطلب" not in prompt
+
+        engine.chat("طب كام؟", {"salesTotal": 123},
+                    [{"role":"user","content":"ما إجمالي المبيعات في المعرض؟"},
+                     {"role":"assistant","content":"أراجع الإجمالي المسجل."}])
+        prompt = run.call_args[0][0][run.call_args[0][0].index("-p") + 1]
+        assert '"salesTotal":123' in prompt
+        assert "ما إجمالي المبيعات في المعرض؟" in prompt
+    assert engine._needs_showroom_context("ما الفرق بين البيع النقدي والتقسيط؟") is False
+    assert engine._needs_showroom_context("ما إجمالي المبيعات المسجلة؟") is True
+    assert engine._needs_showroom_context("السؤال العام: ما الفرق بين البيع النقدي والتقسيط؟ بدون بيانات المعرض") is False
+    assert engine._needs_showroom_context("ما الفرق بين البيع النقدي والتقسيط؟ دون الاستناد إلى بيانات مبيعات المعرض") is False
     assert LocalAIEngine._sanitize_user_facing_answer("المصدر: installments\nالبيانات من customers") == "البيانات من"
 
 

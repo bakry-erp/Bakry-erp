@@ -324,6 +324,39 @@ class LocalAIEngine:
         safe = {k: v for k, v in data_context.items() if k not in {"sources", "sourceNames", "tableNames", "files"}}
         return json.dumps(safe, ensure_ascii=False, separators=(",", ":"))[:12000]
 
+    @staticmethod
+    def _normalize_question(value: str) -> str:
+        text = str(value or "").lower()
+        text = re.sub(r"[\u064b-\u065f\u0670\u0640]", "", text)
+        return text.translate(str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا"}))
+
+    @classmethod
+    def _explicitly_general_question(cls, prompt: str) -> bool:
+        text = cls._normalize_question(prompt)
+        return bool(re.search(
+            r"(?:بدون|من غير|دون)\s+(?:(?:استخدام|الاستناد\s+الى|الرجوع\s+الى|الاعتماد\s+على)\s+)?"
+            r"(?:بيانات|معلومات|ارقام)(?:\s+(?:مبيعات\s+)?المعرض)?|سؤال عام|معلومات عامة",
+            text,
+        ))
+
+    @classmethod
+    def _needs_showroom_context(cls, prompt: str) -> bool:
+        text = cls._normalize_question(prompt)
+        if cls._explicitly_general_question(text):
+            return False
+        explicit_context = re.search(r"(?:المعرض|عندنا|عندي|في النظام|في البرنامج|مسجل(?:ة)?|بيانات العميل|بيانات المعرض)", text)
+        data_intent = re.search(r"(?:كم|كام|عدد|اجمالي|قيمة|رصيد|متبقي|مديون|مستحق|متاخر|مين|من هو|ما اسم|اسم العميل|رقم|هاتف|تليفون|موبايل|هات|اعرض|ابحث|كشف|احصاء|احصائيات)", text)
+        business_data = re.search(r"(?:عميل|عملاء|مبيعات|بيع|تقسيط|قسط|تحصيل|مورد|شراء|مشتريات|فاتورة|مخزون|قطعة|وحدة|خزينة|قبض|صرف)", text)
+        return bool(explicit_context or (data_intent and business_data))
+
+    @classmethod
+    def _is_follow_up_question(cls, prompt: str) -> bool:
+        text = cls._normalize_question(prompt).strip()
+        return bool(re.search(
+            r"^(?:طيب|طب|كمان|وماذا عن|وبالنسبة|وضح(?:لي)?|اشرح(?:لي)?|ليه|لماذا|اكمل|كمل|كمّل|هو ده|هي دي|ده|دي|ذلك)(?:\s|[؟?!.,]|$)",
+            text,
+        ) or (re.match(r"^(?:ممكن|يعني)\b", text) and re.search(r"(?:اكتر|اكثر|توضح|تكمل|تفصل|ليه)", text)))
+
     def chat(self, prompt: str, data_context: dict[str, Any] | None = None,
              history: list[dict[str, str]] | None = None) -> dict[str, Any]:
         text = str(prompt or "").strip()
@@ -338,31 +371,44 @@ class LocalAIEngine:
         device = status["device"]
         context = max(1024, min(8192, int(config.get("contextSize") or device["recommendedContext"])))
         threads = max(1, min(64, int(config.get("threads") or device["cpuCores"] or 1)))
+        safe_history = [item for item in (history or []) if isinstance(item, dict)]
+        follow_up = self._is_follow_up_question(text)
+        recent_history = safe_history[-2:] if follow_up else []
+        needs_context = not self._explicitly_general_question(text) and (
+            self._needs_showroom_context(text)
+            or (follow_up and any(
+                str(item.get("role") or "") == "user" and self._needs_showroom_context(str(item.get("content") or ""))
+                for item in recent_history
+            ))
+        )
         turns = []
-        for item in (history or [])[-10:]:
+        for item in recent_history:
             role = "المستخدم" if str(item.get("role")) == "user" else "المساعد"
-            content = str(item.get("content") or "").strip()[:2500]
+            content = str(item.get("content") or "").strip()[:600]
             if content:
                 turns.append(f"{role}: {content}")
-        context_text = self._clean_context(data_context)
-        full_prompt = (
+        context_text = self._clean_context(data_context if needs_context else None)
+        prompt_parts = [
             "أنت Bakry AI، مساعد شخصي ودود يتحدث العربية المصرية أو الفصحى حسب أسلوب المستخدم. "
             "تحدث بحرية وبشكل طبيعي في الموضوعات العامة، وكن صريحًا عندما لا تعرف. "
             "عند السؤال عن معرض البكري استخدم ملخص الأرقام المتاح ولا تخترع بيانات أو حسابات. "
             "لا تكشف أسماء الجداول أو الملفات أو أي تفاصيل تقنية داخلية أو مصادر معلومات. "
             "لا تنفذ أو توحِ بتنفيذ تعديل مالي أو حذف أو تسوية بيانات؛ يلزم إجراء صريح من خلال واجهة النظام. "
-            "لا تدّعِ معرفة الأخبار الحالية أو الوصول للإنترنت.\n\n"
-            f"ملخص مساعد اختياري: {context_text}\n\n"
-            + ("سياق المحادثة:\n" + "\n".join(turns) + "\n\n" if turns else "")
-            + f"المستخدم: {text}\nBakry AI:"
-        )
+            "لا تدّعِ معرفة الأخبار الحالية أو الوصول للإنترنت. أجب مباشرة وباختصار مناسب."
+        ]
+        if needs_context and context_text != "{}":
+            prompt_parts.append(f"ملخص بيانات مسموح به للسؤال: {context_text}")
+        if turns:
+            prompt_parts.append("سياق المحادثة القريب:\n" + "\n".join(turns))
+        prompt_parts.append(f"المستخدم: {text}\nBakry AI:")
+        full_prompt = "\n\n".join(prompt_parts)
         runtime_lower = str(runner).lower()
         gpu_layers = 99 if device.get("gpuAvailable") and not device.get("isWindows7") and ("cuda" in runtime_lower or "vulkan" in runtime_lower) else 0
         if Path(runner).name.lower().startswith("llama-completion"):
-            command = [runner, "-m", model, "-p", full_prompt, "-n", "384", "-c", str(context),
+            command = [runner, "-m", model, "-p", full_prompt, "-n", "160", "-c", str(context),
                        "-t", str(threads), "-cnv", "-st", "--simple-io", "--no-display-prompt", "-ngl", str(gpu_layers)]
         else:
-            command = [runner, "-m", model, "-p", full_prompt, "-n", "384", "-c", str(context),
+            command = [runner, "-m", model, "-p", full_prompt, "-n", "160", "-c", str(context),
                        "-t", str(threads), "-cnv", "--no-display-prompt", "-ngl", str(gpu_layers)]
         if device.get("isLegacyWindows", device.get("isWindows7")):
             command.append("--no-mmap")
