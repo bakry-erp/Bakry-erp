@@ -7,6 +7,10 @@ from pathlib import Path
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+import sys
+if str(ROOT) not in sys.path: sys.path.insert(0, str(ROOT))
+from tools.prepare_ai_runtimes import ensure_ai_runtimes
+
 ROOT_FILES = (
     "index.html", "desktop-tabs.html", "owner.html", "sqlite-test.html",
     "manifest.webmanifest", "owner.manifest.webmanifest", "release.json", "sw.js",
@@ -18,6 +22,9 @@ EXCLUDED_SUFFIXES = {".pyc", ".pyo", ".map", ".md", ".txt", ".log"}
 
 
 def build(output=None):
+    # The app stays fully offline. This pinned, hash-checked preparation runs only
+    # while building and ensures PyInstaller receives every supported runtime.
+    ensure_ai_runtimes(ROOT)
     destination = Path(output) if output else ROOT / "frontend_bundle.zip"
     if not destination.is_absolute(): destination = ROOT / destination
     destination.parent.mkdir(parents=True, exist_ok=True)

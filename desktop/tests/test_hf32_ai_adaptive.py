@@ -12,6 +12,7 @@ import pytest
 
 from desktop.backend.ai_memory import AIConversationMemory
 from desktop.backend.local_ai import LocalAIEngine
+from tools.prepare_ai_runtimes import _pe_machine
 
 
 def _write_test_runner(directory: Path, name: str = "llama-cli") -> Path:
@@ -250,6 +251,66 @@ def test_windows_7_does_not_select_modern_x64_runtime(tmp_path):
     assert engine._runtime_dirs(device) == [legacy]
 
 
+@pytest.mark.skipif(os.name != "nt", reason="Windows runtime folder selection is Windows-specific.")
+def test_auto_selected_packaged_runner_changes_to_windows_7_runtime(tmp_path):
+    app_root = tmp_path / "app"
+    runtimes = app_root / "desktop" / "resources" / "ai" / "runtimes"
+    legacy = runtimes / "win-x64-win7"
+    modern = runtimes / "win-x64-cpu-b13641"
+    legacy.mkdir(parents=True)
+    modern.mkdir()
+    for directory in (legacy, modern):
+        (directory / "llama-completion.exe").write_bytes(b"placeholder")
+        (directory / "libllama-completion-impl.dll").write_bytes(b"placeholder")
+    model = tmp_path / "models" / "picked-anywhere.gguf"
+    model.parent.mkdir()
+    model.write_bytes(b"GGUF\x03\x00\x00\x00test-model-placeholder")
+    engine = LocalAIEngine(tmp_path / "data", app_root=app_root)
+    engine._write_config({"runner": str((modern / "llama-completion.exe").resolve()), "autoSelected": True})
+    device = {"is64Bit": True, "architecture": "amd64", "isLegacyWindows": True,
+              "isWindows7": True, "gpuAvailable": False}
+    with patch.object(engine, "detect_device", return_value=device), \
+         patch.object(engine, "_runtime_dirs", return_value=[legacy, modern]):
+        saved = engine.configure("", str(model))
+    assert saved["runtimePath"] == str((legacy / "llama-completion.exe").resolve())
+    assert saved["ready"] is True
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows runtime folder selection is Windows-specific.")
+def test_windows_x86_does_not_select_x64_or_arm64_runtime(tmp_path):
+    app_root = tmp_path / "app"
+    runtimes = app_root / "desktop" / "resources" / "ai" / "runtimes"
+    (runtimes / "win-x64-cpu-b13641").mkdir(parents=True)
+    (runtimes / "win-arm64-cpu").mkdir()
+    engine = LocalAIEngine(tmp_path / "data", app_root=app_root)
+    device = {"is64Bit": False, "architecture": "amd64", "isLegacyWindows": True,
+              "isWindows7": True, "gpuAvailable": False}
+    assert engine._runtime_dirs(device) == []
+
+
+def test_pinned_ai_runtimes_are_prepared_before_frontend_packaging():
+    root = Path(__file__).resolve().parents[2]
+    builder = (root / "tools/build_frontend_bundle.py").read_text(encoding="utf-8")
+    runtime_builder = (root / "tools/prepare_ai_runtimes.py").read_text(encoding="utf-8")
+    assert "ensure_ai_runtimes(ROOT)" in builder
+    assert "win-x64-cpu-b13641" in runtime_builder
+    assert "win-arm64-cpu" in runtime_builder
+    assert "win-x64-win7" in runtime_builder
+    assert "5a0573c6a63aa3b3c4e860e7135f9d3284b9d90923fcd5c851828f6414c69529" in runtime_builder
+
+
+def test_runtime_preparer_checks_windows_pe_architecture(tmp_path):
+    for label, machine in (("x64", 0x8664), ("arm64", 0xAA64)):
+        image = bytearray(0x80)
+        image[0:2] = b"MZ"
+        image[0x3C:0x40] = (0x40).to_bytes(4, "little")
+        image[0x40:0x44] = b"PE\0\0"
+        image[0x44:0x46] = machine.to_bytes(2, "little")
+        path = tmp_path / (label + ".exe")
+        path.write_bytes(image)
+        assert _pe_machine(path) == machine
+
+
 def test_runtime_policy_allows_only_local_ai_and_sqlite_api_namespaces():
     root = Path(__file__).resolve().parents[2]
     policy = (root / "js/platform/local-runtime-policy.js").read_text(encoding="utf-8")
@@ -364,4 +425,3 @@ def test_local_ai_ui_proxy_accepts_loopback_alias_and_rejects_remote_origin(tmp_
     assert url == "http://127.0.0.1:18081/ai/status"
     assert kwargs["headers"]["origin"] == "http://127.0.0.1:18080"
     assert kwargs["headers"]["host"] == "127.0.0.1:18081"
-
