@@ -102,6 +102,16 @@
     return /^(?:طيب|طب|كمان|وماذا عن|وبالنسبة|وضح(?:لي)?|اشرح(?:لي)?|ليه|لماذا|اكمل|كمل|كمّل|هو ده|هي دي|ده|دي|ذلك)(?:\s|[؟?!.,]|$)/.test(q)
       || (/^(?:ممكن|يعني)\b/.test(q) && /(?:اكتر|اكثر|توضح|تكمل|تفصل|ليه)/.test(q));
   }
+  function shouldSendChatOnEnter(event) {
+    return Boolean(event && event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229);
+  }
+  function handleComposerKeydown(event, form, sendMessageHandler) {
+    if (!shouldSendChatOnEnter(event)) return false;
+    event.preventDefault();
+    if (form && typeof form.requestSubmit === 'function') form.requestSubmit();
+    else if (typeof sendMessageHandler === 'function') sendMessageHandler(event);
+    return true;
+  }
   function renderMessages() {
     const host = $('bakry-ai-messages');
     if (!host) return;
@@ -127,12 +137,13 @@
     const chatStatus = $('bakry-ai-status');
     if (node) {
       if (!desktopAvailable()) node.textContent = 'المحادثة الحرة الكاملة تتطلب نسخة سطح المكتب مع محرك ونموذج محليين.';
+      else if (engineStatus?.runtimeWarning) node.textContent = engineStatus.runtimeWarning + (engineStatus.ready ? ' تم استخدام المحرك المضمن.' : '');
       else if (engineStatus?.ready) node.textContent = 'تم اختيار النموذج المناسب تلقائيًا. المساعد جاهز للعمل دون إنترنت.';
       else if (engineStatus?.runnerAvailable && !engineStatus?.modelAvailable) node.textContent = 'محرك التشغيل جاهز. أضف ملف النموذج اللغوي عند توفره لتفعيل المحادثة الحرة.';
       else if (engineStatus?.device?.recommendedTier === 'rules-only') node.textContent = 'إمكانيات الجهاز محدودة؛ ستظل المساعدة الأساسية للمعرض متاحة دون تحميل نموذج.';
       else node.textContent = 'اختر ملف المحرك من الزر أدناه، ثم أضف النموذج اللغوي عند توفره.';
     }
-    if (chatStatus) chatStatus.textContent = engineStatus?.ready ? 'المحادثة المحلية جاهزة' : (engineStatus?.runnerAvailable ? 'محرك المساعد جاهز وينتظر النموذج' : 'المساعدة المحلية الأساسية متاحة');
+    if (chatStatus) chatStatus.textContent = engineStatus?.runtimeWarning && engineStatus?.ready ? 'المحادثة المحلية جاهزة بالمحرك المضمن' : (engineStatus?.ready ? 'المحادثة المحلية جاهزة' : (engineStatus?.runnerAvailable ? 'محرك المساعد جاهز وينتظر النموذج' : 'المساعدة المحلية الأساسية متاحة'));
     updateAiPathFields();
   }
   function renderAssistant() {
@@ -149,7 +160,10 @@
       panel.innerHTML = `<header class="bakry-ai-header"><div><span class="bakry-ai-header-icon"><i class="fa-solid fa-robot"></i></span><div><strong>Bakry AI</strong><small>مساعدك الشخصي · يعمل محليًا</small></div></div><button type="button" id="bakry-ai-close" aria-label="إغلاق">×</button></header><div id="bakry-ai-messages" class="bakry-ai-messages" aria-live="polite"></div><div id="bakry-ai-status" class="bakry-ai-status">المساعد المحلي جاهز</div><form id="bakry-ai-form" class="bakry-ai-form"><textarea id="bakry-ai-input" rows="2" maxlength="4000" placeholder="قولّي اللي في بالك…" required></textarea><button id="bakry-ai-send" type="submit" aria-label="إرسال"><i class="fa-solid fa-paper-plane"></i></button></form><footer class="bakry-ai-footer">محادثة محلية · لا يتم تعديل بيانات المعرض تلقائيًا</footer>`;
       document.body.appendChild(panel);
       $('bakry-ai-close').addEventListener('click', () => setOpen(false));
-      $('bakry-ai-form').addEventListener('submit', sendMessage);
+      const form = $('bakry-ai-form');
+      const input = $('bakry-ai-input');
+      form.addEventListener('submit', sendMessage);
+      input.addEventListener('keydown', event => handleComposerKeydown(event, form, sendMessage));
     }
     button.hidden = !settings.enabled;
     button.setAttribute('aria-hidden', settings.enabled ? 'false' : 'true');
@@ -278,3 +292,4 @@
   window.BakryAI = Object.freeze({open:()=>setOpen(true),close:()=>setOpen(false),isEnabled:()=>Boolean(settings.enabled),refresh:renderAssistant,refreshEngineStatus});
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
 })();
+

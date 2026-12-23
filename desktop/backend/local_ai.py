@@ -111,6 +111,10 @@ class LocalAIEngine:
         total = self._total_memory_bytes()
         ram_gb = round(total / (1024 ** 3), 2) if total else 0
         machine = platform.machine().lower() or "unknown"
+        if machine in {"aarch64", "arm64ec"}:
+            machine = "arm64"
+        elif machine in {"x86_64", "x64"}:
+            machine = "amd64"
         is_64bit = ctypes.sizeof(ctypes.c_void_p) == 8
         release = platform.release()
         windows_version = platform.version()
@@ -142,7 +146,10 @@ class LocalAIEngine:
 
     def _runtime_dirs(self, device: dict[str, Any]) -> list[Path]:
         if os.name == "nt":
-            if not device["is64Bit"]:
+            architecture = str(device.get("architecture") or platform.machine()).lower()
+            if device["is64Bit"] and architecture in {"arm64", "aarch64", "arm64ec"}:
+                names = ["win-arm64-cpu"]
+            elif not device["is64Bit"]:
                 names = ["win-x86-legacy"]
             elif device.get("isLegacyWindows", device["isWindows7"]):
                 names = ["win-x64-win7", "win-x64-legacy"]
@@ -172,12 +179,28 @@ class LocalAIEngine:
         found: list[Path] = []
         for name in names:
             direct = directory / name
-            if direct.is_file():
+            if LocalAIEngine._runner_is_complete(direct):
                 found.append(direct)
         for path in directory.rglob("*"):
-            if path.is_file() and path.name.lower() in {n.lower() for n in names} and path not in found:
+            if path.name.lower() in {n.lower() for n in names} and LocalAIEngine._runner_is_complete(path) and path not in found:
                 found.append(path)
         return found
+
+    @staticmethod
+    def _runner_is_complete(path: Path) -> bool:
+        try:
+            if not path.is_file():
+                return False
+            if os.name == "nt":
+                required = {
+                    "llama-cli.exe": "llama-cli-impl.dll",
+                    "llama-completion.exe": "llama-completion-impl.dll",
+                }.get(path.name.lower())
+                if required and not any((path.parent / name).is_file() for name in (required, "lib" + required)):
+                    return False
+            return True
+        except OSError:
+            return False
 
     def _discover_runner(self, config: dict[str, Any], device: dict[str, Any]) -> Path | None:
         configured = Path(str(config.get("runner") or ""))
@@ -185,9 +208,10 @@ class LocalAIEngine:
         if configured.is_file() and configured.name.lower() in allowed_names:
             if configured.name.lower() in {"llama-cli.exe", "llama.exe", "llama-cli", "llama"}:
                 sibling = configured.with_name("llama-completion.exe" if os.name == "nt" else "llama-completion")
-                if sibling.is_file():
+                if self._runner_is_complete(sibling):
                     return sibling.resolve()
-            return configured.resolve()
+            if self._runner_is_complete(configured):
+                return configured.resolve()
         for directory in self._runtime_dirs(device):
             runners = self._runner_candidates(directory)
             if runners:
@@ -230,7 +254,7 @@ class LocalAIEngine:
         device = self.detect_device()
         runner = self._discover_runner(config, device)
         model = self._discover_model(config, device)
-        configured = bool(runner and runner.is_file() and model and model.is_file())
+        configured = bool(runner and self._runner_is_complete(runner) and model and self._is_valid_gguf(model))
         model_profile = next((p for p in self.MODEL_PROFILES if model and any(x in model.name.lower() for x in p["patterns"])), None)
         enough_total = bool(model_profile and device["ramGb"] >= model_profile["min_ram_gb"])
         model_memory_need = (model.stat().st_size * 1.65 + 512 * 1024 * 1024) if model and model.is_file() else 0
@@ -238,7 +262,7 @@ class LocalAIEngine:
         compatible = bool(configured and enough_total and enough_available)
         return {
             "enabled": bool(compatible), "configured": bool(configured), "ready": bool(compatible),
-            "runnerAvailable": bool(runner and runner.is_file()), "modelAvailable": bool(model and self._is_valid_gguf(model)),
+            "runnerAvailable": bool(runner and self._runner_is_complete(runner)), "modelAvailable": bool(model and self._is_valid_gguf(model)),
             "modelName": model.name if model else "", "engine": "محرك محلي" if compatible else "وضع خفيف",
             "networkRequired": False, "device": device,
             "recommendedModelTier": device["recommendedTier"],
@@ -246,7 +270,8 @@ class LocalAIEngine:
             "modelBytes": model.stat().st_size if model and model.is_file() else 0,
             "runtimePath": str(runner) if runner else str(config.get("runner") or ""),
             "modelPath": str(model) if model else str(config.get("model") or ""),
-            "awaitingModel": bool(runner and runner.is_file() and not model),
+            "awaitingModel": bool(runner and self._runner_is_complete(runner) and not model),
+            "runtimeWarning": "تم تجاهل مسار محرك ناقص؛ يلزم وجود ملف DLL المرافق بجوار ملف التشغيل." if config.get("runner") and not self._runner_is_complete(Path(str(config.get("runner")))) else "",
             "note": "يعمل دون اتصال، ولا يتم تنزيل نماذج أو الاتصال بالإنترنت. يمكن حفظ المحرك الآن وإضافة النموذج لاحقًا؛ لن يتم تعطيل البرنامج عند غياب النموذج.",
         }
 
@@ -275,18 +300,30 @@ class LocalAIEngine:
 
     def configure(self, runner: str = "", model: str = "", context_size: int = 4096, threads: int = 0) -> dict[str, Any]:
         current = self._read_config()
-        runner_value = str(runner or "").strip() or str(current.get("runner") or "").strip()
+        runner_value = str(runner or "").strip()
+        if not runner_value:
+            saved_runner = str(current.get("runner") or "").strip()
+            saved_path = Path(saved_runner).expanduser() if saved_runner else None
+            if saved_path and self._runner_is_complete(saved_path):
+                runner_value = saved_runner
+            else:
+                discovered = self._discover_runner({}, self.detect_device())
+                runner_value = str(discovered) if discovered else ""
         model_value = str(model or "").strip() or str(current.get("model") or "").strip()
         config = dict(current)
+        if not runner_value:
+            config.pop("runner", None)
         if runner_value:
             runner_path = Path(runner_value).expanduser().resolve()
             allowed = {"llama-completion.exe", "llama-cli.exe", "llama.exe"} if os.name == "nt" else {"llama-completion", "llama-cli", "llama"}
-            if not runner_path.is_file() or runner_path.name.lower() not in allowed:
+            if runner_path.name.lower() not in allowed or not runner_path.is_file():
                 raise ValueError("ملف تشغيل المحرك المحلي غير موجود أو غير صالح؛ اختر llama-cli الصحيح من الحزمة المحلية.")
             if runner_path.name.lower() in {"llama-cli.exe", "llama.exe", "llama-cli", "llama"}:
                 sibling = runner_path.with_name("llama-completion.exe" if os.name == "nt" else "llama-completion")
-                if sibling.is_file():
+                if self._runner_is_complete(sibling):
                     runner_path = sibling.resolve()
+            if not self._runner_is_complete(runner_path):
+                raise ValueError("ملفات المحرك غير مكتملة؛ يجب أن يكون ملف DLL المرافق بجوار ملف التشغيل.")
             config["runner"] = str(runner_path)
         if model_value:
             model_path = Path(model_value).expanduser().resolve()
@@ -448,3 +485,4 @@ class LocalAIEngine:
         text = re.sub(r"(?m)^\s*[-*•]?\s*$", "", text)
         text = re.sub(r"[ 	]{2,}", " ", text)
         return text.strip()
+

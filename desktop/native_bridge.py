@@ -1340,3 +1340,4 @@ class DesktopNativeBridge:
 
     def get_app_data_location(self) -> dict:
         return {"root": str(self.data_dir), "caseImages": str(self._active_case_image_dir())}
+
