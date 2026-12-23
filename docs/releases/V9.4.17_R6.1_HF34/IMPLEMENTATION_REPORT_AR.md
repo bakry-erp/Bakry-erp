@@ -13,8 +13,9 @@
 
 - llama.cpp x64 build 13641: فحص PE64 وتشغيل استدلال فعلي بالنموذج الرسمي RightNow-Arabic Q4_K_M على جهاز Windows x64. كما أكد فحص الملفات أن runtime المضمن من build 13569 يحتوي DLLs المرافقة.
 - اختبار JavaScript مباشر لسلوك Enter وShift+Enter وIME ومسار الإرسال الاحتياطي: ناجح.
-- حزمة `frontend_bundle.zip`: أُعيد بناؤها وفُحصت سلامة ZIP ووجود وحدة Bakry AI وسياسة الاتصال المحلية.
-- تحقق Python وpytest: يلزم تشغيله في GitHub Actions؛ لا يوجد مفسر Python مثبت متاح في بيئة التجهيز الحالية.
+- حزمة `frontend_bundle.zip`: أُعيد بناؤها داخل حزم CI وفُحصت سلامة ZIP ووجود وحدة Bakry AI وسياسة الاتصال المحلية.
+- GitHub Actions على commit `7985ef336daec0964720be57f288c7e263bb1eb2`: نجحت الاختبارات 100/100 على Windows x64 وWindows 7 x64 وWindows 7 x86. اكتمل بناء EXE وSetup.exe وفحص بدء التشغيل ورفع الحزم كـActions artifacts. [Windows x64 run](https://github.com/bakry-erp/Bakry-erp/actions/runs/51261641551) و[Windows 7 x64/x86 run](https://github.com/bakry-erp/Bakry-erp/actions/runs/51261641665).
+- فحص `release.json`: اجتاز 352 موردًا، دون مسارات مفقودة أو اختلاف SHA-256 أو روابط مكررة. وفحوص صياغة JavaScript نجحت.
 - ARM64: فُحص نوع ملفات PE، ولم يُختبر تشغيل فعلي على جهاز ARM64.
 
 ## النموذج
@@ -23,6 +24,7 @@
 
 ## حدود التوافق
 
-المحرك المضمن موجه إلى Windows 10/11 x64. لم تُضمّن حزمة Windows 7 community لأن الأرشيف الذي جرى فحصه لا يحتوي إشعار ترخيص مستقلًا، ولم يُختبر على جهاز Windows 7 فعلي. لا توجد حزمة ARM64 أو x86 في runtime المضمن. سيظل ERP يعمل دون المحرك على هذه الأنظمة، لكن المحادثة اللغوية الحرة تحتاج runtime خاصًا متوافقًا.
+المحرك المضمن موجه إلى Windows 10/11 x64. لم تُضمّن حزمة Windows 7 community لأن الأرشيف الذي جرى فحصه لا يحتوي إشعار ترخيص مستقلًا، ولم يُختبر تشغيل المحرك على جهاز Windows 7 فعلي. بناء Windows 7 x64 وx86 اجتاز اختبارات SQLite وفحص بدء تشغيل ERP على runner الخاص بـGitHub؛ هذا لا يثبت تشغيل المحرك على نظام Windows 7 نفسه. لا توجد حزمة ARM64 أو x86 في runtime المضمن. سيظل ERP يعمل دون المحرك على هذه الأنظمة، لكن المحادثة اللغوية الحرة تحتاج runtime خاصًا متوافقًا.
 
 لم تُحذف ملفات إصلاح سابقة أو ملفات قاعدة البيانات، ولم يُغيّر مخطط SQLite أو ملفات إعدادات بناء EXE أو workflows.
+
