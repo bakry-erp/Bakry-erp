@@ -7,14 +7,14 @@
   "workerProtocol": 13,
   "sqliteRuntime": "3.55.0",
   "sqliteRuntimeCache": "bakry-sqlite-runtime-3.55.0-r61",
-  "cacheName": "bakry-erp-local-v9417-r61-hf34",
+  "cacheName": "bakry-erp-local-v9417-r61-hf35",
   "publishedAt": "2026-12-20T22:38:08-08:00",
   "updatePolicy": "manual-explicit-check-download-approval",
   "schemaVersion": 8,
   "databaseName": "bakry_erp_clean_local_v1.sqlite",
   "invoiceVersion": "V9.4.17",
   "notes": [
-    "HF34: إصلاح اختيار محرك Bakry AI عند وجود مسار خارجي محفوظ ناقص عبر التحقق من DLL المرافق والعودة إلى المحرك x64 المضمن المكتمل. دعم GGUF من أي مسار محلي، وإرسال الرسالة بزر Enter وسطر جديد بـShift+Enter. تم تقييم llama.cpp build 13641 المقدم، مع إبقاء محرك HF33 x64 build 13569 المكتمل؛ لا حزمة ARM64 أو Windows 7/x86 مضمّنة. لا يتضمن النموذج ولا يتغير schema 8 أو الإصدار V9.4.17 R6.1 أو إعدادات EXE.",
+    "HF35: تضمين محركات محلية مثبتة البصمة لـWindows 10/11 x64 وARM64 وWindows 7 x64 SSE4.2، مع اختيار تلقائي يطابق النظام والمعمارية والتحقق من DLL المرافق. يبقى Windows x86 في الوضع الخفيف لعدم توفر runtime 32-bit، ولا يُضمّن نموذج GGUF. تنزيلات المحرك تجري وقت البناء فقط؛ التطبيق المثبت يظل دون اتصال. لا تغيير لمخطط SQLite 8 أو رقم الإصدار V9.4.17 R6.1 أو إعدادات EXE.",
     "HF33: إصلاح السماح الآمن بطلبات Bakry AI المحلية عبر عناوين loopback المعتمدة مع استمرار حظر الاتصالات الخارجية، وإضافة اختبار تكاملي لمسار المساعد. إصلاح اختبارات اختيار معمارية الجهاز وتشغيل النموذج التجريبي عبر Windows x86/x64 وPython 3.8/3.12. تضمين محرك llama.cpp المرفوع (Windows x64 CPU) داخل موارد التطبيق، وإضافة اختيار/حفظ مسار المحرك الآن والنموذج GGUF لاحقًا من الإعدادات. لا يوجد نموذج GGUF ضمن هذه الحزمة بعد؛ المساعد الأساسي للمعرض يظل متاحًا لحين إضافته. لا تغيير لمخطط SQLite 8 أو رقم الإصدار V9.4.17 R6.1 أو ملفات بناء EXE.",
     "HF32: إضافة مدير موارد تكيفي لـBakry AI يفحص مواصفات الجهاز ويختار أعلى نموذج محلي متوافق عند توفر ملفات التشغيل والأوزان، مع ذاكرة محادثات محلية مفهرسة وإخفاء المصادر الداخلية من الردود. تصحيح تسجيل إدارة المشتريات كصفحة أساسية خارج الصفحات الإضافية. تنبيه: ملفات تشغيل النماذج والصوت الثنائية غير مرفقة في هذه الحزمة، ولم يكتمل تشغيل المحادثة اللغوية الحرة أو الصوت بعد. لا تغيير لمخطط SQLite 8 أو رقم الإصدار V9.4.17 R6.1 أو إعدادات بناء EXE.",
     "HF29: إصلاح كشف المصروفات القديمة غير المصنفة دون إظهار ردود العملاء أو عكوسات الأقساط أو المشتريات كمصروفات. دعم مرتجع جزئي/كامل لأي مصروف مؤهل مع سبب إلزامي وسند قبض عكسي مرتبط وتحديث آمن للمؤشرات.",
@@ -72,11 +72,11 @@
     "معالجة اختلاف ألوان جدول فاتورة المشتريات في الثيم الأسود والأزرق، وضمان طباعة فاتورة المشتريات على صفحة A4 بيضاء كاملة مع وضوح الحدود والخطوط، دون تعديل إيصال تحصيل القسط."
   ],
   "assets": {
-    "resourceSetVersion": "9.4.17-r61-hf34",
+    "resourceSetVersion": "9.4.17-r61-hf35",
     "resourceCount": 352,
     "resources": [
       {
-        "url": "./js/platform/local-runtime-policy.js?v=9.4.17-r61-hf34",
+        "url": "./js/platform/local-runtime-policy.js?v=9.4.17-r61-hf35",
         "sha256": "76960b5a3d7e68b955ee6112688983625623d4b0e687d7d616f5ab08c1fc0327",
         "required": true
       },
@@ -106,7 +106,7 @@
         "required": true
       },
       {
-        "url": "./js/ui-preferences.js?v=9.4.17-r61-hf34",
+        "url": "./js/ui-preferences.js?v=9.4.17-r61-hf35",
         "sha256": "60ba74ea8089df26bcf587770237122522914c1fd27c218116bf6ab7c825b562",
         "required": true
       },
@@ -156,7 +156,7 @@
         "required": true
       },
       {
-        "url": "./css/cairo.css?v=9.4.17-r61-hf34",
+        "url": "./css/cairo.css?v=9.4.17-r61-hf35",
         "sha256": "6a0f2bf45573ab9b4952ee184026109e7e361514afc6fa2e76f94123b0613498",
         "required": true
       },
@@ -256,7 +256,7 @@
         "required": true
       },
       {
-        "url": "./css/release-updater.css?v=9.4.17-r61-hf34",
+        "url": "./css/release-updater.css?v=9.4.17-r61-hf35",
         "sha256": "16ac0cf52d670fa46efc0206c1e552542dc8b79678637bc2e1d8246d6d59f9a2",
         "required": true
       },
@@ -291,7 +291,7 @@
         "required": true
       },
       {
-        "url": "./js/data/sqlite-runtime-bridge.js?v=9.4.17-r61-hf34",
+        "url": "./js/data/sqlite-runtime-bridge.js?v=9.4.17-r61-hf35",
         "sha256": "f9e365661a8a9280403703c860d56456d799bc7cf64ba7deba8d48fa5b0c786a",
         "required": true
       },
@@ -321,7 +321,7 @@
         "required": true
       },
       {
-        "url": "./js/data/sqlite-business-module-catalog.js?v=9.4.17-r61-hf34",
+        "url": "./js/data/sqlite-business-module-catalog.js?v=9.4.17-r61-hf35",
         "sha256": "11c50847a8ec548540736eedfe74125869ea6836c17ea57001bded48b8bb81f8",
         "required": true
       },
@@ -356,17 +356,17 @@
         "required": true
       },
       {
-        "url": "./js/sync/sync-diagnostics-ui.js?v=9.4.17-r61-hf34",
+        "url": "./js/sync/sync-diagnostics-ui.js?v=9.4.17-r61-hf35",
         "sha256": "316f5a8c9f6f6375f83cdae28bdb266e45ed9b82ee38cb2a53ef9312dcc73449",
         "required": true
       },
       {
-        "url": "./js/data/moto-db-records.js?v=9.4.17-r61-hf34",
+        "url": "./js/data/moto-db-records.js?v=9.4.17-r61-hf35",
         "sha256": "89bac2f458547c21fc7473916ca7bdacb02643853e31a152ffc9b52f4b637cd6",
         "required": true
       },
       {
-        "url": "./js/data/global-data-consistency.js?v=9.4.17-r61-hf34",
+        "url": "./js/data/global-data-consistency.js?v=9.4.17-r61-hf35",
         "sha256": "739ff835785557b6391eba6a26c510619ce2ad94e5b18973e7e9cf19c5d4150b",
         "required": true
       },
@@ -486,7 +486,7 @@
         "required": true
       },
       {
-        "url": "./js/core/app-navigation.js?v=9.4.17-r61-hf34",
+        "url": "./js/core/app-navigation.js?v=9.4.17-r61-hf35",
         "sha256": "0c78f53696cc9ed792f88383965fd84a2c9a701b979f06ed527f83f46edf284c",
         "required": true
       },
@@ -496,7 +496,7 @@
         "required": true
       },
       {
-        "url": "./js/core/app-permissions.js?v=9.4.17-r61-hf34",
+        "url": "./js/core/app-permissions.js?v=9.4.17-r61-hf35",
         "sha256": "6c12fcea8fc64308d6fb8cde145bc5d32e602f9223c2438261f62a735123f0cd",
         "required": true
       },
@@ -526,7 +526,7 @@
         "required": true
       },
       {
-        "url": "./js/modules/duplicate-checker.js?v=9.4.17-r61-hf34",
+        "url": "./js/modules/duplicate-checker.js?v=9.4.17-r61-hf35",
         "sha256": "4fc9879166ceadfe9795a1de1114429d5036adf07e177211fa72349d21dd5846",
         "required": true
       },
@@ -536,17 +536,17 @@
         "required": true
       },
       {
-        "url": "./js/modules/dashboard.js?v=9.4.17-r61-hf34",
+        "url": "./js/modules/dashboard.js?v=9.4.17-r61-hf35",
         "sha256": "7ec2c499c8cef451747b16635beca850e76d52a1d592bd8bb89f47ff9538425c",
         "required": true
       },
       {
-        "url": "./js/modules/customers.js?v=9.4.17-r61-hf34",
+        "url": "./js/modules/customers.js?v=9.4.17-r61-hf35",
         "sha256": "f4010f61fdc8a35a437951586773a0cc7e5afed995eb4dd3e31f4ab4ef669a0f",
         "required": true
       },
       {
-        "url": "./js/modules/guarantors.js?v=9.4.17-r61-hf34",
+        "url": "./js/modules/guarantors.js?v=9.4.17-r61-hf35",
         "sha256": "eaafc5fcf7b4293f61cdd74bfd8f4ed88aaaafb40485f823dec543ef7f892a66",
         "required": true
       },
@@ -561,17 +561,17 @@
         "required": true
       },
       {
-        "url": "./js/modules/sales.js?v=9.4.17-r61-hf34",
+        "url": "./js/modules/sales.js?v=9.4.17-r61-hf35",
         "sha256": "01ef3a74f5cf7f666784fc766c70f3be93fe0227279b1537f4fc32941414cb43",
         "required": true
       },
       {
-        "url": "./js/modules/installments.js?v=9.4.17-r61-hf34",
+        "url": "./js/modules/installments.js?v=9.4.17-r61-hf35",
         "sha256": "4eb158c5d636a93315e978a85999ab772f615782bb9a2ee1dcdccdef82b82a19",
         "required": true
       },
       {
-        "url": "./js/modules/accounting.js?v=9.4.17-r61-hf34",
+        "url": "./js/modules/accounting.js?v=9.4.17-r61-hf35",
         "sha256": "497a7464093c030817c51abf1309776c214cbe077ff746473c75a8ebb5386092",
         "required": true
       },
@@ -601,7 +601,7 @@
         "required": true
       },
       {
-        "url": "./js/modules/settings.js?v=9.4.17-r61-hf34",
+        "url": "./js/modules/settings.js?v=9.4.17-r61-hf35",
         "sha256": "665f3fafb6f2a94f2ee69710a21db3f37c188f4df71071cca864567b88500888",
         "required": true
       },
@@ -626,7 +626,7 @@
         "required": true
       },
       {
-        "url": "./js/data/sqlite-page-repository-bindings.js?v=9.4.17-r61-hf34",
+        "url": "./js/data/sqlite-page-repository-bindings.js?v=9.4.17-r61-hf35",
         "sha256": "509cf476990389ed49ff92fa0e6868b4eabd2d8fc542e6bff31193d5e9ead0b9",
         "required": true
       },
@@ -666,8 +666,8 @@
         "required": true
       },
       {
-        "url": "./js/core/app-release.js?v=9.4.17-r61-hf34",
-        "sha256": "ebec13f2c366a96374782609e17b76e70aa0b59096c37ed2da75a22373ec3ad7",
+        "url": "./js/core/app-release.js?v=9.4.17-r61-hf35",
+        "sha256": "0292348de49f4d8114f6869a154e089fbd3bdc49cff6c6184d2ff824eca2105a",
         "required": true
       },
       {
@@ -831,7 +831,7 @@
         "required": true
       },
       {
-        "url": "./js/data/sqlite-db.dedicated-worker.js?v=9.4.17-r61-hf34",
+        "url": "./js/data/sqlite-db.dedicated-worker.js?v=9.4.17-r61-hf35",
         "sha256": "083a65fb284405bc4ba535e66b37384f4174262d099fa5f41ca70892f0edcbb8",
         "required": true
       },
@@ -956,7 +956,7 @@
         "required": true
       },
       {
-        "url": "./js/data/sqlite-storage-engine.js?v=9.4.17-r61-hf34",
+        "url": "./js/data/sqlite-storage-engine.js?v=9.4.17-r61-hf35",
         "sha256": "8d579cdc53826ac92ce8ca964c47cd4cd8740e0051a67a61020095e60f054aff",
         "required": true
       },
@@ -1461,8 +1461,8 @@
         "required": true
       },
       {
-        "url": "./index.html?v=9.4.17-r61-hf34",
-        "sha256": "043653ff82945b67a52a72ef4b1348d35d54047e8d40079db42cd25aef7e997d",
+        "url": "./index.html?v=9.4.17-r61-hf35",
+        "sha256": "2f94174bb02392de330548a8845adb0eef3513052278e229d7b45588a16a9567",
         "required": true
       },
       {
@@ -1601,7 +1601,7 @@
         "required": true
       },
       {
-        "url": "./js/platform/desktop-native-bridge.js?v=9.4.17-r61-hf34",
+        "url": "./js/platform/desktop-native-bridge.js?v=9.4.17-r61-hf35",
         "sha256": "f9998503c9754a2e60f0a2722f6b0c0b7b408dd929d123166d61b72e53f38c64",
         "required": true
       },
@@ -1616,7 +1616,7 @@
         "required": true
       },
       {
-        "url": "./js/modules/cases.js?v=9.4.17-r61-hf34",
+        "url": "./js/modules/cases.js?v=9.4.17-r61-hf35",
         "sha256": "97cd9cd26824801c782e9c2b60b357ece89e572b6e8d4d863825d9f8e3deed21",
         "required": true
       },
@@ -1631,12 +1631,12 @@
         "required": true
       },
       {
-        "url": "./js/modules/fully-paid-customers.js?v=9.4.17-r61-hf34",
+        "url": "./js/modules/fully-paid-customers.js?v=9.4.17-r61-hf35",
         "sha256": "3ea55961853c926fd9e158ab40eb4178fd17c8fd848310a9001c2876e093d7c5",
         "required": true
       },
       {
-        "url": "./css/bakry-scanner-and-print.css?v=9.4.17-r61-hf34",
+        "url": "./css/bakry-scanner-and-print.css?v=9.4.17-r61-hf35",
         "sha256": "ab087913b20be044032c5fea4870b09f0736ec5fb03aa8f81e54fcd247e094f4",
         "required": true
       },
@@ -1646,192 +1646,192 @@
         "required": true
       },
       {
-        "url": "./css/bakry-v9417-dark-blue-theme-hotfix.css?v=9.4.17-r61-hf34",
+        "url": "./css/bakry-v9417-dark-blue-theme-hotfix.css?v=9.4.17-r61-hf35",
         "sha256": "4dc92b6391a3de9f215d7f1622921983f0bb6c188d362018e5816b1f669cd08e",
         "required": true
       },
       {
-        "url": "./js/data/customer-installment-status.js?v=9.4.17-r61-hf34",
+        "url": "./js/data/customer-installment-status.js?v=9.4.17-r61-hf35",
         "sha256": "9f69064128b8b291837961c75c9062778e819e005c5da348309ce6153b6319c8",
         "required": true
       },
       {
-        "url": "./css/dashboard-customer-stats.css?v=9.4.17-r61-hf34",
+        "url": "./css/dashboard-customer-stats.css?v=9.4.17-r61-hf35",
         "sha256": "b59f6d24025bccc25d62dd5cc4711f4814bcbf016edcff0fcd4669faf2cf0a47",
         "required": true
       },
       {
-        "url": "./css/hf9-features.css?v=9.4.17-r61-hf34",
+        "url": "./css/hf9-features.css?v=9.4.17-r61-hf35",
         "sha256": "c9fa12cab57cdb66ee939c40628a8fbae139c7c3b7819730fcb3a15cdd46948d",
         "required": true
       },
       {
-        "url": "./js/backup/sqlite-restore-ui.js?v=9.4.17-r61-hf34",
+        "url": "./js/backup/sqlite-restore-ui.js?v=9.4.17-r61-hf35",
         "sha256": "abb2641fc8bee4adc608b75c189f22d179aa4aabe613e33fd45e5a52ae4d281c",
         "required": true
       },
       {
-        "url": "./js/modules/hf9-features.js?v=9.4.17-r61-hf34",
+        "url": "./js/modules/hf9-features.js?v=9.4.17-r61-hf35",
         "sha256": "b5def7e2ff960bbb5db589631b22ffb7eb5bf05db3c7ed790d27785d52f74aec",
         "required": true
       },
       {
-        "url": "./js/modules/hf9-followup-ux.js?v=9.4.17-r61-hf34",
+        "url": "./js/modules/hf9-followup-ux.js?v=9.4.17-r61-hf35",
         "sha256": "067f59c410cb72d745d50deae1bd401ade0c21ebbda32b8b7b1dcb756b04c74c",
         "required": true
       },
       {
-        "url": "./css/hf9-followup-ux.css?v=9.4.17-r61-hf34",
+        "url": "./css/hf9-followup-ux.css?v=9.4.17-r61-hf35",
         "sha256": "372f1090c35b24e7a948d691a0f86f1bdee09ece48392b6365b4c999bab86d65",
         "required": true
       },
       {
-        "url": "./css/hf13-refinements.css?v=9.4.17-r61-hf34",
+        "url": "./css/hf13-refinements.css?v=9.4.17-r61-hf35",
         "sha256": "abb28964e5ed644dfe303a4da8a188313e084c654cfb4fbd3369df79aaa5399b",
         "required": true
       },
       {
-        "url": "./css/hf14-ui-polish.css?v=9.4.17-r61-hf34",
+        "url": "./css/hf14-ui-polish.css?v=9.4.17-r61-hf35",
         "sha256": "8fb5821343a5cc47c7098bcd6124c039b31606651704bd23f9b671885e3e5d6d",
         "required": true
       },
       {
-        "url": "./css/hf15-ui-corrections.css?v=9.4.17-r61-hf34",
+        "url": "./css/hf15-ui-corrections.css?v=9.4.17-r61-hf35",
         "sha256": "c796bdb3184d434967ca2d068026acd337127196708d45a073f8b3fe5379d763",
         "required": true
       },
       {
-        "url": "./css/hf16-invoice-layout-print.css?v=9.4.17-r61-hf34",
+        "url": "./css/hf16-invoice-layout-print.css?v=9.4.17-r61-hf35",
         "sha256": "e2131a321ae54817834f6ba1c49d5d54ae21dca0c9e0c37c81793b15eb490d97",
         "required": true
       },
       {
-        "url": "./css/hf17-purchase-invoice-contrast-print.css?v=9.4.17-r61-hf34",
+        "url": "./css/hf17-purchase-invoice-contrast-print.css?v=9.4.17-r61-hf35",
         "sha256": "dbe49488a8048bcf91e9959344360163b484c6b6869b6c42b77e34f6bb660664",
         "required": true
       },
       {
-        "url": "./js/modules/treasury-reconciliation.js?v=9.4.17-r61-hf34",
+        "url": "./js/modules/treasury-reconciliation.js?v=9.4.17-r61-hf35",
         "sha256": "780edff196737ba1e7e0c31dd871e20ba6518aabb2332a4ce91a51bac612e637",
         "required": true
       },
       {
-        "url": "./css/treasury-reconciliation.css?v=9.4.17-r61-hf34",
+        "url": "./css/treasury-reconciliation.css?v=9.4.17-r61-hf35",
         "sha256": "f14648822b3af5337aac38a4a6823c742383f834ccde2095e6cc0120270bf8b8",
         "required": true
       },
       {
-        "url": "./css/hf21-finance-layout.css?v=9.4.17-r61-hf34",
+        "url": "./css/hf21-finance-layout.css?v=9.4.17-r61-hf35",
         "sha256": "df8e84b113942d54189b6d8d5502657812c28e4a94dba16a718bb8ade0c8a93a",
         "required": true
       },
       {
-        "url": "./css/hf26-live-finance-dashboard.css?v=9.4.17-r61-hf34",
+        "url": "./css/hf26-live-finance-dashboard.css?v=9.4.17-r61-hf35",
         "sha256": "4b852fc534f3660ec5254117074ca8d05ec702ffc434a9234813e95deebcc983",
         "required": true
       },
       {
-        "url": "./js/modules/live-metrics.js?v=9.4.17-r61-hf34",
+        "url": "./js/modules/live-metrics.js?v=9.4.17-r61-hf35",
         "sha256": "4347a99957890b72d27754cb1c74b967d543c05c1fe3db08cfd07f37fbe3ea4b",
         "required": true
       },
       {
-        "url": "./js/platform/desktop-notification-center.js?v=9.4.17-r61-hf34",
+        "url": "./js/platform/desktop-notification-center.js?v=9.4.17-r61-hf35",
         "sha256": "961683d40cb3f178c87b8fc7a0e737f778f8edbb0bba7a1a37131b10b424f386",
         "required": true
       },
       {
-        "url": "./css/desktop-notification-center.css?v=9.4.17-r61-hf34",
+        "url": "./css/desktop-notification-center.css?v=9.4.17-r61-hf35",
         "sha256": "244b556a82969b3b8e83e76545bc261528848c576fc0f6a1c126d578f02fa32a",
         "required": true
       },
       {
-        "url": "./assets/notification-sounds/gentle.wav?v=9.4.17-r61-hf34",
+        "url": "./assets/notification-sounds/gentle.wav?v=9.4.17-r61-hf35",
         "sha256": "726b968c9cd14fb53a54c982b1e19700a7559f206694a98a927d0856fdd372df",
         "required": true
       },
       {
-        "url": "./assets/notification-sounds/bell.wav?v=9.4.17-r61-hf34",
+        "url": "./assets/notification-sounds/bell.wav?v=9.4.17-r61-hf35",
         "sha256": "a241ab9c82c8f942a2e6cbdcb90732d9c38de539ee1893288c2f1c99a5871970",
         "required": true
       },
       {
-        "url": "./assets/notification-sounds/reminder.wav?v=9.4.17-r61-hf34",
+        "url": "./assets/notification-sounds/reminder.wav?v=9.4.17-r61-hf35",
         "sha256": "1420a5c3951cba12e9742cebdfd3af929fd63e661b9d00911394254430f47764",
         "required": true
       },
       {
-        "url": "./assets/notification-sounds/urgent.wav?v=9.4.17-r61-hf34",
+        "url": "./assets/notification-sounds/urgent.wav?v=9.4.17-r61-hf35",
         "sha256": "7322caf5d9c94b5c219aa19c5e3581c210683393036d081ff14f2e6c1e161467",
         "required": true
       },
       {
-        "url": "./assets/notification-sounds/success.wav?v=9.4.17-r61-hf34",
+        "url": "./assets/notification-sounds/success.wav?v=9.4.17-r61-hf35",
         "sha256": "c9f876f00c8577ee6c8f1cb5c919db03513ec245b0b0120a0f8b9023ef217c43",
         "required": true
       },
       {
-        "url": "./assets/notification-sounds/cash.wav?v=9.4.17-r61-hf34",
+        "url": "./assets/notification-sounds/cash.wav?v=9.4.17-r61-hf35",
         "sha256": "b856c387a60cfadebbedbefed72ae5190caf33b84983cd6da89e0f92c9573f40",
         "required": true
       },
       {
-        "url": "./js/modules/financial-ledger-tools.js?v=9.4.17-r61-hf34",
+        "url": "./js/modules/financial-ledger-tools.js?v=9.4.17-r61-hf35",
         "sha256": "40d89052a3082fceb1cfa223c3d99a9aca67f84ba4bdadf0aca958bc05ec078f",
         "required": true
       },
       {
-        "url": "./js/modules/purchase-returns.js?v=9.4.17-r61-hf34",
+        "url": "./js/modules/purchase-returns.js?v=9.4.17-r61-hf35",
         "sha256": "d18bc723f30ea034f6b12dce24f97fd4af90ad8d5d8b810239287e066e8a2c4f",
         "required": true
       },
       {
-        "url": "./css/financial-ledger-tools.css?v=9.4.17-r61-hf34",
+        "url": "./css/financial-ledger-tools.css?v=9.4.17-r61-hf35",
         "sha256": "244c5584ae2c78656a1b2e18dc9194a59842d937d749cd9225ef50aed88a27e4",
         "required": true
       },
       {
-        "url": "./assets/notification-sounds/soft-chime.wav?v=9.4.17-r61-hf34",
+        "url": "./assets/notification-sounds/soft-chime.wav?v=9.4.17-r61-hf35",
         "sha256": "cf1c3c4a45edfb72a6ec17200d57cccba61010c09db91b85d94c7355d7041c0c",
         "required": true
       },
       {
-        "url": "./assets/notification-sounds/mellow-pair.wav?v=9.4.17-r61-hf34",
+        "url": "./assets/notification-sounds/mellow-pair.wav?v=9.4.17-r61-hf35",
         "sha256": "5863c6206ea2a583dc9ececa108094f7781999177c978983d9110a0c773dc502",
         "required": true
       },
       {
-        "url": "./assets/notification-sounds/clear-ding.wav?v=9.4.17-r61-hf34",
+        "url": "./assets/notification-sounds/clear-ding.wav?v=9.4.17-r61-hf35",
         "sha256": "311b4cf15d48eee9714057124f5b39dcd6d9b52de93975970304db9faf6d8532",
         "required": true
       },
       {
-        "url": "./assets/notification-sounds/warm-rise.wav?v=9.4.17-r61-hf34",
+        "url": "./assets/notification-sounds/warm-rise.wav?v=9.4.17-r61-hf35",
         "sha256": "09188242d9789731e957df49329d7d42cd33e95d669e2d005b2382a3fdb39e12",
         "required": true
       },
       {
-        "url": "./assets/notification-sounds/gentle-success.wav?v=9.4.17-r61-hf34",
+        "url": "./assets/notification-sounds/gentle-success.wav?v=9.4.17-r61-hf35",
         "sha256": "a66b889fd1782edf868bee1ac789866ee488bd20486768ee4b949d91ada992ac",
         "required": true
       },
       {
-        "url": "./assets/notification-sounds/soft-attention.wav?v=9.4.17-r61-hf34",
+        "url": "./assets/notification-sounds/soft-attention.wav?v=9.4.17-r61-hf35",
         "sha256": "7eb7ff45f14813d1910cfe6155ffede23525c5abee815efd975d58e27bff8ed8",
         "required": true
       },
       {
-        "url": "./css/hf31-credit-ai.css?v=9.4.17-r61-hf34",
+        "url": "./css/hf31-credit-ai.css?v=9.4.17-r61-hf35",
         "sha256": "67784bad3c596d866959ee330da77e9cac6b1317af92fdc907d522decdad783b",
         "required": true
       },
       {
-        "url": "./js/modules/hf31-supplier-sales.js?v=9.4.17-r61-hf34",
+        "url": "./js/modules/hf31-supplier-sales.js?v=9.4.17-r61-hf35",
         "sha256": "a4f7d7190a77ffb2b5fd7b08bf197466a310ae46af5bcbdc515b2430e8f97534",
         "required": true
       },
       {
-        "url": "./js/modules/bakry-ai.js?v=9.4.17-r61-hf34",
+        "url": "./js/modules/bakry-ai.js?v=9.4.17-r61-hf35",
         "sha256": "e593d1d31638c38624bb1722176187a97e6ad990e4f0866a70f132ec454b843d",
         "required": true
       }
@@ -1859,6 +1859,5 @@
       "assetName": "BakryERP-Setup-Windows7-x86-V9.4.17-R6.1.exe"
     }
   },
-  "hotfixRevision": 34
+  "hotfixRevision": 35
 }
-

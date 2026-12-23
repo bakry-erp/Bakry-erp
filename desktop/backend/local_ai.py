@@ -154,9 +154,9 @@ class LocalAIEngine:
             elif device.get("isLegacyWindows", device["isWindows7"]):
                 names = ["win-x64-win7", "win-x64-legacy"]
             elif device.get("gpuAvailable"):
-                names = ["win-x64-cuda", "win-x64-vulkan", "win-x64", "win-x64-cpu"]
+                names = ["win-x64-cuda", "win-x64-vulkan", "win-x64-cpu-b13641", "win-x64", "win-x64-cpu"]
             else:
-                names = ["win-x64-cpu", "win-x64"]
+                names = ["win-x64-cpu-b13641", "win-x64-cpu", "win-x64"]
         else:
             names = [f"{platform.system().lower()}-{platform.machine().lower()}", "portable"]
         roots = [self.app_root / "desktop" / "resources" / "ai" / "runtimes",
@@ -202,17 +202,35 @@ class LocalAIEngine:
         except OSError:
             return False
 
+    @staticmethod
+    def _path_is_within(path: Path, directory: Path) -> bool:
+        try:
+            path.resolve().relative_to(directory.resolve())
+            return True
+        except (OSError, ValueError):
+            return False
+
     def _discover_runner(self, config: dict[str, Any], device: dict[str, Any]) -> Path | None:
         configured = Path(str(config.get("runner") or ""))
         allowed_names = {name.lower() for name in (("llama-completion.exe", "llama-cli.exe", "llama.exe") if os.name == "nt" else ("llama-completion", "llama-cli", "llama"))}
+        runtime_dirs = self._runtime_dirs(device)
         if configured.is_file() and configured.name.lower() in allowed_names:
-            if configured.name.lower() in {"llama-cli.exe", "llama.exe", "llama-cli", "llama"}:
-                sibling = configured.with_name("llama-completion.exe" if os.name == "nt" else "llama-completion")
-                if self._runner_is_complete(sibling):
-                    return sibling.resolve()
-            if self._runner_is_complete(configured):
-                return configured.resolve()
-        for directory in self._runtime_dirs(device):
+            packaged = any(self._path_is_within(configured, root) for root in (
+                self.app_root / "desktop" / "resources" / "ai" / "runtimes",
+                self.app_root / "resources" / "ai" / "runtimes",
+            ))
+            compatible_packaged = any(self._path_is_within(configured, directory) for directory in runtime_dirs)
+            # Re-evaluate app-selected runtimes after upgrades and OS changes. Keep
+            # an explicitly selected external runtime, but never reuse a packaged
+            # x64/modern runner on a legacy OS or a different native architecture.
+            if not packaged or (compatible_packaged and not config.get("autoSelected")):
+                if configured.name.lower() in {"llama-cli.exe", "llama.exe", "llama-cli", "llama"}:
+                    sibling = configured.with_name("llama-completion.exe" if os.name == "nt" else "llama-completion")
+                    if self._runner_is_complete(sibling):
+                        return sibling.resolve()
+                if self._runner_is_complete(configured):
+                    return configured.resolve()
+        for directory in runtime_dirs:
             runners = self._runner_candidates(directory)
             if runners:
                 return runners[0].resolve()
@@ -271,7 +289,12 @@ class LocalAIEngine:
             "runtimePath": str(runner) if runner else str(config.get("runner") or ""),
             "modelPath": str(model) if model else str(config.get("model") or ""),
             "awaitingModel": bool(runner and self._runner_is_complete(runner) and not model),
-            "runtimeWarning": "تم تجاهل مسار محرك ناقص؛ يلزم وجود ملف DLL المرافق بجوار ملف التشغيل." if config.get("runner") and not self._runner_is_complete(Path(str(config.get("runner")))) else "",
+            "runtimeWarning": (
+                "تم تجاهل مسار محرك ناقص؛ يلزم وجود ملف DLL المرافق بجوار ملف التشغيل."
+                if config.get("runner") and not self._runner_is_complete(Path(str(config.get("runner"))))
+                else "المحرك المحفوظ لا يطابق معمارية Windows الحالية؛ اختر المحرك المرفق المناسب."
+                if config.get("runner") and not runner else ""
+            ),
             "note": "يعمل دون اتصال، ولا يتم تنزيل نماذج أو الاتصال بالإنترنت. يمكن حفظ المحرك الآن وإضافة النموذج لاحقًا؛ لن يتم تعطيل البرنامج عند غياب النموذج.",
         }
 
@@ -302,13 +325,8 @@ class LocalAIEngine:
         current = self._read_config()
         runner_value = str(runner or "").strip()
         if not runner_value:
-            saved_runner = str(current.get("runner") or "").strip()
-            saved_path = Path(saved_runner).expanduser() if saved_runner else None
-            if saved_path and self._runner_is_complete(saved_path):
-                runner_value = saved_runner
-            else:
-                discovered = self._discover_runner({}, self.detect_device())
-                runner_value = str(discovered) if discovered else ""
+            discovered = self._discover_runner(current, self.detect_device())
+            runner_value = str(discovered) if discovered else ""
         model_value = str(model or "").strip() or str(current.get("model") or "").strip()
         config = dict(current)
         if not runner_value:
@@ -324,6 +342,13 @@ class LocalAIEngine:
                     runner_path = sibling.resolve()
             if not self._runner_is_complete(runner_path):
                 raise ValueError("ملفات المحرك غير مكتملة؛ يجب أن يكون ملف DLL المرافق بجوار ملف التشغيل.")
+            packaged_roots = (
+                self.app_root / "desktop" / "resources" / "ai" / "runtimes",
+                self.app_root / "resources" / "ai" / "runtimes",
+            )
+            packaged = any(self._path_is_within(runner_path, root) for root in packaged_roots)
+            if packaged and not any(self._path_is_within(runner_path, directory) for directory in self._runtime_dirs(self.detect_device())):
+                raise ValueError("المحرك المحدد لا يتوافق مع إصدار Windows أو معمارية الجهاز الحالية.")
             config["runner"] = str(runner_path)
         if model_value:
             model_path = Path(model_value).expanduser().resolve()
@@ -485,4 +510,3 @@ class LocalAIEngine:
         text = re.sub(r"(?m)^\s*[-*•]?\s*$", "", text)
         text = re.sub(r"[ 	]{2,}", " ", text)
         return text.strip()
-
