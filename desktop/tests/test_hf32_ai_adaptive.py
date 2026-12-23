@@ -182,7 +182,7 @@ def test_incomplete_saved_runner_falls_back_to_complete_packaged_runtime(tmp_pat
     (runtime / "llama-completion-impl.dll").write_bytes(b"placeholder")
     model = tmp_path / "models anywhere" / "RightNow-Arabic-0.5B-Turbo-q4_k_m.gguf"
     model.parent.mkdir()
-    model.write_bytes(b"GGUF\x03\x00\x00\x00test")
+    model.write_bytes(b"GGUF\x03\x00\x00\x00test-model-placeholder")
     engine = LocalAIEngine(tmp_path / "data", app_root=app_root)
     device = {"ramGb": 8, "availableRamBytes": 6 * 1024**3, "recommendedTier": "balanced"}
     engine._write_config({"runner": str(incomplete), "model": str(model)})
@@ -218,7 +218,7 @@ def test_configured_gguf_path_can_be_outside_application_folder(tmp_path):
     model_dir.mkdir(parents=True)
     runner = _write_test_runner(runtime)
     model = model_dir / "my-selected-model.gguf"
-    model.write_bytes(b"GGUF\x03\x00\x00\x00test")
+    model.write_bytes(b"GGUF\x03\x00\x00\x00test-model-placeholder")
     engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
     status = engine.configure(str(runner), str(model))
     assert status["modelAvailable"] is True
