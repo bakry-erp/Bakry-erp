@@ -94,6 +94,14 @@ def test_memory_sidecar_indexes_and_searches_without_main_db_migration(tmp_path)
     assert path.exists()
 
 
+def test_local_ai_rejects_multilingual_token_noise_for_arabic_prompts():
+    noisy = "Command олиичество individuals la phrase Anonymous users тестовая Model"
+    clear_arabic = "أهلًا بك، أنا مساعدك في معرض البكري ويمكنني مساعدتك."
+    assert LocalAIEngine._looks_like_garbled_arabic("ما اسمك؟", noisy) is True
+    assert LocalAIEngine._looks_like_garbled_arabic("ما اسمك؟", clear_arabic) is False
+    assert LocalAIEngine._looks_like_garbled_arabic("What is your name?", noisy) is False
+
+
 def test_context_sanitization_never_exposes_provenance(tmp_path):
     engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
     safe = json.loads(engine._clean_context({
@@ -149,7 +157,11 @@ def test_local_model_scopes_showroom_context_and_keeps_follow_up_history(tmp_pat
         assert "salesTotal" not in prompt
         assert "إجمالي المبيعات 123" not in prompt
         assert "customers.sqlite" not in prompt
-        assert command[command.index("-n") + 1] == "160"
+        assert command[command.index("-n") + 1] == "192"
+        assert "-cnv" not in command
+        assert "-st" not in command
+        assert command[command.index("--temp") + 1] == "0.2"
+        assert command[command.index("--top-p") + 1] == "0.85"
 
         engine.chat("ما إجمالي المبيعات المسجلة؟", {"salesTotal": 123, "sources": ["customers.sqlite"]},
                     [{"role":"user","content":"سؤال قديم لا يخص الطلب"}])
