@@ -283,7 +283,7 @@ class LocalAIEngine:
             "runnerAvailable": bool(runner and self._runner_is_complete(runner)), "modelAvailable": bool(model and self._is_valid_gguf(model)),
             "modelName": model.name if model else "", "engine": "محرك محلي" if compatible else "وضع خفيف",
             "networkRequired": False, "device": device,
-            "recommendedModelTier": device["recommendedTier"],
+            "recommendedModelTier": device.get("recommendedTier") or self.MODEL_PROFILES[0]["tier"],
             "selectedModelTier": model_profile["tier"] if model_profile else None,
             "modelBytes": model.stat().st_size if model and model.is_file() else 0,
             "runtimePath": str(runner) if runner else str(config.get("runner") or ""),
