@@ -247,8 +247,7 @@ def test_windows_7_does_not_select_modern_x64_runtime(tmp_path):
     modern.mkdir()
     engine = LocalAIEngine(tmp_path / "data", app_root=app_root)
     device = {"is64Bit": True, "architecture": "amd64", "isLegacyWindows": True,
-              "isWindows7": True, "gpuAvailable": False, "recommendedTier": "balanced",
-              "ramGb": 8, "availableRamBytes": 8 * 1024 ** 3}
+              "isWindows7": True, "gpuAvailable": False}
     assert engine._runtime_dirs(device) == [legacy]
 
 
