@@ -274,9 +274,15 @@ class LocalAIEngine:
         model = self._discover_model(config, device)
         configured = bool(runner and self._runner_is_complete(runner) and model and self._is_valid_gguf(model))
         model_profile = next((p for p in self.MODEL_PROFILES if model and any(x in model.name.lower() for x in p["patterns"])), None)
-        enough_total = bool(model_profile and device["ramGb"] >= model_profile["min_ram_gb"])
+        # Manually selected GGUF files may not encode their parameter tier in the filename.
+        # Use the device recommendation as a safe fallback instead of rejecting a valid model.
+        if model and model_profile is None:
+            recommended_tier = device.get("recommendedTier")
+            model_profile = next((p for p in self.MODEL_PROFILES if p["tier"] == recommended_tier), None)
+        enough_total = bool(model_profile and float(device.get("ramGb") or 0) >= model_profile["min_ram_gb"])
         model_memory_need = (model.stat().st_size * 1.65 + 512 * 1024 * 1024) if model and model.is_file() else 0
-        enough_available = not device.get("availableRamBytes") or device["availableRamBytes"] >= model_memory_need
+        available_ram = int(device.get("availableRamBytes") or 0)
+        enough_available = not available_ram or available_ram >= model_memory_need
         compatible = bool(configured and enough_total and enough_available)
         return {
             "enabled": bool(compatible), "configured": bool(configured), "ready": bool(compatible),
