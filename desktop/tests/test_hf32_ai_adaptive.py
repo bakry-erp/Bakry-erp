@@ -269,7 +269,8 @@ def test_auto_selected_packaged_runner_changes_to_windows_7_runtime(tmp_path):
     engine = LocalAIEngine(tmp_path / "data", app_root=app_root)
     engine._write_config({"runner": str((modern / "llama-completion.exe").resolve()), "autoSelected": True})
     device = {"is64Bit": True, "architecture": "amd64", "isLegacyWindows": True,
-              "isWindows7": True, "gpuAvailable": False}
+              "isWindows7": True, "gpuAvailable": False, "recommendedTier": "balanced",
+              "ramGb": 8, "availableRamBytes": 8 * 1024 ** 3}
     with patch.object(engine, "detect_device", return_value=device), \
          patch.object(engine, "_runtime_dirs", return_value=[legacy, modern]):
         saved = engine.configure("", str(model))
