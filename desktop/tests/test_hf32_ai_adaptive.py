@@ -75,6 +75,29 @@ def test_model_selector_uses_available_memory_not_only_total_ram(tmp_path):
     assert "0.5B" in selected.name
 
 
+def test_small_gguf_can_run_with_reduced_available_memory(tmp_path):
+    app_root = tmp_path / "app"
+    runtime = app_root / "desktop" / "resources" / "ai" / "runtimes" / "portable-test"
+    models = app_root / "desktop" / "resources" / "ai" / "models"
+    runtime.mkdir(parents=True)
+    models.mkdir(parents=True)
+    runner = _write_test_runner(runtime)
+    model = models / "RightNow-Arabic-0.5B-Turbo-q4_k_m.gguf"
+    model.write_bytes(b"GGUF\\x03\\x00\\x00\\x00" + b"x" * (424 * 1024 * 1024))
+    engine = LocalAIEngine(tmp_path / "data", app_root=app_root)
+    device = {"os":platform.system(), "osRelease":"test", "architecture":platform.machine(),
+              "is64Bit":ctypes.sizeof(ctypes.c_void_p) == 8, "isWindows7":False,
+              "ramBytes":8*1024**3, "ramGb":8,
+              "availableRamBytes":900*1024**2, "availableRamGb":0.88, "cpuCores":8,
+              "gpuAvailable":False, "recommendedTier":"balanced", "recommendedLabel":"متوازن",
+              "recommendedContext":2048}
+    with patch.object(engine, "detect_device", return_value=device), \\
+         patch.object(engine, "_runtime_dirs", return_value=[runtime]), \\
+         patch.object(engine, "_model_dirs", return_value=[models]):
+        status = engine.configure(str(runner), str(model))
+    assert status["ready"] is True
+
+
 def test_memory_sidecar_indexes_and_searches_without_main_db_migration(tmp_path):
     path = tmp_path / "ai" / "conversation-memory.sqlite"
     memory = AIConversationMemory(path)
@@ -94,12 +117,10 @@ def test_memory_sidecar_indexes_and_searches_without_main_db_migration(tmp_path)
     assert path.exists()
 
 
-def test_local_ai_rejects_multilingual_token_noise_for_arabic_prompts():
-    noisy = "Command олиичество individuals la phrase Anonymous users тестовая Model"
-    clear_arabic = "أهلًا بك، أنا مساعدك في معرض البكري ويمكنني مساعدتك."
-    assert LocalAIEngine._looks_like_garbled_arabic("ما اسمك؟", noisy) is True
-    assert LocalAIEngine._looks_like_garbled_arabic("ما اسمك؟", clear_arabic) is False
-    assert LocalAIEngine._looks_like_garbled_arabic("What is your name?", noisy) is False
+def test_local_ai_keeps_short_and_mixed_language_outputs_for_user_review():
+    # Do not reject an answer solely by language ratio: names, numbers and
+    # short Egyptian Arabic replies can legitimately contain Latin text.
+    assert LocalAIEngine._sanitize_user_facing_answer("أيوه، USB متصل.") == "أيوه، USB متصل."
 
 
 def test_context_sanitization_never_exposes_provenance(tmp_path):
@@ -157,11 +178,10 @@ def test_local_model_scopes_showroom_context_and_keeps_follow_up_history(tmp_pat
         assert "salesTotal" not in prompt
         assert "إجمالي المبيعات 123" not in prompt
         assert "customers.sqlite" not in prompt
-        assert command[command.index("-n") + 1] == "192"
-        assert "-cnv" not in command
-        assert "-st" not in command
-        assert command[command.index("--temp") + 1] == "0.2"
-        assert command[command.index("--top-p") + 1] == "0.85"
+        assert command[command.index("-n") + 1] == "160"
+        assert "-cnv" in command
+        assert "--no-display-prompt" in command
+        assert "--temp" not in command
 
         engine.chat("ما إجمالي المبيعات المسجلة؟", {"salesTotal": 123, "sources": ["customers.sqlite"]},
                     [{"role":"user","content":"سؤال قديم لا يخص الطلب"}])
