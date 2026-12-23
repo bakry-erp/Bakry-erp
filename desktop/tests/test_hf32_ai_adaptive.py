@@ -14,6 +14,17 @@ from desktop.backend.ai_memory import AIConversationMemory
 from desktop.backend.local_ai import LocalAIEngine
 
 
+def _write_test_runner(directory: Path, name: str = "llama-cli") -> Path:
+    runner_name = name + ".exe" if os.name == "nt" else name
+    runner = directory / runner_name
+    runner.write_bytes(b"test-runner-placeholder")
+    if os.name == "nt" and name == "llama-cli":
+        (directory / "llama-cli-impl.dll").write_bytes(b"test-implementation-placeholder")
+    elif os.name == "nt" and name == "llama-completion":
+        (directory / "llama-completion-impl.dll").write_bytes(b"test-implementation-placeholder")
+    return runner
+
+
 def test_device_selector_chooses_highest_fitting_tier(tmp_path):
     engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
     with patch.object(engine, "_total_memory_bytes", return_value=32 * 1024**3), \
@@ -104,7 +115,7 @@ def test_purchases_is_registered_as_core_sqlite_page_not_hf9_extra():
     assert "key:'purchases'" not in pages_block
 
 
-def test_local_model_execution_uses_history_and_scrubs_internal_sources(tmp_path):
+def test_local_model_scopes_showroom_context_and_keeps_follow_up_history(tmp_path):
     app_root = tmp_path / "app"
     models = app_root / "desktop" / "resources" / "ai" / "models"
     runtime = app_root / "desktop" / "resources" / "ai" / "runtimes" / "portable-test"
@@ -114,9 +125,7 @@ def test_local_model_execution_uses_history_and_scrubs_internal_sources(tmp_path
     model.write_bytes(b"GGUF\x03\x00\x00\x00test-model-placeholder")
     # The executable is deliberately a placeholder: subprocess invocation is
     # mocked, so the same test runs in Windows x86, Windows x64 and Linux CI.
-    runner_name = "llama-cli.exe" if os.name == "nt" else "llama-cli"
-    runner = runtime / runner_name
-    runner.write_bytes(b"test-runner-placeholder")
+    runner = _write_test_runner(runtime)
     engine = LocalAIEngine(tmp_path / "data", app_root=app_root)
     device = {"os":platform.system(), "osRelease":"test", "architecture":platform.machine(),
               "is64Bit":ctypes.sizeof(ctypes.c_void_p) == 8, "isWindows7":False,
@@ -131,16 +140,114 @@ def test_local_model_execution_uses_history_and_scrubs_internal_sources(tmp_path
          patch("desktop.backend.local_ai.subprocess.run", return_value=completed) as run:
         configured = engine.auto_configure()
         assert configured["ready"] is True
-        result = engine.chat("عامل إيه؟", {"salesTotal": 123, "sources": ["customers.sqlite"]},
-                             [{"role":"user","content":"أهلاً"}])
-    assert result["available"] is True
-    assert "أهلًا بيك" in result["answer"]
-    command = run.call_args[0][0]
-    prompt = command[command.index("-p") + 1]
-    assert "أهلاً" in prompt
-    assert "salesTotal" in prompt
-    assert "customers.sqlite" not in prompt
+        result = engine.chat("ما الفرق بين البيع النقدي والتقسيط؟", {"salesTotal": 123, "sources": ["customers.sqlite"]},
+                             [{"role":"user","content":"إجمالي المبيعات 123"}, {"role":"assistant","content":"الإجمالي 123"}])
+        assert result["available"] is True
+        command = run.call_args[0][0]
+        prompt = command[command.index("-p") + 1]
+        assert "salesTotal" not in prompt
+        assert "إجمالي المبيعات 123" not in prompt
+        assert "customers.sqlite" not in prompt
+        assert command[command.index("-n") + 1] == "160"
+
+        engine.chat("ما إجمالي المبيعات المسجلة؟", {"salesTotal": 123, "sources": ["customers.sqlite"]},
+                    [{"role":"user","content":"سؤال قديم لا يخص الطلب"}])
+        prompt = run.call_args_list[1][0][0][run.call_args_list[1][0][0].index("-p") + 1]
+        assert '"salesTotal":123' in prompt
+        assert "سؤال قديم لا يخص الطلب" not in prompt
+
+        engine.chat("طب كام؟", {"salesTotal": 123},
+                    [{"role":"user","content":"ما إجمالي المبيعات في المعرض؟"},
+                     {"role":"assistant","content":"أراجع الإجمالي المسجل."}])
+        prompt = run.call_args_list[2][0][0][run.call_args_list[2][0][0].index("-p") + 1]
+        assert '"salesTotal":123' in prompt
+        assert "ما إجمالي المبيعات في المعرض؟" in prompt
+    assert LocalAIEngine._needs_showroom_context("ما الفرق بين البيع النقدي والتقسيط؟") is False
+    assert LocalAIEngine._needs_showroom_context("ما إجمالي المبيعات المسجلة؟") is True
+    assert LocalAIEngine._needs_showroom_context("السؤال العام: ما الفرق بين البيع النقدي والتقسيط؟ بدون بيانات المعرض") is False
     assert LocalAIEngine._sanitize_user_facing_answer("المصدر: installments\nالبيانات من customers") == "البيانات من"
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows launchers require their sidecar implementation DLL.")
+def test_incomplete_saved_runner_falls_back_to_complete_packaged_runtime(tmp_path):
+    app_root = tmp_path / "app"
+    runtime = app_root / "desktop" / "resources" / "ai" / "runtimes" / "win-x64-cpu"
+    external = tmp_path / "selected-engine"
+    runtime.mkdir(parents=True)
+    external.mkdir()
+    incomplete = external / "llama-cli.exe"
+    incomplete.write_bytes(b"placeholder")
+    bundled = runtime / "llama-completion.exe"
+    bundled.write_bytes(b"placeholder")
+    (runtime / "llama-completion-impl.dll").write_bytes(b"placeholder")
+    model = tmp_path / "models anywhere" / "RightNow-Arabic-0.5B-Turbo-q4_k_m.gguf"
+    model.parent.mkdir()
+    model.write_bytes(b"GGUF\x03\x00\x00\x00test")
+    engine = LocalAIEngine(tmp_path / "data", app_root=app_root)
+    device = {"ramGb": 8, "availableRamBytes": 6 * 1024**3, "recommendedTier": "balanced"}
+    engine._write_config({"runner": str(incomplete), "model": str(model)})
+    with patch.object(engine, "detect_device", return_value=device), \
+         patch.object(engine, "_runtime_dirs", return_value=[runtime]):
+        status = engine.status()
+    assert status["runnerAvailable"] is True
+    assert status["runtimePath"] == str(bundled.resolve())
+    assert status["modelPath"] == str(model.resolve())
+    assert status["runtimeWarning"]
+    with patch.object(engine, "detect_device", return_value=device), \
+         patch.object(engine, "_runtime_dirs", return_value=[runtime]):
+        saved = engine.configure("", str(model))
+    assert saved["ready"] is True
+    assert saved["runtimePath"] == str(bundled.resolve())
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows launchers require their sidecar implementation DLL.")
+def test_configure_rejects_standalone_cli_without_implementation_dll(tmp_path):
+    runtime = tmp_path / "runtime"
+    runtime.mkdir()
+    runner = runtime / "llama-cli.exe"
+    runner.write_bytes(b"placeholder")
+    engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
+    with pytest.raises(ValueError, match="DLL"):
+        engine.configure(str(runner), "")
+
+
+def test_configured_gguf_path_can_be_outside_application_folder(tmp_path):
+    runtime = tmp_path / "runtime"
+    model_dir = tmp_path / "user chosen models" / "nested"
+    runtime.mkdir()
+    model_dir.mkdir(parents=True)
+    runner = _write_test_runner(runtime)
+    model = model_dir / "my-selected-model.gguf"
+    model.write_bytes(b"GGUF\x03\x00\x00\x00test")
+    engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
+    status = engine.configure(str(runner), str(model))
+    assert status["modelAvailable"] is True
+    assert status["modelPath"] == str(model.resolve())
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows runtime folder selection is Windows-specific.")
+def test_native_windows_arm64_selects_only_arm64_runtime(tmp_path):
+    app_root = tmp_path / "app"
+    runtime = app_root / "desktop" / "resources" / "ai" / "runtimes" / "win-arm64-cpu"
+    runtime.mkdir(parents=True)
+    engine = LocalAIEngine(tmp_path / "data", app_root=app_root)
+    device = {"is64Bit": True, "architecture": "arm64", "isLegacyWindows": False,
+              "isWindows7": False, "gpuAvailable": False}
+    assert engine._runtime_dirs(device) == [runtime]
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows runtime folder selection is Windows-specific.")
+def test_windows_7_does_not_select_modern_x64_runtime(tmp_path):
+    app_root = tmp_path / "app"
+    root = app_root / "desktop" / "resources" / "ai" / "runtimes"
+    legacy = root / "win-x64-win7"
+    modern = root / "win-x64-cpu"
+    legacy.mkdir(parents=True)
+    modern.mkdir()
+    engine = LocalAIEngine(tmp_path / "data", app_root=app_root)
+    device = {"is64Bit": True, "architecture": "amd64", "isLegacyWindows": True,
+              "isWindows7": True, "gpuAvailable": False}
+    assert engine._runtime_dirs(device) == [legacy]
 
 
 def test_runtime_policy_allows_only_local_ai_and_sqlite_api_namespaces():
@@ -156,8 +263,7 @@ def test_runtime_policy_allows_only_local_ai_and_sqlite_api_namespaces():
 def test_local_ai_can_save_engine_before_gguf_is_uploaded(tmp_path):
     runtime = tmp_path / "runtime"
     runtime.mkdir()
-    runner = runtime / ("llama-cli.exe" if os.name == "nt" else "llama-cli")
-    runner.write_bytes(b"runner-placeholder")
+    runner = _write_test_runner(runtime)
     engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
     status = engine.configure(str(runner), "")
     assert status["runnerAvailable"] is True
@@ -170,8 +276,7 @@ def test_local_ai_can_save_engine_before_gguf_is_uploaded(tmp_path):
 def test_local_ai_rejects_invalid_gguf_signature(tmp_path):
     runtime = tmp_path / "runtime"
     runtime.mkdir()
-    runner = runtime / ("llama-cli.exe" if os.name == "nt" else "llama-cli")
-    runner.write_bytes(b"runner-placeholder")
+    runner = _write_test_runner(runtime)
     invalid_model = tmp_path / "bad-model.gguf"
     invalid_model.write_bytes(b"not-a-model" * 8)
     engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
@@ -203,6 +308,9 @@ def test_ai_settings_have_explicit_engine_and_model_path_pickers():
     assert 'id="bakry-ai-pick-model"' in source
     assert "chooseAiRuntimeFile" in source and "chooseAiModelFile" in source
     assert "حفظ المسارات المحددة" in source
+    assert "shouldSendChatOnEnter" in source and "handleComposerKeydown" in source
+    assert "event.shiftKey" in source and "event.isComposing" in source
+    assert "form.requestSubmit()" in source
 
 
 def test_ai_config_endpoint_can_store_runtime_before_model(tmp_path):
@@ -213,9 +321,7 @@ def test_ai_config_endpoint_can_store_runtime_before_model(tmp_path):
     data_dir = tmp_path / "user-data"
     runner_dir = tmp_path / "runtime"
     runner_dir.mkdir()
-    runner_name = "llama-cli.exe" if os.name == "nt" else "llama-cli"
-    runner = runner_dir / runner_name
-    runner.write_bytes(b"runner-placeholder")
+    runner = _write_test_runner(runner_dir)
     token = "test-desktop-token-" + ("x" * 48)
     app = create_api_app(root, data_dir, desktop_token=token)
     headers = {"Origin": "http://127.0.0.1:18080", "X-Bakry-Desktop-Token": token}
@@ -258,3 +364,4 @@ def test_local_ai_ui_proxy_accepts_loopback_alias_and_rejects_remote_origin(tmp_
     assert url == "http://127.0.0.1:18081/ai/status"
     assert kwargs["headers"]["origin"] == "http://127.0.0.1:18080"
     assert kwargs["headers"]["host"] == "127.0.0.1:18081"
+

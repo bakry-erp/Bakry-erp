@@ -82,6 +82,36 @@
     if (/عميل|عملاء/.test(q)) return `عندك ${summary.counts.customers.toLocaleString('ar-EG')} سجل عميل و${summary.counts.sales.toLocaleString('ar-EG')} عملية بيع مسجلة.`;
     return `أنا معاك ❤️ أقدر أراجع لك أرقام المعرض المتاحة، وأساعدك في الأسئلة العامة لما يكون محرك المحادثة الذكي متاحًا على جهازك. تحب نبدأ بإيه؟`;
   }
+  function explicitlyGeneralQuestion(question) {
+    let q = String(question || '').normalize('NFKC').toLocaleLowerCase('ar-EG');
+    q = q.replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا');
+    return /(?:بدون|من غير|دون)\s+(?:(?:استخدام|الاستناد\s+الى|الرجوع\s+الى|الاعتماد\s+على)\s+)?(?:بيانات|معلومات|ارقام)(?:\s+(?:مبيعات\s+)?المعرض)?|سؤال عام|معلومات عامة/.test(q);
+  }
+  function needsShowroomContext(question) {
+    let q = String(question || '').normalize('NFKC').toLocaleLowerCase('ar-EG');
+    q = q.replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا');
+    if (explicitlyGeneralQuestion(q)) return false;
+    const explicitContext = /(?:المعرض|عندنا|عندي|في النظام|في البرنامج|مسجل(?:ة)?|بيانات العميل|بيانات المعرض)/.test(q);
+    const dataIntent = /(?:كم|كام|عدد|اجمالي|قيمة|رصيد|متبقي|مديون|مستحق|متاخر|مين|من هو|ما اسم|اسم العميل|رقم|هاتف|تليفون|موبايل|هات|اعرض|ابحث|كشف|احصاء|احصائيات)/.test(q);
+    const businessData = /(?:عميل|عملاء|مبيعات|بيع|تقسيط|قسط|تحصيل|مورد|شراء|مشتريات|فاتورة|مخزون|قطعة|وحدة|خزينة|قبض|صرف)/.test(q);
+    return explicitContext || (dataIntent && businessData);
+  }
+  function isFollowUpQuestion(question) {
+    let q = String(question || '').normalize('NFKC').toLocaleLowerCase('ar-EG').trim();
+    q = q.replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا');
+    return /^(?:طيب|طب|كمان|وماذا عن|وبالنسبة|وضح(?:لي)?|اشرح(?:لي)?|ليه|لماذا|اكمل|كمل|كمّل|هو ده|هي دي|ده|دي|ذلك)(?:\s|[؟?!.,]|$)/.test(q)
+      || (/^(?:ممكن|يعني)\b/.test(q) && /(?:اكتر|اكثر|توضح|تكمل|تفصل|ليه)/.test(q));
+  }
+  function shouldSendChatOnEnter(event) {
+    return Boolean(event && event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229);
+  }
+  function handleComposerKeydown(event, form, sendMessageHandler) {
+    if (!shouldSendChatOnEnter(event)) return false;
+    event.preventDefault();
+    if (form && typeof form.requestSubmit === 'function') form.requestSubmit();
+    else if (typeof sendMessageHandler === 'function') sendMessageHandler(event);
+    return true;
+  }
   function renderMessages() {
     const host = $('bakry-ai-messages');
     if (!host) return;
@@ -107,12 +137,13 @@
     const chatStatus = $('bakry-ai-status');
     if (node) {
       if (!desktopAvailable()) node.textContent = 'المحادثة الحرة الكاملة تتطلب نسخة سطح المكتب مع محرك ونموذج محليين.';
+      else if (engineStatus?.runtimeWarning) node.textContent = engineStatus.runtimeWarning + (engineStatus.ready ? ' تم استخدام المحرك المضمن.' : '');
       else if (engineStatus?.ready) node.textContent = 'تم اختيار النموذج المناسب تلقائيًا. المساعد جاهز للعمل دون إنترنت.';
       else if (engineStatus?.runnerAvailable && !engineStatus?.modelAvailable) node.textContent = 'محرك التشغيل جاهز. أضف ملف النموذج اللغوي عند توفره لتفعيل المحادثة الحرة.';
       else if (engineStatus?.device?.recommendedTier === 'rules-only') node.textContent = 'إمكانيات الجهاز محدودة؛ ستظل المساعدة الأساسية للمعرض متاحة دون تحميل نموذج.';
       else node.textContent = 'اختر ملف المحرك من الزر أدناه، ثم أضف النموذج اللغوي عند توفره.';
     }
-    if (chatStatus) chatStatus.textContent = engineStatus?.ready ? 'المحادثة المحلية جاهزة' : (engineStatus?.runnerAvailable ? 'محرك المساعد جاهز وينتظر النموذج' : 'المساعدة المحلية الأساسية متاحة');
+    if (chatStatus) chatStatus.textContent = engineStatus?.runtimeWarning && engineStatus?.ready ? 'المحادثة المحلية جاهزة بالمحرك المضمن' : (engineStatus?.ready ? 'المحادثة المحلية جاهزة' : (engineStatus?.runnerAvailable ? 'محرك المساعد جاهز وينتظر النموذج' : 'المساعدة المحلية الأساسية متاحة'));
     updateAiPathFields();
   }
   function renderAssistant() {
@@ -129,7 +160,10 @@
       panel.innerHTML = `<header class="bakry-ai-header"><div><span class="bakry-ai-header-icon"><i class="fa-solid fa-robot"></i></span><div><strong>Bakry AI</strong><small>مساعدك الشخصي · يعمل محليًا</small></div></div><button type="button" id="bakry-ai-close" aria-label="إغلاق">×</button></header><div id="bakry-ai-messages" class="bakry-ai-messages" aria-live="polite"></div><div id="bakry-ai-status" class="bakry-ai-status">المساعد المحلي جاهز</div><form id="bakry-ai-form" class="bakry-ai-form"><textarea id="bakry-ai-input" rows="2" maxlength="4000" placeholder="قولّي اللي في بالك…" required></textarea><button id="bakry-ai-send" type="submit" aria-label="إرسال"><i class="fa-solid fa-paper-plane"></i></button></form><footer class="bakry-ai-footer">محادثة محلية · لا يتم تعديل بيانات المعرض تلقائيًا</footer>`;
       document.body.appendChild(panel);
       $('bakry-ai-close').addEventListener('click', () => setOpen(false));
-      $('bakry-ai-form').addEventListener('submit', sendMessage);
+      const form = $('bakry-ai-form');
+      const input = $('bakry-ai-input');
+      form.addEventListener('submit', sendMessage);
+      input.addEventListener('keydown', event => handleComposerKeydown(event, form, sendMessage));
     }
     button.hidden = !settings.enabled;
     button.setAttribute('aria-hidden', settings.enabled ? 'false' : 'true');
@@ -143,16 +177,19 @@
     const question = String(input?.value || '').trim();
     if (!question || busy) return false;
     busy = true; input.value = ''; 
-    const history = messages.slice(-12).map(item => ({role:item.role,content:item.text}));
+    const followUp = isFollowUpQuestion(question);
+    const history = followUp ? messages.slice(-2).map(item => ({role:item.role,content:item.text})) : [];
+    const priorDataQuestion = followUp && history.some(item => item.role === 'user' && needsShowroomContext(item.content));
+    const needsData = !explicitlyGeneralQuestion(question) && (needsShowroomContext(question) || priorDataQuestion);
     messages.push({role:'user',text:question,at:new Date().toISOString()}); renderMessages();
     const send = $('bakry-ai-send'); if (send) send.disabled = true;
     const status = $('bakry-ai-status'); if (status) status.textContent = 'بفكر في سؤالك…';
     try {
-      const summary = await loadDataSummary();
-      let answer = localAnswer(question, summary);
+      const summary = needsData ? await loadDataSummary() : {};
+      let answer = needsData ? localAnswer(question, summary) : 'أقدر أساعدك في السؤال، لكن محرك المحادثة المحلي غير متاح الآن.';
       if (desktopAvailable()) {
         try {
-          const result = await desktopRequest('chat',{prompt:question,dataContext:summary,history});
+          const result = await desktopRequest('chat',{prompt:question,dataContext:needsData ? summary : {},history});
           if (result.available && result.answer) answer = result.answer;
           else if (status) status.textContent = 'وضع المساعدة الخفيف متاح على هذا الجهاز.';
         } catch (_) { if (status) status.textContent = 'حصلت مشكلة مؤقتة؛ جرّب سؤالًا أقصر.'; }
@@ -255,3 +292,4 @@
   window.BakryAI = Object.freeze({open:()=>setOpen(true),close:()=>setOpen(false),isEnabled:()=>Boolean(settings.enabled),refresh:renderAssistant,refreshEngineStatus});
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
 })();
+

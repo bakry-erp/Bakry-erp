@@ -11,10 +11,10 @@
     {
       "id": "llama-cpp-runtime-win-x64-cpu",
       "type": "runtime",
-      "status": "bundled-from-user-provided-archive; PE32+-inspected; llama-completion-executed-with-official-GGUF-on-Windows-10-host; full-Windows-7-to-11-matrix-not-verified",
+      "status": "bundled-from-HF33-user-archive; sidecar-completeness-verified; inference-tested-on-Windows-x64; full-OS-matrix-not-verified",
       "target": "Windows 10/11 x64 CPU; not selected for Windows 7/8/8.1 or Windows x86",
       "entrypoint": "runtimes/win-x64-cpu/llama-completion.exe",
-      "version": "1.2.0-dev (build 13569, commit 00c5b836c)",
+      "version": "1.2.0-dev (build 13569)",
       "archive": "llama-b13569-bin-win-cpu-x64.zip",
       "archiveSha256": "778bfaefae5324ce9f5d1e188a5ed58890de06c9bc136510b7829e8318aceccc",
       "license": "MIT for llama.cpp; LLVM OpenMP notice included in distribution",
@@ -88,3 +88,4 @@
     }
   ]
 }
+
