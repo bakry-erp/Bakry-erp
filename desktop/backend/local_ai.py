@@ -472,12 +472,13 @@ class LocalAIEngine:
         full_prompt = "\n\n".join(prompt_parts)
         runtime_lower = str(runner).lower()
         gpu_layers = 99 if device.get("gpuAvailable") and not device.get("isWindows7") and ("cuda" in runtime_lower or "vulkan" in runtime_lower) else 0
-        if Path(runner).name.lower().startswith("llama-completion"):
-            command = [runner, "-m", model, "-p", full_prompt, "-n", "160", "-c", str(context),
-                       "-t", str(threads), "-cnv", "-st", "--simple-io", "--no-display-prompt", "-ngl", str(gpu_layers)]
-        else:
-            command = [runner, "-m", model, "-p", full_prompt, "-n", "160", "-c", str(context),
-                       "-t", str(threads), "-cnv", "--no-display-prompt", "-ngl", str(gpu_layers)]
+        # RightNow-Arabic GGUF documents plain prompt completion with llama.cpp.
+        # Do not enable -cnv: conversation mode wraps this already-composed prompt
+        # in a second chat turn and can produce multilingual/token-fragment output.
+        # Keep inference deterministic enough for a small 0.5B Arabic model.
+        command = [runner, "-m", model, "-p", full_prompt, "-n", "192", "-c", str(context),
+                   "-t", str(threads), "--temp", "0.2", "--top-p", "0.85",
+                   "--repeat-penalty", "1.12", "--no-display-prompt", "-ngl", str(gpu_layers)]
         if device.get("isLegacyWindows", device.get("isWindows7")):
             command.append("--no-mmap")
         startupinfo = None
@@ -501,7 +502,21 @@ class LocalAIEngine:
         answer = self._sanitize_user_facing_answer((completed.stdout or "").strip())
         if not answer:
             raise RuntimeError("لم يصل رد من المساعد. جرّب رسالة أقصر أو نموذجًا أخف.")
+        if self._looks_like_garbled_arabic(text, answer):
+            raise RuntimeError("الرد الناتج غير واضح. أعد المحاولة، وإذا تكرر الأمر فتحقق من ملف النموذج المحلي.")
         return {"available": True, "answer": answer[-16000:], "engine": "local", "modelName": status["modelName"]}
+
+    @staticmethod
+    def _looks_like_garbled_arabic(prompt: str, answer: str) -> bool:
+        # The configured assistant is Arabic-first. Avoid showing tokenizer noise
+        # or unrelated-script fragments when the user asked in Arabic.
+        if not re.search(r"[\u0600-\u06ff]", str(prompt or "")):
+            return False
+        letters = [char for char in str(answer or "") if char.isalpha()]
+        if len(letters) < 24:
+            return False
+        arabic_letters = sum("\u0600" <= char <= "\u06ff" for char in letters)
+        return arabic_letters / len(letters) < 0.30
 
     @staticmethod
     def _sanitize_user_facing_answer(answer: str) -> str:
