@@ -83,7 +83,7 @@ def test_small_gguf_can_run_with_reduced_available_memory(tmp_path):
     models.mkdir(parents=True)
     runner = _write_test_runner(runtime)
     model = models / "RightNow-Arabic-0.5B-Turbo-q4_k_m.gguf"
-    model.write_bytes(b"GGUF\\x03\\x00\\x00\\x00" + b"x" * (424 * 1024 * 1024))
+    model.write_bytes(b"GGUF\x03\x00\x00\x00" + b"x" * (424 * 1024 * 1024))
     engine = LocalAIEngine(tmp_path / "data", app_root=app_root)
     device = {"os":platform.system(), "osRelease":"test", "architecture":platform.machine(),
               "is64Bit":ctypes.sizeof(ctypes.c_void_p) == 8, "isWindows7":False,
@@ -91,9 +91,7 @@ def test_small_gguf_can_run_with_reduced_available_memory(tmp_path):
               "availableRamBytes":900*1024**2, "availableRamGb":0.88, "cpuCores":8,
               "gpuAvailable":False, "recommendedTier":"balanced", "recommendedLabel":"متوازن",
               "recommendedContext":2048}
-    with patch.object(engine, "detect_device", return_value=device), \\
-         patch.object(engine, "_runtime_dirs", return_value=[runtime]), \\
-         patch.object(engine, "_model_dirs", return_value=[models]):
+    with patch.object(engine, "detect_device", return_value=device), patch.object(engine, "_runtime_dirs", return_value=[runtime]), patch.object(engine, "_model_dirs", return_value=[models]):
         status = engine.configure(str(runner), str(model))
     assert status["ready"] is True
 
