@@ -118,3 +118,10 @@ test('Bakry AI can query supplier, stock, purchase and treasury records through 
   }
   assert.match(source, /verified record data from SQLite/);
 });
+
+test('Bakry AI classifies detail and guarantor questions as local showroom data requests', () => {
+  const source = read('js/modules/bakry-ai.js');
+  assert.match(source, /تفاصيل\|بيانات\|معلومات\|ملف/);
+  assert.match(source, /ضامن\|كفيل\|فرع\|فروع/);
+  assert.match(source, /async function queryLocalGuarantorAnswer/);
+});
