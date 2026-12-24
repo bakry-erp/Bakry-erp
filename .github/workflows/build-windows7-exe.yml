@@ -197,6 +197,21 @@ jobs:
           if (-not $entry.Url -or -not $entry.Hashes.Sha256 -or -not $entry.SizeInBytes) {
             throw "Microsoft WebView2 metadata is incomplete for $expectedFileId."
           }
+          # The Win7 x64 manifest can return SizeInBytes as an array. Normalize every
+          # positive integer candidate instead of casting the array to Int64.
+          $expectedSizes = New-Object 'System.Collections.Generic.List[long]'
+          foreach ($sizeValue in @($entry.SizeInBytes)) {
+            if ($null -eq $sizeValue) { continue }
+            $parsedSize = 0L
+            if ([long]::TryParse([string]$sizeValue, [ref]$parsedSize) -and $parsedSize -gt 0 -and -not $expectedSizes.Contains($parsedSize)) {
+              $expectedSizes.Add($parsedSize)
+            }
+          }
+          if ($expectedSizes.Count -eq 0) {
+            $sizeType = if ($null -eq $entry.SizeInBytes) { 'null' } else { $entry.SizeInBytes.GetType().FullName }
+            throw "Microsoft WebView2 metadata contained no usable positive byte size (type=$sizeType)."
+          }
+          Write-Host "Microsoft manifest size candidates ($($expectedSizes.Count)): $($expectedSizes -join ', ')"
           $downloadUri = [Uri][string]$entry.Url
           $allowedDownloadHosts = @(
             "msedge.f.tlu.dl.delivery.mp.microsoft.com",
@@ -303,7 +318,7 @@ jobs:
                 }
                 Write-Host "Microsoft CDN transfer completed from approved host $($finalUri.DnsSafeHost); cryptographic verification follows."
                 $candidateFile = Get-Item -LiteralPath $webview
-                if ([int64]$candidateFile.Length -eq [int64]$entry.SizeInBytes) {
+                if ($expectedSizes.Contains([int64]$candidateFile.Length)) {
                   $candidateHash = (Get-FileHash -LiteralPath $webview -Algorithm SHA256).Hash.ToLowerInvariant()
                   if ($expectedHashes -contains $candidateHash) {
                     $downloadSucceeded = $true
@@ -311,7 +326,7 @@ jobs:
                   }
                   throw "Downloaded payload SHA-256 did not match any digest in Microsoft's manifest."
                 }
-                $lastDownloadError = "Incomplete download from $($candidateUri.DnsSafeHost): expected $($entry.SizeInBytes), received $($candidateFile.Length) bytes."
+                $lastDownloadError = "Incomplete download from $($candidateUri.DnsSafeHost): expected one of [$($expectedSizes -join ', ')], received $($candidateFile.Length) bytes."
               } else {
                 $partialBytes = if (Test-Path -LiteralPath $webview -PathType Leaf) { (Get-Item -LiteralPath $webview).Length } else { 0 }
                 $lastDownloadError = "curl.exe exited with code $curlExitCode from $($candidateUri.DnsSafeHost); partialBytes=$partialBytes."
@@ -327,8 +342,8 @@ jobs:
           if (-not $downloadSucceeded) { throw "Unable to obtain a verified Windows 7 WebView2 109 installer. $lastDownloadError" }
           Invoke-WebRequest -UseBasicParsing -MaximumRedirection 15 -Uri "https://go.microsoft.com/fwlink/?LinkId=2088631" -OutFile $dotnet
           $webviewFile = Get-Item -LiteralPath $webview
-          if ([int64]$webviewFile.Length -ne [int64]$entry.SizeInBytes) {
-            throw "WebView2 installer size mismatch. Expected $($entry.SizeInBytes), received $($webviewFile.Length)."
+          if (-not $expectedSizes.Contains([int64]$webviewFile.Length)) {
+            throw "WebView2 installer size mismatch. Expected one of [$($expectedSizes -join ', ')], received $($webviewFile.Length)."
           }
           $actualHash = (Get-FileHash -LiteralPath $webview -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($expectedHashes -notcontains $actualHash) { throw "WebView2 installer SHA-256 does not match any digest in Microsoft's manifest." }
