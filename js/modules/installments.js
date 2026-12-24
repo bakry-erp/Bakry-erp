@@ -1,6 +1,6 @@
 /* Bakry ERP V9.3.20 — Installments business module. Load after js/app.js. */
 App.Installments = {
-        receiptInstallmentId: tx => window.BakryCollectionLedgerUtils?.receiptInstallmentId?.(tx) ?? Number(tx?.installmentId ?? tx?.installment_id ?? tx?.refId ?? tx?.ref_id),
+        receiptInstallmentId: tx => window.BakryCollectionLedgerUtils?.receiptInstallmentId?.(tx) ?? Number(tx?.installmentId ?? tx?.installment_id),
         activeSubTab: 'plans',
         plansPage: 1, plansPageSize: 10, _planRows: [], _planMaps: null,
         overduePage: 1, dueSoonPage: 1, listPageSize: 10, _overdueRows: [], _dueSoonRows: [],
