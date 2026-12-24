@@ -591,6 +591,11 @@
     const resetDetailScroll=()=>host.querySelector?.('.hf10-detail-body')?.scrollTo({top:0,behavior:'auto'});if(typeof requestAnimationFrame==='function')requestAnimationFrame(resetDetailScroll);else Promise.resolve().then(resetDetailScroll);
   }
   function closeGuarantorContract(){const host=$('hf9-guarantor-contract-card');if(!host)return;if(host.__hf10ContractKeyHandler)document.removeEventListener?.('keydown',host.__hf10ContractKeyHandler);host.__hf10ContractKeyHandler=null;host.innerHTML='';}
+  function onLeaveGuarantorRisk(){
+    const host=$('hf9-guarantor-risk-content');
+    host?.querySelectorAll('details[open]').forEach(details=>{details.open=false;});
+    closeGuarantorContract();
+  }
 
 
   async function renderUnclassified(){
@@ -722,7 +727,7 @@
     hookCreditCards();
     hookUnclassifiedEditor();
     const routeMap={purchases:renderPurchases,'customer-credit':renderCreditPage,'guarantor-risk':renderGuarantorRisk,'unclassified-customers':renderUnclassified};
-    App.HF9Features=Object.freeze({renderPurchases,addPurchaseLine:()=>{$('hf9-purchase-lines')?.insertAdjacentHTML('beforeend',renderPurchaseLine());},savePurchase,printPurchase,renderCreditPage,filterCreditCustomers,showCustomerCredit,hideCustomerCredit,getCustomerCreditProfile:customerProfile,saveManualCreditRating,assessCustomerCredit,reassessCustomerCredit,restoreAutomaticCreditRating,renderPromises,loadPromiseContracts,savePromise,fulfillPromise,cancelPromise,renderGuarantorRisk,renderUnclassified,filterUnclassified,openUnclassified,editUnclassified,deleteUnclassified,renderCreditForNid,openGuarantorContract,closeGuarantorContract,searchPurchases,searchPromises,searchGuarantorRisk,searchUnclassified,searchCreditContracts,changePage:(key,delta)=>{if(key==='creditContracts'){creditContractPage=Math.max(0,creditContractPage+delta);paintCustomerContracts();return;}if(!Object.prototype.hasOwnProperty.call(pageIndex,key))return;pageIndex[key]=Math.max(0,pageIndex[key]+delta);if(key==='purchases')paintPurchaseHistory();else if(key==='credit')renderCreditCustomerOptions($('hf9-credit-search')?.value||'');else if(key==='promises'||key==='promiseCustomers')paintPromises();else if(key==='risk')paintGuarantorRisk();else if(key==='unclassified')paintUnclassified();},renderRoute:async route=>{await routeMap[route]?.();}});
+    App.HF9Features=Object.freeze({renderPurchases,addPurchaseLine:()=>{$('hf9-purchase-lines')?.insertAdjacentHTML('beforeend',renderPurchaseLine());},savePurchase,printPurchase,renderCreditPage,filterCreditCustomers,showCustomerCredit,hideCustomerCredit,getCustomerCreditProfile:customerProfile,saveManualCreditRating,assessCustomerCredit,reassessCustomerCredit,restoreAutomaticCreditRating,renderPromises,loadPromiseContracts,savePromise,fulfillPromise,cancelPromise,renderGuarantorRisk,onLeaveGuarantorRisk,renderUnclassified,filterUnclassified,openUnclassified,editUnclassified,deleteUnclassified,renderCreditForNid,openGuarantorContract,closeGuarantorContract,searchPurchases,searchPromises,searchGuarantorRisk,searchUnclassified,searchCreditContracts,changePage:(key,delta)=>{if(key==='creditContracts'){creditContractPage=Math.max(0,creditContractPage+delta);paintCustomerContracts();return;}if(!Object.prototype.hasOwnProperty.call(pageIndex,key))return;pageIndex[key]=Math.max(0,pageIndex[key]+delta);if(key==='purchases')paintPurchaseHistory();else if(key==='credit')renderCreditCustomerOptions($('hf9-credit-search')?.value||'');else if(key==='promises'||key==='promiseCustomers')paintPromises();else if(key==='risk')paintGuarantorRisk();else if(key==='unclassified')paintUnclassified();},renderRoute:async route=>{await routeMap[route]?.();}});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

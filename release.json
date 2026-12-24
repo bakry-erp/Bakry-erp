@@ -453,7 +453,7 @@
       },
       {
         "url": "./js/modules/local-license.js?v=9.4.17-r61",
-        "sha256": "077abf0cae7de1182e4b7869736583ebed21e64c7f98fc861cadc4a7d5d2df4c",
+        "sha256": "a95861e98e6c350c33bb398a62e908df29f3c5b8e2a343a0a572217ed23a2fb4",
         "required": true
       },
       {
@@ -488,7 +488,7 @@
       },
       {
         "url": "./js/core/app-navigation.js?v=9.4.17-r61-hf36",
-        "sha256": "a6bf92eebc7722132bc8c71c1c8986725514087d8497c1abf39b10964821f9f2",
+        "sha256": "73adab1d4f41d8c5151b7c9a6a073f7449e3844dfb5d05ea98741349579739e4",
         "required": true
       },
       {
@@ -573,7 +573,7 @@
       },
       {
         "url": "./js/modules/accounting.js?v=9.4.17-r61-hf36",
-        "sha256": "4e77a1edf93b636106237f182fae87930947633f871a777f2b9b13caa0eb1eae",
+        "sha256": "c8f7c5c92933dc2c3f895852a53406403594bf42788bf041b9d680833eba992e",
         "required": true
       },
       {
@@ -588,7 +588,7 @@
       },
       {
         "url": "./js/modules/reports.js?v=9.4.17-r61-hf36",
-        "sha256": "ec033b751e524106d4cad63d70c9f79743295aa18fa2166eb1326efb0ff7b894",
+        "sha256": "6655338d66d43a637d5bc0eb0586cbe42d62f96bb30c0a32a56128336be07dc0",
         "required": true
       },
       {
@@ -1038,7 +1038,7 @@
       },
       {
         "url": "./js/modules/local-license.js",
-        "sha256": "077abf0cae7de1182e4b7869736583ebed21e64c7f98fc861cadc4a7d5d2df4c",
+        "sha256": "a95861e98e6c350c33bb398a62e908df29f3c5b8e2a343a0a572217ed23a2fb4",
         "required": true
       },
       {
@@ -1053,7 +1053,7 @@
       },
       {
         "url": "./js/modules/reports.js",
-        "sha256": "ec033b751e524106d4cad63d70c9f79743295aa18fa2166eb1326efb0ff7b894",
+        "sha256": "6655338d66d43a637d5bc0eb0586cbe42d62f96bb30c0a32a56128336be07dc0",
         "required": true
       },
       {
@@ -1463,7 +1463,7 @@
       },
       {
         "url": "./index.html?v=9.4.17-r61-hf36",
-        "sha256": "0cb671a991a9d33401bb3afa13024181850b8ba7a3d8d6f29ac1091907ea4ac6",
+        "sha256": "27182a39ab763caeadeffef688947232d306f37308aa9c64590b20ed7411f27b",
         "required": true
       },
       {
@@ -1633,7 +1633,7 @@
       },
       {
         "url": "./js/modules/fully-paid-customers.js?v=9.4.17-r61-hf36",
-        "sha256": "6bee102ba163cc9b485f8021cb1f9826cfd820ff7907d847a23cdbf913cbe3d0",
+        "sha256": "d642a0751373d7d6a6b85bf286733f141a5528fd954f9f9c81b40884a7bedf4b",
         "required": true
       },
       {
@@ -1673,7 +1673,7 @@
       },
       {
         "url": "./js/modules/hf9-features.js?v=9.4.17-r61-hf36",
-        "sha256": "bfffbd07fd0a6495029d94a7041ffed5e765fbd2868074caa320155b8720f099",
+        "sha256": "9d35624c52baa3447afa9656e3398e61494760fd8190ef111cfe9a35b6c10738",
         "required": true
       },
       {
@@ -1733,7 +1733,7 @@
       },
       {
         "url": "./js/modules/live-metrics.js?v=9.4.17-r61-hf36",
-        "sha256": "8be7c42aa3d56afc7030e79c2e26f6f26219f19cafcc1648880ecdd8fc069903",
+        "sha256": "29a82a3e74fc1f1024cfcf5553af3db776c913c519a4daa04a208ff8fa113312",
         "required": true
       },
       {
@@ -1833,7 +1833,7 @@
       },
       {
         "url": "./js/modules/bakry-ai.js?v=9.4.17-r61-hf36",
-        "sha256": "72e8567ee051c602494fbd78db802505cbd3f76c4db8447e5077050261db17b3",
+        "sha256": "298e941e503acfe91e773c8247c4e703e73beec196edbbea553f464b6fc4f1b4",
         "required": true
       },
       {

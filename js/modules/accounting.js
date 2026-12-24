@@ -84,7 +84,7 @@ App.Accounting = {
             if (nodes.expense) nodes.expense.textContent = money(metrics.operatingOutflow);
             if (nodes.expenseNote) nodes.expenseNote.textContent = 'صافي المصروفات التشغيلية فقط بعد المبالغ المعادة؛ لا يشمل عكوسات الأقساط أو رد مقدم البيع أو مشتريات البضاعة.';
             if (nodes.reversals) nodes.reversals.textContent = money(metrics.reversals);
-            if (nodes.reversalsNote) nodes.reversalsNote.textContent = `${Number(metrics.reversalCount || 0).toLocaleString('ar-EG')} سند عكس/مرتجع — محسوب ضمن الصرف المؤثر على الرصيد.`;
+            if (nodes.reversalsNote) nodes.reversalsNote.textContent = `${Number(metrics.reversalCount || 0).toLocaleString('ar-EG')} حركة منذ 25/12/2026 — محسوبة ضمن إجمالي الصرف مرة واحدة؛ الحركات الأقدم محفوظة ضمن الصرف التاريخي.`;
             if (nodes.net) nodes.net.textContent = money(metrics.netMovement);
             if (nodes.netNote) nodes.netNote.textContent = `المقبوضات ${money(metrics.income)} − إجمالي الصرف ${money(metrics.cashOutflow)}`;
             this._expenseMetrics = { ...metrics };
@@ -381,6 +381,13 @@ App.Accounting = {
 
             if (currentRole !== 'admin' && currentRole !== 'accounting') {
                 alert("خطأ: غير مسموح بحذف السندات إلا للمدير العام أو المحاسب فقط.");
+                return;
+            }
+            const adminPassword = window.prompt('تأكيد أمني: أدخل كلمة مرور المدير لإتمام عملية حذف السند.');
+            if (adminPassword === null) return;
+            const adminPasswordValid = Boolean(App.Auth?.checkPasswordMatch?.('admin', adminPassword));
+            if (!adminPasswordValid) {
+                await BakryDialogs.alert('كلمة مرور المدير غير صحيحة. لم يتم حذف السند أو تغيير أي رصيد.');
                 return;
             }
             if (App.FinancialLedgerTools?.classifyExpense?.(tx)) {

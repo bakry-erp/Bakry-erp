@@ -42,10 +42,19 @@
     if (!response.ok) throw new Error(data.error || 'تعذر تنفيذ الطلب المحلي.');
     return data;
   }
+  async function readLocalStore(name) {
+    await MotoDB.ensureReady();
+    try {
+      // Reuse page snapshots so repeated AI questions do not keep re-reading tables.
+      const cached = await App.PageData?.get?.(name);
+      if (Array.isArray(cached)) return cached;
+    } catch (_) { /* fall back to authoritative local SQLite data */ }
+    return MotoDB.getAll(name);
+  }
   async function loadDataSummary() {
     await MotoDB.ensureReady();
     const names = ['customers','sales','installments','transactions','units','suppliers','supplier_dues','purchases','collection_notes'];
-    const rows = await Promise.all(names.map(async name => [name, await MotoDB.getAll(name)]));
+    const rows = await Promise.all(names.map(async name => [name, await readLocalStore(name)]));
     const data = Object.fromEntries(rows);
     const today = new Date().toISOString().slice(0,10);
     const overdue = (data.installments || []).filter(row => {
@@ -82,6 +91,248 @@
     if (/عميل|عملاء/.test(q)) return `عندك ${summary.counts.customers.toLocaleString('ar-EG')} سجل عميل و${summary.counts.sales.toLocaleString('ar-EG')} عملية بيع مسجلة.`;
     return `أنا معاك ❤️ أقدر أراجع لك أرقام المعرض المتاحة، وأساعدك في الأسئلة العامة لما يكون محرك المحادثة الذكي متاحًا على جهازك. تحب نبدأ بإيه؟`;
   }
+  function normalizeCustomerLookup(value) {
+    return String(value ?? '').normalize('NFKC').toLocaleLowerCase('ar-EG')
+      .replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي')
+      .replace(/[\s\-_/]+/g, '');
+  }
+  function decryptCustomerValue(value) {
+    try { return window.App?.Security?.decrypt?.(value) || value || ''; } catch (_) { return value || ''; }
+  }
+  async function queryLocalCustomerAnswer(question) {
+    const rawQuestion = String(question || '');
+    if (!/(?:عميل|العميل|عملاء|اسم العميل|ملف العميل)/i.test(rawQuestion)) return null;
+    await MotoDB.ensureReady();
+    const [customers,sales,installments,transactions,units,products] = await Promise.all([
+      readLocalStore('customers'), readLocalStore('sales'), readLocalStore('installments'),
+      readLocalStore('transactions'), readLocalStore('units'), readLocalStore('products')
+    ]);
+    const q = normalizeCustomerLookup(rawQuestion);
+    const candidates = [];
+    for (const customer of customers || []) {
+      const fields = [customer.name, customer.code, customer.phone, decryptCustomerValue(customer.phone), customer.nid, decryptCustomerValue(customer.nid)]
+        .map(normalizeCustomerLookup).filter(value => value.length >= 3 && q.includes(value));
+      const score = fields.reduce((max,value)=>Math.max(max,value.length),0);
+      if (score) candidates.push({customer,score});
+    }
+    candidates.sort((a,b)=>b.score-a.score);
+    if (!candidates.length) {
+      if (/(?:بيانات|تفاصيل|ملف العميل|ضامن|الضامنين)/.test(rawQuestion)) return 'اكتب اسم العميل أو كود العميل أو رقم هاتفه حتى أعرض ملفه الكامل من قاعدة البيانات المحلية.';
+      return null;
+    }
+    const best = candidates.filter(item=>item.score===candidates[0].score);
+    if (best.length > 1) {
+      return 'وجدت أكثر من عميل مطابق. حدّد العميل بكود العميل أو رقم الهاتف:\n' +
+        best.slice(0,6).map(item=>'• '+(item.customer.name||'بدون اسم')+' — '+(item.customer.code||'بدون كود')+' — '+(decryptCustomerValue(item.customer.phone)||'بدون هاتف')).join('\n');
+    }
+    const customer = candidates[0].customer;
+    const customerId = Number(customer.id);
+    const customerSales = (sales||[]).filter(sale=>Number(sale.customerId ?? sale.customer_id)===customerId);
+    const saleIds = new Set(customerSales.map(sale=>Number(sale.id)));
+    const customerInstallments = (installments||[]).filter(row=>saleIds.has(Number(row.saleId ?? row.sale_id)));
+    const installmentIds = new Set(customerInstallments.map(row=>Number(row.id)));
+    const customerTransactions = (transactions||[]).filter(row=>saleIds.has(Number(row.saleId??row.sale_id)) || installmentIds.has(Number(row.installmentId??row.installment_id)));
+    const unitMap = new Map((units||[]).map(row=>[Number(row.id),row]));
+    const productMap = new Map((products||[]).map(row=>[Number(row.id),row]));
+    const adminView = String(window.currentRole||window.App?.currentRole||'viewer').toLowerCase()==='admin';
+    const reveal = value => adminView ? (decryptCustomerValue(value)||'—') : (value?'محجوب حسب صلاحية المستخدم':'—');
+    const lines = [
+      'ملف العميل: '+(customer.name||'بدون اسم'),
+      'كود العميل: '+(customer.code||'—')+' | الهاتف: '+(decryptCustomerValue(customer.phone)||'—'),
+      'الرقم القومي: '+reveal(customer.nid)+' | العنوان: '+(customer.address||'—'),
+      'عدد عقود البيع: '+customerSales.length+' | عقود التقسيط: '+customerSales.filter(s=>s.type==='installment').length
+    ];
+    const extraFields = [['المهنة',customer.job||customer.occupation],['جهة العمل',customer.workplace||customer.workAddress],['هاتف إضافي',customer.phone2||customer.alternativePhone],['ملاحظات',customer.notes]];
+    for (const [label,value] of extraFields) if (value) lines.push(label+': '+value);
+    const totalDebt = customerSales.reduce((sum,sale)=>sum+Math.max(0,Number(sale.remainingAmount)||0),0);
+    lines.push('إجمالي المتبقي على العقود: '+money(totalDebt));
+    for (const sale of customerSales) {
+      const schedule = customerInstallments.filter(row=>Number(row.saleId ?? row.sale_id)===Number(sale.id))
+        .sort((a,b)=>Number(a.installmentNumber)-Number(b.installmentNumber));
+      const unit=unitMap.get(Number(sale.unitId)), product=unit?productMap.get(Number(unit.productId)):null;
+      lines.push('', 'العقد / الفاتورة '+(sale.invoiceNo||sale.id)+': '+(sale.type==='installment'?'تقسيط':'بيع نقدي'));
+      lines.push('التاريخ: '+(sale.saleDate||'—')+' | المنتج: '+([product?.brand||product?.name,product?.model||unit?.model].filter(Boolean).join(' ')||'—'));
+      lines.push('القيمة: '+money(sale.salePrice??sale.totalAmount)+' | المقدم: '+money(sale.downpayment)+' | المتبقي المسجل: '+money(sale.remainingAmount));
+      lines.push('عدد الأقساط: '+schedule.length+' | المكتمل: '+schedule.filter(row=>String(row.status||'').toLowerCase()==='paid'||Number(row.paidAmount)>=Number(row.amount)).length+' | المتبقي: '+schedule.filter(row=>Math.max(0,Number(row.amount)-Number(row.paidAmount||0))>0).length);
+      for (let n=1;n<=3;n++) {
+        const name=sale['g'+n+'_name'], phone=sale['g'+n+'_phone'], nid=sale['g'+n+'_nid'];
+        if (!name && !phone && !nid && !sale['g'+n+'_address']) continue;
+        lines.push('الضامن '+n+': '+(name||'—')+' | الهاتف: '+(decryptCustomerValue(phone)||'—')+' | الرقم القومي: '+reveal(nid)+' | الصلة: '+(sale['g'+n+'_rel']||'—')+' | العنوان: '+(sale['g'+n+'_address']||'—'));
+      }
+      for (const inst of schedule) {
+        const paid=Math.max(0,Number(inst.paidAmount ?? (inst.status==='paid'?inst.amount:0))||0);
+        lines.push('قسط '+(inst.installmentNumber||'—')+': '+money(inst.amount)+' | مسدد: '+money(paid)+' | مستحق: '+(inst.dueDate||'—')+' | الحالة: '+(inst.status||'—'));
+      }
+    }
+    const recent = customerTransactions.slice().sort((a,b)=>String(b.date||b.createdAt||'').localeCompare(String(a.date||a.createdAt||''))).slice(0,12);
+    lines.push('', 'آخر الحركات المالية المرتبطة: '+recent.length);
+    for (const tx of recent) lines.push('• '+(tx.date||tx.createdAt||'—')+' | '+(tx.type||tx.transactionType||'—')+' | '+money(tx.amount)+' | '+(tx.description||tx.notes||tx.category||'حركة مسجلة'));
+    lines.push('', 'البيانات معروضة للقراءة فقط من قاعدة SQLite المحلية؛ لم يتم تعديل أي سجل.');
+    return lines.join('\n');
+  }
+  function currentAiRole() {
+    try { return String(window.currentRole || App.currentRole || sessionStorage.getItem('motomax_session') || '').toLowerCase(); }
+    catch (_) { return String(window.currentRole || App.currentRole || '').toLowerCase(); }
+  }
+  async function queryLocalGuarantorAnswer(question) {
+    if (!/(?:ضامن|الضامنين|الضامن|كفيل|الكفيل)/i.test(String(question || ''))) return null;
+    const q = normalizeCustomerLookup(question);
+    const [sales,customers,installments,units,products] = await Promise.all([
+      readLocalStore('sales'),readLocalStore('customers'),readLocalStore('installments'),
+      readLocalStore('units'),readLocalStore('products')
+    ]);
+    const matches = [];
+    for (const sale of sales || []) {
+      for (let slot=1;slot<=3;slot++) {
+        const name = sale['g'+slot+'_name'] || '';
+        const phone = decryptCustomerValue(sale['g'+slot+'_phone']);
+        const nid = decryptCustomerValue(sale['g'+slot+'_nid']);
+        const values = [name,phone,nid].map(normalizeCustomerLookup).filter(v=>v.length>=3);
+        const score = values.reduce((best,value)=>q.includes(value)?Math.max(best,value.length):best,0);
+        if(score) matches.push({sale,slot,name,phone,nid,score});
+      }
+    }
+    matches.sort((a,b)=>b.score-a.score);
+    if(!matches.length) return 'لم أجد ضامنًا مطابقًا للاسم أو الهاتف المذكور. اكتب اسم الضامن أو رقم هاتفه كما هو مسجل في العقد.';
+    const best=matches.filter(item=>item.score===matches[0].score);
+    if(best.length>1){
+      return 'وجدت أكثر من سجل مطابق للضامن. حدّد الضامن برقم الهاتف أو رقم الفاتورة:\n'+
+        best.slice(0,8).map(item=>'• '+(item.name||'بدون اسم')+' — '+(item.phone||'بدون هاتف')+' — فاتورة '+(item.sale.invoiceNo||item.sale.id)).join('\n');
+    }
+    const match=best[0], sale=match.sale;
+    const customer=(customers||[]).find(row=>Number(row.id)===Number(sale.customerId));
+    const schedule=(installments||[]).filter(row=>Number(row.saleId??row.sale_id)===Number(sale.id));
+    const unit=(units||[]).find(row=>Number(row.id)===Number(sale.unitId));
+    const product=(products||[]).find(row=>Number(row.id)===Number(unit?.productId));
+    const admin=currentAiRole()==='admin';
+    const reveal=value=>admin?(decryptCustomerValue(value)||'—'):(value?'محجوب حسب صلاحية المستخدم':'—');
+    const paid=schedule.filter(row=>String(row.status||'').toLowerCase()==='paid'||Number(row.paidAmount)>=Number(row.amount)).length;
+    return [
+      'ملف الضامن — معرض البكري',
+      'الاسم: '+(match.name||'—')+' | الهاتف: '+(match.phone||'—'),
+      'الرقم القومي: '+reveal(match.nid)+' | الصلة: '+(sale['g'+match.slot+'_rel']||'—'),
+      'العنوان: '+(sale['g'+match.slot+'_address']||'—'),
+      'رقم الفاتورة: '+(sale.invoiceNo||sale.id)+' | العميل المرتبط: '+(customer?.name||'—'),
+      'هاتف العميل: '+(decryptCustomerValue(customer?.phone)||'—'),
+      'المنتج: '+([product?.brand,product?.year,product?.cc,unit?.model].filter(Boolean).join(' ')||'—'),
+      'الشاسيه: '+(unit?.chassis||unit?.chassisNumber||'—')+' | الموتور: '+(unit?.motor||unit?.motorNumber||'—'),
+      'قيمة العقد: '+money(sale.salePrice??sale.totalAmount)+' | المتبقي المسجل: '+money(sale.remainingAmount),
+      'الأقساط: '+schedule.length+' | المكتمل: '+paid+' | المتبقي: '+Math.max(0,schedule.length-paid),
+      'البيانات مستخرجة للقراءة فقط من SQLite المحلية.'
+    ].join('\n');
+  }
+  async function queryLocalProgramEntityAnswer(question) {
+    const raw=String(question||'');
+    const q=normalizeCustomerLookup(raw);
+    const asksSupplier=/(?:مورد|المورد|الموردين|حساب المورد|بيانات المورد)/.test(raw);
+    const asksProduct=/(?:مخزون|المخزون|منتج|موديل|دراجة|موتور|شاسيه|قطعة|الوحدات المتاحة)/.test(raw);
+    const asksPurchase=/(?:مشتريات|شراء|فاتورة شراء|المشتريات)/.test(raw);
+    const asksTreasury=/(?:خزينة|الخزينة|سند|حركة مالية|قبض|صرف|مرتجع|عكوسات)/.test(raw);
+    const asksBranch=/(?:فرع|الفروع)/.test(raw);
+    if(!asksSupplier&&!asksProduct&&!asksPurchase&&!asksTreasury&&!asksBranch) return null;
+    const role=currentAiRole(),admin=role==='admin';
+    const reveal=value=>admin?(decryptCustomerValue(value)||'—'):(value?'محجوب حسب صلاحية المستخدم':'—');
+    const lines=[];
+    if(asksSupplier){
+      const [suppliers,dues,purchases,transactions]=await Promise.all([
+        readLocalStore('suppliers'),readLocalStore('supplier_dues'),
+        readLocalStore('purchases'),readLocalStore('transactions')
+      ]);
+      const matches=(suppliers||[]).map(row=>{
+        const values=[row.name,row.code,row.phone,decryptCustomerValue(row.phone),row.nid,decryptCustomerValue(row.nid)].map(normalizeCustomerLookup).filter(v=>v.length>=3);
+        return {row,score:values.reduce((best,v)=>q.includes(v)?Math.max(best,v.length):best,0)};
+      }).filter(x=>x.score).sort((a,b)=>b.score-a.score);
+      if(matches.length){
+        const row=matches[0].row;
+        const supplierDues=(dues||[]).filter(d=>Number(d.supplierId)===Number(row.id));
+        const supplierPurchases=(purchases||[]).filter(p=>Number(p.supplierId)===Number(row.id));
+        const remaining=supplierDues.reduce((sum,d)=>sum+Math.max(0,Number(d.totalAmount)-Number(d.paidAmount)),0);
+        const paid=supplierDues.reduce((sum,d)=>sum+Math.max(0,Number(d.paidAmount)||0),0);
+        lines.push('ملف المورد: '+(row.name||'—'),'الكود: '+(row.code||'—')+' | الهاتف: '+(decryptCustomerValue(row.phone)||'—'),
+          'الرقم القومي: '+reveal(row.nid)+' | العنوان: '+(row.address||'—')+' | النوع: '+(row.type||'—'),
+          'فواتير الشراء: '+supplierPurchases.length+' | مديونيات المورد: '+supplierDues.length,
+          'المسدد للمورد: '+money(paid)+' | المتبقي المستحق: '+money(remaining));
+        for(const due of supplierDues.slice().sort((a,b)=>Number(b.id)-Number(a.id)).slice(0,8))
+          lines.push('• فاتورة '+(due.invoiceNo||due.purchaseId||due.id)+' | الإجمالي '+money(due.totalAmount)+' | المدفوع '+money(due.paidAmount)+' | المتبقي '+money(Math.max(0,Number(due.totalAmount)-Number(due.paidAmount)))+' | الاستحقاق '+(due.dueDate||'—'));
+        if(!admin) lines.push('ملاحظة: تم إخفاء الرقم القومي وفق صلاحية المستخدم.');
+      } else {
+        lines.push('عدد الموردين المسجلين: '+(suppliers||[]).length+'. اكتب اسم المورد أو كوده أو رقم هاتفه لعرض ملفه الكامل.');
+      }
+    }
+    if(asksProduct){
+      const [products,units,suppliers]=await Promise.all([readLocalStore('products'),readLocalStore('units'),readLocalStore('suppliers')]);
+      const matched=(products||[]).map(p=>{
+        const productUnits=(units||[]).filter(u=>Number(u.productId)===Number(p.id));
+        const tokens=[p.code,p.brand,p.year,p.cc,...productUnits.flatMap(u=>[u.motor,u.chassis,u.model])].map(normalizeCustomerLookup).filter(v=>v.length>=3);
+        const score=tokens.reduce((best,v)=>q.includes(v)?Math.max(best,v.length):best,0);
+        return {p,productUnits,score};
+      }).filter(x=>x.score).sort((a,b)=>b.score-a.score);
+      if(matched.length){
+        const {p,productUnits}=matched[0],supplier=(suppliers||[]).find(s=>Number(s.id)===Number(p.supplierId));
+        lines.push('بيانات الصنف: '+(p.brand||'—')+' '+(p.year||'')+' '+(p.cc||''),
+          'الكود: '+(p.code||'—')+' | السعر المسجل: '+money(p.price)+' | المورد: '+(supplier?.name||'—'),
+          'إجمالي الوحدات: '+productUnits.length+' | المتاح: '+productUnits.filter(u=>u.status==='متاح').length+' | المباع/غير المتاح: '+productUnits.filter(u=>u.status!=='متاح').length);
+        for(const unit of productUnits.slice(0,20))
+          lines.push('• '+(unit.chassis||unit.chassisNumber||'بدون شاسيه')+' | موتور '+(unit.motor||unit.motorNumber||'—')+' | '+(unit.branch||'—')+' | '+(unit.status||'—'));
+      }else lines.push('عدد موديلات المخزون: '+(products||[]).length+'، وعدد الوحدات: '+(units||[]).length+'. اكتب كود الموديل أو الشاسيه أو رقم الموتور لعرض السجل.');
+    }
+    if(asksPurchase){
+      const [purchases,purchaseItems,units,products,suppliers,dues]=await Promise.all([
+        readLocalStore('purchases'),readLocalStore('purchase_items'),readLocalStore('units'),
+        readLocalStore('products'),readLocalStore('suppliers'),readLocalStore('supplier_dues')
+      ]);
+      const matches=(purchases||[]).map(p=>{
+        const supplier=(suppliers||[]).find(s=>Number(s.id)===Number(p.supplierId));
+        const tokens=[p.invoiceNo,p.code,p.id,supplier?.name,supplier?.code].map(normalizeCustomerLookup).filter(v=>v.length>=3);
+        return {p,supplier,score:tokens.reduce((best,v)=>q.includes(v)?Math.max(best,v.length):best,0)};
+      }).filter(x=>x.score).sort((a,b)=>b.score-a.score);
+      if(matches.length){
+        const {p,supplier}=matches[0],due=(dues||[]).find(d=>Number(d.purchaseId)===Number(p.id));
+        const rows=(purchaseItems||[]).filter(item=>Number(item.purchaseId)===Number(p.id));
+        lines.push('فاتورة شراء: '+(p.invoiceNo||p.code||p.id)+' | المورد: '+(supplier?.name||'—'),
+          'التاريخ: '+(p.date||p.createdAt||p.purchaseDate||'—')+' | الإجمالي: '+money(p.totalAmount),
+          'المدفوع: '+money(due?.paidAmount??p.paidAmount)+' | المتبقي: '+money(due?Number(due.totalAmount)-Number(due.paidAmount):p.remainingAmount),
+          'عدد الأصناف/القطع: '+rows.length);
+        for(const item of rows.slice(0,20)){
+          const unit=(units||[]).find(u=>Number(u.id)===Number(item.unitId));
+          const product=(products||[]).find(prod=>Number(prod.id)===Number(unit?.productId));
+          lines.push('• '+(product?.brand||'صنف')+' '+(product?.year||'')+' | شاسيه '+(unit?.chassis||'—')+' | موتور '+(unit?.motor||'—')+' | '+money(item.purchasePrice??item.price));
+        }
+      } else lines.push('عدد فواتير الشراء المسجلة: '+(purchases||[]).length+'. اكتب رقم الفاتورة أو اسم المورد لعرض تفاصيلها.');
+    }
+    if(asksTreasury){
+      const transactions=await readLocalStore('transactions');
+      const reverse=/مرتجع|عكوسات/.test(raw);
+      const subset=(transactions||[]).filter(tx=>!reverse||/(?:مرتجع|عكس|استرداد)/.test(String(tx.category||'')+' '+String(tx.description||'')));
+      const querySubset=q.length>7?subset.filter(tx=>[tx.code,tx.category,tx.description,tx.date,tx.user].map(normalizeCustomerLookup).some(v=>v.length>2&&q.includes(v))):subset;
+      const chosen=querySubset.length?querySubset:subset;
+      const income=chosen.filter(tx=>String(tx.type||tx.transactionType)==='قبض').reduce((sum,tx)=>sum+Math.max(0,Number(tx.amount)||0),0);
+      const expense=chosen.filter(tx=>String(tx.type||tx.transactionType)==='صرف').reduce((sum,tx)=>sum+Math.max(0,Number(tx.amount)||0),0);
+      lines.push(reverse?'حركات المرتجعات والعكوسات المسجلة':'ملخص حركات الخزينة',
+        'عدد الحركات: '+chosen.length+' | إجمالي القبض: '+money(income)+' | إجمالي الصرف: '+money(expense)+' | صافي الحركات: '+money(income-expense));
+      for(const tx of chosen.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,15))
+        lines.push('• '+(tx.code||tx.id)+' | '+(tx.date||'—')+' | '+(tx.type||'—')+' | '+(tx.category||'—')+' | '+money(tx.amount)+' | '+(tx.description||''));
+      lines.push('الأرقام هنا إجمالي الحركات المعروضة وليست بالضرورة رصيد الخزينة الختامي.');
+    }
+    if(asksBranch){
+      const [branches,sales,units]=await Promise.all([readLocalStore('branches'),readLocalStore('sales'),readLocalStore('units')]);
+      lines.push('الفروع المسجلة: '+(branches||[]).length);
+      for(const branch of branches||[]){
+        const name=branch.name||branch.branchName||branch.title||'فرع';
+        const branchSales=(sales||[]).filter(s=>String(s.branch||'')===String(name));
+        const branchUnits=(units||[]).filter(u=>String(u.branch||'')===String(name));
+        lines.push('• '+name+' | مبيعات '+branchSales.length+' | وحدات مخزون '+branchUnits.length);
+      }
+    }
+    if(!lines.length) return null;
+    lines.push('البيانات قراءة فقط من قاعدة SQLite المحلية؛ لم يتم تنفيذ أي تعديل.');
+    return lines.join('\n');
+  }
+  async function queryLocalProgramAnswer(question) {
+    return await queryLocalGuarantorAnswer(question)
+      || await queryLocalCustomerAnswer(question)
+      || await queryLocalProgramEntityAnswer(question);
+  }
   function explicitlyGeneralQuestion(question) {
     let q = String(question || '').normalize('NFKC').toLocaleLowerCase('ar-EG');
     q = q.replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا');
@@ -91,10 +342,11 @@
     let q = String(question || '').normalize('NFKC').toLocaleLowerCase('ar-EG');
     q = q.replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا');
     if (explicitlyGeneralQuestion(q)) return false;
-    const explicitContext = /(?:المعرض|عندنا|عندي|في النظام|في البرنامج|مسجل(?:ة)?|بيانات العميل|بيانات المعرض)/.test(q);
-    const dataIntent = /(?:كم|كام|عدد|اجمالي|قيمة|رصيد|متبقي|مديون|مستحق|متاخر|مين|من هو|ما اسم|اسم العميل|رقم|هاتف|تليفون|موبايل|هات|اعرض|ابحث|كشف|احصاء|احصائيات)/.test(q);
-    const businessData = /(?:عميل|عملاء|مبيعات|بيع|تقسيط|قسط|تحصيل|مورد|شراء|مشتريات|فاتورة|مخزون|قطعة|وحدة|خزينة|قبض|صرف)/.test(q);
-    return explicitContext || (dataIntent && businessData);
+    const explicitContext = /(?:المعرض|عندنا|عندي|في النظام|في البرنامج|مسجل(?:ة)?|بيانات العميل|بيانات المعرض|بيانات الضامن|ملف العميل|ملف المورد)/.test(q);
+    const dataIntent = /(?:كم|كام|عدد|اجمالي|إجمالي|قيمة|رصيد|متبقي|مديون|مستحق|متاخر|مين|من هو|ما اسم|اسم العميل|اسم المورد|اسم الضامن|اسم الفرع|رقم|هاتف|تليفون|موبايل|هات|هاتلي|جيبلي|اعرض|وريني|ابحث|دور على|كشف|تقرير|ملخص|حساب|احصاء|احصائيات|تفاصيل|بيانات|معلومات|ملف|حركة|الحركات|اخر|آخر|احدث|أحدث)/.test(q);
+    const businessData = /(?:عميل|عملاء|مبيعات|بيع|تقسيط|قسط|تحصيل|مورد|شراء|مشتريات|فاتورة|مخزون|قطعة|وحدة|خزينة|قبض|صرف|ضامن|كفيل|فرع|فروع|شاسيه|موتور|مرتجع|عكوسات|سند)/.test(q);
+    const namedRecord = /(?:العميل|عميل|الضامن|ضامن|المورد|مورد|كود|رقم|فاتورة|الشاسيه|شاسيه|الموتور|موتور)\s+[\u0621-\u064A\d]/.test(q);
+    return explicitContext || namedRecord || (dataIntent && businessData);
   }
   function isFollowUpQuestion(question) {
     let q = String(question || '').normalize('NFKC').toLocaleLowerCase('ar-EG').trim();
@@ -185,12 +437,14 @@
     const send = $('bakry-ai-send'); if (send) send.disabled = true;
     const status = $('bakry-ai-status'); if (status) status.textContent = 'بفكر في سؤالك…';
     try {
-      const summary = needsData ? await loadDataSummary() : {};
-      let answer = needsData ? localAnswer(question, summary) : 'أقدر أساعدك في السؤال، لكن محرك المحادثة المحلي غير متاح الآن.';
+      const detailedCustomerAnswer = needsData ? await queryLocalProgramAnswer(question) : null;
+      const summary = needsData && !detailedCustomerAnswer ? await loadDataSummary() : {};
+      let answer = needsData ? (detailedCustomerAnswer || localAnswer(question, summary)) : 'أقدر أساعدك في السؤال، لكن محرك المحادثة المحلي غير متاح الآن.';
       if (desktopAvailable()) {
         try {
           const result = await desktopRequest('chat',{prompt:question,dataContext:needsData ? summary : {},history});
-          if (result.available && result.answer) answer = result.answer;
+          // Do not let a general LLM reply overwrite verified record data from SQLite.
+          if (result.available && result.answer && !detailedCustomerAnswer) answer = result.answer;
           else if (status) status.textContent = 'وضع المساعدة الخفيف متاح على هذا الجهاز.';
         } catch (_) { if (status) status.textContent = 'حصلت مشكلة مؤقتة؛ جرّب سؤالًا أقصر.'; }
       }

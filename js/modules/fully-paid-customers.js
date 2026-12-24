@@ -11,6 +11,14 @@
   const dateValue = value => { if (!value) return ''; const raw=String(value); const iso=raw.match(/^(\d{4})-(\d{2})-(\d{2})/); if(iso)return `${iso[3]}/${iso[2]}/${iso[1]}`; const d=new Date(raw); return Number.isNaN(d.getTime())?raw:d.toLocaleDateString('ar-EG'); };
   App.FullyPaidCustomers = {
     rows: [], filtered: [], page: 1, pageSize: 10, loading: false, _seq: 0,
+    // Keep a customer visible once any installment contract has been completed.
+    summarizeCustomerContracts(contracts, completedRows) {
+      const completedCount = (contracts || []).filter(contract => contract?.fullyPaid === true).length;
+      const remainingCount = (contracts || []).filter(contract => contract?.fullyPaid !== true).length;
+      if (!completedCount || !Array.isArray(completedRows) || completedRows.length !== completedCount) return null;
+      return { completedContractsCount: completedCount, remainingContractsCount: remainingCount,
+        totalInstallmentContractsCount: completedCount + remainingCount };
+    },
     _receiptInstallmentId: receiptInstallmentId,
     async render(force=false) {
       const seq=++this._seq; if(this.loading&&!force)return; this.loading=true;
@@ -73,15 +81,15 @@
         const uniqueText=values=>[...new Set(values.map(value=>String(value||'').trim()).filter(Boolean))].join('، ');
         const result=[];
         for(const [customerId,contracts] of contractsByCustomer){
-          // A customer appears only when every installment contract belonging to them is complete.
-          if(!contracts.length || !contracts.every(contract=>contract.fullyPaid))continue;
           const rows=completedByCustomer.get(customerId)||[];
-          if(rows.length!==contracts.length)continue;
+          const contractSummary=this.summarizeCustomerContracts(contracts,rows);
+          if(!contractSummary)continue;
           const first=rows[0];
           result.push({...first,
             saleId:rows.length===1?first.saleId:null,
             saleIds:rows.map(row=>row.saleId),
             contractsCount:rows.length,
+            ...contractSummary,
             invoiceNo:uniqueText(rows.map(row=>row.invoiceNo)),
             saleDate:uniqueText(rows.map(row=>dateValue(row.saleDate))),
             branch:uniqueText(rows.map(row=>row.branch)),
@@ -97,9 +105,10 @@
           });
         }
         this.rows=result.sort((a,b)=>String(b.lastPaidDate).localeCompare(String(a.lastPaidDate)));
-        const completedContracts=this.rows.reduce((sum,row)=>sum+row.contractsCount,0);
+        const completedContracts=this.rows.reduce((sum,row)=>sum+row.completedContractsCount,0);
+        const remainingContracts=this.rows.reduce((sum,row)=>sum+row.remainingContractsCount,0);
         const summary=document.getElementById('fully-paid-summary');
-        if(summary)summary.innerHTML=`<article class="inventory-audit-stat"><div><small>العملاء مكتملو السداد</small><strong>${this.rows.length.toLocaleString('ar-EG')}</strong></div></article><article class="inventory-audit-stat"><div><small>العقود المكتملة لهؤلاء العملاء</small><strong>${completedContracts.toLocaleString('ar-EG')}</strong></div></article><article class="inventory-audit-stat"><div><small>عقود تحتاج مراجعة تطابق الرصيد</small><strong>${inconsistent.toLocaleString('ar-EG')}</strong></div></article>`;
+        if(summary)summary.innerHTML=`<article class="inventory-audit-stat"><div><small>عملاء أتموا عقدًا واحدًا أو أكثر</small><strong>${this.rows.length.toLocaleString('ar-EG')}</strong></div></article><article class="inventory-audit-stat"><div><small>العقود المكتملة</small><strong>${completedContracts.toLocaleString('ar-EG')}</strong></div></article><article class="inventory-audit-stat"><div><small>عقود أخرى متبقية</small><strong>${remainingContracts.toLocaleString('ar-EG')}</strong></div></article><article class="inventory-audit-stat"><div><small>عقود تحتاج مراجعة تطابق الرصيد</small><strong>${inconsistent.toLocaleString('ar-EG')}</strong></div></article>`;
         this.search();
         const status=document.getElementById('fully-paid-status');if(status)status.textContent=`تمت المراجعة محليًا — ${new Date().toLocaleString('ar-EG')}`;
       } catch(error){console.error('Fully paid contracts page failed',error);if(body)body.innerHTML=`<tr><td colspan="13" class="text-center text-crimson">تعذر تحميل الصفحة: ${esc(error.message||error)}</td></tr>`;}
@@ -116,18 +125,26 @@
       const body=document.getElementById('fully-paid-table-body');if(!body)return;
       const total=this.filtered.length,pages=Math.max(1,Math.ceil(total/this.pageSize));this.page=Math.min(Math.max(1,this.page),pages);
       const start=(this.page-1)*this.pageSize,items=this.filtered.slice(start,start+this.pageSize);body.replaceChildren();
-      if(!items.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=13;td.className='text-center text-muted';td.textContent='لا يوجد عملاء أتموا سداد جميع عقود التقسيط الخاصة بهم.';tr.appendChild(td);body.appendChild(tr);}
+      if(!items.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=13;td.className='text-center text-muted';td.textContent='لا توجد عقود تقسيط مكتملة السداد ضمن النتائج الحالية.';tr.appendChild(td);body.appendChild(tr);}
       for(const row of items){
         const tr=document.createElement('tr');
         const values=[row.customerName,row.phone,row.nid,row.invoiceNo,row.saleDate,row.branch,row.product,row.chassis,row.motor,money(row.saleAmount),money(row.paidAmount),dateValue(row.lastPaidDate)];
-        for(let i=0;i<values.length;i++){const td=document.createElement('td');td.textContent=String(values[i]??'');if([1,2,7,8].includes(i))td.dir='ltr';tr.appendChild(td);}
+        for(let i=0;i<values.length;i++){
+          const td=document.createElement('td');
+          if(i===3){
+            const invoices=document.createElement('div');invoices.textContent=String(values[i]??'');
+            const state=document.createElement('small');state.className='text-secondary';state.textContent='مكتمل '+row.completedContractsCount+' عقد — متبقي '+row.remainingContractsCount+' عقد';
+            td.append(invoices,state);
+          } else td.textContent=String(values[i]??'');
+          if([1,2,7,8].includes(i))td.dir='ltr';tr.appendChild(td);
+        }
         const action=document.createElement('td');const btn=document.createElement('button');btn.type='button';btn.className='btn btn-secondary btn-icon-only';btn.title='عرض ملف العميل';btn.innerHTML='<i class="fa-solid fa-address-card"></i>';btn.addEventListener('click',()=>App.Customers.openCard(row.customerId));action.appendChild(btn);tr.appendChild(action);body.appendChild(tr);
       }
       const info=document.getElementById('fully-paid-pagination-info');if(info)info.textContent=total?`عرض ${start+1}-${Math.min(start+items.length,total)} من ${total} عميل — صفحة ${this.page} من ${pages}`:'عرض 0 من 0 عميل';
       const prev=document.getElementById('fully-paid-prev'),next=document.getElementById('fully-paid-next');if(prev)prev.disabled=this.page===1;if(next)next.disabled=this.page===pages;
       const count=document.getElementById('fully-paid-count');if(count)count.textContent=`${total.toLocaleString('ar-EG')} عميل`;
     },
-    exportRows(){return this.filtered.map(row=>({'اسم العميل':row.customerName,'الهاتف':row.phone,'الرقم القومي':row.nid,'رقم الفاتورة':row.invoiceNo,'تاريخ البيع':dateValue(row.saleDate),'الفرع':row.branch,'المركبة':row.product,'الموديل':row.model,'الشاسيه':row.chassis,'الموتور':row.motor,'إجمالي قيمة العقود':row.saleAmount,'إجمالي المسدد':row.paidAmount,'آخر سداد':dateValue(row.lastPaidDate),'عدد العقود المكتملة':row.contractsCount,'عدد الأقساط':row.installmentCount}));},
+    exportRows(){return this.filtered.map(row=>({'اسم العميل':row.customerName,'الهاتف':row.phone,'الرقم القومي':row.nid,'رقم الفاتورة':row.invoiceNo,'تاريخ البيع':dateValue(row.saleDate),'الفرع':row.branch,'المركبة':row.product,'الموديل':row.model,'الشاسيه':row.chassis,'الموتور':row.motor,'إجمالي قيمة العقود':row.saleAmount,'إجمالي المسدد':row.paidAmount,'آخر سداد':dateValue(row.lastPaidDate),'عدد العقود المكتملة':row.completedContractsCount,'العقود المتبقية':row.remainingContractsCount,'إجمالي عقود التقسيط':row.totalInstallmentContractsCount,'عدد الأقساط':row.installmentCount}));},
     exportExcel(){const rows=this.exportRows();if(!window.XLSX){alert('مكتبة Excel غير متاحة.');return;}if(!rows.length){alert('لا توجد نتائج لتصديرها.');return;}const ws=XLSX.utils.json_to_sheet(rows);ws['!views']=[{rightToLeft:true}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'مكتملة السداد');XLSX.writeFile(wb,`العملاء_مكتملة_السداد_${new Date().toISOString().slice(0,10)}.xlsx`);},
     exportWord(){const rows=this.exportRows();if(!rows.length){alert('لا توجد نتائج لتصديرها.');return;}const keys=Object.keys(rows[0]);const html=`<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><style>body{font-family:Arial;direction:rtl}h1,h2{text-align:center}table{border-collapse:collapse;width:100%;font-size:9pt}th,td{border:1px solid #ccd5df;padding:5px;text-align:right}th{background:#e9eef5}</style><h1>${esc(BRANDING.name||'معرض البكري')}</h1><h2>تقرير العملاء مكتملة السداد</h2><p>التاريخ: ${new Date().toLocaleDateString('ar-EG')} — عدد العملاء: ${rows.length}</p><table><thead><tr>${keys.map(key=>`<th>${esc(key)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${keys.map(key=>`<td>${esc(row[key])}</td>`).join('')}</tr>`).join('')}</tbody></table></html>`;const blob=new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`العملاء_مكتملة_السداد_${new Date().toISOString().slice(0,10)}.doc`;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);},
     async exportPdf(){const rows=this.exportRows();if(!rows.length){alert('لا توجد نتائج لتصديرها.');return;}const columns=Object.keys(rows[0]);try{await window.BakryInventoryAuditPDF.downloadTableReport({showroom:BRANDING.name||'معرض البكري',title:'العملاء مكتملة السداد',createdAt:new Date().toLocaleDateString('ar-EG'),branchFilter:'النتائج المعروضة داخل الصفحة'}, {title:'العملاء مكتملو السداد',columns,rows},`العملاء_مكتملة_السداد_${new Date().toISOString().slice(0,10)}.pdf`);}catch(error){alert('تعذر إنشاء PDF: '+(error.message||error));}}

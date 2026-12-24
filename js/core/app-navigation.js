@@ -37,6 +37,7 @@ switchTab: async function(tabId) {
         const switchSequence = ++this._tabSwitchSequence;
         const previousActivePage = document.querySelector('.page.active');
         if (previousActivePage?.id === 'customer-credit-page' && tabId !== 'customer-credit') this.HF9Features?.hideCustomerCredit?.();
+        if (previousActivePage?.id === 'guarantor-risk-page' && tabId !== 'guarantor-risk') this.HF9Features?.onLeaveGuarantorRisk?.();
         if (previousActivePage?.id === 'inventory-audit-page' && tabId !== 'inventory-audit') {
             this.InventoryAudit?.onLeave?.();
         }

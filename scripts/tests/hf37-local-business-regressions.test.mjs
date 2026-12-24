@@ -1,0 +1,189 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+
+const root = process.cwd();
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+
+test('completed-contract report keeps customers with other open contracts', () => {
+  const sandbox = {
+    App: {},
+    window: { BakryCollectionLedgerUtils: {} },
+    document: { getElementById: () => null },
+    MotoDB: {},
+    console
+  };
+  vm.runInNewContext(read('js/modules/fully-paid-customers.js'), sandbox);
+  const api = sandbox.App.FullyPaidCustomers;
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(api.summarizeCustomerContracts(
+      [{ saleId: 10, fullyPaid: true }, { saleId: 11, fullyPaid: false }, { saleId: 12, fullyPaid: false }],
+      [{ saleId: 10 }]
+    ))),
+    { completedContractsCount: 1, remainingContractsCount: 2, totalInstallmentContractsCount: 3 }
+  );
+  assert.equal(api.summarizeCustomerContracts([{ fullyPaid: false }], []), null);
+  assert.equal(api.summarizeCustomerContracts([{ fullyPaid: true }, { fullyPaid: false }], []), null);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(api.summarizeCustomerContracts([{ fullyPaid: true }, { fullyPaid: true }], [{}, {}]))),
+    { completedContractsCount: 2, remainingContractsCount: 0, totalInstallmentContractsCount: 2 }
+  );
+});
+
+test('completed-contract page keeps ten-row pagination and exports remaining contract count', () => {
+  const source = read('js/modules/fully-paid-customers.js');
+  assert.match(source, /pageSize:\s*10/);
+  assert.match(source, /remainingContractsCount/);
+  assert.match(source, /العقود المتبقية/);
+  assert.match(source, /متبقي .* عقد/);
+});
+
+test('purchases page is linked as an ordinary menu page', () => {
+  const html = read('index.html');
+  const link = html.match(/<a href="#purchases"[^>]*id="menu-purchases"[^>]*>/);
+  assert.ok(link);
+  assert.doesNotMatch(link[0], /\bhidden\b|display\s*:\s*none|aria-hidden="true"/);
+  assert.match(html, /id="purchases-page" class="page"/);
+});
+
+test('guarantor risk view resets disclosures when leaving the route', () => {
+  const feature = read('js/modules/hf9-features.js');
+  const navigation = read('js/core/app-navigation.js');
+  assert.match(feature, /function onLeaveGuarantorRisk\s*\(/);
+  assert.match(feature, /querySelectorAll\('details\[open\]'\)/);
+  assert.match(feature, /onLeaveGuarantorRisk/);
+  assert.match(navigation, /previousActivePage\?\.id === 'guarantor-risk-page'.*onLeaveGuarantorRisk/);
+});
+
+test('license startup awaits local SQLite readiness and retries transient startup locks', () => {
+  const source = read('js/modules/local-license.js');
+  assert.match(source, /await window\.MotoDB\?\.ensureReady\?\.\(\)/);
+  assert.match(source, /database is locked|SQLITE_BUSY/);
+  assert.match(source, /لم يتم اعتبار الاشتراك منتهيًا أو غير مفعل/);
+});
+
+test('Bakry AI can retrieve customer data, contracts, guarantors and payments locally', () => {
+  const source = read('js/modules/bakry-ai.js');
+  assert.match(source, /async function queryLocalCustomerAnswer/);
+  assert.match(source, /async function readLocalStore/);
+  assert.match(source, /App\.PageData\?\.get\?\.\(name\)/);
+  for (const store of ['customers','sales','installments','transactions','units','products']) {
+    assert.ok(source.includes("readLocalStore('" + store + "')"), 'missing local store: ' + store);
+  }
+  assert.match(source, /sale\['g'\+n\+'_name'\]/);
+  assert.match(source, /آخر الحركات المالية المرتبطة/);
+  assert.match(source, /البيانات معروضة للقراءة فقط/);
+});
+
+test('monthly installment dues statement is additive, local, exportable and paged by ten', () => {
+  const report = read('js/modules/reports.js');
+  const html = read('index.html');
+  assert.match(report, /async calculateMonthlyDuesReport\s*\(/);
+  assert.match(report, /monthlyDuesPageSize:\s*10/);
+  assert.match(report, /_buildInstallmentReceiptIndex\(data\.transactions/);
+  for (const method of ['exportMonthlyDuesWord','exportMonthlyDuesExcel','exportMonthlyDuesPdf','printMonthlyDues']) {
+    assert.ok(report.includes(method), 'missing report output: ' + method);
+  }
+  assert.match(html, /tab-rep-monthly-dues/);
+  assert.match(html, /rep-monthly-dues-table-body/);
+  assert.match(html, /rep-monthly-dues-rate/);
+  assert.match(html, /rep-monthly-dues-filter/);
+});
+
+test('trial activation banner is shown only when the local license is genuinely missing', () => {
+  const license = read('js/modules/local-license.js');
+  const html = read('index.html');
+  assert.match(license, /local && lastStatus\.state === 'missing' && !lastStatus\.active/);
+  assert.match(license, /trialBanner\.classList\.toggle\('hidden', !trial\)/);
+  assert.match(license, /local && !allowed && !trial/);
+  for (const id of ['trial-mode-login-banner','trial-mode-banner']) assert.ok(html.includes('id="' + id + '"'));
+  assert.match(html, /تفعيل النسخة الكاملة/);
+  assert.match(html, /معرض البكري — النسخة التجريبية/);
+});
+
+test('Bakry AI resolves guarantor records independently from client records', () => {
+  const source = read('js/modules/bakry-ai.js');
+  assert.match(source, /async function queryLocalGuarantorAnswer/);
+  assert.match(source, /sale\['g'\+slot\+'_name'\]/);
+  assert.match(source, /async function queryLocalProgramAnswer/);
+  assert.match(source, /queryLocalGuarantorAnswer\(question\)/);
+  assert.match(source, /async function queryLocalProgramEntityAnswer/);
+});
+test('Bakry AI can query supplier, stock, purchase and treasury records through SQLite snapshots', () => {
+  const source = read('js/modules/bakry-ai.js');
+  for (const store of ['suppliers','supplier_dues','purchases','purchase_items','units','products','transactions','branches']) {
+    assert.ok(source.includes("readLocalStore('" + store + "')"), 'missing program data store: ' + store);
+  }
+  assert.match(source, /verified record data from SQLite/);
+});
+
+test('Bakry AI classifies detail and guarantor questions as local showroom data requests', () => {
+  const source = read('js/modules/bakry-ai.js');
+  assert.match(source, /تفاصيل\|بيانات\|معلومات\|ملف/);
+  assert.match(source, /ضامن\|كفيل\|فرع\|فروع/);
+  assert.match(source, /async function queryLocalGuarantorAnswer/);
+});
+
+test('treasury voucher deletion requires administrator password before any deletion path', () => {
+  const source = read('js/modules/accounting.js');
+  const start = source.indexOf('deleteTransaction: async function(id)');
+  const end = source.indexOf('renderSupplierDues: async function()', start);
+  const method = source.slice(start, end);
+  assert.match(method, /window\.prompt\('تأكيد أمني: أدخل كلمة مرور المدير/);
+  assert.match(method, /App\.Auth\?\.checkPasswordMatch\?\.\('admin', adminPassword\)/);
+  assert.ok(method.indexOf('adminPasswordValid') < method.indexOf('MotoDB.delete'));
+  assert.match(method, /_createVerifiedCleanupBackup/);
+  assert.match(method, /hasLinkedRecord/);
+});
+
+test('Bakry AI recognises common Egyptian Arabic record lookup phrasing', () => {
+  const source = read('js/modules/bakry-ai.js');
+  assert.match(source, /جيبلي\|اعرض\|وريني/);
+  assert.match(source, /اسم المورد\|اسم الضامن\|اسم الفرع/);
+  assert.match(source, /اخر\|آخر\|احدث\|أحدث/);
+});
+
+test('Bakry AI resolves named records and report-style phrasing without a leading verb', () => {
+  const source = read('js/modules/bakry-ai.js');
+  assert.match(source, /const namedRecord =/);
+  assert.match(source, /\(\?:العميل\|عميل\|الضامن\|ضامن\|المورد\|مورد/);
+  assert.match(source, /تقرير\|ملخص\|حساب/);
+  assert.ok(source.indexOf('const detailedCustomerAnswer = needsData ? await queryLocalProgramAnswer(question)') < source.indexOf('const summary = needsData && !detailedCustomerAnswer'));
+});
+
+test('monthly dues report defaults to current month on first open', () => {
+  const report = read('js/modules/reports.js');
+  assert.match(report, /const periodInput = document\.getElementById\('rep-monthly-dues-period'\)/);
+  assert.match(report, /if \(!period\)[\s\S]{0,180}periodInput\.value = period/);
+});
+
+test('historical returns stay in treasury balance but are excluded from the reset reversal KPI', () => {
+  const source = read('js/modules/live-metrics.js');
+  assert.match(source, /REVERSAL_METRICS_CUTOVER_DATE = '2026-12-25'/);
+  assert.match(source, /historicalReversals/);
+  assert.match(source, /cashOutflow \+= amount/);
+  assert.match(source, /historicalReversalCount/);
+  assert.match(source, /reversalMetricsCutoverDate/);
+  assert.match(source, /dateKey && dateKey >= REVERSAL_METRICS_CUTOVER_DATE/);
+});
+
+test('treasury reversal cutoff is behaviorally verified without double deduction', () => {
+  const sandbox = { window: {}, console };
+  vm.runInNewContext(read('js/modules/live-metrics.js'), sandbox);
+  const metrics = sandbox.window.BakryLiveMetrics.calculateTreasury([
+    { id: 1, type: 'قبض', category: 'مبيعات كاش', amount: 500, date: '2026-12-24' },
+    { id: 2, type: 'صرف', category: 'عكس تحصيل قسط', amount: 100, date: '2026-12-24' },
+    { id: 3, type: 'صرف', category: 'مرتجع تحصيل', amount: 25, date: '25/12/2026' },
+    { id: 4, type: 'صرف', category: 'مرتجع فاتورة', amount: 10, createdAt: '2026-12-26T09:00:00', date: '2026-04-01' }
+  ]);
+  assert.equal(metrics.reversals, 35);
+  assert.equal(metrics.reversalCount, 2);
+  assert.equal(metrics.historicalReversals, 100);
+  assert.equal(metrics.historicalReversalCount, 1);
+  assert.equal(metrics.cashOutflow, 135);
+  assert.equal(metrics.safeBalance, 365);
+  assert.equal(metrics.cashBalance, 365);
+  assert.equal(metrics.reversalMetricsCutoverDate, '2026-12-25');
+});
