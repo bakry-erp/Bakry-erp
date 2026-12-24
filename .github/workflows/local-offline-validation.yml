@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: bakry-offline-validation-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   validate-modern:
@@ -70,7 +70,12 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit -m "Refresh verified HF36 resource hashes"
-            git push origin "HEAD:$env:BRANCH_NAME"
+            if ($LASTEXITCODE -ne 0) { throw "Could not commit the normalized release manifest." }
+            git fetch origin "refs/heads/$env:BRANCH_NAME:refs/remotes/origin/$env:BRANCH_NAME"
+            if ($LASTEXITCODE -ne 0) { throw "Could not fetch the latest pull request branch before publishing hashes." }
+            git rebase "origin/$env:BRANCH_NAME"
+            if ($LASTEXITCODE -ne 0) { throw "Release manifest changes conflicted with a newer branch commit; nothing was force-pushed." }
+            git push origin "HEAD:refs/heads/$env:BRANCH_NAME"
             if ($LASTEXITCODE -ne 0) { throw "Could not publish the normalized release manifest to the pull request branch." }
           } elseif ($LASTEXITCODE -ne 0) {
             throw "Could not inspect staged release manifest changes."
