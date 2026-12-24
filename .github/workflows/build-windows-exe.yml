@@ -23,6 +23,28 @@ on:
       - "owner.manifest.webmanifest"
       - "setup/**"
       - ".github/workflows/build-windows-exe.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - "tools/build_frontend_bundle.py"
+      - "index.html"
+      - "owner.html"
+      - "sqlite-test.html"
+      - "js/**"
+      - "css/**"
+      - "database/**"
+      - "icons/**"
+      - "fonts/**"
+      - "webfonts/**"
+      - "vendor/**"
+      - "owner-app/**"
+      - "release.json"
+      - "sw.js"
+      - "manifest.webmanifest"
+      - "owner.manifest.webmanifest"
+      - "setup/**"
+      - ".github/workflows/build-windows-exe.yml"
   release:
     types: [published]
   workflow_dispatch:
@@ -36,8 +58,17 @@ concurrency:
 
 jobs:
   build-windows:
+    name: Windows 10/11 ${{ matrix.arch }} build
     runs-on: windows-2022
-    timeout-minutes: 30
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            python_arch: x64
+          - arch: x86
+            python_arch: x86
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -65,11 +96,11 @@ jobs:
             Write-Host "FOUND: $((Resolve-Path -LiteralPath $item).Path)"
           }
 
-      - name: Set up Python 3.12 x64
+      - name: Set up Python 3.12 ${{ matrix.python_arch }}
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          architecture: "x64"
+          architecture: ${{ matrix.python_arch }}
           cache: "pip"
           cache-dependency-path: desktop/requirements.txt
 
@@ -147,14 +178,23 @@ jobs:
             }
           }
 
-      - name: Download and verify offline WebView2 Runtime installer
+      - name: Download and verify architecture-matched offline WebView2 Runtime installer
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path runtime | Out-Null
           $webview = Join-Path $env:GITHUB_WORKSPACE "runtime/MicrosoftEdgeWebView2RuntimeInstaller.exe"
           $dotnet = Join-Path $env:GITHUB_WORKSPACE "runtime/NDP48-x86-x64-AllOS-ENU.exe"
-          Invoke-WebRequest -UseBasicParsing -MaximumRedirection 15 -Uri "https://go.microsoft.com/fwlink/p/?LinkId=2124701" -OutFile $webview
+          if ("${{ matrix.arch }}" -eq "x64") {
+            $webviewUrl = "https://go.microsoft.com/fwlink/p/?LinkId=2124701"
+            $minimumWebViewBytes = 100MB
+          } else {
+            $webviewUrl = "https://go.microsoft.com/fwlink/p/?LinkId=2099617"
+            $minimumWebViewBytes = 70MB
+          }
+          Invoke-WebRequest -UseBasicParsing -MaximumRedirection 15 -Uri $webviewUrl -OutFile $webview
           Invoke-WebRequest -UseBasicParsing -MaximumRedirection 15 -Uri "https://go.microsoft.com/fwlink/?LinkId=2088631" -OutFile $dotnet
+          $webviewFile = Get-Item -LiteralPath $webview
+          if ($webviewFile.Length -lt $minimumWebViewBytes) { throw "The WebView2 offline installer for ${{ matrix.arch }} is unexpectedly small ($($webviewFile.Length) bytes)." }
           foreach ($installer in @($webview, $dotnet)) {
             $file = Get-Item -LiteralPath $installer
             if ($file.Length -lt 50MB) { throw "Offline prerequisite is unexpectedly small: $($file.Name) ($($file.Length) bytes)." }
@@ -162,7 +202,7 @@ jobs:
             if ($signature.Status -ne "Valid" -or $signature.SignerCertificate.Subject -notlike "*Microsoft Corporation*") {
               throw "The Microsoft prerequisite did not pass Authenticode verification: $($file.Name)"
             }
-            Write-Host "Verified offline prerequisite: $($file.Name) ($($file.Length) bytes); $($signature.SignerCertificate.Subject)"
+            Write-Host "Verified Microsoft prerequisite: $($file.Name) ($($file.Length) bytes); $($signature.SignerCertificate.Subject)"
           }
 
       - name: Build offline Windows Setup.exe
@@ -171,9 +211,9 @@ jobs:
           choco install innosetup --version=6.7.4 --yes --no-progress
           $compiler = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6/ISCC.exe"
           if (-not (Test-Path -LiteralPath $compiler)) { throw "Inno Setup compiler not found: $compiler" }
-          & $compiler /DTargetArch=x64 /DTargetOS=modern "setup/BakryERP.iss"
+          & $compiler /DTargetArch=${{ matrix.arch }} /DTargetOS=modern "setup/BakryERP.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed with exit code $LASTEXITCODE" }
-          $setup = "setup/output/BakryERP-Setup-x64-V9.4.17-R6.1.exe"
+          $setup = "setup/output/BakryERP-Setup-${{ matrix.arch }}-V9.4.17-R6.1.exe"
           if (-not (Test-Path -LiteralPath $setup) -or (Get-Item $setup).Length -lt 1000000) { throw "The offline Setup.exe was not produced correctly." }
           $installerName = Split-Path -Leaf $setup
           $installerHash = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -191,18 +231,19 @@ jobs:
           if ($file.Length -lt 100000) {
             throw "BakryERP.exe is unexpectedly small ($($file.Length) bytes)."
           }
-          Compress-Archive -Path "dist/BakryERP" -DestinationPath "BakryERP-Windows-x64-V9.4.17-R6.1.zip" -Force
-          Get-FileHash "BakryERP-Windows-x64-V9.4.17-R6.1.zip" -Algorithm SHA256 | Format-List
-          Get-FileHash "setup/output/BakryERP-Setup-x64-V9.4.17-R6.1.exe" -Algorithm SHA256 | Format-List
+          $zip = "BakryERP-Windows-${{ matrix.arch }}-V9.4.17-R6.1.zip"
+          Compress-Archive -Path "dist/BakryERP" -DestinationPath $zip -Force
+          Get-FileHash $zip -Algorithm SHA256 | Format-List
+          Get-FileHash "setup/output/BakryERP-Setup-${{ matrix.arch }}-V9.4.17-R6.1.exe" -Algorithm SHA256 | Format-List
 
       - name: Upload downloadable Windows package
         uses: actions/upload-artifact@v4
         with:
-          name: BakryERP-Windows-x64-V9.4.17-R6.1
+          name: BakryERP-Windows-${{ matrix.arch }}-V9.4.17-R6.1
           path: |
-            BakryERP-Windows-x64-V9.4.17-R6.1.zip
-            setup/output/BakryERP-Setup-x64-V9.4.17-R6.1.exe
-            setup/output/BakryERP-Setup-x64-V9.4.17-R6.1.exe.sha256
+            BakryERP-Windows-${{ matrix.arch }}-V9.4.17-R6.1.zip
+            setup/output/BakryERP-Setup-${{ matrix.arch }}-V9.4.17-R6.1.exe
+            setup/output/BakryERP-Setup-${{ matrix.arch }}-V9.4.17-R6.1.exe.sha256
           if-no-files-found: error
           retention-days: 30
 
@@ -212,6 +253,6 @@ jobs:
         with:
           tag_name: ${{ github.event.release.tag_name }}
           files: |
-            setup/output/BakryERP-Setup-x64-V9.4.17-R6.1.exe
-            setup/output/BakryERP-Setup-x64-V9.4.17-R6.1.exe.sha256
-            BakryERP-Windows-x64-V9.4.17-R6.1.zip
+            setup/output/BakryERP-Setup-${{ matrix.arch }}-V9.4.17-R6.1.exe
+            setup/output/BakryERP-Setup-${{ matrix.arch }}-V9.4.17-R6.1.exe.sha256
+            BakryERP-Windows-${{ matrix.arch }}-V9.4.17-R6.1.zip

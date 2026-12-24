@@ -23,6 +23,28 @@ on:
       - "owner.manifest.webmanifest"
       - "setup/**"
       - ".github/workflows/build-windows7-exe.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - "tools/build_frontend_bundle.py"
+      - "index.html"
+      - "owner.html"
+      - "sqlite-test.html"
+      - "js/**"
+      - "css/**"
+      - "database/**"
+      - "icons/**"
+      - "fonts/**"
+      - "webfonts/**"
+      - "vendor/**"
+      - "owner-app/**"
+      - "release.json"
+      - "sw.js"
+      - "manifest.webmanifest"
+      - "owner.manifest.webmanifest"
+      - "setup/**"
+      - ".github/workflows/build-windows7-exe.yml"
   release:
     types: [published]
   workflow_dispatch:
@@ -191,8 +213,14 @@ jobs:
           # to a Chocolatey version that is not present in the package feed.
           choco install innosetup --yes --no-progress
           if ($LASTEXITCODE -ne 0) { throw "Chocolatey failed to install Inno Setup (exit code $LASTEXITCODE)." }
-          $compiler = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6/ISCC.exe"
-          if (-not (Test-Path -LiteralPath $compiler)) { throw "Inno Setup compiler not found: $compiler" }
+          $compilerCandidates = @(
+            (Join-Path ${env:ProgramFiles(x86)} "Inno Setup 7/ISCC.exe"),
+            (Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6/ISCC.exe"),
+            (Join-Path $env:ProgramFiles "Inno Setup 7/ISCC.exe"),
+            (Join-Path $env:ProgramFiles "Inno Setup 6/ISCC.exe")
+          )
+          $compiler = $compilerCandidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+          if (-not $compiler) { throw "Inno Setup compiler not found. Checked: $($compilerCandidates -join '; ')" }
           $distDir = "dist/BakryERP-Windows7"
           if (-not (Test-Path -LiteralPath $distDir -PathType Container)) { throw "Windows 7 PyInstaller output directory is missing: $distDir" }
           if (-not (Test-Path -LiteralPath "$distDir/BakryERP.exe" -PathType Leaf)) { throw "Windows 7 executable is missing from $distDir" }
