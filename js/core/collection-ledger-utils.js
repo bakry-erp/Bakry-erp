@@ -15,7 +15,9 @@
   }
   function receiptInstallmentId(tx) {
     if (!tx || typeof tx !== 'object') return null;
-    return safeId(tx.installmentId ?? tx.refId ?? tx.installment_id);
+    // Explicit installment fields always outrank the legacy refId alias.
+    return safeId(tx.installmentId) || safeId(tx.installment_id)
+      || safeId(tx.refId) || safeId(tx.ref_id) || null;
   }
   function isActiveInstallmentReceipt(tx) {
     return Boolean(tx) && String(tx.type || tx.transactionType || '') === 'قبض'
@@ -39,9 +41,9 @@
     for (const tx of Array.isArray(transactions) ? transactions : []) {
       if (!isActiveInstallmentReceipt(tx)) continue;
       let inst = null;
-      const explicit = safeId(tx.installmentId ?? tx.installment_id);
+      const explicit = safeId(tx.installmentId) || safeId(tx.installment_id);
       if (explicit) inst = byId.get(explicit) || null;
-      const ref = safeId(tx.refId ?? tx.ref_id);
+      const ref = safeId(tx.refId) || safeId(tx.ref_id);
       if (!inst && ref && byId.has(ref)) {
         const candidate = byId.get(ref), saleRef = safeId(tx.saleId ?? tx.sale_id);
         const referencedSaleId = safeId(candidate.saleId ?? candidate.sale_id);
