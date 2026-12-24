@@ -3,9 +3,26 @@ name: Jekyll site CI
 on:
   push:
     branches: [ "main" ]
+    paths:
+      - "**/*.md"
+      - "docs/**"
+      - "release-notes/**"
+      - "_config.yml"
+      - "_posts/**"
+      - "_layouts/**"
+      - "_includes/**"
+      - ".github/workflows/jekyll-docker.yml"
   pull_request:
     branches: [ "main" ]
-
+    paths:
+      - "**/*.md"
+      - "docs/**"
+      - "release-notes/**"
+      - "_config.yml"
+      - "_posts/**"
+      - "_layouts/**"
+      - "_includes/**"
+      - ".github/workflows/jekyll-docker.yml"
 jobs:
   build:
 
