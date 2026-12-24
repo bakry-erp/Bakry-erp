@@ -1,13 +1,64 @@
 name: Bakry ERP Offline Validation
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - "tools/build_frontend_bundle.py"
+      - "tools/build_project_archive.py"
+      - "index.html"
+      - "owner.html"
+      - "sqlite-test.html"
+      - "js/**"
+      - "css/**"
+      - "database/**"
+      - "icons/**"
+      - "fonts/**"
+      - "webfonts/**"
+      - "vendor/**"
+      - "owner-app/**"
+      - "assets/**"
+      - "runtime/**"
+      - "release.json"
+      - "sw.js"
+      - "manifest.webmanifest"
+      - "owner.manifest.webmanifest"
+      - "setup/**"
+      - "scripts/**"
+      - "frontend_bundle.zip"
+      - ".github/workflows/**"
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "desktop/**"
+      - "tools/build_frontend_bundle.py"
+      - "tools/build_project_archive.py"
+      - "index.html"
+      - "owner.html"
+      - "sqlite-test.html"
+      - "js/**"
+      - "css/**"
+      - "database/**"
+      - "icons/**"
+      - "fonts/**"
+      - "webfonts/**"
+      - "vendor/**"
+      - "owner-app/**"
+      - "assets/**"
+      - "runtime/**"
+      - "release.json"
+      - "sw.js"
+      - "manifest.webmanifest"
+      - "owner.manifest.webmanifest"
+      - "setup/**"
+      - "scripts/**"
+      - "frontend_bundle.zip"
+      - ".github/workflows/**"
   workflow_dispatch:
-
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: bakry-offline-validation-${{ github.ref }}
@@ -55,34 +106,12 @@ jobs:
           if (-not $testFiles) { throw "No Node regression test files were found." }
           node --test $testFiles
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Normalize, verify and commit offline resource hashes
+      - name: Validate offline resource hashes without modifying the branch
         id: release_manifest
         shell: pwsh
-        env:
-          BRANCH_NAME: ${{ github.head_ref }}
-          EVENT_NAME: ${{ github.event_name }}
-          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
-          BASE_REPOSITORY: ${{ github.repository }}
         run: |
-          node scripts/release/prepare-release-manifest.mjs --write
           node scripts/release/prepare-release-manifest.mjs --check
-          git add release.json
-          git diff --cached --quiet
-          if ($LASTEXITCODE -eq 1 -and $env:EVENT_NAME -eq 'pull_request' -and $env:HEAD_REPOSITORY -eq $env:BASE_REPOSITORY) {
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Refresh verified HF36 resource hashes"
-            if ($LASTEXITCODE -ne 0) { throw "Could not commit the normalized release manifest." }
-            $branchRef = "refs/heads/" + $env:BRANCH_NAME + ":refs/remotes/origin/" + $env:BRANCH_NAME
-            git fetch origin $branchRef
-            if ($LASTEXITCODE -ne 0) { throw "Could not fetch the latest pull request branch before publishing hashes." }
-            git rebase "origin/$env:BRANCH_NAME"
-            if ($LASTEXITCODE -ne 0) { throw "Release manifest changes conflicted with a newer branch commit; nothing was force-pushed." }
-            git push origin "HEAD:refs/heads/$env:BRANCH_NAME"
-            if ($LASTEXITCODE -ne 0) { throw "Could not publish the normalized release manifest to the pull request branch." }
-          } elseif ($LASTEXITCODE -ne 0) {
-            throw "Could not inspect staged release manifest changes."
-          }
+          if ($LASTEXITCODE -ne 0) { throw "Offline resource hashes are stale. Update release.json in the source commit; CI will not push commits to the PR branch." }
           $commitSha = git rev-parse HEAD
           "commit_sha=$commitSha" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
       - name: Build offline frontend resource bundle
