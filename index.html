@@ -95,7 +95,8 @@
                 <div class="login-watermark" style="font-size:11px;margin-top:6px;font-family:Cairo,sans-serif;"><strong>Hossam Hamaki</strong><br><span>الدعم الفني: 01105353506</span></div>
             </div>
             
-            <form id="main-login-form" name="bakry_tenant_login_form" autocomplete="off" data-credential-scope="tenant-login" onsubmit="App.Auth.login(event)">
+            <div id="trial-mode-login-banner" class="hidden" role="status" aria-live="polite" style="margin:0 0 12px;padding:10px 14px;border-radius:10px;background:#fff7db;border:1px solid #e8bd54;color:#785000;font-weight:800;text-align:center;"></div>
+                <form id="main-login-form" name="bakry_tenant_login_form" autocomplete="off" data-credential-scope="tenant-login" onsubmit="App.Auth.login(event)">
                 <div class="form-group mb-3">
                     <label for="login-mode-select"><i class="fa-solid fa-network-wired"></i> طريقة الاتصال:</label>
                     <select id="login-mode-select" onchange="App.Auth.onLoginModeChange(this.value)">
