@@ -211,10 +211,16 @@ jobs:
           # use its HTTP delivery endpoint. The metadata is fetched over HTTPS, then the
           # payload is accepted only after exact manifest SHA-256, version, size and
           # Microsoft Authenticode checks below. No TLS validation is disabled.
-          $cdnBuilder = [System.UriBuilder]::new($downloadUri)
-          $cdnBuilder.Scheme = "http"
-          $cdnBuilder.Port = -1
-          $downloadCandidates = @($cdnBuilder.Uri.AbsoluteUri)
+          # Change only the scheme text; UriBuilder can normalize escaped query bytes
+          # that are part of Microsoft's time-limited CDN signature.
+          $originalDownloadUrl = [string]$entry.Url
+          $downloadUrl = if ($downloadUri.Scheme -eq "https") {
+            $originalDownloadUrl -replace '^(?i:https)://', 'http://'
+          } else {
+            $originalDownloadUrl
+          }
+          $downloadCandidates = @($downloadUrl)
+          Write-Host "Using Microsoft-generated signed download URL without rewriting its host, path or query."
           function Get-ManifestSha256Candidates {
             param([object]$Value)
             $found = New-Object 'System.Collections.Generic.List[string]'
