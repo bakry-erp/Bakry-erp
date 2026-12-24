@@ -204,19 +204,64 @@ jobs:
             "msedge.f.tlu.dl.delivery.mp.microsoft.com",
             "msedge.f.dl.delivery.mp.microsoft.com"
           )
-          if ($downloadUri.Scheme -ne "http" -or $allowedDownloadHosts -notcontains $downloadUri.DnsSafeHost.ToLowerInvariant()) {
+          if ($downloadUri.Scheme -notin @("http", "https") -or $allowedDownloadHosts -notcontains $downloadUri.DnsSafeHost.ToLowerInvariant()) {
             throw "Unexpected Microsoft WebView2 delivery URL: $($downloadUri.Scheme)://$($downloadUri.DnsSafeHost)"
           }
-          # Microsoft's documented Edge delivery endpoints use HTTP. The payload is
-          # still authenticated by the HTTPS manifest SHA-256 and Microsoft signature below.
-          Write-Host "Downloading $expectedFileId from Microsoft's delivery endpoint ($($downloadUri.DnsSafeHost))."
-          Invoke-WebRequest -UseBasicParsing -MaximumRedirection 15 -Uri $downloadUri.AbsoluteUri -OutFile $webview
+
+          # Prefer Microsoft's HTTPS delivery aliases. The manifest-provided SHA-256
+          # and the Authenticode signature below verify the exact downloaded payload.
+          $cdnHosts = @(
+            "msedge.sb.tlu.dl.delivery.mp.microsoft.com",
+            "msedge.f.tlu.dl.delivery.mp.microsoft.com",
+            "msedge.f.dl.delivery.mp.microsoft.com"
+          )
+          $downloadCandidates = @()
+          foreach ($cdnHost in $cdnHosts) {
+            $builder = [System.UriBuilder]::new($downloadUri)
+            $builder.Scheme = "https"
+            $builder.Host = $cdnHost
+            $builder.Port = -1
+            $downloadCandidates += $builder.Uri.AbsoluteUri
+          }
+          $expectedHash = [BitConverter]::ToString([Convert]::FromBase64String([string]$entry.Hashes.Sha256)).Replace("-", "").ToLowerInvariant()
+          $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
+          if (-not $curl) { throw "curl.exe is required to download the Windows 7 WebView2 runtime securely." }
+
+          $downloadSucceeded = $false
+          $lastDownloadError = "No Microsoft CDN endpoint returned the expected payload."
+          foreach ($candidate in ($downloadCandidates | Select-Object -Unique)) {
+            $candidateUri = [Uri][string]$candidate
+            for ($attempt = 1; $attempt -le 2; $attempt++) {
+              Remove-Item -LiteralPath $webview -Force -ErrorAction SilentlyContinue
+              Write-Host "Downloading $expectedFileId over HTTPS from $($candidateUri.DnsSafeHost), attempt $attempt."
+              & $curl.Source --location --fail --silent --show-error --retry 1 --retry-all-errors --retry-delay 2 --connect-timeout 30 --max-time 240 --output $webview $candidate
+              $curlExitCode = $LASTEXITCODE
+              if ($curlExitCode -eq 0 -and (Test-Path -LiteralPath $webview -PathType Leaf)) {
+                $candidateFile = Get-Item -LiteralPath $webview
+                if ([int64]$candidateFile.Length -eq [int64]$entry.SizeInBytes) {
+                  $candidateHash = (Get-FileHash -LiteralPath $webview -Algorithm SHA256).Hash.ToLowerInvariant()
+                  if ($candidateHash -eq $expectedHash) {
+                    $downloadSucceeded = $true
+                    break
+                  }
+                  $lastDownloadError = "Downloaded payload SHA-256 did not match Microsoft's manifest."
+                } else {
+                  $lastDownloadError = "Downloaded size mismatch from $($candidateUri.DnsSafeHost): expected $($entry.SizeInBytes), received $($candidateFile.Length)."
+                }
+              } else {
+                $lastDownloadError = "curl.exe exited with code $curlExitCode from $($candidateUri.DnsSafeHost)."
+              }
+            }
+            if ($downloadSucceeded) { break }
+            Write-Warning "Microsoft CDN endpoint $($candidateUri.DnsSafeHost) failed verification: $lastDownloadError"
+          }
+          if (-not $downloadSucceeded) { throw "Unable to obtain a verified Windows 7 WebView2 109 installer. $lastDownloadError" }
+
           Invoke-WebRequest -UseBasicParsing -MaximumRedirection 15 -Uri "https://go.microsoft.com/fwlink/?LinkId=2088631" -OutFile $dotnet
           $webviewFile = Get-Item -LiteralPath $webview
           if ([int64]$webviewFile.Length -ne [int64]$entry.SizeInBytes) {
             throw "WebView2 installer size mismatch. Expected $($entry.SizeInBytes), received $($webviewFile.Length)."
           }
-          $expectedHash = [BitConverter]::ToString([Convert]::FromBase64String([string]$entry.Hashes.Sha256)).Replace("-", "").ToLowerInvariant()
           $actualHash = (Get-FileHash -LiteralPath $webview -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($actualHash -ne $expectedHash) { throw "WebView2 installer SHA-256 does not match Microsoft's update manifest." }
           $webviewVersion = $webviewFile.VersionInfo.ProductVersion
