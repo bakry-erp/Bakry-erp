@@ -439,9 +439,62 @@ class LocalAIEngine:
             return "أهلًا بيك 👋 أنا مساعد المعرض المحلي. أقدر أشرح أقسام البرنامج وأساعدك تفهم الأرقام المتاحة، من غير اتصال بالإنترنت."
         if cls._needs_showroom_context(text):
             if isinstance(data_context, dict) and data_context:
-                safe = {k: v for k, v in data_context.items() if k not in {"sources", "sourceNames", "tableNames", "files"}}
-                if safe:
-                    return "الملخص المتاح من بيانات المعرض:\n" + json.dumps(safe, ensure_ascii=False, indent=2)[:6000]
+                # Translate only explicitly supported business metrics. Never echo
+                # raw context keys, table names, file paths, or serialized payloads.
+                labels = {
+                    "salesTotal": "إجمالي المبيعات المسجلة",
+                    "purchasesTotal": "إجمالي المشتريات المسجلة",
+                    "collectionsTotal": "إجمالي التحصيلات المسجلة",
+                    "expensesTotal": "إجمالي المصروفات المسجلة",
+                    "treasuryBalance": "رصيد الخزينة",
+                    "customersTotal": "عدد العملاء",
+                    "productsTotal": "عدد الأصناف",
+                    "unitsTotal": "عدد الوحدات",
+                }
+                counts_labels = {
+                    "customers": "العملاء",
+                    "sales": "فواتير البيع",
+                    "installments": "الأقساط",
+                    "products": "الأصناف",
+                    "units": "الوحدات",
+                    "transactions": "الحركات المالية",
+                    "purchases": "فواتير الشراء",
+                }
+                answers = []
+                counts = data_context.get("counts")
+                if isinstance(counts, dict):
+                    for key, label in counts_labels.items():
+                        value = counts.get(key)
+                        if isinstance(value, (int, float)) and not isinstance(value, bool):
+                            if key == "installments" and any(term in q for term in ("قسط", "اقساط")):
+                                answers.append(f"عدد الأقساط المسجلة: {value}.")
+                                break
+                            if key == "customers" and any(term in q for term in ("عميل", "عملاء")):
+                                answers.append(f"عدد العملاء المسجلين: {value}.")
+                                break
+                            if key == "sales" and any(term in q for term in ("مبيعات", "بيع", "فاتورة")):
+                                answers.append(f"عدد فواتير البيع المسجلة: {value}.")
+                                break
+                for key, label in labels.items():
+                    value = data_context.get(key)
+                    if isinstance(value, (int, float)) and not isinstance(value, bool):
+                        if key == "salesTotal" and any(term in q for term in ("مبيعات", "بيع")):
+                            answers.append(f"{label}: {value}.")
+                            break
+                        if key == "purchasesTotal" and any(term in q for term in ("مشتريات", "شراء")):
+                            answers.append(f"{label}: {value}.")
+                            break
+                        if key == "collectionsTotal" and any(term in q for term in ("تحصيل", "قبض")):
+                            answers.append(f"{label}: {value}.")
+                            break
+                        if key == "expensesTotal" and any(term in q for term in ("مصروف", "مصروفات", "صرف")):
+                            answers.append(f"{label}: {value}.")
+                            break
+                        if key == "treasuryBalance" and any(term in q for term in ("خزين", "رصيد")):
+                            answers.append(f"{label}: {value}.")
+                            break
+                if answers:
+                    return "حسب البيانات المتاحة: " + " ".join(answers)
             return "السؤال محتاج بيانات تشغيلية من المعرض، لكن ملخص البيانات المطلوب مش متاح في الطلب الحالي. افتح القسم المعني أو حدّد العميل/الفاتورة."
         pages = [
             (("الرئيسية", "لوحة التحكم"), "الرئيسية", "ملخص حالة المعرض ومؤشرات الأداء والتنبيهات السريعة."),
