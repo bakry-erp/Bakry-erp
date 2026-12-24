@@ -7,7 +7,7 @@
   const money = value => (Number(value) || 0).toLocaleString('ar-EG', {maximumFractionDigits:2});
   const decrypt = value => { try { return App.Security?.decrypt?.(value) || value || ''; } catch (_) { return value || ''; } };
   const collectionUtils = window.BakryCollectionLedgerUtils;
-  const receiptInstallmentId = tx => collectionUtils?.receiptInstallmentId?.(tx) ?? Number(tx?.installmentId ?? tx?.refId ?? tx?.installment_id);
+  const receiptInstallmentId = tx => collectionUtils?.receiptInstallmentId?.(tx) ?? Number(tx?.installmentId ?? tx?.installment_id ?? tx?.refId ?? tx?.ref_id);
   const dateValue = value => { if (!value) return ''; const raw=String(value); const iso=raw.match(/^(\d{4})-(\d{2})-(\d{2})/); if(iso)return `${iso[3]}/${iso[2]}/${iso[1]}`; const d=new Date(raw); return Number.isNaN(d.getTime())?raw:d.toLocaleDateString('ar-EG'); };
   App.FullyPaidCustomers = {
     rows: [], filtered: [], page: 1, pageSize: 10, loading: false, _seq: 0,
