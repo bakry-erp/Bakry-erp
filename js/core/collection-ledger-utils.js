@@ -15,9 +15,8 @@
   }
   function receiptInstallmentId(tx) {
     if (!tx || typeof tx !== 'object') return null;
-    // Explicit installment fields always outrank the legacy refId alias.
-    return safeId(tx.installmentId) || safeId(tx.installment_id)
-      || safeId(tx.refId) || safeId(tx.ref_id) || null;
+    // refId is ambiguous without invoice context; legacy IDs are resolved by the index below.
+    return safeId(tx.installmentId) || safeId(tx.installment_id) || null;
   }
   function isActiveInstallmentReceipt(tx) {
     return Boolean(tx) && String(tx.type || tx.transactionType || '') === 'قبض'
