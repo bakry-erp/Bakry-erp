@@ -49,6 +49,8 @@ jobs:
           node --check js/core/collection-ledger-utils.js
           node --check js/modules/fully-paid-customers.js
           node --check js/modules/reports.js
+          node --check js/modules/accounting.js
+          node --check js/data/sqlite-page-repository-bindings.js
           $testFiles = Get-ChildItem -Path scripts/tests -Filter '*.test.mjs' -File | Select-Object -ExpandProperty FullName
           if (-not $testFiles) { throw "No Node regression test files were found." }
           node --test $testFiles
