@@ -200,7 +200,7 @@ jobs:
           $webviewFile = Get-Item -LiteralPath $webview
           if ($webviewFile.Length -lt $minimumBytes) { throw "The WebView2 109 offline installer for ${{ matrix.arch }} is unexpectedly small ($($webviewFile.Length) bytes)." }
           $webviewVersion = $webviewFile.VersionInfo.ProductVersion
-          if ($webviewVersion -notmatch '^109\\.0\\.1518\\.') { throw "Expected WebView2 109.0.1518.x for Windows 7, got '$webviewVersion'." }
+          if ($webviewVersion -notmatch '^109\.0\.1518\.') { throw "Expected WebView2 109.0.1518.x for Windows 7, got '$webviewVersion'." }
           Write-Host "Verified Windows 7 WebView2 version: $webviewVersion"
           foreach ($installer in @($webview, $dotnet)) {
             $file = Get-Item -LiteralPath $installer
