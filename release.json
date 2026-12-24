@@ -573,7 +573,7 @@
       },
       {
         "url": "./js/modules/accounting.js?v=9.4.17-r61-hf36",
-        "sha256": "40fadabe6183dc9a9b1711ed2e03600ad73795a4a09301db6b254fd67099db29",
+        "sha256": "c8f7c5c92933dc2c3f895852a53406403594bf42788bf041b9d680833eba992e",
         "required": true
       },
       {
@@ -1733,7 +1733,7 @@
       },
       {
         "url": "./js/modules/live-metrics.js?v=9.4.17-r61-hf36",
-        "sha256": "8be7c42aa3d56afc7030e79c2e26f6f26219f19cafcc1648880ecdd8fc069903",
+        "sha256": "29a82a3e74fc1f1024cfcf5553af3db776c913c519a4daa04a208ff8fa113312",
         "required": true
       },
       {
