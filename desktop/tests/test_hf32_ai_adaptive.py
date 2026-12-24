@@ -493,7 +493,7 @@ def test_optional_runner_failure_falls_back_to_rules_only(tmp_path):
               "recommendedContext": 2048}
     engine._write_config({"runner": str(runner), "model": str(model)})
     with patch.object(engine, "status", return_value={"ready": True, "runtimePath": str(runner),
-             "modelPath": str(model), "device": device, "modelName": "chosen.gguf"}), \\
+             "modelPath": str(model), "device": device, "modelName": "chosen.gguf"}), \
          patch("desktop.backend.local_ai.subprocess.run", side_effect=OSError("missing DLL")):
         result = engine.chat("اشرح قسم المبيعات")
     assert result["available"] is True
