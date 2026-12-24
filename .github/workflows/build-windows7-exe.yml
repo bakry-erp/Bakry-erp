@@ -211,16 +211,16 @@ jobs:
           # use its HTTP delivery endpoint. The metadata is fetched over HTTPS, then the
           # payload is accepted only after exact manifest SHA-256, version, size and
           # Microsoft Authenticode checks below. No TLS validation is disabled.
-          # Change only the scheme text; UriBuilder can normalize escaped query bytes
-          # that are part of Microsoft's time-limited CDN signature.
-          $originalDownloadUrl = [string]$entry.Url
-          $downloadUrl = if ($downloadUri.Scheme -eq "https") {
-            $originalDownloadUrl -replace '^(?i:https)://', 'http://'
-          } else {
-            $originalDownloadUrl
-          }
+          # Keep Microsoft's original CDN hostname. Normalize the URL with System.Uri
+          # so curl receives escaped URI characters, but never substitute a CDN alias.
+          $cdnBuilder = [System.UriBuilder]::new($downloadUri)
+          $cdnBuilder.Scheme = "http"
+          $cdnBuilder.Host = $downloadUri.DnsSafeHost
+          $cdnBuilder.Port = -1
+          $downloadUrl = $cdnBuilder.Uri.AbsoluteUri
           $downloadCandidates = @($downloadUrl)
-          Write-Host "Using Microsoft-generated signed download URL without rewriting its host, path or query."
+          Write-Host "Using normalized Microsoft-generated URL on original host $($downloadUri.DnsSafeHost)."
+          Write-Host "Signed URL query keys: $((([Uri]$downloadUrl).Query.TrimStart('?').Split('&') | ForEach-Object { ($_ -split '=', 2)[0] }) -join ', ')."
           function Get-ManifestSha256Candidates {
             param([object]$Value)
             $found = New-Object 'System.Collections.Generic.List[string]'
@@ -292,7 +292,7 @@ jobs:
             for ($attempt = 1; $attempt -le 4; $attempt++) {
               $existingBytes = if (Test-Path -LiteralPath $webview -PathType Leaf) { (Get-Item -LiteralPath $webview).Length } else { 0 }
               Write-Host "Downloading $expectedFileId from Microsoft's original host $($candidateUri.DnsSafeHost), attempt $attempt, resume offset $existingBytes."
-              $curlOutput = & $curl.Source --location --fail --silent --show-error --proto "=http" --proto-redir "=http" --user-agent "Microsoft BITS/7.5" --header "Accept: */*" --header "Accept-Encoding: identity" --write-out "`nBAKRY_FINAL_URL=%{url_effective}" --retry 5 --retry-all-errors --retry-delay 3 --retry-max-time 900 --connect-timeout 30 --max-time 600 --continue-at - --output $webview $candidate
+              $curlOutput = & $curl.Source --location --fail --silent --show-error --globoff --proto "=http" --proto-redir "=http" --user-agent "Microsoft BITS/7.5" --header "Accept: */*" --header "Accept-Encoding: identity" --write-out "`nBAKRY_FINAL_URL=%{url_effective}" --retry 5 --retry-all-errors --retry-delay 3 --retry-max-time 900 --connect-timeout 30 --max-time 600 --continue-at - --output $webview $candidate
               $curlExitCode = $LASTEXITCODE
               if ($curlExitCode -eq 0 -and (Test-Path -LiteralPath $webview -PathType Leaf)) {
                 $finalUrlLine = [regex]::Match(($curlOutput -join "`n"), 'BAKRY_FINAL_URL=(\S+)')
