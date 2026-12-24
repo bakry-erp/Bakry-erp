@@ -193,7 +193,7 @@ test('Bakry AI resolves guarantors from both the separate guarantor directory an
   assert.match(source, /readLocalStore\('guarantors'\)/);
   assert.match(source, /readLocalStore\('sale_guarantors'\)/);
   assert.match(source, /guarantorsById/);
-  assert.match(source, /function addMatch/);
+  assert.match(source, /const addMatch\s*=/);
   assert.match(source, /match\.guarantor\?\.workplace/);
 });
 
