@@ -185,17 +185,23 @@ jobs:
           New-Item -ItemType Directory -Force -Path runtime | Out-Null
           $webview = Join-Path $env:GITHUB_WORKSPACE "runtime/MicrosoftEdgeWebView2RuntimeInstaller.exe"
           $dotnet = Join-Path $env:GITHUB_WORKSPACE "runtime/NDP48-x86-x64-AllOS-ENU.exe"
+          # Windows 7 supports WebView2 only through 109.0.1518.78.
+          # Use the matching signed Microsoft CDN standalone installer rather
+          # than the current Evergreen installer, which no longer supports Win7.
           if ("${{ matrix.arch }}" -eq "x64") {
-            $url = "https://go.microsoft.com/fwlink/p/?LinkId=2124701"
+            $url = "https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/16a7c184-5c17-4c74-9ea3-e9a4e3135f4f/MicrosoftEdgeWebView2RuntimeInstallerX64.exe"
             $minimumBytes = 100MB
           } else {
-            $url = "https://go.microsoft.com/fwlink/p/?LinkId=2099617"
-            $minimumBytes = 70MB
+            $url = "https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/4fee295c-2a69-4316-a2bf-48f3cd9c9c7f/MicrosoftEdgeWebView2RuntimeInstallerX86.exe"
+            $minimumBytes = 90MB
           }
           Invoke-WebRequest -UseBasicParsing -MaximumRedirection 15 -Uri $url -OutFile $webview
           Invoke-WebRequest -UseBasicParsing -MaximumRedirection 15 -Uri "https://go.microsoft.com/fwlink/?LinkId=2088631" -OutFile $dotnet
           $webviewFile = Get-Item -LiteralPath $webview
-          if ($webviewFile.Length -lt $minimumBytes) { throw "The WebView2 offline installer for ${{ matrix.arch }} is unexpectedly small ($($webviewFile.Length) bytes)." }
+          if ($webviewFile.Length -lt $minimumBytes) { throw "The WebView2 109 offline installer for ${{ matrix.arch }} is unexpectedly small ($($webviewFile.Length) bytes)." }
+          $webviewVersion = $webviewFile.VersionInfo.ProductVersion
+          if ($webviewVersion -notmatch '^109\\.0\\.1518\\.') { throw "Expected WebView2 109.0.1518.x for Windows 7, got '$webviewVersion'." }
+          Write-Host "Verified Windows 7 WebView2 version: $webviewVersion"
           foreach ($installer in @($webview, $dotnet)) {
             $file = Get-Item -LiteralPath $installer
             if ($file.Length -lt 50MB) { throw "Offline prerequisite is unexpectedly small: $($file.Name) ($($file.Length) bytes)." }
