@@ -168,3 +168,22 @@ test('historical returns stay in treasury balance but are excluded from the rese
   assert.match(source, /reversalMetricsCutoverDate/);
   assert.match(source, /dateKey && dateKey >= REVERSAL_METRICS_CUTOVER_DATE/);
 });
+
+test('treasury reversal cutoff is behaviorally verified without double deduction', () => {
+  const sandbox = { window: {}, console };
+  vm.runInNewContext(read('js/modules/live-metrics.js'), sandbox);
+  const metrics = sandbox.window.BakryLiveMetrics.calculateTreasury([
+    { id: 1, type: 'قبض', category: 'مبيعات كاش', amount: 500, date: '2026-12-24' },
+    { id: 2, type: 'صرف', category: 'عكس تحصيل قسط', amount: 100, date: '2026-12-24' },
+    { id: 3, type: 'صرف', category: 'مرتجع تحصيل', amount: 25, date: '25/12/2026' },
+    { id: 4, type: 'صرف', category: 'مرتجع فاتورة', amount: 10, createdAt: '2026-12-26T09:00:00', date: '2026-04-01' }
+  ]);
+  assert.equal(metrics.reversals, 35);
+  assert.equal(metrics.reversalCount, 2);
+  assert.equal(metrics.historicalReversals, 100);
+  assert.equal(metrics.historicalReversalCount, 1);
+  assert.equal(metrics.cashOutflow, 135);
+  assert.equal(metrics.safeBalance, 365);
+  assert.equal(metrics.cashBalance, 365);
+  assert.equal(metrics.reversalMetricsCutoverDate, '2026-12-25');
+});
