@@ -80,7 +80,7 @@ test('monthly installment dues statement is additive, local, exportable and page
   const html = read('index.html');
   assert.match(report, /async calculateMonthlyDuesReport\s*\(/);
   assert.match(report, /monthlyDuesPageSize:\s*10/);
-  assert.match(report, /_buildInstallmentReceiptIndex\(transactions/);
+  assert.match(report, /_buildInstallmentReceiptIndex\(data\.transactions/);
   for (const method of ['exportMonthlyDuesWord','exportMonthlyDuesExcel','exportMonthlyDuesPdf','printMonthlyDues']) {
     assert.ok(report.includes(method), 'missing report output: ' + method);
   }
