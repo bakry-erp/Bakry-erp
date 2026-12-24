@@ -190,7 +190,7 @@ jobs:
           $fileArch = if ("${{ matrix.arch }}" -eq "x64") { "X64" } else { "X86" }
           $manifestUrl = "https://msedge.api.cdp.microsoft.com/api/v1.1/internal/contents/Browser/namespaces/Default/names/msedgewebview-stable-win7and8-$apiArch/versions/$version/files?action=GenerateDownloadInfo&foregroundPriority=true"
           Write-Host "Requesting Microsoft WebView2 $version metadata for $apiArch"
-          $manifestResponse = Invoke-RestMethod -Method Post -Uri $manifestUrl -TimeoutSec 60 -Headers @{ "User-Agent" = "Microsoft Edge Update/1.3.195.43;winhttp" }
+          $manifestResponse = Invoke-RestMethod -Method Post -Uri $manifestUrl -TimeoutSec 60 -Headers @{ "User-Agent" = "Microsoft Edge Update/1.3.195.43;winhttp" } -SkipHeaderValidation
           $expectedFileId = "MicrosoftEdge_$($fileArch)_$($version).exe"
 
           # PowerShell can keep a JSON array as one nested object. Flatten the
