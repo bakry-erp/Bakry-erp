@@ -258,3 +258,21 @@ test('Bakry AI never guesses when supplier, product or purchase matches are tied
   assert.deepEqual(JSON.parse(JSON.stringify(unique.ambiguous)), []);
   assert.equal(resolve([{ row: { id: 1 }, score: 0 }]).match, null);
 });
+
+test('supplier cash purchase returns enter the reset return KPI as positive treasury receipts', () => {
+  const sandbox = { window: {}, console };
+  vm.runInNewContext(read('js/modules/live-metrics.js'), sandbox);
+  const metrics = sandbox.window.BakryLiveMetrics.calculateTreasury([
+    { id: 21, type: 'قبض', category: 'مرتجع مشتريات', amount: 100, date: '2026-12-24' },
+    { id: 22, type: 'قبض', category: 'مرتجع مشتريات', amount: 200, date: '25/12/2026' },
+    { id: 23, type: 'قبض', category: 'مبيعات كاش', amount: 300, date: '2026-12-25' }
+  ]);
+  assert.equal(metrics.reversals, 200);
+  assert.equal(metrics.reversalCount, 1);
+  assert.equal(metrics.historicalReversals, 100);
+  assert.equal(metrics.historicalReversalCount, 1);
+  assert.equal(metrics.income, 600);
+  assert.equal(metrics.cashOutflow, 0);
+  assert.equal(metrics.cashBalance, 600);
+  assert.equal(metrics.safeBalance, 600);
+});
