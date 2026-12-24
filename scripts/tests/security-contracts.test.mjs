@@ -66,7 +66,7 @@ test('private license signing keys remain outside the ERP client and owner app b
   assert.match(ownerBoundary, /owner-app/);
   assert.match(licenseGuide, /لا تُخزن مفاتيح إصدار خاصة داخل SQLite/);
   assert.doesNotMatch(clientVerifier, /-----BEGIN (?:RSA )?PRIVATE KEY-----/);
-  assert.doesNotMatch(clientVerifier, /privateKey\\s*=/);
+  assert.equal(clientVerifier.includes('privateKey'), false, 'the browser verifier must never contain a private signing key');
 });
 
 test('monthly collections are read-only, searchable and exportable', async () => {
