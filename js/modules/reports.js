@@ -448,10 +448,10 @@ App.Reports = {
                 }
                 this.monthlyCollectionRows = summary.entries.map(entry => {
                     const tx = entry.transaction || {};
-                    const explicitInstallment = number(tx.installmentId ?? tx.installment_id);
-                    const refId = number(tx.refId ?? tx.ref_id);
+                    const explicitInstallment = number(tx.installmentId) || number(tx.installment_id);
+                    const refId = number(tx.refId) || number(tx.ref_id);
                     const receiptKey = tx.id !== undefined && tx.id !== null ? String(tx.id) : String(tx.code || '');
-                    const installment = installmentByTransaction.get(receiptKey) || installmentsById.get(explicitInstallment || refId) || null;
+                    const installment = installmentByTransaction.get(receiptKey) || (explicitInstallment ? installmentsById.get(explicitInstallment) : null) || null;
                     const saleReference = number(tx.saleId ?? tx.sale_id) || number(installment?.saleId)
                         || (refId && salesById.has(refId) ? refId : null);
                     const saleId = saleReference || (entry.category === 'قسط شهري' ? null : refId);
