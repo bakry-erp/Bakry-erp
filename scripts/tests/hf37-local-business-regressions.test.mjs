@@ -74,3 +74,18 @@ test('Bakry AI can retrieve customer data, contracts, guarantors and payments lo
   assert.match(source, /آخر الحركات المالية المرتبطة/);
   assert.match(source, /البيانات معروضة للقراءة فقط/);
 });
+
+test('monthly installment dues statement is additive, local, exportable and paged by ten', () => {
+  const report = read('js/modules/reports.js');
+  const html = read('index.html');
+  assert.match(report, /async calculateMonthlyDuesReport\s*\(/);
+  assert.match(report, /monthlyDuesPageSize:\s*10/);
+  assert.match(report, /_buildInstallmentReceiptIndex\(transactions/);
+  for (const method of ['exportMonthlyDuesWord','exportMonthlyDuesExcel','exportMonthlyDuesPdf','printMonthlyDues']) {
+    assert.ok(report.includes(method), 'missing report output: ' + method);
+  }
+  assert.match(html, /tab-rep-monthly-dues/);
+  assert.match(html, /rep-monthly-dues-table-body/);
+  assert.match(html, /rep-monthly-dues-rate/);
+  assert.match(html, /rep-monthly-dues-filter/);
+});
