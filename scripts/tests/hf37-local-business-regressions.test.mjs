@@ -70,7 +70,7 @@ test('Bakry AI can retrieve customer data, contracts, guarantors and payments lo
   for (const store of ['customers','sales','installments','transactions','units','products']) {
     assert.ok(source.includes("MotoDB.getAll('" + store + "')"), 'missing local store: ' + store);
   }
-  assert.match(source, /g\x27\+n\x27_name/);
+  assert.match(source, /sale\['g'\+n\+'_name'\]/);
   assert.match(source, /آخر الحركات المالية المرتبطة/);
   assert.match(source, /البيانات معروضة للقراءة فقط/);
 });
