@@ -46,7 +46,10 @@ jobs:
           node --check js/core/collection-ledger-utils.js
           node --check js/modules/fully-paid-customers.js
           node --check js/modules/reports.js
-          node --test scripts/tests/*.test.mjs
+          $testFiles = Get-ChildItem -Path scripts/tests -Filter '*.test.mjs' -File | Select-Object -ExpandProperty FullName
+          if (-not $testFiles) { throw "No Node regression test files were found." }
+          node --test $testFiles
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify offline resource hashes and release identity
         shell: pwsh
         run: node scripts/release/prepare-release-manifest.mjs --check
