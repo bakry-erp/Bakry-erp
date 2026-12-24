@@ -1,6 +1,14 @@
 /* Bakry ERP V9.3.8 — Reports business module. Load after js/app.js. */
+const BakryCollectionUtils = window.BakryCollectionLedgerUtils || null;
+const REPORT_HTML_ESCAPE = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 App.Reports = {
         activeReportTab: 'cashflow',
+        monthlyCollectionRows: [],
+        monthlyCollectionPage: 1,
+        monthlyCollectionPageSize: 15,
+        monthlyCollectionSearch: '',
+        _buildMonthlyCollectionSummary: (transactions, month) => BakryCollectionUtils?.buildMonthlyCollectionSummary?.(transactions, month) || {month,receiptAmount:0,reversalAmount:0,netAmount:0,count:0,entries:[]},
+        _buildInstallmentReceiptIndex: (transactions, installments, sales) => BakryCollectionUtils?.buildInstallmentReceiptIndex?.(transactions, installments, sales) || new Map(),
 
         switchReportTab: function(subTabId) {
             this.activeReportTab = subTabId;
@@ -45,6 +53,8 @@ App.Reports = {
 
             // Set collector report date to today
             document.getElementById('rep-collector-date').value = getLocalDateISO(today);
+            const monthlyPeriod = document.getElementById('rep-monthly-period');
+            if (monthlyPeriod) monthlyPeriod.value = `${year}-${monthStr}`;
 
             // Switch to the active subtab to trigger initial render
             this.switchReportTab(this.activeReportTab);
@@ -228,6 +238,9 @@ App.Reports = {
 
                     this.calculateCollectorReport();
 
+                } else if (this.activeReportTab === 'monthly') {
+                    await this.calculateMonthlyCollectionReport({ transactions, sales, installments, customers: allCustomers });
+
                 } else if (this.activeReportTab === 'profitability') {
                     let profitabilityHtml = '';
                     let periodTotalProfit = 0;
@@ -393,6 +406,124 @@ App.Reports = {
             }
         },
 
+
+        async calculateMonthlyCollectionReport(sourceData) {
+            const period = String(document.getElementById('rep-monthly-period')?.value || '').trim();
+            const status = document.getElementById('rep-monthly-status');
+            const body = document.getElementById('rep-monthly-table-body');
+            if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)) {
+                if (status) status.textContent = 'اختر شهرًا صحيحًا لعرض التحصيلات.';
+                if (body) body.innerHTML = '<tr><td colspan="8" class="text-center text-muted">اختر شهر التقرير.</td></tr>';
+                return;
+            }
+            try {
+                const data = sourceData && Array.isArray(sourceData.transactions)
+                    ? sourceData
+                    : await Promise.all([
+                        App.PageData?.get('transactions') || MotoDB.getAll('transactions'),
+                        App.PageData?.get('sales') || MotoDB.getAll('sales'),
+                        App.PageData?.get('installments') || MotoDB.getAll('installments'),
+                        App.PageData?.get('customers') || MotoDB.getAll('customers')
+                    ]).then(([transactions, sales, installments, customers]) => ({transactions,sales,installments,customers}));
+                const summary = this._buildMonthlyCollectionSummary(data.transactions, period);
+                const salesById = new Map((data.sales || []).map(sale => [Number(sale.id), sale]));
+                const installmentsById = new Map((data.installments || []).map(installment => [Number(installment.id), installment]));
+                const customersById = new Map((data.customers || []).map(customer => [Number(customer.id), customer]));
+                const number = value => { const n=Number(value); return Number.isSafeInteger(n)&&n>0?n:null; };
+                this.monthlyCollectionRows = summary.entries.map(entry => {
+                    const tx = entry.transaction || {};
+                    const explicitInstallment = number(tx.installmentId ?? tx.installment_id);
+                    const refId = number(tx.refId ?? tx.ref_id);
+                    const installment = installmentsById.get(explicitInstallment || refId) || null;
+                    const saleId = number(tx.saleId ?? tx.sale_id) || number(installment?.saleId) || (entry.category === 'قسط شهري' ? null : refId);
+                    const sale = saleId ? salesById.get(saleId) : null;
+                    const customerId = number(tx.customerId ?? tx.customer_id) || number(installment?.customerId) || number(sale?.customerId);
+                    const customer = customerId ? customersById.get(customerId) : null;
+                    return {
+                        date: entry.date, customerName: customer?.name || tx.customerName || tx.clientName || 'غير محدد',
+                        invoiceNo: sale?.invoiceNo || tx.invoiceNo || '—', category: entry.category,
+                        collector: tx.user || tx.createdBy || 'غير محدد', paymentMethod: tx.paymentMethod || '—',
+                        description: tx.description || '—', code: tx.code || tx.id || '—',
+                        amount: entry.amount, signedAmount: entry.signedAmount, direction: entry.direction
+                    };
+                });
+                this.monthlyCollectionPage = 1;
+                this.monthlyCollectionSearch = '';
+                const search = document.getElementById('rep-monthly-search');
+                if (search) search.value = '';
+                const collected = document.getElementById('rep-monthly-receipts');
+                const reversed = document.getElementById('rep-monthly-reversals');
+                const net = document.getElementById('rep-monthly-net');
+                const count = document.getElementById('rep-monthly-count');
+                if (collected) collected.textContent = summary.receiptAmount.toLocaleString('ar-EG') + ' ج.م';
+                if (reversed) reversed.textContent = summary.reversalAmount.toLocaleString('ar-EG') + ' ج.م';
+                if (net) net.textContent = summary.netAmount.toLocaleString('ar-EG') + ' ج.م';
+                if (count) count.textContent = summary.count.toLocaleString('ar-EG') + ' حركة';
+                if (status) status.textContent = 'الكشف مشتق من حركات القبض والعكس المسجلة فقط، ولا يغيّر أي رصيد أو سجل.';
+                this.paintMonthlyCollectionRows();
+            } catch (error) {
+                console.error('Monthly collection report failed:', error);
+                if (status) status.textContent = 'تعذر تحميل كشف التحصيل الشهري من SQLite.';
+                if (body) body.innerHTML = '<tr><td colspan="8" class="text-center text-danger">تعذر تحميل بيانات التقرير.</td></tr>';
+            }
+        },
+
+        paintMonthlyCollectionRows() {
+            const body = document.getElementById('rep-monthly-table-body');
+            if (!body) return;
+            const query = String(this.monthlyCollectionSearch || '').trim().toLocaleLowerCase('ar-EG');
+            const rows = (this.monthlyCollectionRows || []).filter(row => !query
+                || [row.date,row.customerName,row.invoiceNo,row.category,row.collector,row.paymentMethod,row.description,row.code]
+                    .join(' ').toLocaleLowerCase('ar-EG').includes(query));
+            const totalPages = Math.max(1, Math.ceil(rows.length / this.monthlyCollectionPageSize));
+            this.monthlyCollectionPage = Math.max(1, Math.min(this.monthlyCollectionPage, totalPages));
+            const start = (this.monthlyCollectionPage - 1) * this.monthlyCollectionPageSize;
+            const pageRows = rows.slice(start, start + this.monthlyCollectionPageSize);
+            const esc = REPORT_HTML_ESCAPE;
+            const money = value => Number(value || 0).toLocaleString('ar-EG', {maximumFractionDigits:2}) + ' ج.م';
+            body.innerHTML = pageRows.map(row => `<tr>
+                <td>${esc(window.BakryDateFields?.formatDate(row.date) || row.date)}</td>
+                <td>${esc(row.customerName)}</td><td>${esc(row.invoiceNo)}</td><td>${esc(row.category)}</td>
+                <td>${esc(row.collector)}</td><td>${esc(row.paymentMethod)}</td>
+                <td class="${row.direction === 'receipt' ? 'text-emerald' : 'text-crimson'} font-bold">${row.direction === 'receipt' ? '+' : '−'}${money(row.amount)}</td>
+                <td>${esc(row.code)} — ${esc(row.description)}</td>
+            </tr>`).join('') || '<tr><td colspan="8" class="text-center text-muted">لا توجد حركات تحصيل أو عكس تحصيل في الشهر المحدد.</td></tr>';
+            const info = document.getElementById('rep-monthly-pagination-info');
+            if (info) info.textContent = rows.length ? `عرض ${start+1}-${Math.min(start+pageRows.length,rows.length)} من ${rows.length} حركة — صفحة ${this.monthlyCollectionPage} من ${totalPages}` : 'عرض 0 من 0 حركة';
+            const previous = document.getElementById('rep-monthly-prev');
+            const next = document.getElementById('rep-monthly-next');
+            if (previous) previous.disabled = this.monthlyCollectionPage <= 1;
+            if (next) next.disabled = this.monthlyCollectionPage >= totalPages;
+            const count = document.getElementById('rep-monthly-count');
+            if (count) count.textContent = rows.length.toLocaleString('ar-EG') + ' حركة';
+        },
+
+        searchMonthlyCollection(value) {
+            this.monthlyCollectionSearch = String(value || '');
+            this.monthlyCollectionPage = 1;
+            this.paintMonthlyCollectionRows();
+        },
+
+        changeMonthlyCollectionPage(delta) {
+            const query = String(this.monthlyCollectionSearch || '').trim().toLocaleLowerCase('ar-EG');
+            const count = (this.monthlyCollectionRows || []).filter(row => !query
+                || [row.date,row.customerName,row.invoiceNo,row.category,row.collector,row.paymentMethod,row.description,row.code]
+                    .join(' ').toLocaleLowerCase('ar-EG').includes(query)).length;
+            const pages = Math.max(1, Math.ceil(count / this.monthlyCollectionPageSize));
+            this.monthlyCollectionPage = Math.max(1, Math.min(pages, this.monthlyCollectionPage + Number(delta || 0)));
+            this.paintMonthlyCollectionRows();
+        },
+
+        exportMonthlyCollection() {
+            const rows = (this.monthlyCollectionRows || []).map(row => ({
+                'التاريخ': row.date, 'العميل': row.customerName, 'رقم الفاتورة': row.invoiceNo,
+                'التصنيف': row.category, 'المحصل': row.collector, 'طريقة الدفع': row.paymentMethod,
+                'نوع الحركة': row.direction === 'receipt' ? 'تحصيل' : 'عكس تحصيل',
+                'المبلغ': row.amount, 'صافي الأثر': row.signedAmount, 'رقم السند': row.code, 'البيان': row.description
+            }));
+            this.triggerExcelDownload(rows, 'كشف التحصيل الشهري', 'كشف_التحصيل_الشهري');
+        },
+
         calculateCollectorReport: async function() {
             try {
                 const selectedCollector = document.getElementById('rep-collector-user').value;
@@ -414,6 +545,7 @@ App.Reports = {
                 let totalCollected = 0;
                 const uniqueCustIds = new Set();
                 let tableHtml = '';
+                const receiptIndex = this._buildInstallmentReceiptIndex(transactions, installments, sales);
 
                 for (let inst of filteredInsts) {
                     const cust = allCustomers.find(c => c.id === inst.customerId);
@@ -423,8 +555,10 @@ App.Reports = {
                     uniqueCustIds.add(inst.customerId);
 
                     // Try to find if transaction has a specific paymentMethod (e.g. Cash vs Bank)
-                    const tx = transactions.find(t => t.type === 'قبض' && t.category === 'قسط شهري' && !t.reversedAt && !t.reversedByTransactionId && t.refId === sale?.id && t.description.includes(`القسط رقم (${inst.installmentNumber})`));
-                    const method = tx ? tx.paymentMethod : 'نقدي';
+                    const linkedReceipts = receiptIndex.get(Number(inst.id)) || [];
+                    const tx = linkedReceipts.find(item => String(item.date || '').slice(0, 10) === String(inst.paidDate || selectedDate).slice(0, 10)) || linkedReceipts[0];
+                    const methods = [...new Set(linkedReceipts.map(item => String(item.paymentMethod || '').trim()).filter(Boolean))];
+                    const method = methods.length ? methods.join(' / ') : (tx?.paymentMethod || 'نقدي');
 
                     tableHtml += `
                         <tr>
@@ -445,8 +579,12 @@ App.Reports = {
 
                 // Deliveries to treasury (Sum of transactions of category 'قسط شهري' and type 'قبض' by this user on this day)
                 const deliveredSum = transactions
-                    .filter(t => t.type === 'قبض' && t.category === 'قسط شهري' && !t.reversedAt && !t.reversedByTransactionId && t.user === selectedCollector && t.date.startsWith(selectedDate))
-                    .reduce((sum, t) => sum + t.amount, 0);
+                    .filter(t => String(t.type || t.transactionType || '') === 'قبض'
+                        && t.category === 'قسط شهري'
+                        && !t.reversedAt && !t.reversedByTransactionId
+                        && (t.user === selectedCollector || (!t.user && selectedCollector === 'موظف حسابات'))
+                        && String(t.date || '').slice(0, 10) === selectedDate)
+                    .reduce((sum, t) => sum + Math.max(0, Number(t.amount) || 0), 0);
 
                 document.getElementById('rep-collector-total-collected').textContent = totalCollected.toLocaleString('ar-EG') + " ج.م";
                 document.getElementById('rep-collector-cust-count').textContent = uniqueCustIds.size + " عملاء";
