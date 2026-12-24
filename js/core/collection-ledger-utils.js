@@ -44,7 +44,10 @@
       const ref = safeId(tx.refId ?? tx.ref_id);
       if (!inst && ref && byId.has(ref)) {
         const candidate = byId.get(ref), saleRef = safeId(tx.saleId ?? tx.sale_id);
-        if (!saleRef || saleRef === safeId(candidate.saleId ?? candidate.sale_id)) inst = candidate;
+        const referencedSaleId = safeId(candidate.saleId ?? candidate.sale_id);
+        // refId historically meant either sale ID or installment ID. Do not guess
+        // when it collides with a real sale ID and the transaction has no saleId.
+        if ((saleRef && saleRef === referencedSaleId) || (!saleRef && !saleIds.has(ref))) inst = candidate;
       }
       if (!inst) {
         const saleRef = safeId(tx.saleId ?? tx.sale_id ?? tx.refId ?? tx.ref_id);
