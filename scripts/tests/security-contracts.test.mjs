@@ -36,6 +36,16 @@ test('release preserves version, SQLite schema and worker protocol', async () =>
   assert.equal(release.workerProtocol, 13);
 });
 
+test('every page uses the modular SQLite binding contract', async () => {
+  const bindings = await read('js/data/sqlite-page-repository-bindings.js');
+  const reportsDefinition = bindings.split('\\n').find(line => line.includes("key: 'reports'"));
+  assert.ok(reportsDefinition, 'reports page must have a dedicated binding');
+  assert.match(reportsDefinition, /'customers'/, 'monthly customer names require a declared customer module');
+  assert.match(bindings, /registerPage/);
+  assert.match(bindings, /getStoreRepository/);
+  assert.match(bindings, /verifyDatabaseBindings/);
+});
+
 test('existing AI, guarantor risk, treasury review and trial notice modules remain present', async () => {
   const [ai, localAi, features, treasury, cloud] = await Promise.all([
     read('js/modules/bakry-ai.js'),
