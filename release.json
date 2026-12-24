@@ -573,7 +573,7 @@
       },
       {
         "url": "./js/modules/accounting.js?v=9.4.17-r61-hf36",
-        "sha256": "4e77a1edf93b636106237f182fae87930947633f871a777f2b9b13caa0eb1eae",
+        "sha256": "40fadabe6183dc9a9b1711ed2e03600ad73795a4a09301db6b254fd67099db29",
         "required": true
       },
       {
@@ -1833,7 +1833,7 @@
       },
       {
         "url": "./js/modules/bakry-ai.js?v=9.4.17-r61-hf36",
-        "sha256": "9b1912590f9398577356601da49ba5fdf1eda88997a7801626e2a9520aa1605b",
+        "sha256": "e0a6de19ec7a14c3869cbca3aedc5cabb747df6dcba13a3c96d34e2c32658542",
         "required": true
       },
       {
