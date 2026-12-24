@@ -430,12 +430,25 @@ App.Reports = {
                 const installmentsById = new Map((data.installments || []).map(installment => [Number(installment.id), installment]));
                 const customersById = new Map((data.customers || []).map(customer => [Number(customer.id), customer]));
                 const number = value => { const n=Number(value); return Number.isSafeInteger(n)&&n>0?n:null; };
+                const receiptIndex = this._buildInstallmentReceiptIndex(data.transactions, data.installments, data.sales);
+                const installmentByTransaction = new Map();
+                for (const [installmentId, linkedReceipts] of receiptIndex) {
+                    const linkedInstallment = installmentsById.get(Number(installmentId));
+                    if (!linkedInstallment) continue;
+                    for (const receipt of linkedReceipts) {
+                        const receiptKey = receipt.id !== undefined && receipt.id !== null ? String(receipt.id) : String(receipt.code || '');
+                        if (receiptKey) installmentByTransaction.set(receiptKey, linkedInstallment);
+                    }
+                }
                 this.monthlyCollectionRows = summary.entries.map(entry => {
                     const tx = entry.transaction || {};
                     const explicitInstallment = number(tx.installmentId ?? tx.installment_id);
                     const refId = number(tx.refId ?? tx.ref_id);
-                    const installment = installmentsById.get(explicitInstallment || refId) || null;
-                    const saleId = number(tx.saleId ?? tx.sale_id) || number(installment?.saleId) || (entry.category === 'قسط شهري' ? null : refId);
+                    const receiptKey = tx.id !== undefined && tx.id !== null ? String(tx.id) : String(tx.code || '');
+                    const installment = installmentByTransaction.get(receiptKey) || installmentsById.get(explicitInstallment || refId) || null;
+                    const saleReference = number(tx.saleId ?? tx.sale_id) || number(installment?.saleId)
+                        || (refId && salesById.has(refId) ? refId : null);
+                    const saleId = saleReference || (entry.category === 'قسط شهري' ? null : refId);
                     const sale = saleId ? salesById.get(saleId) : null;
                     const customerId = number(tx.customerId ?? tx.customer_id) || number(installment?.customerId) || number(sale?.customerId);
                     const customer = customerId ? customersById.get(customerId) : null;
