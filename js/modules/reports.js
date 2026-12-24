@@ -35,6 +35,12 @@ App.Reports = {
             const activeBtn = document.getElementById(`tab-rep-${subTabId}`);
             if (activeBtn) activeBtn.classList.add('active');
 
+            // The monthly report is read-only and needs only four local stores.
+            // Avoid recalculating P&L, inventory and supplier reports on this tab.
+            if (subTabId === 'monthly') {
+                this.calculateMonthlyCollectionReport();
+                return;
+            }
             this.calculateOnScreenReports();
         },
 
