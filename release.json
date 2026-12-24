@@ -588,7 +588,7 @@
       },
       {
         "url": "./js/modules/reports.js?v=9.4.17-r61-hf36",
-        "sha256": "535d7f1ca0c1287d173bb909952c6e03cf41b70a1a45cb13f9cb8e3f8396cbb5",
+        "sha256": "c17c99460954edb18bb65cbe68da50c6b5aeb299235c1912634086b412985cb4",
         "required": true
       },
       {
@@ -1053,7 +1053,7 @@
       },
       {
         "url": "./js/modules/reports.js",
-        "sha256": "535d7f1ca0c1287d173bb909952c6e03cf41b70a1a45cb13f9cb8e3f8396cbb5",
+        "sha256": "c17c99460954edb18bb65cbe68da50c6b5aeb299235c1912634086b412985cb4",
         "required": true
       },
       {
@@ -1838,7 +1838,7 @@
       },
       {
         "url": "./js/core/collection-ledger-utils.js?v=9.4.17-r61-hf36",
-        "sha256": "c1faf3ff803af212da330bd4749984da5889b2c91b72b82c244faf8c5159fb0b",
+        "sha256": "50fdc124ddf6ded0f983dc4f18ac0acf59067ee96073eb1188aa03fb16859c2c",
         "required": true
       }
     ]
