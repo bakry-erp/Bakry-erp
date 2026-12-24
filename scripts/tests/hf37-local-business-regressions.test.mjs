@@ -217,3 +217,12 @@ test('Bakry AI can query cases, outgoing register, payment promises and admin-on
   assert.match(source, /const asksAudit/);
   assert.match(source, /if\(!admin\)[\s\S]{0,100}سجل العمليات متاح للمدير فقط/);
 });
+
+test('AI routes case, outgoing, payment-promise and audit questions through local context intent', () => {
+  const source = read('js/modules/bakry-ai.js');
+  assert.match(source, /قضية\|قضايا\|الصادر\|رقم صادر\|صادر\|وعد سداد\|وعود السداد\|سجل العمليات/);
+  assert.match(source, /const asksCases/);
+  assert.match(source, /const asksOutgoing/);
+  assert.match(source, /const asksPromises/);
+  assert.match(source, /const asksAudit/);
+});
