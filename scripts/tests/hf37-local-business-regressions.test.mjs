@@ -102,3 +102,19 @@ test('trial activation banner is shown only when the local license is genuinely 
   assert.match(html, /تفعيل النسخة الكاملة/);
   assert.match(html, /معرض البكري — النسخة التجريبية/);
 });
+
+test('Bakry AI resolves guarantor records independently from client records', () => {
+  const source = read('js/modules/bakry-ai.js');
+  assert.match(source, /async function queryLocalGuarantorAnswer/);
+  assert.match(source, /sale\['g'\+slot\+'_name'\]/);
+  assert.match(source, /async function queryLocalProgramAnswer/);
+  assert.match(source, /queryLocalGuarantorAnswer\(question\)/);
+  assert.match(source, /async function queryLocalProgramEntityAnswer/);
+});
+test('Bakry AI can query supplier, stock, purchase and treasury records through SQLite snapshots', () => {
+  const source = read('js/modules/bakry-ai.js');
+  for (const store of ['suppliers','supplier_dues','purchases','purchase_items','units','products','transactions','branches']) {
+    assert.ok(source.includes("readLocalStore('" + store + "')"), 'missing program data store: ' + store);
+  }
+  assert.match(source, /verified record data from SQLite/);
+});
