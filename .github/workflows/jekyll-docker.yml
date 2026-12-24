@@ -11,7 +11,6 @@ on:
       - "_posts/**"
       - "_layouts/**"
       - "_includes/**"
-      - ".github/workflows/jekyll-docker.yml"
   pull_request:
     branches: [ "main" ]
     paths:
@@ -22,7 +21,6 @@ on:
       - "_posts/**"
       - "_layouts/**"
       - "_includes/**"
-      - ".github/workflows/jekyll-docker.yml"
 jobs:
   build:
 
