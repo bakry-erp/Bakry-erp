@@ -44,6 +44,29 @@ test('every page uses the modular SQLite binding contract', async () => {
   assert.match(bindings, /verifyDatabaseBindings/);
 });
 
+test('treasury voucher deletion protects linked records and requires a verified pre-delete backup', async () => {
+  const accounting = await read('js/modules/accounting.js');
+  const reconciliation = await read('js/modules/treasury-reconciliation.js');
+  assert.match(accounting, /const linkedCategories = new Set/);
+  assert.match(accounting, /hasLinkedRecord/);
+  assert.match(accounting, /_createVerifiedCleanupBackup/);
+  assert.match(accounting, /حفظ نسخة SQLite احتياطية موثقة/);
+  assert.match(reconciliation, /sqlite_snapshot\\?\.saved/);
+});
+
+test('monthly collections are read-only, searchable and exportable', async () => {
+  const [html, reports, utility] = await Promise.all([
+    read('index.html'), read('js/modules/reports.js'), read('js/core/collection-ledger-utils.js')
+  ]);
+  assert.match(html, /id="rep-monthly-content"/);
+  assert.match(html, /App\.Reports\.switchReportTab\('monthly'\)/);
+  assert.match(reports, /calculateMonthlyCollectionReport/);
+  assert.match(reports, /exportMonthlyCollection/);
+  assert.match(reports, /REPORT_HTML_ESCAPE/);
+  assert.match(utility, /buildMonthlyCollectionSummary/);
+  assert.match(reports, /لا يغيّر أي رصيد أو سجل/);
+});
+
 test('existing AI, guarantor risk, treasury review and trial notice modules remain present', async () => {
   const [ai, localAi, features, treasury, cloud] = await Promise.all([
     read('js/modules/bakry-ai.js'),
