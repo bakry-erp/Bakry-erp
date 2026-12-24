@@ -22,7 +22,6 @@ on:
       - "manifest.webmanifest"
       - "owner.manifest.webmanifest"
       - "setup/**"
-      - ".github/workflows/build-windows-exe.yml"
   release:
     types: [published]
   workflow_dispatch:
