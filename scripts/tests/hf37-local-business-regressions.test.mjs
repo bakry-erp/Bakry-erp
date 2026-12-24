@@ -226,3 +226,35 @@ test('AI routes case, outgoing, payment-promise and audit questions through loca
   assert.match(source, /const asksPromises/);
   assert.match(source, /const asksAudit/);
 });
+
+test('Bakry AI never guesses when supplier, product or purchase matches are tied', () => {
+  const sandbox = {
+    window: {},
+    App: {},
+    MotoDB: {},
+    document: { getElementById: () => null, readyState: 'loading', addEventListener: () => {} },
+    sessionStorage: { getItem: () => '' },
+    console
+  };
+  vm.runInNewContext(read('js/modules/bakry-ai.js'), sandbox);
+  const resolve = sandbox.window.BakryAI.resolveEntityMatches;
+  const ambiguous = resolve([
+    { row: { id: 1 }, score: 4 },
+    { row: { id: 2 }, score: 7 },
+    { row: { id: 3 }, score: 7 },
+    { row: { id: 4 }, score: 3 }
+  ]);
+  assert.equal(ambiguous.match, null);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(ambiguous.ambiguous.map(item => item.row.id))),
+    [2, 3]
+  );
+  const unique = resolve([
+    { row: { id: 1 }, score: 4 },
+    { row: { id: 2 }, score: 9 },
+    { row: { id: 3 }, score: 2 }
+  ]);
+  assert.equal(unique.match.row.id, 2);
+  assert.deepEqual(JSON.parse(JSON.stringify(unique.ambiguous)), []);
+  assert.equal(resolve([{ row: { id: 1 }, score: 0 }]).match, null);
+});
