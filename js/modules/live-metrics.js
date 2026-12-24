@@ -6,6 +6,20 @@
     'عكس تحصيل قسط', 'عكس مقدم بيع', 'رد مقدم بيع',
     'مرتجع تحصيل', 'استرداد عميل', 'مرتجع فاتورة', 'عكس مصروف'
   ]);
+  // HF37 cutover: keep all old cash movements in the treasury balance, but start
+  // the reversal KPI afresh on the release date. No historical transaction is edited.
+  const REVERSAL_METRICS_CUTOVER_DATE = '2026-12-25';
+  function transactionDateKey(tx) {
+    for (const rawValue of [tx?.createdAt, tx?.created_at, tx?.date, tx?.timestamp]) {
+      if (rawValue == null) continue;
+      const raw = String(rawValue).trim();
+      const iso = raw.match(/^(\\d{4}-\\d{2}-\\d{2})/);
+      if (iso) return iso[1];
+      const dmy = raw.match(/^(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{4})$/);
+      if (dmy) return dmy[3] + '-' + dmy[2].padStart(2,'0') + '-' + dmy[1].padStart(2,'0');
+    }
+    return '';
+  }
   const EXPENSE_CATEGORIES = new Set([
     'مصاريف تشغيلية', 'رواتب وأجور', 'خدمات وصيانة', 'مصاريف أخرى'
   ]);
@@ -51,6 +65,8 @@
     let cashOutflow = 0;
     let operatingOutflow = 0;
     let reversals = 0;
+    let historicalReversals = 0;
+    let historicalReversalCount = 0;
     let receiptCount = 0;
     let paymentCount = 0;
     let reversalCount = 0;
@@ -69,8 +85,17 @@
         cashOutflow += amount;
         paymentCount += 1;
         if (REVERSAL_CATEGORIES.has(String(tx?.category || '').trim()) || hasPositiveId(tx?.reversalOfTransactionId)) {
-          reversals += amount;
-          reversalCount += 1;
+          // Reversal/refund amounts were already included in cashOutflow above.
+          // Only new reversals appear in the reset KPI; historic rows remain part
+          // of the ledger and therefore continue to affect cashBalance/netMovement.
+          const dateKey = transactionDateKey(tx);
+          if (dateKey && dateKey >= REVERSAL_METRICS_CUTOVER_DATE) {
+            reversals += amount;
+            reversalCount += 1;
+          } else {
+            historicalReversals += amount;
+            historicalReversalCount += 1;
+          }
         } else if (isOperatingExpense(tx)) {
           // Only true/legacy standalone operating expenses affect this KPI.
           // Customer refunds, installment reversals and supplier payments remain in cashOutflow
@@ -86,11 +111,14 @@
     cashOutflow = roundMoney(cashOutflow);
     operatingOutflow = roundMoney(operatingOutflow);
     reversals = roundMoney(reversals);
+    historicalReversals = roundMoney(historicalReversals);
     cashBalance = roundMoney(cashBalance);
     bankBalance = roundMoney(bankBalance);
     const netMovement = roundMoney(income - cashOutflow);
     return Object.freeze({
       income, cashOutflow, operatingOutflow, reversals, reversalCount,
+      historicalReversals, historicalReversalCount,
+      reversalMetricsCutoverDate: REVERSAL_METRICS_CUTOVER_DATE,
       receiptCount, paymentCount, transactionCount: receiptCount + paymentCount,
       netMovement, safeBalance: netMovement, cashBalance, bankBalance
     });

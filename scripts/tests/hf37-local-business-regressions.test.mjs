@@ -158,3 +158,13 @@ test('monthly dues report defaults to current month on first open', () => {
   assert.match(report, /const periodInput = document\.getElementById\('rep-monthly-dues-period'\)/);
   assert.match(report, /if \(!period\)[\s\S]{0,180}periodInput\.value = period/);
 });
+
+test('historical returns stay in treasury balance but are excluded from the reset reversal KPI', () => {
+  const source = read('js/modules/live-metrics.js');
+  assert.match(source, /REVERSAL_METRICS_CUTOVER_DATE = '2026-12-25'/);
+  assert.match(source, /historicalReversals/);
+  assert.match(source, /cashOutflow \+= amount/);
+  assert.match(source, /historicalReversalCount/);
+  assert.match(source, /reversalMetricsCutoverDate/);
+  assert.match(source, /dateKey && dateKey >= REVERSAL_METRICS_CUTOVER_DATE/);
+});
