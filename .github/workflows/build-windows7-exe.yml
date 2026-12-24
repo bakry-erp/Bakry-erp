@@ -221,41 +221,62 @@ jobs:
             $downloadCandidates += $builder.Uri.AbsoluteUri
           }
 
+          function Get-ManifestSha256Candidates {
+            param([object]$Value)
+            $found = New-Object 'System.Collections.Generic.List[string]'
+            if ($null -eq $Value) { return @() }
+            if ($Value -is [byte[]]) {
+              if ($Value.Length -eq 32) { $found.Add([BitConverter]::ToString($Value).Replace('-', '').ToLowerInvariant()) }
+              return @($found.ToArray() | Select-Object -Unique)
+            }
+            if ($Value -is [string]) {
+              $text = $Value.Trim().Trim('"').Trim("'")
+              $text = $text -replace '^(?i:sha-?256\s*[:=]\s*|0x)', ''
+              $compact = $text -replace '\s', ''
+              if ($compact -match '^[0-9a-fA-F]{64}$') { $found.Add($compact.ToLowerInvariant()) }
+              foreach ($hexMatch in [regex]::Matches($compact, '(?i)[0-9a-f]{64}')) { $found.Add($hexMatch.Value.ToLowerInvariant()) }
+              $base64Values = @()
+              if ($compact.Length -gt 44 -and ($compact.Length % 44 -eq 0)) {
+                # Some manifest responses serialize a packed list of 44-char SHA-256 Base64 values.
+                for ($offset = 0; $offset -lt $compact.Length; $offset += 44) { $base64Values += $compact.Substring($offset, 44) }
+              } else {
+                foreach ($b64Match in [regex]::Matches($compact, '(?<![A-Za-z0-9+/_-])[A-Za-z0-9+/_-]{43}={0,2}(?![A-Za-z0-9+/_=-])')) { $base64Values += $b64Match.Value }
+              }
+              if ($base64Values.Count -eq 0 -and $compact.Length -le 64) { $base64Values += $compact }
+              foreach ($candidate in $base64Values) {
+                $normalized = $candidate.Replace('-', '+').Replace('_', '/')
+                switch ($normalized.Length % 4) {
+                  0 { }
+                  2 { $normalized += '==' }
+                  3 { $normalized += '=' }
+                  default { continue }
+                }
+                try { $bytes = [Convert]::FromBase64String($normalized) } catch { continue }
+                if ($bytes.Length -eq 32) { $found.Add([BitConverter]::ToString($bytes).Replace('-', '').ToLowerInvariant()) }
+              }
+              return @($found.ToArray() | Select-Object -Unique)
+            }
+            if ($Value -is [System.Collections.IDictionary]) {
+              foreach ($item in $Value.Values) { foreach ($candidate in (Get-ManifestSha256Candidates -Value $item)) { $found.Add($candidate) } }
+              return @($found.ToArray() | Select-Object -Unique)
+            }
+            if ($Value -is [System.Collections.IEnumerable]) {
+              foreach ($item in $Value) { foreach ($candidate in (Get-ManifestSha256Candidates -Value $item)) { $found.Add($candidate) } }
+              return @($found.ToArray() | Select-Object -Unique)
+            }
+            foreach ($property in $Value.PSObject.Properties) { foreach ($candidate in (Get-ManifestSha256Candidates -Value $property.Value)) { $found.Add($candidate) } }
+            return @($found.ToArray() | Select-Object -Unique)
+          }
           $hashValue = $entry.Hashes.Sha256
-          if ($hashValue -is [byte[]]) {
-            $hashBytes = [byte[]]$hashValue
-            $manifestSha256 = $null
-          } else {
-            $manifestSha256 = ([string]$hashValue).Trim().Trim('"').Trim("'")
-            $manifestSha256 = $manifestSha256 -replace '^(?i:sha-?256\s*[:=]\s*|0x)', ''
-            $manifestSha256 = $manifestSha256 -replace '\s', ''
-            $hashBytes = $null
+          $expectedHashes = @(Get-ManifestSha256Candidates -Value $hashValue | Select-Object -Unique)
+          if ($expectedHashes.Count -eq 0) {
+            $hashType = if ($null -eq $hashValue) { 'null' } else { $hashValue.GetType().FullName }
+            $hashLength = if ($hashValue -is [string]) { $hashValue.Length } else { -1 }
+            throw "Microsoft manifest SHA-256 contained no usable 32-byte digest (type=$hashType, length=$hashLength)."
           }
-          $isHexSha256 = $false
-          if ($null -ne $manifestSha256 -and $manifestSha256.Length -eq 64 -and $manifestSha256 -match '^[0-9a-fA-F]{64}$') {
-            $isHexSha256 = $true
-            $expectedHash = $manifestSha256.ToLowerInvariant()
-          } elseif ($null -ne $hashBytes) {
-            if ($hashBytes.Length -ne 32) { throw "Microsoft manifest SHA-256 byte array must contain 32 bytes, got $($hashBytes.Length)." }
-            $expectedHash = [BitConverter]::ToString($hashBytes).Replace('-', '').ToLowerInvariant()
-          } else {
-            $normalizedHash = $manifestSha256.Replace('-', '+').Replace('_', '/')
-            switch ($normalizedHash.Length % 4) {
-              0 { }
-              2 { $normalizedHash += '==' }
-              3 { $normalizedHash += '=' }
-              default { throw "Microsoft manifest SHA-256 has an invalid encoded length ($($manifestSha256.Length))." }
-            }
-            try {
-              $hashBytes = [Convert]::FromBase64String($normalizedHash)
-            } catch {
-              throw "Microsoft manifest SHA-256 is neither 64-character hex nor valid Base64 (length $($manifestSha256.Length))."
-            }
-            if ($hashBytes.Length -ne 32) { throw "Microsoft manifest SHA-256 must decode to 32 bytes, got $($hashBytes.Length)." }
-            $expectedHash = [BitConverter]::ToString($hashBytes).Replace('-', '').ToLowerInvariant()
-          }
-          $hashLength = if ($null -eq $manifestSha256) { 32 } else { $manifestSha256.Length }
-          Write-Host "Microsoft manifest SHA-256 parsed: sourceLength=$hashLength, hex=$isHexSha256, bytes=32."
+          $hashType = if ($null -eq $hashValue) { 'null' } else { $hashValue.GetType().FullName }
+          $hashLength = if ($hashValue -is [string]) { $hashValue.Length } else { -1 }
+          Write-Host "Microsoft manifest SHA-256 parsed: candidates=$($expectedHashes.Count), sourceType=$hashType, sourceLength=$hashLength."
 
           $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
           if (-not $curl) { throw "curl.exe is required to download the Windows 7 WebView2 runtime securely." }
@@ -272,7 +293,7 @@ jobs:
                 $candidateFile = Get-Item -LiteralPath $webview
                 if ([int64]$candidateFile.Length -eq [int64]$entry.SizeInBytes) {
                   $candidateHash = (Get-FileHash -LiteralPath $webview -Algorithm SHA256).Hash.ToLowerInvariant()
-                  if ($candidateHash -eq $expectedHash) {
+                  if ($expectedHashes -contains $candidateHash) {
                     $downloadSucceeded = $true
                     break
                   }
@@ -295,7 +316,7 @@ jobs:
             throw "WebView2 installer size mismatch. Expected $($entry.SizeInBytes), received $($webviewFile.Length)."
           }
           $actualHash = (Get-FileHash -LiteralPath $webview -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ($actualHash -ne $expectedHash) { throw "WebView2 installer SHA-256 does not match Microsoft's manifest." }
+          if ($expectedHashes -notcontains $actualHash) { throw "WebView2 installer SHA-256 does not match any digest in Microsoft's manifest." }
           $webviewVersion = $webviewFile.VersionInfo.ProductVersion
           if ($webviewVersion -notmatch '^109\.0\.1518\.140') {
             throw "Expected WebView2 installer version 109.0.1518.140, got '$webviewVersion'."
