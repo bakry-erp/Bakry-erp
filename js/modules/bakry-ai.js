@@ -103,10 +103,12 @@
     const rawQuestion = String(question || '');
     if (!/(?:عميل|العميل|عملاء|اسم العميل|ملف العميل)/i.test(rawQuestion)) return null;
     await MotoDB.ensureReady();
-    const [customers,sales,installments,transactions,units,products] = await Promise.all([
+    const [customers,sales,installments,transactions,units,products,guarantors,saleGuarantors] = await Promise.all([
       readLocalStore('customers'), readLocalStore('sales'), readLocalStore('installments'),
-      readLocalStore('transactions'), readLocalStore('units'), readLocalStore('products')
+      readLocalStore('transactions'), readLocalStore('units'), readLocalStore('products'),
+      readLocalStore('guarantors'), readLocalStore('sale_guarantors')
     ]);
+    const guarantorsById = new Map((guarantors || []).map(row=>[Number(row.id),row]));
     const q = normalizeCustomerLookup(rawQuestion);
     const candidates = [];
     for (const customer of customers || []) {
@@ -134,7 +136,7 @@
     const customerTransactions = (transactions||[]).filter(row=>saleIds.has(Number(row.saleId??row.sale_id)) || installmentIds.has(Number(row.installmentId??row.installment_id)));
     const unitMap = new Map((units||[]).map(row=>[Number(row.id),row]));
     const productMap = new Map((products||[]).map(row=>[Number(row.id),row]));
-    const adminView = String(window.currentRole||window.App?.currentRole||'viewer').toLowerCase()==='admin';
+    const adminView = currentAiRole()==='admin';
     const reveal = value => adminView ? (decryptCustomerValue(value)||'—') : (value?'محجوب حسب صلاحية المستخدم':'—');
     const lines = [
       'ملف العميل: '+(customer.name||'بدون اسم'),
@@ -154,10 +156,25 @@
       lines.push('التاريخ: '+(sale.saleDate||'—')+' | المنتج: '+([product?.brand||product?.name,product?.model||unit?.model].filter(Boolean).join(' ')||'—'));
       lines.push('القيمة: '+money(sale.salePrice??sale.totalAmount)+' | المقدم: '+money(sale.downpayment)+' | المتبقي المسجل: '+money(sale.remainingAmount));
       lines.push('عدد الأقساط: '+schedule.length+' | المكتمل: '+schedule.filter(row=>String(row.status||'').toLowerCase()==='paid'||Number(row.paidAmount)>=Number(row.amount)).length+' | المتبقي: '+schedule.filter(row=>Math.max(0,Number(row.amount)-Number(row.paidAmount||0))>0).length);
+      const printedGuarantors = new Set();
+      const linkedGuarantors=(saleGuarantors||[]).filter(link=>Number(link.saleId??link.sale_id)===Number(sale.id));
+      for(const link of linkedGuarantors){
+        const guarantor=guarantorsById.get(Number(link.guarantorId??link.guarantor_id))||{};
+        const name=guarantor.name||guarantor.fullName||guarantor.personName||link.name||link.guarantorName||'';
+        const phone=decryptCustomerValue(guarantor.phone||guarantor.mobile||link.phone||link.guarantorPhone);
+        const nid=decryptCustomerValue(guarantor.nid||guarantor.nationalId||link.nid||link.nationalId);
+        const address=guarantor.address||link.address||link.guarantorAddress||'';
+        const key=normalizeCustomerLookup(nid||phone||name);
+        if(key)printedGuarantors.add(key);
+        lines.push('الضامن '+(link.slot??link.guarantorSlot??'')+': '+(name||'—')+' | الهاتف: '+(phone||'—')+' | الرقم القومي: '+reveal(nid)+' | الصلة: '+(link.rel||link.relationship||guarantor.relationship||'—')+' | العنوان: '+(address||'—')+' | المهنة: '+(guarantor.job||guarantor.occupation||'—'));
+      }
       for (let n=1;n<=3;n++) {
-        const name=sale['g'+n+'_name'], phone=sale['g'+n+'_phone'], nid=sale['g'+n+'_nid'];
+        const name=sale['g'+n+'_name'], phone=decryptCustomerValue(sale['g'+n+'_phone']), nid=decryptCustomerValue(sale['g'+n+'_nid']);
         if (!name && !phone && !nid && !sale['g'+n+'_address']) continue;
-        lines.push('الضامن '+n+': '+(name||'—')+' | الهاتف: '+(decryptCustomerValue(phone)||'—')+' | الرقم القومي: '+reveal(nid)+' | الصلة: '+(sale['g'+n+'_rel']||'—')+' | العنوان: '+(sale['g'+n+'_address']||'—'));
+        const key=normalizeCustomerLookup(nid||phone||name);
+        if(key&&printedGuarantors.has(key))continue;
+        if(key)printedGuarantors.add(key);
+        lines.push('الضامن '+n+': '+(name||'—')+' | الهاتف: '+(phone||'—')+' | الرقم القومي: '+reveal(nid)+' | الصلة: '+(sale['g'+n+'_rel']||'—')+' | العنوان: '+(sale['g'+n+'_address']||'—'));
       }
       for (const inst of schedule) {
         const paid=Math.max(0,Number(inst.paidAmount ?? (inst.status==='paid'?inst.amount:0))||0);

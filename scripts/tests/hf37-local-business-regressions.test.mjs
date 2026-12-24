@@ -196,3 +196,12 @@ test('Bakry AI resolves guarantors from both the separate guarantor directory an
   assert.match(source, /function addMatch/);
   assert.match(source, /match\.guarantor\?\.workplace/);
 });
+
+test('customer profile includes both legacy invoice guarantor fields and linked guarantor SQLite records', () => {
+  const source = read('js/modules/bakry-ai.js');
+  assert.match(source, /readLocalStore\('guarantors'\)/);
+  assert.match(source, /readLocalStore\('sale_guarantors'\)/);
+  assert.match(source, /const printedGuarantors = new Set/);
+  assert.match(source, /const adminView = currentAiRole\(\)==='admin'/);
+  assert.match(source, /الضامن .*المهنة/);
+});
