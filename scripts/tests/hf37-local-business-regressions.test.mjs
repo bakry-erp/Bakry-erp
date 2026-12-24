@@ -187,3 +187,42 @@ test('treasury reversal cutoff is behaviorally verified without double deduction
   assert.equal(metrics.cashBalance, 365);
   assert.equal(metrics.reversalMetricsCutoverDate, '2026-12-25');
 });
+
+test('Bakry AI resolves guarantors from both the separate guarantor directory and invoice slots', () => {
+  const source = read('js/modules/bakry-ai.js');
+  assert.match(source, /readLocalStore\('guarantors'\)/);
+  assert.match(source, /readLocalStore\('sale_guarantors'\)/);
+  assert.match(source, /guarantorsById/);
+  assert.match(source, /const addMatch\s*=/);
+  assert.match(source, /match\.guarantor\?\.workplace/);
+});
+
+test('customer profile includes both legacy invoice guarantor fields and linked guarantor SQLite records', () => {
+  const source = read('js/modules/bakry-ai.js');
+  assert.match(source, /readLocalStore\('guarantors'\)/);
+  assert.match(source, /readLocalStore\('sale_guarantors'\)/);
+  assert.match(source, /const printedGuarantors = new Set/);
+  assert.match(source, /const adminView = currentAiRole\(\)==='admin'/);
+  assert.match(source, /الضامن .*المهنة/);
+});
+
+test('Bakry AI can query cases, outgoing register, payment promises and admin-only audit logs', () => {
+  const source = read('js/modules/bakry-ai.js');
+  for (const store of ['cases_records','outgoing_records','collection_notes','audit_logs']) {
+    assert.ok(source.includes("readLocalStore('" + store + "')"), 'missing local store: ' + store);
+  }
+  assert.match(source, /const asksCases/);
+  assert.match(source, /const asksOutgoing/);
+  assert.match(source, /const asksPromises/);
+  assert.match(source, /const asksAudit/);
+  assert.match(source, /if\(!admin\)[\s\S]{0,100}سجل العمليات متاح للمدير فقط/);
+});
+
+test('AI routes case, outgoing, payment-promise and audit questions through local context intent', () => {
+  const source = read('js/modules/bakry-ai.js');
+  assert.match(source, /قضية\|قضايا\|الصادر\|رقم صادر\|صادر\|وعد سداد\|وعود السداد\|سجل العمليات/);
+  assert.match(source, /const asksCases/);
+  assert.match(source, /const asksOutgoing/);
+  assert.match(source, /const asksPromises/);
+  assert.match(source, /const asksAudit/);
+});
