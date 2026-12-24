@@ -1,0 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+
+const root = process.cwd();
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+
+test('completed-contract report keeps customers with other open contracts', () => {
+  const sandbox = {
+    App: {},
+    window: { BakryCollectionLedgerUtils: {} },
+    document: { getElementById: () => null },
+    MotoDB: {},
+    console
+  };
+  vm.runInNewContext(read('js/modules/fully-paid-customers.js'), sandbox);
+  const api = sandbox.App.FullyPaidCustomers;
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(api.summarizeCustomerContracts(
+      [{ saleId: 10, fullyPaid: true }, { saleId: 11, fullyPaid: false }, { saleId: 12, fullyPaid: false }],
+      [{ saleId: 10 }]
+    ))),
+    { completedContractsCount: 1, remainingContractsCount: 2, totalInstallmentContractsCount: 3 }
+  );
+  assert.equal(api.summarizeCustomerContracts([{ fullyPaid: false }], []), null);
+  assert.equal(api.summarizeCustomerContracts([{ fullyPaid: true }, { fullyPaid: false }], []), null);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(api.summarizeCustomerContracts([{ fullyPaid: true }, { fullyPaid: true }], [{}, {}]))),
+    { completedContractsCount: 2, remainingContractsCount: 0, totalInstallmentContractsCount: 2 }
+  );
+});
+
+test('completed-contract page keeps ten-row pagination and exports remaining contract count', () => {
+  const source = read('js/modules/fully-paid-customers.js');
+  assert.match(source, /pageSize:\s*10/);
+  assert.match(source, /remainingContractsCount/);
+  assert.match(source, /العقود المتبقية/);
+  assert.match(source, /متبقي .* عقد/);
+});
+
+test('purchases page is linked as an ordinary menu page', () => {
+  const html = read('index.html');
+  assert.match(html, /id="menu-purchases"(? ![^>]*hidden)/.source || /id="menu-purchases"/);
+  const link = html.match(/<a href="#purchases"[^>]*id="menu-purchases"[^>]*>/);
+  assert.ok(link);
+  assert.doesNotMatch(link[0], /\bhidden\b|display\s*:\s*none|aria-hidden="true"/);
+  assert.match(html, /id="purchases-page" class="page"/);
+});
+
+test('guarantor risk view resets disclosures when leaving the route', () => {
+  const feature = read('js/modules/hf9-features.js');
+  const navigation = read('js/core/app-navigation.js');
+  assert.match(feature, /function onLeaveGuarantorRisk\s*\(/);
+  assert.match(feature, /querySelectorAll\('details\[open\]'\)/);
+  assert.match(feature, /onLeaveGuarantorRisk/);
+  assert.match(navigation, /previousActivePage\?\.id === 'guarantor-risk-page'.*onLeaveGuarantorRisk/);
+});
+
+test('license startup awaits local SQLite readiness and retries transient startup locks', () => {
+  const source = read('js/modules/local-license.js');
+  assert.match(source, /await window\.MotoDB\?\.ensureReady\?\.\(\)/);
+  assert.match(source, /database is locked|SQLITE_BUSY/);
+  assert.match(source, /لم يتم اعتبار الاشتراك منتهيًا أو غير مفعل/);
+});
+
+test('Bakry AI can retrieve customer data, contracts, guarantors and payments locally', () => {
+  const source = read('js/modules/bakry-ai.js');
+  assert.match(source, /async function queryLocalCustomerAnswer/);
+  for (const store of ['customers','sales','installments','transactions','units','products']) {
+    assert.ok(source.includes("MotoDB.getAll('" + store + "')"), 'missing local store: ' + store);
+  }
+  assert.match(source, /g\x27\+n\x27_name/);
+  assert.match(source, /آخر الحركات المالية المرتبطة/);
+  assert.match(source, /البيانات معروضة للقراءة فقط/);
+});
