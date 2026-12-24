@@ -152,3 +152,9 @@ test('Bakry AI resolves named records and report-style phrasing without a leadin
   assert.match(source, /تقرير\|ملخص\|حساب/);
   assert.ok(source.indexOf('const detailedCustomerAnswer = needsData ? await queryLocalProgramAnswer(question)') < source.indexOf('const summary = needsData && !detailedCustomerAnswer'));
 });
+
+test('monthly dues report defaults to current month on first open', () => {
+  const report = read('js/modules/reports.js');
+  assert.match(report, /const periodInput = document\.getElementById\('rep-monthly-dues-period'\)/);
+  assert.match(report, /if \(!period\)[\s\S]{0,180}periodInput\.value = period/);
+});

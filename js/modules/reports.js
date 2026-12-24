@@ -556,7 +556,13 @@ App.Reports = {
         },
 
         async calculateMonthlyDuesReport() {
-            const period = String(document.getElementById('rep-monthly-dues-period')?.value || '').trim();
+            const periodInput = document.getElementById('rep-monthly-dues-period');
+            let period = String(periodInput?.value || '').trim();
+            if (!period) {
+                const now = new Date();
+                period = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
+                if (periodInput) periodInput.value = period;
+            }
             const status = document.getElementById('rep-monthly-dues-status');
             const body = document.getElementById('rep-monthly-dues-table-body');
             if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)) {
