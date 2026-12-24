@@ -435,6 +435,14 @@ class LocalAIEngine:
         """Deterministic offline assistant; never pretends to be a language model."""
         text = str(prompt or "").strip()
         q = cls._normalize_question(text)
+        if any(word in q for word in ("مرحبا", "اهلا", "السلام عليكم", "صباح الخير", "مساء الخير")):
+            return "أهلًا بيك 👋 أنا مساعد المعرض المحلي. أقدر أشرح أقسام البرنامج وأساعدك تفهم الأرقام المتاحة، من غير اتصال بالإنترنت."
+        if cls._needs_showroom_context(text):
+            if isinstance(data_context, dict) and data_context:
+                safe = {k: v for k, v in data_context.items() if k not in {"sources", "sourceNames", "tableNames", "files"}}
+                if safe:
+                    return "الملخص المتاح من بيانات المعرض:\n" + json.dumps(safe, ensure_ascii=False, indent=2)[:6000]
+            return "السؤال محتاج بيانات تشغيلية من المعرض، لكن ملخص البيانات المطلوب مش متاح في الطلب الحالي. افتح القسم المعني أو حدّد العميل/الفاتورة."
         pages = [
             (("الرئيسية", "لوحة التحكم"), "الرئيسية", "ملخص حالة المعرض ومؤشرات الأداء والتنبيهات السريعة."),
             (("العملاء", "عميل", "الملف الائتماني"), "العملاء والملف الائتماني", "إدارة بيانات العملاء ومراجعة تعاملاتهم وأرصدتهم."),
@@ -450,14 +458,6 @@ class LocalAIEngine:
         for words, title, description in pages:
             if any(cls._normalize_question(word) in q for word in words):
                 return f"قسم {title}: {description} لو تقولي عايز تعمل إيه فيه، أوضح لك الخطوات المناسبة."
-        if any(word in q for word in ("مرحبا", "اهلا", "السلام عليكم", "صباح الخير", "مساء الخير")):
-            return "أهلًا بيك 👋 أنا مساعد المعرض المحلي. أقدر أشرح أقسام البرنامج وأساعدك تفهم الأرقام المتاحة، من غير اتصال بالإنترنت."
-        if cls._needs_showroom_context(text):
-            if isinstance(data_context, dict) and data_context:
-                safe = {k: v for k, v in data_context.items() if k not in {"sources", "sourceNames", "tableNames", "files"}}
-                if safe:
-                    return "الملخص المتاح من بيانات المعرض:\n" + json.dumps(safe, ensure_ascii=False, indent=2)[:6000]
-            return "السؤال محتاج بيانات تشغيلية من المعرض، لكن ملخص البيانات المطلوب مش متاح في الطلب الحالي. افتح القسم المعني أو حدّد العميل/الفاتورة."
         if cls._is_follow_up_question(text) and history:
             return "فاهم إن ده استكمال لكلام سابق، لكن الوضع المحلي الأساسي لا يستنتج تفاصيل غير موجودة في الرسالة الحالية. اكتب النقطة أو الرقم المقصود."
         if any(word in q for word in ("ازاي", "كيف", "طريقة", "اشرح", "ما هو", "يعني ايه")):
