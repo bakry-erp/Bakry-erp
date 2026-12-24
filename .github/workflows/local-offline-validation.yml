@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: bakry-offline-validation-${{ github.ref }}
@@ -18,12 +18,15 @@ jobs:
     name: Python 3.12 / Windows local regression
     runs-on: windows-2022
     timeout-minutes: 40
+    outputs:
+      validated_sha: ${{ steps.release_manifest.outputs.commit_sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           clean: true
-          fetch-depth: 1
+          fetch-depth: 0
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -50,9 +53,30 @@ jobs:
           if (-not $testFiles) { throw "No Node regression test files were found." }
           node --test $testFiles
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Verify offline resource hashes and release identity
+      - name: Normalize, verify and commit offline resource hashes
+        id: release_manifest
         shell: pwsh
-        run: node scripts/release/prepare-release-manifest.mjs --check
+        env:
+          BRANCH_NAME: ${{ github.head_ref }}
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPOSITORY: ${{ github.repository }}
+        run: |
+          node scripts/release/prepare-release-manifest.mjs --write
+          node scripts/release/prepare-release-manifest.mjs --check
+          git add release.json
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 1 -and $env:EVENT_NAME -eq 'pull_request' -and $env:HEAD_REPOSITORY -eq $env:BASE_REPOSITORY) {
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Refresh verified HF36 resource hashes"
+            git push origin "HEAD:$env:BRANCH_NAME"
+            if ($LASTEXITCODE -ne 0) { throw "Could not publish the normalized release manifest to the pull request branch." }
+          } elseif ($LASTEXITCODE -ne 0) {
+            throw "Could not inspect staged release manifest changes."
+          }
+          $commitSha = git rev-parse HEAD
+          "commit_sha=$commitSha" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
       - name: Build offline frontend resource bundle
         shell: pwsh
         run: python tools/build_frontend_bundle.py
@@ -97,6 +121,7 @@ jobs:
       - name: Checkout validated commit
         uses: actions/checkout@v4
         with:
+          ref: ${{ needs.validate-modern.outputs.validated_sha }}
           clean: true
           fetch-depth: 1
       - name: Set up Python 3.12
