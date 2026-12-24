@@ -125,3 +125,15 @@ test('Bakry AI classifies detail and guarantor questions as local showroom data 
   assert.match(source, /ضامن\|كفيل\|فرع\|فروع/);
   assert.match(source, /async function queryLocalGuarantorAnswer/);
 });
+
+test('treasury voucher deletion requires administrator password before any deletion path', () => {
+  const source = read('js/modules/accounting.js');
+  const start = source.indexOf('deleteTransaction: async function(id)');
+  const end = source.indexOf('renderSupplierDues: async function()', start);
+  const method = source.slice(start, end);
+  assert.match(method, /window\.prompt\('تأكيد أمني: أدخل كلمة مرور المدير/);
+  assert.match(method, /App\.Auth\?\.checkPasswordMatch\?\.\('admin', adminPassword\)/);
+  assert.ok(method.indexOf('adminPasswordValid') < method.indexOf('MotoDB.delete'));
+  assert.match(method, /_createVerifiedCleanupBackup/);
+  assert.match(method, /hasLinkedRecord/);
+});

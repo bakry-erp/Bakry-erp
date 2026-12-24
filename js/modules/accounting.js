@@ -383,6 +383,13 @@ App.Accounting = {
                 alert("خطأ: غير مسموح بحذف السندات إلا للمدير العام أو المحاسب فقط.");
                 return;
             }
+            const adminPassword = window.prompt('تأكيد أمني: أدخل كلمة مرور المدير لإتمام عملية حذف السند.');
+            if (adminPassword === null) return;
+            const adminPasswordValid = Boolean(App.Auth?.checkPasswordMatch?.('admin', adminPassword));
+            if (!adminPasswordValid) {
+                await BakryDialogs.alert('كلمة مرور المدير غير صحيحة. لم يتم حذف السند أو تغيير أي رصيد.');
+                return;
+            }
             if (App.FinancialLedgerTools?.classifyExpense?.(tx)) {
                 await BakryDialogs.alert('لا يُحذف المصروف من السجل مباشرة حتى لا يختفي أثره المالي. افتح سجل المصروفات واستخدم «إلغاء / إعادة للخزينة» لتسجيل حركة عكسية موثقة.');
                 this.switchSubTab('expenses');
