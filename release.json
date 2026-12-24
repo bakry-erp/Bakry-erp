@@ -588,7 +588,7 @@
       },
       {
         "url": "./js/modules/reports.js?v=9.4.17-r61-hf36",
-        "sha256": "9ecd7f0b86c652420824a1e571400a54ca4e9ccb6cdabc50f747bdc1ee8a48f8",
+        "sha256": "6655338d66d43a637d5bc0eb0586cbe42d62f96bb30c0a32a56128336be07dc0",
         "required": true
       },
       {
@@ -1053,7 +1053,7 @@
       },
       {
         "url": "./js/modules/reports.js",
-        "sha256": "9ecd7f0b86c652420824a1e571400a54ca4e9ccb6cdabc50f747bdc1ee8a48f8",
+        "sha256": "6655338d66d43a637d5bc0eb0586cbe42d62f96bb30c0a32a56128336be07dc0",
         "required": true
       },
       {
@@ -1833,7 +1833,7 @@
       },
       {
         "url": "./js/modules/bakry-ai.js?v=9.4.17-r61-hf36",
-        "sha256": "ddcd6b1ec93c60cd5b6502e9df78347045a715fad7f0a1d3e2c24a3c55157c60",
+        "sha256": "298e941e503acfe91e773c8247c4e703e73beec196edbbea553f464b6fc4f1b4",
         "required": true
       },
       {
