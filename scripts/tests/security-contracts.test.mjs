@@ -51,7 +51,7 @@ test('treasury voucher deletion protects linked records and requires a verified 
   assert.match(accounting, /hasLinkedRecord/);
   assert.match(accounting, /_createVerifiedCleanupBackup/);
   assert.match(accounting, /حفظ نسخة SQLite احتياطية موثقة/);
-  assert.match(reconciliation, /sqlite_snapshot\\?\.saved/);
+  assert.ok(reconciliation.includes('backup?.sqlite_snapshot?.saved'), 'treasury cleanup must verify its pre-operation SQLite snapshot');
 });
 
 test('private license signing keys remain outside the ERP client and owner app boundaries stay isolated', async () => {
