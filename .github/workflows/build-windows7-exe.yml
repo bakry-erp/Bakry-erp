@@ -224,7 +224,27 @@ jobs:
             $downloadCandidates += $builder.Uri.AbsoluteUri
           }
           $manifestSha256 = ([string]$entry.Hashes.Sha256).Trim()
-          if ($manifestSha256 -match '^[0-9a-fA-F]{64}
+          if ($manifestSha256.Length -eq 64 -and $manifestSha256 -match '^[0-9a-fA-F]+$') {
+            $expectedHash = $manifestSha256.ToLowerInvariant()
+          } else {
+            # Microsoft normally publishes this field as Base64; accept URL-safe Base64 too.
+            $normalizedHash = $manifestSha256.Replace('-', '+').Replace('_', '/')
+            switch ($normalizedHash.Length % 4) {
+              0 { }
+              2 { $normalizedHash += '==' }
+              3 { $normalizedHash += '=' }
+              default { throw 'Microsoft manifest returned an invalid SHA-256 length.' }
+            }
+            try {
+              $hashBytes = [Convert]::FromBase64String($normalizedHash)
+            } catch {
+              throw 'Microsoft manifest returned an invalid SHA-256 value.'
+            }
+            if ($hashBytes.Length -ne 32) {
+              throw "Microsoft manifest SHA-256 must decode to 32 bytes, got $($hashBytes.Length)."
+            }
+            $expectedHash = [BitConverter]::ToString($hashBytes).Replace('-', '').ToLowerInvariant()
+          }
           $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
           if (-not $curl) { throw "curl.exe is required to download the Windows 7 WebView2 runtime securely." }
 
