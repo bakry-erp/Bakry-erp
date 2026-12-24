@@ -90,7 +90,9 @@ def test_hf31_local_ai_never_downloads_or_requires_network(tmp_path: Path):
     assert status["configured"] is False
     assert status["networkRequired"] is False
     response = engine.chat("كم عدد الأقساط؟", {"counts": {"installments": 5}})
-    assert response["available"] is False
+    assert response["available"] is True
+    assert response["engine"] == "rules-only"
+    assert "5" in response["answer"]
     assert "لا يتم تنزيل نماذج" in status["note"]
 
 
