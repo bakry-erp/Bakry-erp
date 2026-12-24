@@ -73,7 +73,8 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit -m "Refresh verified HF36 resource hashes"
             if ($LASTEXITCODE -ne 0) { throw "Could not commit the normalized release manifest." }
-            git fetch origin "refs/heads/$env:BRANCH_NAME:refs/remotes/origin/$env:BRANCH_NAME"
+            $branchRef = "refs/heads/" + $env:BRANCH_NAME + ":refs/remotes/origin/" + $env:BRANCH_NAME
+            git fetch origin $branchRef
             if ($LASTEXITCODE -ne 0) { throw "Could not fetch the latest pull request branch before publishing hashes." }
             git rebase "origin/$env:BRANCH_NAME"
             if ($LASTEXITCODE -ne 0) { throw "Release manifest changes conflicted with a newer branch commit; nothing was force-pushed." }
