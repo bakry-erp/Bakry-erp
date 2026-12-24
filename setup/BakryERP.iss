@@ -24,7 +24,11 @@
     #define SetupBaseName "BakryERP-Setup-Windows7-x64-V9.4.17-R6.1"
   #endif
 #else
-  #define SetupBaseName "BakryERP-Setup-x64-V9.4.17-R6.1"
+  #if TargetArch == "x86"
+    #define SetupBaseName "BakryERP-Setup-x86-V9.4.17-R6.1"
+  #else
+    #define SetupBaseName "BakryERP-Setup-x64-V9.4.17-R6.1"
+  #endif
 #endif
 
 [Setup]
@@ -39,9 +43,11 @@ OutputDir=output
 OutputBaseFilename={#SetupBaseName}
 SetupIconFile=..\icons\bakry-erp.ico
 UninstallDisplayIcon={app}\{#AppExeName}
-ArchitecturesAllowed={#TargetArch}
+; A 32-bit application installer remains compatible with both x86 and x64 Windows.
+; Restrict only the x64 package and install it in native 64-bit mode.
 #if TargetArch == "x64"
-ArchitecturesInstallIn64BitMode=x64
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
 #endif
 PrivilegesRequired=admin
 Compression=lzma2/ultra64
