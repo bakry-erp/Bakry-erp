@@ -206,10 +206,13 @@ jobs:
             throw "Unexpected Microsoft WebView2 delivery URL: $($downloadUri.Scheme)://$($downloadUri.DnsSafeHost)"
           }
 
-          # Microsoft sb is the TLS-valid delivery alias; keep its URL stable and resume partial responses.
+          # Microsoft’s legacy Win7 CDN endpoint can present a certificate that does not
+          # match the f.tlu hostname. Keep Microsoft's signed host/path/query unchanged and
+          # use its HTTP delivery endpoint. The metadata is fetched over HTTPS, then the
+          # payload is accepted only after exact manifest SHA-256, version, size and
+          # Microsoft Authenticode checks below. No TLS validation is disabled.
           $cdnBuilder = [System.UriBuilder]::new($downloadUri)
-          $cdnBuilder.Scheme = "https"
-          $cdnBuilder.Host = "msedge.sb.tlu.dl.delivery.mp.microsoft.com"
+          $cdnBuilder.Scheme = "http"
           $cdnBuilder.Port = -1
           $downloadCandidates = @($cdnBuilder.Uri.AbsoluteUri)
           function Get-ManifestSha256Candidates {
@@ -283,9 +286,16 @@ jobs:
             for ($attempt = 1; $attempt -le 4; $attempt++) {
               $existingBytes = if (Test-Path -LiteralPath $webview -PathType Leaf) { (Get-Item -LiteralPath $webview).Length } else { 0 }
               Write-Host "Downloading $expectedFileId from Microsoft's original host $($candidateUri.DnsSafeHost), attempt $attempt, resume offset $existingBytes."
-              & $curl.Source --location --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 3 --retry-max-time 900 --connect-timeout 30 --max-time 600 --continue-at - --output $webview $candidate
+              $curlOutput = & $curl.Source --location --fail --silent --show-error --proto "=http" --proto-redir "=http" --user-agent "Microsoft BITS/7.5" --header "Accept: */*" --header "Accept-Encoding: identity" --write-out "`nBAKRY_FINAL_URL=%{url_effective}" --retry 5 --retry-all-errors --retry-delay 3 --retry-max-time 900 --connect-timeout 30 --max-time 600 --continue-at - --output $webview $candidate
               $curlExitCode = $LASTEXITCODE
               if ($curlExitCode -eq 0 -and (Test-Path -LiteralPath $webview -PathType Leaf)) {
+                $finalUrlLine = [regex]::Match(($curlOutput -join "`n"), 'BAKRY_FINAL_URL=(\S+)')
+                if (-not $finalUrlLine.Success) { throw "Microsoft CDN download did not report its final URL." }
+                $finalUri = [Uri]$finalUrlLine.Groups[1].Value
+                if ($finalUri.Scheme -ne "http" -or $allowedDownloadHosts -notcontains $finalUri.DnsSafeHost.ToLowerInvariant()) {
+                  throw "Microsoft CDN redirected to an unapproved delivery endpoint: $($finalUri.Scheme)://$($finalUri.DnsSafeHost)"
+                }
+                Write-Host "Microsoft CDN transfer completed from approved host $($finalUri.DnsSafeHost); cryptographic verification follows."
                 $candidateFile = Get-Item -LiteralPath $webview
                 if ([int64]$candidateFile.Length -eq [int64]$entry.SizeInBytes) {
                   $candidateHash = (Get-FileHash -LiteralPath $webview -Algorithm SHA256).Hash.ToLowerInvariant()
