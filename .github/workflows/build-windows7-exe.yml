@@ -23,28 +23,6 @@ on:
       - "owner.manifest.webmanifest"
       - "setup/**"
       - ".github/workflows/build-windows7-exe.yml"
-  pull_request:
-    branches: [main]
-    paths:
-      - "desktop/**"
-      - "tools/build_frontend_bundle.py"
-      - "index.html"
-      - "owner.html"
-      - "sqlite-test.html"
-      - "js/**"
-      - "css/**"
-      - "database/**"
-      - "icons/**"
-      - "fonts/**"
-      - "webfonts/**"
-      - "vendor/**"
-      - "owner-app/**"
-      - "release.json"
-      - "sw.js"
-      - "manifest.webmanifest"
-      - "owner.manifest.webmanifest"
-      - "setup/**"
-      - ".github/workflows/build-windows7-exe.yml"
   release:
     types: [published]
   workflow_dispatch:
@@ -54,7 +32,7 @@ permissions:
 
 concurrency:
   group: bakry-windows7-exe-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build-windows7:
