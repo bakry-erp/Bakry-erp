@@ -137,3 +137,10 @@ test('treasury voucher deletion requires administrator password before any delet
   assert.match(method, /_createVerifiedCleanupBackup/);
   assert.match(method, /hasLinkedRecord/);
 });
+
+test('Bakry AI recognises common Egyptian Arabic record lookup phrasing', () => {
+  const source = read('js/modules/bakry-ai.js');
+  assert.match(source, /جيبلي\|اعرض\|وريني/);
+  assert.match(source, /اسم المورد\|اسم الضامن\|اسم الفرع/);
+  assert.match(source, /اخر\|آخر\|احدث\|أحدث/);
+});
