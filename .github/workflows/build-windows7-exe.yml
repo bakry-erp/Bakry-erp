@@ -190,6 +190,8 @@ jobs:
           $fileArch = if ("${{ matrix.arch }}" -eq "x64") { "X64" } else { "X86" }
           $manifestUrl = "https://msedge.api.cdp.microsoft.com/api/v1.1/internal/contents/Browser/namespaces/Default/names/msedgewebview-stable-win7and8-$apiArch/versions/$version/files?action=GenerateDownloadInfo&foregroundPriority=true"
           Write-Host "Requesting Microsoft WebView2 109.0.1518.140 metadata for $apiArch"
+          # Use the live Microsoft update manifest because its signed CDN URLs expire.
+          # The exact full installer is selected by FileId and checked against the manifest SHA-256.
           $manifest = @(Invoke-RestMethod -Method Post -Uri $manifestUrl -TimeoutSec 60)
           $expectedFileId = "MicrosoftEdge_$($fileArch)_$($version).exe"
           $entry = $manifest | Where-Object { $_.FileId -eq $expectedFileId } | Select-Object -First 1
