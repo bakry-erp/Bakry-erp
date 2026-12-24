@@ -42,7 +42,6 @@ test('completed-contract page keeps ten-row pagination and exports remaining con
 
 test('purchases page is linked as an ordinary menu page', () => {
   const html = read('index.html');
-  assert.match(html, /id="menu-purchases"(? ![^>]*hidden)/.source || /id="menu-purchases"/);
   const link = html.match(/<a href="#purchases"[^>]*id="menu-purchases"[^>]*>/);
   assert.ok(link);
   assert.doesNotMatch(link[0], /\bhidden\b|display\s*:\s*none|aria-hidden="true"/);
