@@ -1,5 +1,6 @@
 /* Bakry ERP V9.3.20 — Installments business module. Load after js/app.js. */
 App.Installments = {
+        receiptInstallmentId: tx => window.BakryCollectionLedgerUtils?.receiptInstallmentId?.(tx) ?? Number(tx?.installmentId ?? tx?.installment_id),
         activeSubTab: 'plans',
         plansPage: 1, plansPageSize: 10, _planRows: [], _planMaps: null,
         overduePage: 1, dueSoonPage: 1, listPageSize: 10, _overdueRows: [], _dueSoonRows: [],
@@ -22,7 +23,7 @@ App.Installments = {
             const engine = window.BakryInstallmentEngine;
             const paymentRows = (transactions || []).filter(tx => tx.category === 'قسط شهري' && !tx.reversedAt && !tx.reversedByTransactionId);
             for (const row of rows || []) {
-                let linked = paymentRows.filter(tx => Number(tx.refId) === Number(row.id));
+                let linked = paymentRows.filter(tx => this.receiptInstallmentId(tx) === Number(row.id));
                 if (!linked.length && sale.invoiceNo) {
                     linked = paymentRows.filter(tx => tx.description?.includes(`(${row.installmentNumber})`) && tx.description?.includes(`(${sale.invoiceNo})`));
                 }

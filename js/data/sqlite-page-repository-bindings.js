@@ -20,7 +20,7 @@
     { key: 'traffic', title: 'حركة المرور', pageId: 'traffic-page', component: 'Traffic', modules: ['traffic', 'sales', 'units', 'branches'] },
     { key: 'installments', title: 'الأقساط والتحصيل', pageId: 'installments-page', component: 'Installments', modules: ['installments', 'collections', 'sales', 'customers', 'treasury'] },
     { key: 'accounting', title: 'الخزينة والمستحقات', pageId: 'accounting-page', component: 'Accounting', modules: ['treasury', 'supplier-dues', 'suppliers', 'purchases'] },
-    { key: 'reports', title: 'التقارير والبحث', pageId: 'reports-page', component: 'Reports', modules: ['reports-search', 'sales', 'installments', 'collections', 'treasury', 'supplier-dues'] },
+    { key: 'reports', title: 'التقارير والبحث', pageId: 'reports-page', component: 'Reports', modules: ['reports-search', 'sales', 'installments', 'collections', 'treasury', 'supplier-dues', 'customers'] },
     { key: 'comprehensive-inventory', title: 'الجرد الشامل', pageId: 'inventory-audit-page', component: 'InventoryAudit', modules: ['comprehensive-inventory'] },
     { key: 'defaults', title: 'الإعدادات الافتراضية', pageId: 'defaults-page', component: 'Defaults', modules: ['defaults', 'branches'] },
     { key: 'settings', title: 'الإعدادات وإدارة الفروع', pageId: 'settings-page', component: 'Settings', modules: ['branches', 'defaults', 'notifications', 'local-licenses'] },

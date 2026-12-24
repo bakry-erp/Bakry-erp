@@ -179,29 +179,207 @@ jobs:
             }
           }
 
-      - name: Download and verify offline WebView2 Runtime installer
+      - name: Download and verify Windows 7 WebView2 109 Runtime
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path runtime | Out-Null
           $webview = Join-Path $env:GITHUB_WORKSPACE "runtime/MicrosoftEdgeWebView2RuntimeInstaller.exe"
           $dotnet = Join-Path $env:GITHUB_WORKSPACE "runtime/NDP48-x86-x64-AllOS-ENU.exe"
-          # Windows 7 supports WebView2 only through 109.0.1518.78.
-          # Use the matching signed Microsoft CDN standalone installer rather
-          # than the current Evergreen installer, which no longer supports Win7.
-          if ("${{ matrix.arch }}" -eq "x64") {
-            $url = "https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/16a7c184-5c17-4c74-9ea3-e9a4e3135f4f/MicrosoftEdgeWebView2RuntimeInstallerX64.exe"
-            $minimumBytes = 100MB
-          } else {
-            $url = "https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/4fee295c-2a69-4316-a2bf-48f3cd9c9c7f/MicrosoftEdgeWebView2RuntimeInstallerX86.exe"
-            $minimumBytes = 90MB
+          $version = "109.0.1518.140"
+          $apiArch = if ("${{ matrix.arch }}" -eq "x64") { "x64" } else { "x86" }
+          $fileArch = if ("${{ matrix.arch }}" -eq "x64") { "X64" } else { "X86" }
+          $manifestUrl = "https://msedge.api.cdp.microsoft.com/api/v1.1/internal/contents/Browser/namespaces/Default/names/msedgewebview-stable-win7and8-$apiArch/versions/$version/files?action=GenerateDownloadInfo&foregroundPriority=true"
+          Write-Host "Requesting Microsoft WebView2 $version metadata for $apiArch"
+          $manifestResponse = Invoke-RestMethod -Method Post -Uri $manifestUrl -TimeoutSec 60 -Headers @{ "User-Agent" = "Microsoft Edge Update/1.3.195.43;winhttp" } -SkipHeaderValidation
+          $expectedFileId = "MicrosoftEdge_$($fileArch)_$($version).exe"
+
+          # PowerShell can keep a JSON array as one nested object. Flatten the
+          # Microsoft response, then pair each size, URL and SHA-256 variant.
+          $manifestRecords = New-Object 'System.Collections.Generic.List[object]'
+          foreach ($manifestNode in @($manifestResponse)) {
+            if ($null -eq $manifestNode) { continue }
+            if ($manifestNode -is [System.Array]) {
+              foreach ($record in $manifestNode) {
+                if ($null -ne $record -and $record.PSObject.Properties['FileId']) { $manifestRecords.Add($record) }
+              }
+            } elseif ($manifestNode.PSObject.Properties['FileId']) {
+              $manifestRecords.Add($manifestNode)
+            }
           }
-          Invoke-WebRequest -UseBasicParsing -MaximumRedirection 15 -Uri $url -OutFile $webview
+
+          $downloadVariants = New-Object 'System.Collections.Generic.List[object]'
+          foreach ($record in $manifestRecords) {
+            if (@($record.FileId) -notcontains $expectedFileId) { continue }
+            $sizeValues = @($record.SizeInBytes)
+            $urlValues = @($record.Url)
+            $hashValues = @($record.Hashes.Sha256)
+            for ($index = 0; $index -lt $sizeValues.Count; $index++) {
+              $parsedSize = 0L
+              if (-not [long]::TryParse([string]$sizeValues[$index], [ref]$parsedSize) -or $parsedSize -le 0) { continue }
+              $urlValue = if ($urlValues.Count -eq 1) { $urlValues[0] } elseif ($urlValues.Count -eq $sizeValues.Count) { $urlValues[$index] } else { $null }
+              $hashCandidate = if ($hashValues.Count -eq 1) { $hashValues[0] } elseif ($hashValues.Count -eq $sizeValues.Count) { $hashValues[$index] } else { $null }
+              if ([string]::IsNullOrWhiteSpace([string]$urlValue) -or [string]::IsNullOrWhiteSpace([string]$hashCandidate)) { continue }
+              $downloadVariants.Add([pscustomobject]@{
+                FileId = $expectedFileId
+                Size = $parsedSize
+                Url = [string]$urlValue
+                Sha256 = $hashCandidate
+                SourceIndex = $index
+              })
+            }
+          }
+          if ($downloadVariants.Count -eq 0) {
+            throw "Microsoft WebView2 manifest did not contain a usable full-file record for $expectedFileId."
+          }
+
+          # The Microsoft updater returns multiple applicable entries. Use the
+          # largest matching full-file record, not an arbitrary delta/patch entry.
+          $selectedVariant = @($downloadVariants | Sort-Object -Property Size -Descending)[0]
+          $expectedSize = [int64]$selectedVariant.Size
+          $expectedSizes = New-Object 'System.Collections.Generic.List[long]'
+          $expectedSizes.Add($expectedSize)
+          $downloadUri = [Uri][string]$selectedVariant.Url
+          Write-Host "Selected Microsoft full-file entry: $($selectedVariant.FileId), size=$expectedSize bytes, SHA-256 variant=$($selectedVariant.SourceIndex)."
+          Write-Host "Microsoft manifest records=$($manifestRecords.Count), matching download variants=$($downloadVariants.Count)."
+          $allowedDownloadHosts = @(
+            "msedge.f.tlu.dl.delivery.mp.microsoft.com",
+            "msedge.f.dl.delivery.mp.microsoft.com"
+          )
+          if ($downloadUri.Scheme -notin @("http", "https") -or $allowedDownloadHosts -notcontains $downloadUri.DnsSafeHost.ToLowerInvariant()) {
+            throw "Unexpected Microsoft WebView2 delivery URL: $($downloadUri.Scheme)://$($downloadUri.DnsSafeHost)"
+          }
+
+          # Microsoft’s legacy Win7 CDN endpoint can present a certificate that does not
+          # match the f.tlu hostname. Keep Microsoft's signed host/path/query unchanged and
+          # use its HTTP delivery endpoint. The metadata is fetched over HTTPS, then the
+          # payload is accepted only after exact manifest SHA-256, version, size and
+          # Microsoft Authenticode checks below. No TLS validation is disabled.
+          # Keep Microsoft's original CDN hostname. Normalize the URL with System.Uri
+          # so curl receives escaped URI characters, but never substitute a CDN alias.
+          $cdnBuilder = [System.UriBuilder]::new($downloadUri)
+          $cdnBuilder.Scheme = "http"
+          $cdnBuilder.Host = $downloadUri.DnsSafeHost
+          $cdnBuilder.Port = -1
+          $downloadUrl = $cdnBuilder.Uri.AbsoluteUri
+          $downloadCandidates = @($downloadUrl)
+          Write-Host "Using normalized Microsoft-generated URL on original host $($downloadUri.DnsSafeHost)."
+          Write-Host "Signed URL query keys: $((([Uri]$downloadUrl).Query.TrimStart('?').Split('&') | ForEach-Object { ($_ -split '=', 2)[0] }) -join ', ')."
+          function Get-ManifestSha256Candidates {
+            param([object]$Value)
+            $found = New-Object 'System.Collections.Generic.List[string]'
+            if ($null -eq $Value) { return @() }
+            if ($Value -is [byte[]]) {
+              if ($Value.Length -eq 32) { $found.Add([BitConverter]::ToString($Value).Replace('-', '').ToLowerInvariant()) }
+              return @($found.ToArray() | Select-Object -Unique)
+            }
+            if ($Value -is [string]) {
+              $text = $Value.Trim().Trim('"').Trim("'")
+              $text = $text -replace '^(?i:sha-?256\s*[:=]\s*|0x)', ''
+              $compact = $text -replace '\s', ''
+              if ($compact -match '^[0-9a-fA-F]{64}$') { $found.Add($compact.ToLowerInvariant()) }
+              foreach ($hexMatch in [regex]::Matches($compact, '(?i)[0-9a-f]{64}')) { $found.Add($hexMatch.Value.ToLowerInvariant()) }
+              $base64Values = @()
+              if ($compact.Length -gt 44 -and ($compact.Length % 44 -eq 0)) {
+                # Some manifest responses serialize a packed list of 44-char SHA-256 Base64 values.
+                for ($offset = 0; $offset -lt $compact.Length; $offset += 44) { $base64Values += $compact.Substring($offset, 44) }
+              } else {
+                foreach ($b64Match in [regex]::Matches($compact, '(?<![A-Za-z0-9+/_-])[A-Za-z0-9+/_-]{43}={0,2}(?![A-Za-z0-9+/_=-])')) { $base64Values += $b64Match.Value }
+              }
+              if ($base64Values.Count -eq 0 -and $compact.Length -le 64) { $base64Values += $compact }
+              foreach ($candidate in $base64Values) {
+                $normalized = $candidate.Replace('-', '+').Replace('_', '/')
+                switch ($normalized.Length % 4) {
+                  0 { }
+                  2 { $normalized += '==' }
+                  3 { $normalized += '=' }
+                  default { continue }
+                }
+                try { $bytes = [Convert]::FromBase64String($normalized) } catch { continue }
+                if ($bytes.Length -eq 32) { $found.Add([BitConverter]::ToString($bytes).Replace('-', '').ToLowerInvariant()) }
+              }
+              return @($found.ToArray() | Select-Object -Unique)
+            }
+            if ($Value -is [System.Collections.IDictionary]) {
+              foreach ($item in $Value.Values) { foreach ($candidate in (Get-ManifestSha256Candidates -Value $item)) { $found.Add($candidate) } }
+              return @($found.ToArray() | Select-Object -Unique)
+            }
+            if ($Value -is [System.Collections.IEnumerable]) {
+              foreach ($item in $Value) { foreach ($candidate in (Get-ManifestSha256Candidates -Value $item)) { $found.Add($candidate) } }
+              return @($found.ToArray() | Select-Object -Unique)
+            }
+            foreach ($property in $Value.PSObject.Properties) { foreach ($candidate in (Get-ManifestSha256Candidates -Value $property.Value)) { $found.Add($candidate) } }
+            return @($found.ToArray() | Select-Object -Unique)
+          }
+          $hashValue = $selectedVariant.Sha256
+          $expectedHashes = @(Get-ManifestSha256Candidates -Value $hashValue | Select-Object -Unique)
+          if ($expectedHashes.Count -eq 0) {
+            $hashType = if ($null -eq $hashValue) { 'null' } else { $hashValue.GetType().FullName }
+            $hashLength = if ($hashValue -is [string]) { $hashValue.Length } else { -1 }
+            throw "Microsoft manifest SHA-256 contained no usable 32-byte digest (type=$hashType, length=$hashLength)."
+          }
+          $hashType = if ($null -eq $hashValue) { 'null' } else { $hashValue.GetType().FullName }
+          $hashLength = if ($hashValue -is [string]) { $hashValue.Length } else { -1 }
+          Write-Host "Microsoft manifest SHA-256 parsed: candidates=$($expectedHashes.Count), sourceType=$hashType, sourceLength=$hashLength."
+
+          $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
+          if (-not $curl) { throw "curl.exe is required to download the Windows 7 WebView2 runtime securely." }
+          $downloadSucceeded = $false
+          $lastDownloadError = "No Microsoft CDN endpoint returned the expected payload."
+          $lastCandidate = $null
+          foreach ($candidate in ($downloadCandidates | Select-Object -Unique)) {
+            $candidateUri = [Uri][string]$candidate
+            if ($lastCandidate -ne $candidate) {
+              Remove-Item -LiteralPath $webview -Force -ErrorAction SilentlyContinue
+              $lastCandidate = $candidate
+            }
+            for ($attempt = 1; $attempt -le 4; $attempt++) {
+              $existingBytes = if (Test-Path -LiteralPath $webview -PathType Leaf) { (Get-Item -LiteralPath $webview).Length } else { 0 }
+              Write-Host "Downloading $expectedFileId from Microsoft's original host $($candidateUri.DnsSafeHost), attempt $attempt, resume offset $existingBytes."
+              $curlOutput = & $curl.Source --location --fail --silent --show-error --globoff --proto "=http" --proto-redir "=http" --user-agent "Microsoft Edge Update/1.3.195.43;winhttp" --header "Accept: */*" --header "Accept-Encoding: identity" --header "Cache-Control: no-cache" --header "Pragma: no-cache" --header "Connection: Keep-Alive" --write-out "`nBAKRY_FINAL_URL=%{url_effective}" --retry 5 --retry-all-errors --retry-delay 3 --retry-max-time 900 --connect-timeout 30 --max-time 600 --continue-at - --output $webview $candidate
+              $curlExitCode = $LASTEXITCODE
+              if ($curlExitCode -eq 0 -and (Test-Path -LiteralPath $webview -PathType Leaf)) {
+                $finalUrlLine = [regex]::Match(($curlOutput -join "`n"), 'BAKRY_FINAL_URL=(\S+)')
+                if (-not $finalUrlLine.Success) { throw "Microsoft CDN download did not report its final URL." }
+                $finalUri = [Uri]$finalUrlLine.Groups[1].Value
+                if ($finalUri.Scheme -ne "http" -or $allowedDownloadHosts -notcontains $finalUri.DnsSafeHost.ToLowerInvariant()) {
+                  throw "Microsoft CDN redirected to an unapproved delivery endpoint: $($finalUri.Scheme)://$($finalUri.DnsSafeHost)"
+                }
+                Write-Host "Microsoft CDN transfer completed from approved host $($finalUri.DnsSafeHost); cryptographic verification follows."
+                $candidateFile = Get-Item -LiteralPath $webview
+                Write-Host "Downloaded WebView2 payload size: $($candidateFile.Length) bytes; manifest candidates: $($expectedSizes -join ', ')."
+                if ($expectedSizes.Contains([int64]$candidateFile.Length)) {
+                  $candidateHash = (Get-FileHash -LiteralPath $webview -Algorithm SHA256).Hash.ToLowerInvariant()
+                  if ($expectedHashes -contains $candidateHash) {
+                    $downloadSucceeded = $true
+                    break
+                  }
+                  throw "Downloaded payload SHA-256 did not match any digest in Microsoft's manifest."
+                }
+                $lastDownloadError = "Incomplete download from $($candidateUri.DnsSafeHost): expected one of [$($expectedSizes -join ', ')], received $($candidateFile.Length) bytes."
+              } else {
+                $partialBytes = if (Test-Path -LiteralPath $webview -PathType Leaf) { (Get-Item -LiteralPath $webview).Length } else { 0 }
+                $lastDownloadError = "curl.exe exited with code $curlExitCode from $($candidateUri.DnsSafeHost); partialBytes=$partialBytes."
+              }
+              if ($attempt -lt 4) {
+                Write-Warning "$lastDownloadError Retrying with HTTP range resume where supported."
+                Start-Sleep -Seconds 2
+              }
+            }
+            if ($downloadSucceeded) { break }
+            Write-Warning "Microsoft original CDN URL failed after resumable retries: $lastDownloadError"
+          }
+          if (-not $downloadSucceeded) { throw "Unable to obtain a verified Windows 7 WebView2 109 installer. $lastDownloadError" }
           Invoke-WebRequest -UseBasicParsing -MaximumRedirection 15 -Uri "https://go.microsoft.com/fwlink/?LinkId=2088631" -OutFile $dotnet
           $webviewFile = Get-Item -LiteralPath $webview
-          if ($webviewFile.Length -lt $minimumBytes) { throw "The WebView2 109 offline installer for ${{ matrix.arch }} is unexpectedly small ($($webviewFile.Length) bytes)." }
+          if (-not $expectedSizes.Contains([int64]$webviewFile.Length)) {
+            throw "WebView2 installer size mismatch. Expected one of [$($expectedSizes -join ', ')], received $($webviewFile.Length)."
+          }
+          $actualHash = (Get-FileHash -LiteralPath $webview -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($expectedHashes -notcontains $actualHash) { throw "WebView2 installer SHA-256 does not match any digest in Microsoft's manifest." }
           $webviewVersion = $webviewFile.VersionInfo.ProductVersion
-          if ($webviewVersion -notmatch '^109\.0\.1518\.') { throw "Expected WebView2 109.0.1518.x for Windows 7, got '$webviewVersion'." }
-          Write-Host "Verified Windows 7 WebView2 version: $webviewVersion"
+          if ($webviewVersion -notmatch '^109\.0\.1518\.140') {
+            throw "Expected WebView2 installer version 109.0.1518.140, got '$webviewVersion'."
+          }
           foreach ($installer in @($webview, $dotnet)) {
             $file = Get-Item -LiteralPath $installer
             if ($file.Length -lt 50MB) { throw "Offline prerequisite is unexpectedly small: $($file.Name) ($($file.Length) bytes)." }
@@ -209,8 +387,9 @@ jobs:
             if ($signature.Status -ne "Valid" -or $signature.SignerCertificate.Subject -notlike "*Microsoft Corporation*") {
               throw "The Microsoft prerequisite did not pass Authenticode verification: $($file.Name)"
             }
-            Write-Host "Verified offline prerequisite: $($file.Name) ($($file.Length) bytes); $($signature.SignerCertificate.Subject)"
+            Write-Host "Verified Microsoft prerequisite: $($file.Name) ($($file.Length) bytes); $($signature.SignerCertificate.Subject)"
           }
+          Write-Host "Verified WebView2 109 installer: $webviewVersion; SHA-256 $actualHash"
 
       - name: Build offline Windows 7 Setup.exe
         shell: pwsh

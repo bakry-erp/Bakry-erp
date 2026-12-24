@@ -388,22 +388,46 @@ App.Accounting = {
                 this.switchSubTab('expenses');
                 return;
             }
-            if (['expense_reversal','purchase_return_cash_refund'].includes(String(tx.sourceKind || '')) || Number(tx.reversalOfTransactionId || 0) > 0) {
-                await BakryDialogs.alert('هذا السند جزء من عملية عكس/مرتجع موثقة؛ لا يمكن حذفه منفردًا. استخدم مسار تصحيح العملية المرتبط بها حتى لا يختل رصيد الخزينة.');
+
+            const linkedCategories = new Set([
+                'مبيعات كاش', 'مقدم قسط', 'قسط شهري',
+                'عكس تحصيل قسط', 'عكس مقدم بيع', 'رد مقدم بيع', 'مرتجع تحصيل',
+                'استرداد عميل', 'مرتجع فاتورة', 'شراء بضاعة', 'سداد مشتريات',
+                'مرتجع مشتريات', 'سداد مورد', 'دفعة مورد', 'سداد فاتورة مورد',
+                'تحويل بين الخزائن', 'تحويل خزينة'
+            ]);
+            const linkedFields = [
+                'saleId', 'sale_id', 'installmentId', 'installment_id',
+                'purchaseId', 'purchase_id', 'supplierDueId', 'supplier_due_id',
+                'supplierId', 'supplier_id', 'customerId', 'customer_id',
+                'unitId', 'unit_id', 'guarantorId', 'guarantor_id',
+                'reversalOfTransactionId', 'refId', 'ref_id'
+            ];
+            const hasLinkedRecord = linkedFields.some(key =>
+                tx[key] !== undefined && tx[key] !== null && tx[key] !== '' && Number(tx[key]) > 0
+            ) || Boolean(String(tx.invoiceNo || tx.invoice_no || '').trim())
+              || Boolean(String(tx.sourceKind || tx.source_kind || '').trim())
+              || linkedCategories.has(String(tx.category || '').trim());
+            if (hasLinkedRecord) {
+                await BakryDialogs.alert('هذا السند مرتبط بعميل أو فاتورة أو قسط أو مشتريات أو حركة عكس موثقة. لا يُحذف منفردًا من شاشة الخزينة حتى لا ينفصل رصيد الفاتورة عن الخزينة. استخدم مسار المرتجع أو تصحيح الحركة المرتبط بها.');
                 return;
             }
 
-            if (!await BakryDialogs.confirm(`هل أنت متأكد من حذف السند المالي (${tx.code}) بالكامل من الخزينة؟\nملاحظة: هذا الإجراء لا يمكن التراجع عنه ويؤثر على رصيد الخزينة الإجمالي.`)) {
+            if (!await BakryDialogs.confirm(`هل أنت متأكد من حذف السند اليدوي المستقل (${tx.code}) من الخزينة؟\nسيتم إنشاء نسخة SQLite احتياطية والتحقق منها قبل الحذف، ثم تسجيل العملية في سجل التدقيق.`)) {
                 return;
             }
 
             try {
+                if (typeof App.TreasuryReconciliation?._createVerifiedCleanupBackup !== 'function') {
+                    throw new Error('آلية النسخ الاحتياطي المالي الموثق غير متاحة؛ لم نحذف السند.');
+                }
+                await App.TreasuryReconciliation._createVerifiedCleanupBackup();
                 await MotoDB.delete('transactions', id);
-                App.logActivity("حذف حركة خزينة", `حذف حركة الخزينة رقم (${tx.code}) بقيمة (${tx.amount.toLocaleString('ar-EG')} ج.م)`);
+                App.logActivity("حذف حركة خزينة يدوية مستقلة", `حذف حركة خزينة مستقلة رقم (${tx.code}) بقيمة (${tx.amount.toLocaleString('ar-EG')} ج.م) بعد حفظ نسخة SQLite احتياطية موثقة.`);
                 await App.saveAutoBackup();
                 this.render();
             } catch (err) {
-                alert("فشل حذف السند: " + err);
+                alert("فشل حذف السند أو إنشاء نسخته الاحتياطية: " + (err?.message || err) + "\nلم يتم تجاوز فشل النسخ الاحتياطي.");
             }
         },
 

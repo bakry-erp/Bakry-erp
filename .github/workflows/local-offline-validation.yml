@@ -1,0 +1,152 @@
+name: Bakry ERP Offline Validation
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bakry-offline-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-modern:
+    name: Python 3.12 / Windows local regression
+    runs-on: windows-2022
+    timeout-minutes: 40
+    outputs:
+      validated_sha: ${{ steps.release_manifest.outputs.commit_sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          clean: true
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: "x64"
+          cache: pip
+          cache-dependency-path: desktop/requirements.txt
+      - name: Install existing Windows desktop requirements
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r desktop/requirements.txt pytest
+      - name: Check JavaScript and run Node regressions
+        shell: pwsh
+        run: |
+          node --check js/core/collection-ledger-utils.js
+          node --check js/modules/fully-paid-customers.js
+          node --check js/modules/reports.js
+          node --check js/modules/accounting.js
+          node --check js/data/sqlite-page-repository-bindings.js
+          $testFiles = Get-ChildItem -Path scripts/tests -Filter '*.test.mjs' -File | Select-Object -ExpandProperty FullName
+          if (-not $testFiles) { throw "No Node regression test files were found." }
+          node --test $testFiles
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Normalize, verify and commit offline resource hashes
+        id: release_manifest
+        shell: pwsh
+        env:
+          BRANCH_NAME: ${{ github.head_ref }}
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPOSITORY: ${{ github.repository }}
+        run: |
+          node scripts/release/prepare-release-manifest.mjs --write
+          node scripts/release/prepare-release-manifest.mjs --check
+          git add release.json
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 1 -and $env:EVENT_NAME -eq 'pull_request' -and $env:HEAD_REPOSITORY -eq $env:BASE_REPOSITORY) {
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Refresh verified HF36 resource hashes"
+            if ($LASTEXITCODE -ne 0) { throw "Could not commit the normalized release manifest." }
+            $branchRef = "refs/heads/" + $env:BRANCH_NAME + ":refs/remotes/origin/" + $env:BRANCH_NAME
+            git fetch origin $branchRef
+            if ($LASTEXITCODE -ne 0) { throw "Could not fetch the latest pull request branch before publishing hashes." }
+            git rebase "origin/$env:BRANCH_NAME"
+            if ($LASTEXITCODE -ne 0) { throw "Release manifest changes conflicted with a newer branch commit; nothing was force-pushed." }
+            git push origin "HEAD:refs/heads/$env:BRANCH_NAME"
+            if ($LASTEXITCODE -ne 0) { throw "Could not publish the normalized release manifest to the pull request branch." }
+          } elseif ($LASTEXITCODE -ne 0) {
+            throw "Could not inspect staged release manifest changes."
+          }
+          $commitSha = git rev-parse HEAD
+          "commit_sha=$commitSha" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+      - name: Build offline frontend resource bundle
+        shell: pwsh
+        run: python tools/build_frontend_bundle.py
+      - name: Run existing native SQLite and desktop regressions
+        shell: pwsh
+        run: python -m pytest desktop/tests -q
+
+  validate-windows7:
+    name: Python 3.8 / Windows 7 compatibility
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          clean: true
+          fetch-depth: 1
+      - name: Set up Python 3.8.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.8.10"
+          architecture: "x64"
+          cache: pip
+          cache-dependency-path: desktop/requirements-windows7.txt
+      - name: Install pinned legacy Windows requirements
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r desktop/requirements-windows7.txt pytest
+      - name: Verify Python 3.8 syntax and run legacy regression suite
+        shell: pwsh
+        run: |
+          python -m compileall -q desktop
+          python -m pytest desktop/tests -q
+
+  package-source:
+    name: Create complete source ZIP
+    needs: [validate-modern, validate-windows7]
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - name: Checkout validated commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.validate-modern.outputs.validated_sha }}
+          clean: true
+          fetch-depth: 1
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: "x64"
+      - name: Build offline frontend bundle
+        shell: pwsh
+        run: python tools/build_frontend_bundle.py
+      - name: Package complete tracked project and offline bundle
+        shell: pwsh
+        run: python tools/build_project_archive.py --output BakryERP-V9.4.17-R6.1-Full-Project.zip
+      - name: Upload complete project ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: BakryERP-V9.4.17-R6.1-Full-Project
+          path: BakryERP-V9.4.17-R6.1-Full-Project.zip
+          if-no-files-found: error
+          retention-days: 30

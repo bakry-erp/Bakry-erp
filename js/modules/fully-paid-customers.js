@@ -6,9 +6,12 @@
   const normalize = value => numberText(value).toLocaleLowerCase('ar').replace(/[\s\-_/]+/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي');
   const money = value => (Number(value) || 0).toLocaleString('ar-EG', {maximumFractionDigits:2});
   const decrypt = value => { try { return App.Security?.decrypt?.(value) || value || ''; } catch (_) { return value || ''; } };
+  const collectionUtils = window.BakryCollectionLedgerUtils;
+  const receiptInstallmentId = tx => collectionUtils?.receiptInstallmentId?.(tx) ?? Number(tx?.installmentId ?? tx?.installment_id);
   const dateValue = value => { if (!value) return ''; const raw=String(value); const iso=raw.match(/^(\d{4})-(\d{2})-(\d{2})/); if(iso)return `${iso[3]}/${iso[2]}/${iso[1]}`; const d=new Date(raw); return Number.isNaN(d.getTime())?raw:d.toLocaleDateString('ar-EG'); };
   App.FullyPaidCustomers = {
     rows: [], filtered: [], page: 1, pageSize: 10, loading: false, _seq: 0,
+    _receiptInstallmentId: receiptInstallmentId,
     async render(force=false) {
       const seq=++this._seq; if(this.loading&&!force)return; this.loading=true;
       const body=document.getElementById('fully-paid-table-body');
@@ -25,11 +28,15 @@
         const productMap=new Map(products.map(row=>[Number(row.id),row]));
         const schedules=new Map();
         for(const row of installments){const key=Number(row.saleId);if(!schedules.has(key))schedules.set(key,[]);schedules.get(key).push(row);}
-        const receiptsByInstallment=new Map();
-        for(const tx of transactions){
-          if(tx.category!=='قسط شهري'||tx.type!=='قبض'||tx.reversedAt||tx.reversedByTransactionId)continue;
-          const key=Number(tx.refId);if(!Number.isFinite(key)||key<=0)continue;
-          if(!receiptsByInstallment.has(key))receiptsByInstallment.set(key,[]);receiptsByInstallment.get(key).push(tx);
+        const receiptsByInstallment=collectionUtils?.buildInstallmentReceiptIndex
+          ? collectionUtils.buildInstallmentReceiptIndex(transactions,installments,sales)
+          : new Map();
+        if(!collectionUtils?.buildInstallmentReceiptIndex){
+          for(const tx of transactions){
+            if(tx.category!=='قسط شهري'||tx.type!=='قبض'||tx.reversedAt||tx.reversedByTransactionId)continue;
+            const key=receiptInstallmentId(tx);if(!Number.isFinite(key)||key<=0)continue;
+            if(!receiptsByInstallment.has(key))receiptsByInstallment.set(key,[]);receiptsByInstallment.get(key).push(tx);
+          }
         }
         const contractsByCustomer=new Map();
         const completedByCustomer=new Map();

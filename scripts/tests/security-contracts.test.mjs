@@ -1,0 +1,100 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const read = relative => readFile(resolve(root, relative), 'utf8');
+
+test('local license remains signed, SQLite-backed and protected against clock rollback', async () => {
+  const source = await read('js/modules/local-license.js');
+  assert.match(source, /ECDSA/);
+  assert.match(source, /HMAC/);
+  assert.match(source, /clock-rollback/);
+  assert.match(source, /BakrySQLiteLicenseRepository/);
+});
+
+test('local desktop boundary and repository remain explicit', async () => {
+  const [policy, repository, api] = await Promise.all([
+    read('js/platform/local-runtime-policy.js'),
+    read('js/data/sqlite-license-repository.js'),
+    read('desktop/backend/api.py')
+  ]);
+  assert.match(policy, /local/i);
+  assert.match(repository, /SQLite/i);
+  assert.match(api, /127\.0\.0\.1|loopback/i);
+  assert.match(api, /token/i);
+});
+
+test('release preserves version, SQLite schema and worker protocol', async () => {
+  const release = JSON.parse(await read('release.json'));
+  assert.equal(release.version, '9.4.17');
+  assert.equal(release.displayVersion, 'V9.4.17');
+  assert.equal(release.release, 'R6.1');
+  assert.equal(release.schemaVersion, 8);
+  assert.equal(release.workerProtocol, 13);
+});
+
+test('every page uses the modular SQLite binding contract', async () => {
+  const bindings = await read('js/data/sqlite-page-repository-bindings.js');
+  assert.ok(bindings.includes("{ key: 'reports', title: 'التقارير والبحث', pageId: 'reports-page', component: 'Reports', modules: ['reports-search', 'sales', 'installments', 'collections', 'treasury', 'supplier-dues', 'customers'] }"), 'monthly customer names require a declared customer module');
+  assert.match(bindings, /registerPage/);
+  assert.match(bindings, /getStoreRepository/);
+  assert.match(bindings, /verifyDatabaseBindings/);
+});
+
+test('treasury voucher deletion protects linked records and requires a verified pre-delete backup', async () => {
+  const accounting = await read('js/modules/accounting.js');
+  const reconciliation = await read('js/modules/treasury-reconciliation.js');
+  assert.match(accounting, /const linkedCategories = new Set/);
+  assert.match(accounting, /hasLinkedRecord/);
+  assert.match(accounting, /_createVerifiedCleanupBackup/);
+  assert.match(accounting, /حفظ نسخة SQLite احتياطية موثقة/);
+  assert.ok(reconciliation.includes('backup?.sqlite_snapshot?.saved'), 'treasury cleanup must verify its pre-operation SQLite snapshot');
+});
+
+test('private license signing keys remain outside the ERP client and owner app boundaries stay isolated', async () => {
+  const [issuer, clientVerifier, ownerBoundary, licenseGuide] = await Promise.all([
+    read('tools/issue-local-license.mjs'),
+    read('js/modules/local-license.js'),
+    read('owner-app/ISOLATION_BOUNDARY_AR.md'),
+    read('docs/LOCAL_LICENSE_C1_SECURITY_AND_USAGE_AR.md')
+  ]);
+  assert.match(issuer, /--key/);
+  assert.match(ownerBoundary, /DPAPI/);
+  assert.match(ownerBoundary, /owner-app/);
+  assert.match(licenseGuide, /لا تُخزن مفاتيح إصدار خاصة داخل SQLite/);
+  assert.doesNotMatch(clientVerifier, /-----BEGIN (?:RSA )?PRIVATE KEY-----/);
+  assert.equal(clientVerifier.includes('privateKey'), false, 'the browser verifier must never contain a private signing key');
+});
+
+test('monthly collections are read-only, searchable and exportable', async () => {
+  const [html, reports, utility] = await Promise.all([
+    read('index.html'), read('js/modules/reports.js'), read('js/core/collection-ledger-utils.js')
+  ]);
+  assert.match(html, /id="rep-monthly-content"/);
+  assert.match(html, /App\.Reports\.switchReportTab\('monthly'\)/);
+  assert.match(reports, /calculateMonthlyCollectionReport/);
+  assert.match(reports, /exportMonthlyCollection/);
+  assert.match(reports, /REPORT_HTML_ESCAPE/);
+  assert.match(utility, /buildMonthlyCollectionSummary/);
+  assert.match(reports, /لا يغيّر أي رصيد أو سجل/);
+});
+
+test('existing AI, guarantor risk, treasury review and trial notice modules remain present', async () => {
+  const [ai, localAi, features, treasury, cloud] = await Promise.all([
+    read('js/modules/bakry-ai.js'),
+    read('desktop/backend/local_ai.py'),
+    read('js/modules/hf9-features.js'),
+    read('js/modules/treasury-reconciliation.js'),
+    read('js/cloud-sync.js')
+  ]);
+  assert.match(ai, /MotoDB/);
+  assert.match(localAi, /networkRequired/);
+  assert.match(features, /renderGuarantorRisk/);
+  assert.match(features, /purchases-page|hf9-purchases/i);
+  assert.match(treasury, /createLocalBackupSnapshot/);
+  assert.match(treasury, /cleanIssue/);
+  assert.match(cloud, /trial-mode-login-banner/);
+});

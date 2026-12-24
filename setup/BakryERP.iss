@@ -86,7 +86,11 @@ Name: "{autodesktop}\Bakry ERP"; Filename: "{app}\{#AppExeName}"; WorkingDir: "{
 
 [Run]
 Filename: "{tmp}\NDP48-x86-x64-AllOS-ENU.exe"; Parameters: "/q /norestart"; StatusMsg: "Preparing Microsoft .NET Framework 4.8..."; Flags: waituntilterminated runhidden; Check: not IsNet48Installed; AfterInstall: VerifyNet48Installed
+#if TargetOS == "win7"
+Filename: "{tmp}\MicrosoftEdgeWebView2RuntimeInstaller.exe"; Parameters: "--msedgewebview --system-level --verbose-logging --do-not-launch-msedge"; StatusMsg: "Installing Windows 7 compatible Microsoft Edge WebView2 Runtime 109..."; Flags: waituntilterminated runhidden; Check: not IsWebView2RuntimeInstalled; AfterInstall: VerifyWebView2Installed
+#else
 Filename: "{tmp}\MicrosoftEdgeWebView2RuntimeInstaller.exe"; Parameters: "/silent /install"; StatusMsg: "Installing Microsoft Edge WebView2 Runtime..."; Flags: waituntilterminated runhidden; Check: not IsWebView2RuntimeInstalled; AfterInstall: VerifyWebView2Installed
+#endif
 Filename: "{app}\{#AppExeName}"; Description: "Launch Bakry ERP"; Flags: nowait postinstall skipifsilent
 
 [Code]
