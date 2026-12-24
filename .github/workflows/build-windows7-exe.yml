@@ -206,21 +206,13 @@ jobs:
             throw "Unexpected Microsoft WebView2 delivery URL: $($downloadUri.Scheme)://$($downloadUri.DnsSafeHost)"
           }
 
-          # Build HTTPS aliases from Microsoft's signed URL; verify the exact payload below.
-          $cdnHosts = @(
-            "msedge.sb.tlu.dl.delivery.mp.microsoft.com",
-            "msedge.f.tlu.dl.delivery.mp.microsoft.com",
-            "msedge.f.dl.delivery.mp.microsoft.com"
-          )
-          $downloadCandidates = @()
-          foreach ($cdnHost in $cdnHosts) {
-            $builder = [System.UriBuilder]::new($downloadUri)
-            $builder.Scheme = "https"
-            $builder.Host = $cdnHost
-            $builder.Port = -1
-            $downloadCandidates += $builder.Uri.AbsoluteUri
-          }
-
+          # Keep Microsoft's original signed CDN hostname; changing it breaks TLS SNI and URL routing.
+          $httpsBuilder = [System.UriBuilder]::new($downloadUri)
+          $httpsBuilder.Scheme = "https"
+          $httpsBuilder.Port = -1
+          $downloadCandidates = @($httpsBuilder.Uri.AbsoluteUri)
+          # Retain Microsoft's exact original URL as a last-resort fallback; SHA-256 and Authenticode remain mandatory.
+          if ($downloadUri.Scheme -ne "https") { $downloadCandidates += $downloadUri.AbsoluteUri }
           function Get-ManifestSha256Candidates {
             param([object]$Value)
             $found = New-Object 'System.Collections.Generic.List[string]'
@@ -282,12 +274,17 @@ jobs:
           if (-not $curl) { throw "curl.exe is required to download the Windows 7 WebView2 runtime securely." }
           $downloadSucceeded = $false
           $lastDownloadError = "No Microsoft CDN endpoint returned the expected payload."
+          $lastCandidate = $null
           foreach ($candidate in ($downloadCandidates | Select-Object -Unique)) {
             $candidateUri = [Uri][string]$candidate
-            for ($attempt = 1; $attempt -le 2; $attempt++) {
+            if ($lastCandidate -ne $candidate) {
               Remove-Item -LiteralPath $webview -Force -ErrorAction SilentlyContinue
-              Write-Host "Downloading $expectedFileId over HTTPS from $($candidateUri.DnsSafeHost), attempt $attempt."
-              & $curl.Source --location --fail --silent --show-error --retry 1 --retry-all-errors --retry-delay 2 --connect-timeout 30 --max-time 240 --output $webview $candidate
+              $lastCandidate = $candidate
+            }
+            for ($attempt = 1; $attempt -le 3; $attempt++) {
+              $existingBytes = if (Test-Path -LiteralPath $webview -PathType Leaf) { (Get-Item -LiteralPath $webview).Length } else { 0 }
+              Write-Host "Downloading $expectedFileId from Microsoft's original host $($candidateUri.DnsSafeHost), attempt $attempt, resume offset $existingBytes."
+              & $curl.Source --location --fail --silent --show-error --retry 1 --retry-all-errors --retry-delay 2 --connect-timeout 30 --max-time 600 --continue-at - --output $webview $candidate
               $curlExitCode = $LASTEXITCODE
               if ($curlExitCode -eq 0 -and (Test-Path -LiteralPath $webview -PathType Leaf)) {
                 $candidateFile = Get-Item -LiteralPath $webview
@@ -297,19 +294,22 @@ jobs:
                     $downloadSucceeded = $true
                     break
                   }
-                  $lastDownloadError = "Downloaded payload SHA-256 did not match Microsoft's manifest."
-                } else {
-                  $lastDownloadError = "Downloaded size mismatch from $($candidateUri.DnsSafeHost): expected $($entry.SizeInBytes), received $($candidateFile.Length)."
+                  throw "Downloaded payload SHA-256 did not match any digest in Microsoft's manifest."
                 }
+                $lastDownloadError = "Incomplete download from $($candidateUri.DnsSafeHost): expected $($entry.SizeInBytes), received $($candidateFile.Length) bytes."
               } else {
-                $lastDownloadError = "curl.exe exited with code $curlExitCode from $($candidateUri.DnsSafeHost)."
+                $partialBytes = if (Test-Path -LiteralPath $webview -PathType Leaf) { (Get-Item -LiteralPath $webview).Length } else { 0 }
+                $lastDownloadError = "curl.exe exited with code $curlExitCode from $($candidateUri.DnsSafeHost); partialBytes=$partialBytes."
+              }
+              if ($attempt -lt 3) {
+                Write-Warning "$lastDownloadError Retrying with HTTP range resume where supported."
+                Start-Sleep -Seconds 2
               }
             }
             if ($downloadSucceeded) { break }
-            Write-Warning "Microsoft CDN endpoint $($candidateUri.DnsSafeHost) failed verification: $lastDownloadError"
+            Write-Warning "Microsoft original CDN URL failed after resumable retries: $lastDownloadError"
           }
           if (-not $downloadSucceeded) { throw "Unable to obtain a verified Windows 7 WebView2 109 installer. $lastDownloadError" }
-
           Invoke-WebRequest -UseBasicParsing -MaximumRedirection 15 -Uri "https://go.microsoft.com/fwlink/?LinkId=2088631" -OutFile $dotnet
           $webviewFile = Get-Item -LiteralPath $webview
           if ([int64]$webviewFile.Length -ne [int64]$entry.SizeInBytes) {
