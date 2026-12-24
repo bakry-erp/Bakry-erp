@@ -453,7 +453,7 @@
       },
       {
         "url": "./js/modules/local-license.js?v=9.4.17-r61",
-        "sha256": "b7b44e73ba0d0e32e8d7ba91fb60c13b54a59f9ce787493053f4a1a410fab517",
+        "sha256": "a95861e98e6c350c33bb398a62e908df29f3c5b8e2a343a0a572217ed23a2fb4",
         "required": true
       },
       {
@@ -1038,7 +1038,7 @@
       },
       {
         "url": "./js/modules/local-license.js",
-        "sha256": "b7b44e73ba0d0e32e8d7ba91fb60c13b54a59f9ce787493053f4a1a410fab517",
+        "sha256": "a95861e98e6c350c33bb398a62e908df29f3c5b8e2a343a0a572217ed23a2fb4",
         "required": true
       },
       {
@@ -1463,7 +1463,7 @@
       },
       {
         "url": "./index.html?v=9.4.17-r61-hf36",
-        "sha256": "f00060efa45633ac3a9c68c11242076a2497c2e17baad3a3ebd88ab426d056ce",
+        "sha256": "27182a39ab763caeadeffef688947232d306f37308aa9c64590b20ed7411f27b",
         "required": true
       },
       {
@@ -1833,7 +1833,7 @@
       },
       {
         "url": "./js/modules/bakry-ai.js?v=9.4.17-r61-hf36",
-        "sha256": "ecf8ba67ce5e3d78fa5562d01e4f31361458b6a38ad0796e6c3597f873c85dcc",
+        "sha256": "9b1912590f9398577356601da49ba5fdf1eda88997a7801626e2a9520aa1605b",
         "required": true
       },
       {
