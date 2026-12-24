@@ -292,16 +292,26 @@
       if(navigator.onLine)setTimeout(()=>this._pairedRetryHandler?.(),500);
     },
     updateTrialBanner() {
-      const banner = document.getElementById('trial-mode-banner');
-      if (!banner) return;
+      const banners = [
+        document.getElementById('trial-mode-banner'),
+        document.getElementById('trial-mode-login-banner')
+      ].filter(Boolean);
+      if (!banners.length) return;
       const subscription = this.tenant?.subscription || {};
       const durationCode = subscription.duration_code || subscription.durationCode;
-      if (durationCode !== 'trial_2days') { banner.classList.add('hidden'); banner.textContent=''; return; }
+      if (durationCode !== 'trial_2days') {
+        banners.forEach(banner => { banner.classList.add('hidden'); banner.textContent = ''; });
+        return;
+      }
       const end = subscription.ends_at || subscription.endsAt;
-      const remaining = end ? Math.max(0, new Date(end).getTime() - Date.now()) : 0;
-      const hours = Math.floor(remaining / 3600000); const minutes = Math.floor((remaining % 3600000) / 60000);
-      banner.textContent = remaining > 0 ? `هذه نسخة تجريبية — متبقي ${hours} ساعة و${minutes} دقيقة` : 'انتهت الفترة التجريبية؛ تواصل مع إدارة النظام لتفعيل الاشتراك.';
-      banner.classList.remove('hidden');
+      const endTime = end ? new Date(end).getTime() : NaN;
+      const remaining = Number.isFinite(endTime) ? Math.max(0, endTime - Date.now()) : 0;
+      const hours = Math.floor(remaining / 3600000);
+      const minutes = Math.floor((remaining % 3600000) / 60000);
+      const message = remaining > 0
+        ? `هذه نسخة تجريبية — متبقي ${hours} ساعة و${minutes} دقيقة`
+        : 'انتهت الفترة التجريبية؛ تواصل مع إدارة النظام لتفعيل الاشتراك.';
+      banners.forEach(banner => { banner.textContent = message; banner.classList.remove('hidden'); });
     },
     normalizeBase(value) {
       let u; try { u=new URL(String(value||'').trim()); } catch { throw new Error('رابط السيرفر غير صحيح.'); }
