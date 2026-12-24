@@ -32,7 +32,7 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmtqcYgRviY5AQDO32qshyoUVdjpD
   function isTransientStorageError(error) {
     const name = String(error?.name || 'Error');
     const message = String(error?.message || error || '');
-    return TRANSIENT_ERROR_NAMES.has(name) || /LockNotGrantedError|OwnerLostError|OwnerUnavailable|OwnerTimeout|OPFS|Web Lock|DedicatedWorker|هوية عامل SQLite غير مطابقة|تعذر الوصول إلى التبويب المالك|انقطع تبويب إدارة SQLite/i.test(message);
+    return TRANSIENT_ERROR_NAMES.has(name) || /LockNotGrantedError|OwnerLostError|OwnerUnavailable|OwnerTimeout|OPFS|Web Lock|DedicatedWorker|هوية عامل SQLite غير مطابقة|تعذر الوصول إلى التبويب المالك|انقطع تبويب إدارة SQLite|database is locked|SQLITE_BUSY|not ready|لم تكتمل التهيئة|غير جاهز/i.test(message);
   }
   function hasRecentVerifiedLicense(status = lastStatus) {
     if (!status?.active || !status?.canWrite) return false;
@@ -44,7 +44,15 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmtqcYgRviY5AQDO32qshyoUVdjpD
     let lastError = null;
     for (let attempt = 0; attempt < 4; attempt += 1) {
       try {
+        // Wait for the existing local DB/OPFS ready handshake before reading
+        // the license repository during the first application launch.
+        await window.MotoDB?.ensureReady?.();
         await window.BakrySQLiteBridge?.connect?.();
+        if (!window.BakrySQLiteLicenseRepository) {
+          const unavailable = new Error('مستودع SQLite للتراخيص لم يكتمل تحميله بعد.');
+          unavailable.name = 'OwnerUnavailableError';
+          throw unavailable;
+        }
         return await validateStoredLicense();
       } catch (error) {
         lastError = error;

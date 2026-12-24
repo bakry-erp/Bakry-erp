@@ -82,6 +82,85 @@
     if (/عميل|عملاء/.test(q)) return `عندك ${summary.counts.customers.toLocaleString('ar-EG')} سجل عميل و${summary.counts.sales.toLocaleString('ar-EG')} عملية بيع مسجلة.`;
     return `أنا معاك ❤️ أقدر أراجع لك أرقام المعرض المتاحة، وأساعدك في الأسئلة العامة لما يكون محرك المحادثة الذكي متاحًا على جهازك. تحب نبدأ بإيه؟`;
   }
+  function normalizeCustomerLookup(value) {
+    return String(value ?? '').normalize('NFKC').toLocaleLowerCase('ar-EG')
+      .replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي')
+      .replace(/[\s\-_/]+/g, '');
+  }
+  function decryptCustomerValue(value) {
+    try { return window.App?.Security?.decrypt?.(value) || value || ''; } catch (_) { return value || ''; }
+  }
+  async function queryLocalCustomerAnswer(question) {
+    const rawQuestion = String(question || '');
+    if (!/(?:عميل|العميل|بيانات|تفاصيل|ملف العميل|ضامن|الضامنين)/i.test(rawQuestion)) return null;
+    await MotoDB.ensureReady();
+    const [customers,sales,installments,transactions,units,products] = await Promise.all([
+      MotoDB.getAll('customers'), MotoDB.getAll('sales'), MotoDB.getAll('installments'),
+      MotoDB.getAll('transactions'), MotoDB.getAll('units'), MotoDB.getAll('products')
+    ]);
+    const q = normalizeCustomerLookup(rawQuestion);
+    const candidates = [];
+    for (const customer of customers || []) {
+      const fields = [customer.name, customer.code, customer.phone, decryptCustomerValue(customer.phone), customer.nid, decryptCustomerValue(customer.nid)]
+        .map(normalizeCustomerLookup).filter(value => value.length >= 3 && q.includes(value));
+      const score = fields.reduce((max,value)=>Math.max(max,value.length),0);
+      if (score) candidates.push({customer,score});
+    }
+    candidates.sort((a,b)=>b.score-a.score);
+    if (!candidates.length) {
+      if (/(?:بيانات|تفاصيل|ملف العميل|ضامن|الضامنين)/.test(rawQuestion)) return 'اكتب اسم العميل أو كود العميل أو رقم هاتفه حتى أعرض ملفه الكامل من قاعدة البيانات المحلية.';
+      return null;
+    }
+    const best = candidates.filter(item=>item.score===candidates[0].score);
+    if (best.length > 1) {
+      return 'وجدت أكثر من عميل مطابق. حدّد العميل بكود العميل أو رقم الهاتف:\n' +
+        best.slice(0,6).map(item=>'• '+(item.customer.name||'بدون اسم')+' — '+(item.customer.code||'بدون كود')+' — '+(decryptCustomerValue(item.customer.phone)||'بدون هاتف')).join('\n');
+    }
+    const customer = candidates[0].customer;
+    const customerId = Number(customer.id);
+    const customerSales = (sales||[]).filter(sale=>Number(sale.customerId)===customerId);
+    const saleIds = new Set(customerSales.map(sale=>Number(sale.id)));
+    const customerInstallments = (installments||[]).filter(row=>saleIds.has(Number(row.saleId)));
+    const installmentIds = new Set(customerInstallments.map(row=>Number(row.id)));
+    const customerTransactions = (transactions||[]).filter(row=>saleIds.has(Number(row.saleId??row.sale_id)) || installmentIds.has(Number(row.installmentId??row.installment_id)));
+    const unitMap = new Map((units||[]).map(row=>[Number(row.id),row]));
+    const productMap = new Map((products||[]).map(row=>[Number(row.id),row]));
+    const adminView = String(window.currentRole||window.App?.currentRole||'viewer').toLowerCase()==='admin';
+    const reveal = value => adminView ? (decryptCustomerValue(value)||'—') : (value?'محجوب حسب صلاحية المستخدم':'—');
+    const lines = [
+      'ملف العميل: '+(customer.name||'بدون اسم'),
+      'كود العميل: '+(customer.code||'—')+' | الهاتف: '+(decryptCustomerValue(customer.phone)||'—'),
+      'الرقم القومي: '+reveal(customer.nid)+' | العنوان: '+(customer.address||'—'),
+      'عدد عقود البيع: '+customerSales.length+' | عقود التقسيط: '+customerSales.filter(s=>s.type==='installment').length
+    ];
+    const extraFields = [['المهنة',customer.job||customer.occupation],['جهة العمل',customer.workplace||customer.workAddress],['هاتف إضافي',customer.phone2||customer.alternativePhone],['ملاحظات',customer.notes]];
+    for (const [label,value] of extraFields) if (value) lines.push(label+': '+value);
+    const totalDebt = customerSales.reduce((sum,sale)=>sum+Math.max(0,Number(sale.remainingAmount)||0),0);
+    lines.push('إجمالي المتبقي على العقود: '+money(totalDebt));
+    for (const sale of customerSales) {
+      const schedule = customerInstallments.filter(row=>Number(row.saleId)===Number(sale.id))
+        .sort((a,b)=>Number(a.installmentNumber)-Number(b.installmentNumber));
+      const unit=unitMap.get(Number(sale.unitId)), product=unit?productMap.get(Number(unit.productId)):null;
+      lines.push('', 'العقد / الفاتورة '+(sale.invoiceNo||sale.id)+': '+(sale.type==='installment'?'تقسيط':'بيع نقدي'));
+      lines.push('التاريخ: '+(sale.saleDate||'—')+' | المنتج: '+([product?.brand||product?.name,product?.model||unit?.model].filter(Boolean).join(' ')||'—'));
+      lines.push('القيمة: '+money(sale.salePrice??sale.totalAmount)+' | المقدم: '+money(sale.downpayment)+' | المتبقي المسجل: '+money(sale.remainingAmount));
+      lines.push('عدد الأقساط: '+schedule.length+' | المكتمل: '+schedule.filter(row=>String(row.status||'').toLowerCase()==='paid'||Number(row.paidAmount)>=Number(row.amount)).length+' | المتبقي: '+schedule.filter(row=>Math.max(0,Number(row.amount)-Number(row.paidAmount||0))>0).length);
+      for (let n=1;n<=3;n++) {
+        const name=sale['g'+n+'_name'], phone=sale['g'+n+'_phone'], nid=sale['g'+n+'_nid'];
+        if (!name && !phone && !nid && !sale['g'+n+'_address']) continue;
+        lines.push('الضامن '+n+': '+(name||'—')+' | الهاتف: '+(decryptCustomerValue(phone)||'—')+' | الرقم القومي: '+reveal(nid)+' | الصلة: '+(sale['g'+n+'_rel']||'—')+' | العنوان: '+(sale['g'+n+'_address']||'—'));
+      }
+      for (const inst of schedule) {
+        const paid=Math.max(0,Number(inst.paidAmount ?? (inst.status==='paid'?inst.amount:0))||0);
+        lines.push('قسط '+(inst.installmentNumber||'—')+': '+money(inst.amount)+' | مسدد: '+money(paid)+' | مستحق: '+(inst.dueDate||'—')+' | الحالة: '+(inst.status||'—'));
+      }
+    }
+    const recent = customerTransactions.slice().sort((a,b)=>String(b.date||b.createdAt||'').localeCompare(String(a.date||a.createdAt||''))).slice(0,12);
+    lines.push('', 'آخر الحركات المالية المرتبطة: '+recent.length);
+    for (const tx of recent) lines.push('• '+(tx.date||tx.createdAt||'—')+' | '+(tx.type||tx.transactionType||'—')+' | '+money(tx.amount)+' | '+(tx.description||tx.notes||tx.category||'حركة مسجلة'));
+    lines.push('', 'البيانات معروضة للقراءة فقط من قاعدة SQLite المحلية؛ لم يتم تعديل أي سجل.');
+    return lines.join('\n');
+  }
   function explicitlyGeneralQuestion(question) {
     let q = String(question || '').normalize('NFKC').toLocaleLowerCase('ar-EG');
     q = q.replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا');
@@ -186,7 +265,8 @@
     const status = $('bakry-ai-status'); if (status) status.textContent = 'بفكر في سؤالك…';
     try {
       const summary = needsData ? await loadDataSummary() : {};
-      let answer = needsData ? localAnswer(question, summary) : 'أقدر أساعدك في السؤال، لكن محرك المحادثة المحلي غير متاح الآن.';
+      const detailedCustomerAnswer = needsData ? await queryLocalCustomerAnswer(question) : null;
+      let answer = needsData ? (detailedCustomerAnswer || localAnswer(question, summary)) : 'أقدر أساعدك في السؤال، لكن محرك المحادثة المحلي غير متاح الآن.';
       if (desktopAvailable()) {
         try {
           const result = await desktopRequest('chat',{prompt:question,dataContext:needsData ? summary : {},history});
