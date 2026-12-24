@@ -343,9 +343,10 @@
     q = q.replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا');
     if (explicitlyGeneralQuestion(q)) return false;
     const explicitContext = /(?:المعرض|عندنا|عندي|في النظام|في البرنامج|مسجل(?:ة)?|بيانات العميل|بيانات المعرض|بيانات الضامن|ملف العميل|ملف المورد)/.test(q);
-    const dataIntent = /(?:كم|كام|عدد|اجمالي|قيمة|رصيد|متبقي|مديون|مستحق|متاخر|مين|من هو|ما اسم|اسم العميل|رقم|هاتف|تليفون|موبايل|هات|هاتلي|جيبلي|اعرض|وريني|ابحث|دور على|كشف|احصاء|احصائيات|تفاصيل|بيانات|معلومات|ملف|اسم المورد|اسم الضامن|اسم الفرع|حركة|الحركات|اخر|آخر|احدث|أحدث)/.test(q);
+    const dataIntent = /(?:كم|كام|عدد|اجمالي|إجمالي|قيمة|رصيد|متبقي|مديون|مستحق|متاخر|مين|من هو|ما اسم|اسم العميل|اسم المورد|اسم الضامن|اسم الفرع|رقم|هاتف|تليفون|موبايل|هات|هاتلي|جيبلي|اعرض|وريني|ابحث|دور على|كشف|تقرير|ملخص|حساب|احصاء|احصائيات|تفاصيل|بيانات|معلومات|ملف|حركة|الحركات|اخر|آخر|احدث|أحدث)/.test(q);
     const businessData = /(?:عميل|عملاء|مبيعات|بيع|تقسيط|قسط|تحصيل|مورد|شراء|مشتريات|فاتورة|مخزون|قطعة|وحدة|خزينة|قبض|صرف|ضامن|كفيل|فرع|فروع|شاسيه|موتور|مرتجع|عكوسات|سند)/.test(q);
-    return explicitContext || (dataIntent && businessData);
+    const namedRecord = /(?:العميل|عميل|الضامن|ضامن|المورد|مورد|كود|رقم|فاتورة|الشاسيه|شاسيه|الموتور|موتور)\s+[\u0621-\u064A\d]/.test(q);
+    return explicitContext || namedRecord || (dataIntent && businessData);
   }
   function isFollowUpQuestion(question) {
     let q = String(question || '').normalize('NFKC').toLocaleLowerCase('ar-EG').trim();
@@ -436,8 +437,8 @@
     const send = $('bakry-ai-send'); if (send) send.disabled = true;
     const status = $('bakry-ai-status'); if (status) status.textContent = 'بفكر في سؤالك…';
     try {
-      const summary = needsData ? await loadDataSummary() : {};
       const detailedCustomerAnswer = needsData ? await queryLocalProgramAnswer(question) : null;
+      const summary = needsData && !detailedCustomerAnswer ? await loadDataSummary() : {};
       let answer = needsData ? (detailedCustomerAnswer || localAnswer(question, summary)) : 'أقدر أساعدك في السؤال، لكن محرك المحادثة المحلي غير متاح الآن.';
       if (desktopAvailable()) {
         try {

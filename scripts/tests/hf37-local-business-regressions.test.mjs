@@ -144,3 +144,11 @@ test('Bakry AI recognises common Egyptian Arabic record lookup phrasing', () => 
   assert.match(source, /اسم المورد\|اسم الضامن\|اسم الفرع/);
   assert.match(source, /اخر\|آخر\|احدث\|أحدث/);
 });
+
+test('Bakry AI resolves named records and report-style phrasing without a leading verb', () => {
+  const source = read('js/modules/bakry-ai.js');
+  assert.match(source, /const namedRecord =/);
+  assert.match(source, /\(\?:العميل\|عميل\|الضامن\|ضامن\|المورد\|مورد/);
+  assert.match(source, /تقرير\|ملخص\|حساب/);
+  assert.ok(source.indexOf('const detailedCustomerAnswer = needsData ? await queryLocalProgramAnswer(question)') < source.indexOf('const summary = needsData && !detailedCustomerAnswer'));
+});
