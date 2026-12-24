@@ -38,7 +38,7 @@ test('release preserves version, SQLite schema and worker protocol', async () =>
 
 test('every page uses the modular SQLite binding contract', async () => {
   const bindings = await read('js/data/sqlite-page-repository-bindings.js');
-  assert.match(bindings, /key: 'reports',[^\\r\\n]*'customers'/, 'monthly customer names require a declared customer module');
+  assert.ok(bindings.includes("{ key: 'reports', title: 'التقارير والبحث', pageId: 'reports-page', component: 'Reports', modules: ['reports-search', 'sales', 'installments', 'collections', 'treasury', 'supplier-dues', 'customers'] }"), 'monthly customer names require a declared customer module');
   assert.match(bindings, /registerPage/);
   assert.match(bindings, /getStoreRepository/);
   assert.match(bindings, /verifyDatabaseBindings/);
