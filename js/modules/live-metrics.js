@@ -6,6 +6,9 @@
     'عكس تحصيل قسط', 'عكس مقدم بيع', 'رد مقدم بيع',
     'مرتجع تحصيل', 'استرداد عميل', 'مرتجع فاتورة', 'عكس مصروف'
   ]);
+  // Supplier cash refunds are receipts, so count them as returns without
+  // treating them as cash outflow or reducing the treasury balance.
+  const RETURN_RECEIPT_CATEGORIES = new Set(['مرتجع مشتريات']);
   // HF37 cutover: keep all old cash movements in the treasury balance, but start
   // the reversal KPI afresh on the release date. No historical transaction is edited.
   const REVERSAL_METRICS_CUTOVER_DATE = '2026-12-25';
@@ -80,6 +83,17 @@
       if (type === 'قبض') {
         income += amount;
         receiptCount += 1;
+        if (RETURN_RECEIPT_CATEGORIES.has(String(tx?.category || '').trim()) ||
+            String(tx?.sourceKind || tx?.source_kind || '').trim() === 'purchase_return_cash_refund') {
+          const dateKey = transactionDateKey(tx);
+          if (dateKey && dateKey >= REVERSAL_METRICS_CUTOVER_DATE) {
+            reversals += amount;
+            reversalCount += 1;
+          } else {
+            historicalReversals += amount;
+            historicalReversalCount += 1;
+          }
+        }
         if (bank) bankBalance += amount; else cashBalance += amount;
       } else if (type === 'صرف') {
         cashOutflow += amount;
