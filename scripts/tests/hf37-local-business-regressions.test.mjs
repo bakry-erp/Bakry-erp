@@ -205,3 +205,15 @@ test('customer profile includes both legacy invoice guarantor fields and linked 
   assert.match(source, /const adminView = currentAiRole\(\)==='admin'/);
   assert.match(source, /الضامن .*المهنة/);
 });
+
+test('Bakry AI can query cases, outgoing register, payment promises and admin-only audit logs', () => {
+  const source = read('js/modules/bakry-ai.js');
+  for (const store of ['cases_records','outgoing_records','collection_notes','audit_logs']) {
+    assert.ok(source.includes("readLocalStore('" + store + "')"), 'missing local store: ' + store);
+  }
+  assert.match(source, /const asksCases/);
+  assert.match(source, /const asksOutgoing/);
+  assert.match(source, /const asksPromises/);
+  assert.match(source, /const asksAudit/);
+  assert.match(source, /if\(!admin\)[\s\S]{0,100}سجل العمليات متاح للمدير فقط/);
+});
