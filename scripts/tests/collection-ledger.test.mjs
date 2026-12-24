@@ -10,8 +10,9 @@ const ledger = require(resolve(root, 'js/core/collection-ledger-utils.js'));
 
 test('receipt ID normalizes all supported installment reference aliases', () => {
   assert.equal(ledger.receiptInstallmentId({ installmentId: 71, refId: 999 }), 71);
-  assert.equal(ledger.receiptInstallmentId({ refId: 72 }), 72);
+  assert.equal(ledger.receiptInstallmentId({ refId: 72 }), null, 'refId alone is ambiguous without invoice context');
   assert.equal(ledger.receiptInstallmentId({ installment_id: 73 }), 73);
+  assert.equal(ledger.receiptInstallmentId({ installment_id: 73, refId: 999 }), 73);
   assert.equal(ledger.receiptInstallmentId(null), null);
   assert.equal(ledger.receiptInstallmentId({ refId: 'not-an-id' }), null);
 });
@@ -30,10 +31,12 @@ test('installment receipt index safely resolves IDs and legacy sale references',
     { id: 4, type: 'قبض', category: 'قسط شهري', amount: 90, saleId: 7001, refId: 7001, description: 'تحصيل القسط رقم (2)' },
     { id: 5, type: 'قبض', category: 'قسط شهري', amount: 900, saleId: 7001, refId: 7001, description: 'القسط رقم (9)' },
     { id: 6, type: 'قبض', category: 'قسط شهري', amount: 80, installmentId: 7101, reversedAt: '2026-12-01' },
-    { id: 7, type: 'صرف', category: 'عكس تحصيل قسط', amount: 30, installmentId: 7101 }
+    { id: 7, type: 'صرف', category: 'عكس تحصيل قسط', amount: 30, installmentId: 7101 },
+    { id: 8, type: 'قبض', category: 'قسط شهري', amount: 75, installment_id: 7101, refId: 7001 },
+    { id: 9, type: 'قبض', category: 'قسط شهري', amount: 55, refId: 7001 }
   ];
   const indexed = ledger.buildInstallmentReceiptIndex(transactions, installments, sales);
-  assert.deepEqual(indexed.get(7101).map(row => row.id), [1]);
+  assert.deepEqual(indexed.get(7101).map(row => row.id), [1, 8]);
   assert.deepEqual(indexed.get(7102).map(row => row.id), [2, 4]);
   assert.deepEqual(indexed.get(7201).map(row => row.id), [3]);
   assert.equal(indexed.has(7103), false);
