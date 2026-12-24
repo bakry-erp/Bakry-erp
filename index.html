@@ -1861,6 +1861,7 @@
                         <button class="sub-tab active" id="tab-rep-cashflow" onclick="App.Reports.switchReportTab('cashflow')"><i class="fa-solid fa-chart-line text-cyan"></i> التوقع النقدي (Cash Flow)</button>
                         <button class="sub-tab" id="tab-rep-collector" onclick="App.Reports.switchReportTab('collector')"><i class="fa-solid fa-user-check text-orange"></i> تقرير المحصل</button>
                         <button class="sub-tab" id="tab-rep-monthly" onclick="App.Reports.switchReportTab('monthly')"><i class="fa-solid fa-calendar-days text-emerald"></i> كشف التحصيل الشهري</button>
+                        <button class="sub-tab" id="tab-rep-monthly-dues" onclick="App.Reports.switchReportTab('monthly-dues')"><i class="fa-solid fa-file-invoice-dollar text-cyan"></i> كشف التحصيل والمستحقات</button>
                         <button class="sub-tab" id="tab-rep-profitability" onclick="App.Reports.switchReportTab('profitability')"><i class="fa-solid fa-coins text-emerald"></i> تقرير الربحية</button>
                         <button class="sub-tab" id="tab-rep-inventory" onclick="App.Reports.switchReportTab('inventory')"><i class="fa-solid fa-boxes-stacked text-orange"></i> تقرير المخزون</button>
                         <button class="sub-tab" id="tab-rep-inventoryage" onclick="App.Reports.switchReportTab('inventoryage')"><i class="fa-solid fa-clock text-cyan"></i> تقرير الأعمار</button>
@@ -2012,6 +2013,62 @@
                                         </tbody>
                                     </table>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Monthly installment collection and dues statement -->
+                    <div id="rep-monthly-dues-content" class="subtab-content hidden bakry-monthly-dues" style="margin-bottom:30px;">
+                        <div class="card glass-card">
+                            <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                                <h3><i class="fa-solid fa-calendar-check text-cyan"></i> كشف التحصيل الشهري والمستحقات — معرض البكري</h3>
+                                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="App.Reports.changeMonthlyDuesMonth(-1)">السابق</button>
+                                    <input id="rep-monthly-dues-period" type="month" dir="ltr" aria-label="شهر الكشف" onchange="App.Reports.calculateMonthlyDuesReport()">
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="App.Reports.currentMonthlyDuesMonth()">الشهر الحالي</button>
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="App.Reports.changeMonthlyDuesMonth(1)">التالي</button>
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="App.Reports.calculateMonthlyDuesReport()"><i class="fa-solid fa-rotate"></i> تحديث</button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px;">
+                                    <div class="health-card"><div class="health-label">إجمالي المستحق خلال الشهر</div><div class="health-val" id="rep-monthly-dues-scheduled">0 ج.م</div></div>
+                                    <div class="health-card"><div class="health-label">تم تحصيله بالفعل</div><div class="health-val text-emerald" id="rep-monthly-dues-collected">0 ج.م</div></div>
+                                    <div class="health-card"><div class="health-label">المتبقي للتحصيل</div><div class="health-val text-orange" id="rep-monthly-dues-remaining">0 ج.م</div></div>
+                                    <div class="health-card"><div class="health-label">المتأخر من مستحقات الشهر</div><div class="health-val text-crimson" id="rep-monthly-dues-late">0 ج.م</div></div>
+                                    <div class="health-card"><div class="health-label">نسبة إنجاز التحصيل</div><div class="health-val text-cyan" id="rep-monthly-dues-rate">0%</div></div>
+                                </div>
+                                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+                                    <input id="rep-monthly-dues-search" type="search" placeholder="بحث باسم العميل أو الهاتف أو الفاتورة..." oninput="App.Reports.filterMonthlyDues()" style="flex:1;min-width:220px;">
+                                    <select id="rep-monthly-dues-filter" onchange="App.Reports.filterMonthlyDues()" aria-label="حالة القسط">
+                                        <option value="all">كل الحالات</option><option value="paid">تم السداد</option><option value="late">متأخر</option><option value="due">مستحق</option>
+                                    </select>
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="App.Reports.exportMonthlyDuesWord()"><i class="fa-solid fa-file-word"></i> Word</button>
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="App.Reports.exportMonthlyDuesExcel()"><i class="fa-solid fa-file-excel"></i> Excel</button>
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="App.Reports.exportMonthlyDuesPdf()"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="App.Reports.printMonthlyDues()"><i class="fa-solid fa-print"></i> طباعة</button>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="data-table">
+                                        <thead><tr><th>العميل</th><th>الموبايل</th><th>الفاتورة</th><th>القسط</th><th>قيمة القسط</th><th>الاستحقاق</th><th>الحالة</th><th>تاريخ السداد الفعلي</th><th>المبلغ المحصل</th><th>المحصل</th><th>طريقة التحصيل</th><th>المتبقي</th></tr></thead>
+                                        <tbody id="rep-monthly-dues-table-body"><tr><td colspan="12" class="text-center text-muted">اختر الشهر لعرض الكشف.</td></tr></tbody>
+                                    </table>
+                                </div>
+                                <div class="pagination-row"><span id="rep-monthly-dues-pagination-info" class="text-secondary text-xs">عرض 0 من 0</span><div class="pager-actions">
+                                    <button class="btn btn-secondary" id="rep-monthly-dues-prev" type="button" onclick="App.Reports.changeMonthlyDuesPage(-1)" disabled>السابق</button>
+                                    <button class="btn btn-secondary" id="rep-monthly-dues-next" type="button" onclick="App.Reports.changeMonthlyDuesPage(1)" disabled>التالي</button>
+                                </div></div>
+                                <small id="rep-monthly-dues-status" class="text-secondary" role="status" aria-live="polite"></small>
+                                <style>
+                                  .bakry-monthly-dues input,.bakry-monthly-dues select{background:var(--input-bg,var(--surface-2));color:var(--text-primary);border:1px solid var(--border-color);border-radius:8px;padding:9px;min-height:38px}
+                                  .bakry-monthly-dues .health-card{background:var(--card-bg,var(--surface-1));border:1px solid var(--border-color);border-radius:12px;padding:14px;text-align:center;min-width:0}
+                                  .bakry-monthly-dues .health-label{color:var(--text-secondary);font-size:12px;margin-bottom:6px}
+                                  .bakry-monthly-dues .health-val{font-size:clamp(16px,2vw,22px);font-weight:800;overflow-wrap:anywhere}
+                                  .bakry-monthly-dues .data-table th{white-space:nowrap}
+                                  .bakry-monthly-dues .data-table td{vertical-align:middle}
+                                  [data-theme="dark"] .bakry-monthly-dues .health-card{background:var(--card-bg,#151c2d)}
+                                  [data-theme="light"] .bakry-monthly-dues .health-card{background:var(--card-bg,#fff);color:var(--text-primary,#172033)}
+                                </style>
                             </div>
                         </div>
                     </div>

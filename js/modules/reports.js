@@ -7,6 +7,12 @@ App.Reports = {
         monthlyCollectionPage: 1,
         monthlyCollectionPageSize: 15,
         monthlyCollectionSearch: '',
+        monthlyDuesRows: [],
+        monthlyDuesFiltered: [],
+        monthlyDuesPage: 1,
+        monthlyDuesPageSize: 10,
+        monthlyDuesSearch: '',
+        monthlyDuesStatus: 'all',
         _buildMonthlyCollectionSummary: (transactions, month) => BakryCollectionUtils?.buildMonthlyCollectionSummary?.(transactions, month) || {month,receiptAmount:0,reversalAmount:0,netAmount:0,count:0,entries:[]},
         _buildInstallmentReceiptIndex: (transactions, installments, sales) => BakryCollectionUtils?.buildInstallmentReceiptIndex?.(transactions, installments, sales) || new Map(),
 
@@ -41,6 +47,10 @@ App.Reports = {
                 this.calculateMonthlyCollectionReport();
                 return;
             }
+            if (subTabId === 'monthly-dues') {
+                this.calculateMonthlyDuesReport();
+                return;
+            }
             this.calculateOnScreenReports();
         },
 
@@ -61,6 +71,8 @@ App.Reports = {
             document.getElementById('rep-collector-date').value = getLocalDateISO(today);
             const monthlyPeriod = document.getElementById('rep-monthly-period');
             if (monthlyPeriod) monthlyPeriod.value = `${year}-${monthStr}`;
+            const monthlyDuesPeriod = document.getElementById('rep-monthly-dues-period');
+            if (monthlyDuesPeriod) monthlyDuesPeriod.value = `${year}-${monthStr}`;
 
             // Switch to the active subtab to trigger initial render
             this.switchReportTab(this.activeReportTab);
@@ -543,6 +555,174 @@ App.Reports = {
             this.triggerExcelDownload(rows, 'كشف التحصيل الشهري', 'كشف_التحصيل_الشهري');
         },
 
+        async calculateMonthlyDuesReport() {
+            const period = String(document.getElementById('rep-monthly-dues-period')?.value || '').trim();
+            const status = document.getElementById('rep-monthly-dues-status');
+            const body = document.getElementById('rep-monthly-dues-table-body');
+            if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)) {
+                if (status) status.textContent = 'اختر شهرًا صحيحًا لعرض المستحقات.';
+                if (body) body.innerHTML = '<tr><td colspan="12" class="text-center text-muted">اختر شهر التقرير.</td></tr>';
+                return;
+            }
+            try {
+                const [sales, installments, customers, transactions] = await Promise.all([
+                    App.PageData?.get('sales') || MotoDB.getAll('sales'),
+                    App.PageData?.get('installments') || MotoDB.getAll('installments'),
+                    App.PageData?.get('customers') || MotoDB.getAll('customers'),
+                    App.PageData?.get('transactions') || MotoDB.getAll('transactions')
+                ]);
+                const salesById = new Map((sales || []).map(row => [Number(row.id), row]));
+                const customersById = new Map((customers || []).map(row => [Number(row.id), row]));
+                const receiptIndex = this._buildInstallmentReceiptIndex(transactions || [], installments || [], sales || []);
+                const now = new Date();
+                const todayIso = [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+                const decrypt = value => { try { return App.Security?.decrypt?.(value) || value || ''; } catch (_) { return value || ''; } };
+                this.monthlyDuesRows = (installments || []).filter(row => String(row.dueDate || '').slice(0,7) === period).map(inst => {
+                    const sale = salesById.get(Number(inst.saleId)) || {};
+                    const customer = customersById.get(Number(inst.customerId || sale.customerId)) || {};
+                    const receipts = receiptIndex.get(Number(inst.id)) || [];
+                    const collected = receipts.length
+                        ? receipts.reduce((sum, tx) => sum + Math.max(0, Number(tx.amount) || 0), 0)
+                        : Math.max(0, Number(inst.paidAmount ?? (inst.status === 'paid' ? inst.amount : 0)) || 0);
+                    const amount = Math.max(0, Number(inst.amount) || 0);
+                    const remaining = Math.max(0, amount - collected);
+                    const paidDate = receipts.map(tx => tx.date || tx.createdAt || '').filter(Boolean).sort().at(-1) || inst.paidDate || '';
+                    const latestReceipt = receipts.slice().sort((a,b)=>String(b.date||b.createdAt||'').localeCompare(String(a.date||a.createdAt||'')))[0] || {};
+                    const dueDate = String(inst.dueDate || '').slice(0,10);
+                    const rowStatus = remaining <= 0.009 ? 'paid' : dueDate < todayIso ? 'late' : 'due';
+                    return {
+                        customerName: customer.name || sale.customerName || inst.customerName || 'غير محدد',
+                        phone: decrypt(customer.phone || sale.customerPhone) || '—',
+                        invoiceNo: sale.invoiceNo || inst.invoiceNo || '—',
+                        installmentNumber: inst.installmentNumber ?? inst.number ?? '—',
+                        dueDate, amount, collected, remaining, status: rowStatus, paidDate,
+                        collector: latestReceipt.user || latestReceipt.createdBy || inst.user || '—',
+                        paymentMethod: latestReceipt.paymentMethod || inst.paymentMethod || '—',
+                        receiptCode: latestReceipt.code || latestReceipt.id || '—'
+                    };
+                }).sort((a,b)=>String(a.dueDate).localeCompare(String(b.dueDate)) || String(a.customerName).localeCompare(String(b.customerName),'ar'));
+                this.monthlyDuesSearch = '';
+                this.monthlyDuesStatus = 'all';
+                this.monthlyDuesPage = 1;
+                const search = document.getElementById('rep-monthly-dues-search');
+                const filter = document.getElementById('rep-monthly-dues-filter');
+                if (search) search.value = '';
+                if (filter) filter.value = 'all';
+                const scheduled = this.monthlyDuesRows.reduce((sum,row)=>sum+row.amount,0);
+                const collected = this.monthlyDuesRows.reduce((sum,row)=>sum+row.collected,0);
+                const remaining = this.monthlyDuesRows.reduce((sum,row)=>sum+row.remaining,0);
+                const late = this.monthlyDuesRows.filter(row=>row.status==='late').reduce((sum,row)=>sum+row.remaining,0);
+                const percent = scheduled > 0 ? Math.min(100, collected / scheduled * 100) : 0;
+                const setText = (id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+                const money = value => Number(value||0).toLocaleString('ar-EG',{maximumFractionDigits:2})+' ج.م';
+                setText('rep-monthly-dues-scheduled',money(scheduled));
+                setText('rep-monthly-dues-collected',money(collected));
+                setText('rep-monthly-dues-remaining',money(remaining));
+                setText('rep-monthly-dues-late',money(late));
+                setText('rep-monthly-dues-rate',percent.toLocaleString('ar-EG',{maximumFractionDigits:1})+'%');
+                if (status) status.textContent = 'كشف مشتق للقراءة فقط من جداول الأقساط والتحصيل المحلية في SQLite.';
+                this.filterMonthlyDues();
+            } catch (error) {
+                console.error('Monthly dues report failed:', error);
+                if (status) status.textContent = 'تعذر تحميل كشف المستحقات الشهرية من SQLite.';
+                if (body) body.innerHTML = '<tr><td colspan="12" class="text-center text-danger">تعذر تحميل بيانات التقرير.</td></tr>';
+            }
+        },
+        filterMonthlyDues() {
+            this.monthlyDuesSearch = String(document.getElementById('rep-monthly-dues-search')?.value || this.monthlyDuesSearch || '');
+            this.monthlyDuesStatus = String(document.getElementById('rep-monthly-dues-filter')?.value || this.monthlyDuesStatus || 'all');
+            const query = this.monthlyDuesSearch.trim().toLocaleLowerCase('ar-EG');
+            this.monthlyDuesFiltered = (this.monthlyDuesRows || []).filter(row => {
+                const statusMatch = this.monthlyDuesStatus === 'all' || row.status === this.monthlyDuesStatus;
+                const queryMatch = !query || [row.customerName,row.phone,row.invoiceNo,row.installmentNumber,row.dueDate,row.collector,row.paymentMethod]
+                    .join(' ').toLocaleLowerCase('ar-EG').includes(query);
+                return statusMatch && queryMatch;
+            });
+            this.monthlyDuesPage = 1;
+            this.paintMonthlyDuesRows();
+        },
+        paintMonthlyDuesRows() {
+            const body = document.getElementById('rep-monthly-dues-table-body');
+            if (!body) return;
+            const rows = this.monthlyDuesFiltered || [];
+            const totalPages = Math.max(1, Math.ceil(rows.length / this.monthlyDuesPageSize));
+            this.monthlyDuesPage = Math.max(1, Math.min(this.monthlyDuesPage, totalPages));
+            const start = (this.monthlyDuesPage - 1) * this.monthlyDuesPageSize;
+            const items = rows.slice(start, start + this.monthlyDuesPageSize);
+            const esc = REPORT_HTML_ESCAPE;
+            const money = value => Number(value||0).toLocaleString('ar-EG',{maximumFractionDigits:2})+' ج.م';
+            body.innerHTML = items.map(row => {
+                const label = row.status === 'paid' ? 'تم السداد' : row.status === 'late' ? 'متأخر' : 'مستحق';
+                const color = row.status === 'paid' ? 'text-emerald' : row.status === 'late' ? 'text-crimson' : 'text-orange';
+                return '<tr><td>'+esc(row.customerName)+'</td><td dir="ltr">'+esc(row.phone)+'</td><td>'+esc(row.invoiceNo)+'</td><td>'+esc(row.installmentNumber)+'</td><td>'+money(row.amount)+'</td><td>'+esc(row.dueDate)+'</td><td class="'+color+'">'+label+'</td><td>'+esc(row.paidDate||'—')+'</td><td>'+money(row.collected)+'</td><td>'+esc(row.collector)+'</td><td>'+esc(row.paymentMethod)+'</td><td>'+money(row.remaining)+'</td></tr>';
+            }).join('') || '<tr><td colspan="12" class="text-center text-muted">لا توجد أقساط مستحقة في الشهر المحدد أو لا تطابق الفلاتر.</td></tr>';
+            const info=document.getElementById('rep-monthly-dues-pagination-info');
+            if(info)info.textContent=rows.length?'عرض '+(start+1)+'-'+Math.min(start+items.length,rows.length)+' من '+rows.length+' قسط — صفحة '+this.monthlyDuesPage+' من '+totalPages:'عرض 0 من 0 قسط';
+            const prev=document.getElementById('rep-monthly-dues-prev'),next=document.getElementById('rep-monthly-dues-next');
+            if(prev)prev.disabled=this.monthlyDuesPage<=1;
+            if(next)next.disabled=this.monthlyDuesPage>=totalPages;
+        },
+        changeMonthlyDuesPage(delta) {
+            const pages=Math.max(1,Math.ceil((this.monthlyDuesFiltered||[]).length/this.monthlyDuesPageSize));
+            this.monthlyDuesPage=Math.max(1,Math.min(pages,this.monthlyDuesPage+Number(delta||0)));
+            this.paintMonthlyDuesRows();
+        },
+        changeMonthlyDuesMonth(delta) {
+            const input=document.getElementById('rep-monthly-dues-period');
+            if(!input)return;
+            const match=String(input.value||'').match(/^(\d{4})-(\d{2})$/);
+            if(!match)return;
+            const date=new Date(Number(match[1]),Number(match[2])-1+Number(delta||0),1);
+            input.value=date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0');
+            this.calculateMonthlyDuesReport();
+        },
+        currentMonthlyDuesMonth() {
+            const now=new Date(),input=document.getElementById('rep-monthly-dues-period');
+            if(input)input.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+            this.calculateMonthlyDuesReport();
+        },
+        monthlyDuesExportRows() {
+            return (this.monthlyDuesFiltered||[]).map(row=>({
+                'العميل':row.customerName,'رقم الهاتف':row.phone,'رقم الفاتورة':row.invoiceNo,
+                'القسط':row.installmentNumber,'قيمة القسط':row.amount,'تاريخ الاستحقاق':row.dueDate,
+                'الحالة':row.status==='paid'?'تم السداد':row.status==='late'?'متأخر':'مستحق',
+                'تاريخ السداد الفعلي':row.paidDate,'المبلغ المحصل':row.collected,'المتبقي':row.remaining,
+                'المحصل':row.collector,'طريقة التحصيل':row.paymentMethod,'رقم السند':row.receiptCode
+            }));
+        },
+        exportMonthlyDuesExcel() {
+            const rows=this.monthlyDuesExportRows();
+            if(!rows.length){alert('لا توجد بيانات لتصديرها.');return;}
+            if(!window.XLSX){alert('مكتبة Excel غير متاحة.');return;}
+            const ws=XLSX.utils.json_to_sheet(rows);ws['!views']=[{rightToLeft:true}];
+            const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'المستحقات الشهرية');
+            XLSX.writeFile(wb,'كشف_التحصيل_والمستحقات_'+String(document.getElementById('rep-monthly-dues-period')?.value||'').replace('-','_')+'.xlsx');
+        },
+        exportMonthlyDuesWord() {
+            const rows=this.monthlyDuesExportRows();if(!rows.length){alert('لا توجد بيانات لتصديرها.');return;}
+            const keys=Object.keys(rows[0]);
+            const table='<table><thead><tr>'+keys.map(k=>'<th>'+REPORT_HTML_ESCAPE(k)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+keys.map(k=>'<td>'+REPORT_HTML_ESCAPE(row[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+            const html='<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><style>body{font-family:Arial;direction:rtl}h1,h2{text-align:center}table{border-collapse:collapse;width:100%;font-size:9pt}th,td{border:1px solid #cbd5e1;padding:5px;text-align:right}th{background:#e8eef5}</style><h1>معرض البكري</h1><h2>كشف التحصيل الشهري والمستحقات</h2><p>الشهر: '+REPORT_HTML_ESCAPE(document.getElementById('rep-monthly-dues-period')?.value||'')+'</p>'+table+'</html>';
+            const blob=new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+            a.href=url;a.download='كشف_التحصيل_والمستحقات.doc';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+        },
+        async exportMonthlyDuesPdf() {
+            const rows=this.monthlyDuesExportRows();if(!rows.length){alert('لا توجد بيانات لتصديرها.');return;}
+            const columns=Object.keys(rows[0]);
+            try { await window.BakryInventoryAuditPDF.downloadTableReport(
+                {showroom:'معرض البكري',title:'كشف التحصيل الشهري والمستحقات',createdAt:new Date().toLocaleDateString('ar-EG'),branchFilter:'الشهر '+String(document.getElementById('rep-monthly-dues-period')?.value||'')},
+                {title:'كشف التحصيل الشهري والمستحقات',columns,rows},
+                'كشف_التحصيل_والمستحقات.pdf'
+            ); } catch(error) { alert('تعذر إنشاء PDF: '+(error.message||error)); }
+        },
+        printMonthlyDues() {
+            const rows=this.monthlyDuesExportRows();if(!rows.length){alert('لا توجد بيانات للطباعة.');return;}
+            const win=window.open('','_blank');if(!win){alert('اسمح بفتح نافذة الطباعة ثم حاول مرة أخرى.');return;}
+            const keys=Object.keys(rows[0]);
+            const table='<table><thead><tr>'+keys.map(k=>'<th>'+REPORT_HTML_ESCAPE(k)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+keys.map(k=>'<td>'+REPORT_HTML_ESCAPE(row[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+            win.document.write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>كشف التحصيل والمستحقات</title><style>body{font-family:Arial;margin:20px}h1,h2{text-align:center}table{width:100%;border-collapse:collapse;font-size:10px}th,td{border:1px solid #bbb;padding:5px;text-align:right}th{background:#eee}@media print{body{margin:8mm}}</style><h1>معرض البكري</h1><h2>كشف التحصيل الشهري والمستحقات</h2><p>الشهر: '+REPORT_HTML_ESCAPE(document.getElementById('rep-monthly-dues-period')?.value||'')+'</p>'+table+'</html>');
+            win.document.close();win.focus();setTimeout(()=>win.print(),250);
+        },
         calculateCollectorReport: async function() {
             try {
                 const selectedCollector = document.getElementById('rep-collector-user').value;
