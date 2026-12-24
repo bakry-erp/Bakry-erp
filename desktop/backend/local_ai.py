@@ -437,11 +437,32 @@ class LocalAIEngine:
         q = cls._normalize_question(text)
         if any(word in q for word in ("مرحبا", "اهلا", "السلام عليكم", "صباح الخير", "مساء الخير")):
             return "أهلًا بيك 👋 أنا مساعد المعرض المحلي. أقدر أشرح أقسام البرنامج وأساعدك تفهم الأرقام المتاحة، من غير اتصال بالإنترنت."
-        if cls._needs_showroom_context(text):
+        operational_intent = any(word in q for word in (
+            "كام", "كم", "عدد", "اجمالي", "مجموع", "رصيد", "مستحق", "متبقي",
+            "مدفوع", "مبيعات", "مشتريات", "اقساط", "تحصيل", "خزينة", "مخزون"
+        ))
+        if cls._needs_showroom_context(text) or (operational_intent and isinstance(data_context, dict) and bool(data_context)):
             if isinstance(data_context, dict) and data_context:
-                safe = {k: v for k, v in data_context.items() if k not in {"sources", "sourceNames", "tableNames", "files"}}
-                if safe:
-                    return "الملخص المتاح من بيانات المعرض:\n" + json.dumps(safe, ensure_ascii=False, indent=2)[:6000]
+                raw = data_context
+                counts = raw.get("counts") if isinstance(raw.get("counts"), dict) else {}
+                labels = {
+                    "installments": "الأقساط", "customers": "العملاء", "sales": "فواتير البيع",
+                    "products": "الأصناف", "units": "الوحدات", "transactions": "الحركات المالية",
+                    "purchases": "فواتير الشراء", "salesTotal": "إجمالي المبيعات",
+                    "purchaseTotal": "إجمالي المشتريات", "cashBalance": "رصيد الخزينة",
+                    "total": "الإجمالي", "count": "العدد", "amount": "القيمة"
+                }
+                summary = []
+                for key, value in raw.items():
+                    if key in {"sources", "sourceNames", "tableNames", "files", "counts"}:
+                        continue
+                    if isinstance(value, (int, float, str)) and key in labels:
+                        summary.append(f"{labels[key]}: {value}")
+                for key, value in counts.items():
+                    if isinstance(value, (int, float)):
+                        summary.append(f"عدد {labels.get(key, 'السجلات')}: {value}")
+                if summary:
+                    return "حسب البيانات المتاحة في المعرض: " + "، ".join(summary[:20])
             return "السؤال محتاج بيانات تشغيلية من المعرض، لكن ملخص البيانات المطلوب مش متاح في الطلب الحالي. افتح القسم المعني أو حدّد العميل/الفاتورة."
         pages = [
             (("الرئيسية", "لوحة التحكم"), "الرئيسية", "ملخص حالة المعرض ومؤشرات الأداء والتنبيهات السريعة."),
