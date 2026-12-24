@@ -206,13 +206,12 @@ jobs:
             throw "Unexpected Microsoft WebView2 delivery URL: $($downloadUri.Scheme)://$($downloadUri.DnsSafeHost)"
           }
 
-          # Keep Microsoft's original signed CDN hostname; changing it breaks TLS SNI and URL routing.
-          $httpsBuilder = [System.UriBuilder]::new($downloadUri)
-          $httpsBuilder.Scheme = "https"
-          $httpsBuilder.Port = -1
-          $downloadCandidates = @($httpsBuilder.Uri.AbsoluteUri)
-          # Retain Microsoft's exact original URL as a last-resort fallback; SHA-256 and Authenticode remain mandatory.
-          if ($downloadUri.Scheme -ne "https") { $downloadCandidates += $downloadUri.AbsoluteUri }
+          # Microsoft sb is the TLS-valid delivery alias; keep its URL stable and resume partial responses.
+          $cdnBuilder = [System.UriBuilder]::new($downloadUri)
+          $cdnBuilder.Scheme = "https"
+          $cdnBuilder.Host = "msedge.sb.tlu.dl.delivery.mp.microsoft.com"
+          $cdnBuilder.Port = -1
+          $downloadCandidates = @($cdnBuilder.Uri.AbsoluteUri)
           function Get-ManifestSha256Candidates {
             param([object]$Value)
             $found = New-Object 'System.Collections.Generic.List[string]'
@@ -281,10 +280,10 @@ jobs:
               Remove-Item -LiteralPath $webview -Force -ErrorAction SilentlyContinue
               $lastCandidate = $candidate
             }
-            for ($attempt = 1; $attempt -le 3; $attempt++) {
+            for ($attempt = 1; $attempt -le 4; $attempt++) {
               $existingBytes = if (Test-Path -LiteralPath $webview -PathType Leaf) { (Get-Item -LiteralPath $webview).Length } else { 0 }
               Write-Host "Downloading $expectedFileId from Microsoft's original host $($candidateUri.DnsSafeHost), attempt $attempt, resume offset $existingBytes."
-              & $curl.Source --location --fail --silent --show-error --retry 1 --retry-all-errors --retry-delay 2 --connect-timeout 30 --max-time 600 --continue-at - --output $webview $candidate
+              & $curl.Source --location --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 3 --retry-max-time 900 --connect-timeout 30 --max-time 600 --continue-at - --output $webview $candidate
               $curlExitCode = $LASTEXITCODE
               if ($curlExitCode -eq 0 -and (Test-Path -LiteralPath $webview -PathType Leaf)) {
                 $candidateFile = Get-Item -LiteralPath $webview
@@ -301,7 +300,7 @@ jobs:
                 $partialBytes = if (Test-Path -LiteralPath $webview -PathType Leaf) { (Get-Item -LiteralPath $webview).Length } else { 0 }
                 $lastDownloadError = "curl.exe exited with code $curlExitCode from $($candidateUri.DnsSafeHost); partialBytes=$partialBytes."
               }
-              if ($attempt -lt 3) {
+              if ($attempt -lt 4) {
                 Write-Warning "$lastDownloadError Retrying with HTTP range resume where supported."
                 Start-Sleep -Seconds 2
               }
