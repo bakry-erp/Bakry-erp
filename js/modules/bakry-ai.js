@@ -177,19 +177,42 @@
   async function queryLocalGuarantorAnswer(question) {
     if (!/(?:ضامن|الضامنين|الضامن|كفيل|الكفيل)/i.test(String(question || ''))) return null;
     const q = normalizeCustomerLookup(question);
-    const [sales,customers,installments,units,products] = await Promise.all([
+    const [sales,customers,installments,units,products,guarantors,saleGuarantors] = await Promise.all([
       readLocalStore('sales'),readLocalStore('customers'),readLocalStore('installments'),
-      readLocalStore('units'),readLocalStore('products')
+      readLocalStore('units'),readLocalStore('products'),readLocalStore('guarantors'),
+      readLocalStore('sale_guarantors')
     ]);
+    const guarantorsById = new Map((guarantors || []).map(row=>[Number(row.id),row]));
     const matches = [];
+    const addMatch = (candidate) => {
+      const nameKey=normalizeCustomerLookup(candidate.name), phoneKey=normalizeCustomerLookup(candidate.phone), nidKey=normalizeCustomerLookup(candidate.nid);
+      const duplicate=matches.some(item=>Number(item.sale.id)===Number(candidate.sale.id) && (
+        (nidKey && normalizeCustomerLookup(item.nid)===nidKey) ||
+        (phoneKey && normalizeCustomerLookup(item.phone)===phoneKey) ||
+        (nameKey && normalizeCustomerLookup(item.name)===nameKey)
+      ));
+      if(!duplicate) matches.push(candidate);
+    };
     for (const sale of sales || []) {
+      const links=(saleGuarantors||[]).filter(row=>Number(row.saleId??row.sale_id)===Number(sale.id));
+      for(const link of links){
+        const guarantor=guarantorsById.get(Number(link.guarantorId??link.guarantor_id)) || {};
+        const name=guarantor.name||guarantor.fullName||guarantor.personName||link.name||link.guarantorName||'';
+        const phone=decryptCustomerValue(guarantor.phone||guarantor.mobile||link.phone||link.guarantorPhone);
+        const nid=decryptCustomerValue(guarantor.nid||guarantor.nationalId||link.nid||link.nationalId);
+        const address=guarantor.address||link.address||link.guarantorAddress||'';
+        const rel=link.rel||link.relationship||guarantor.relationship||'—';
+        const values=[name,phone,nid].map(normalizeCustomerLookup).filter(v=>v.length>=3);
+        const score=values.reduce((best,value)=>q.includes(value)?Math.max(best,value.length):best,0);
+        if(score) addMatch({sale,slot:Number(link.slot??link.guarantorSlot??link.number)||null,name,phone,nid,address,rel,guarantor,score});
+      }
       for (let slot=1;slot<=3;slot++) {
         const name = sale['g'+slot+'_name'] || '';
         const phone = decryptCustomerValue(sale['g'+slot+'_phone']);
         const nid = decryptCustomerValue(sale['g'+slot+'_nid']);
         const values = [name,phone,nid].map(normalizeCustomerLookup).filter(v=>v.length>=3);
         const score = values.reduce((best,value)=>q.includes(value)?Math.max(best,value.length):best,0);
-        if(score) matches.push({sale,slot,name,phone,nid,score});
+        if(score) addMatch({sale,slot,name,phone,nid,address:sale['g'+slot+'_address']||'',rel:sale['g'+slot+'_rel']||'—',guarantor:null,score});
       }
     }
     matches.sort((a,b)=>b.score-a.score);
@@ -210,8 +233,9 @@
     return [
       'ملف الضامن — معرض البكري',
       'الاسم: '+(match.name||'—')+' | الهاتف: '+(match.phone||'—'),
-      'الرقم القومي: '+reveal(match.nid)+' | الصلة: '+(sale['g'+match.slot+'_rel']||'—'),
-      'العنوان: '+(sale['g'+match.slot+'_address']||'—'),
+      'الرقم القومي: '+reveal(match.nid)+' | الصلة: '+(match.rel||'—'),
+      'العنوان: '+(match.address||'—'),
+      'العمل/المهنة: '+(match.guarantor?.job||match.guarantor?.occupation||match.guarantor?.workplace||'—')+' | كود الضامن: '+(match.guarantor?.code||match.guarantor?.id||'—'),
       'رقم الفاتورة: '+(sale.invoiceNo||sale.id)+' | العميل المرتبط: '+(customer?.name||'—'),
       'هاتف العميل: '+(decryptCustomerValue(customer?.phone)||'—'),
       'المنتج: '+([product?.brand,product?.year,product?.cc,unit?.model].filter(Boolean).join(' ')||'—'),

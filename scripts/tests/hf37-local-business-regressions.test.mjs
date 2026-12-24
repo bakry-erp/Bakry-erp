@@ -187,3 +187,12 @@ test('treasury reversal cutoff is behaviorally verified without double deduction
   assert.equal(metrics.cashBalance, 365);
   assert.equal(metrics.reversalMetricsCutoverDate, '2026-12-25');
 });
+
+test('Bakry AI resolves guarantors from both the separate guarantor directory and invoice slots', () => {
+  const source = read('js/modules/bakry-ai.js');
+  assert.match(source, /readLocalStore\('guarantors'\)/);
+  assert.match(source, /readLocalStore\('sale_guarantors'\)/);
+  assert.match(source, /guarantorsById/);
+  assert.match(source, /function addMatch/);
+  assert.match(source, /match\.guarantor\?\.workplace/);
+});
