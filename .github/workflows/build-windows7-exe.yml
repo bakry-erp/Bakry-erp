@@ -199,12 +199,18 @@ jobs:
           if (-not $entry.Url -or -not $entry.Hashes.Sha256 -or -not $entry.SizeInBytes) {
             throw "Microsoft WebView2 metadata is incomplete for $expectedFileId."
           }
-          $downloadUrl = [string]$entry.Url
-          if ($downloadUrl.StartsWith("http://", [System.StringComparison]::OrdinalIgnoreCase)) {
-            $downloadUrl = "https://" + $downloadUrl.Substring(7)
+          $downloadUri = [Uri][string]$entry.Url
+          $allowedDownloadHosts = @(
+            "msedge.f.tlu.dl.delivery.mp.microsoft.com",
+            "msedge.f.dl.delivery.mp.microsoft.com"
+          )
+          if ($downloadUri.Scheme -ne "http" -or $allowedDownloadHosts -notcontains $downloadUri.DnsSafeHost.ToLowerInvariant()) {
+            throw "Unexpected Microsoft WebView2 delivery URL: $($downloadUri.Scheme)://$($downloadUri.DnsSafeHost)"
           }
-          Write-Host "Downloading $expectedFileId ($($entry.SizeInBytes) bytes) from the Microsoft delivery CDN."
-          Invoke-WebRequest -UseBasicParsing -MaximumRedirection 15 -Uri $downloadUrl -OutFile $webview
+          # Microsoft's documented Edge delivery endpoints use HTTP. The payload is
+          # still authenticated by the HTTPS manifest SHA-256 and Microsoft signature below.
+          Write-Host "Downloading $expectedFileId from Microsoft's delivery endpoint ($($downloadUri.DnsSafeHost))."
+          Invoke-WebRequest -UseBasicParsing -MaximumRedirection 15 -Uri $downloadUri.AbsoluteUri -OutFile $webview
           Invoke-WebRequest -UseBasicParsing -MaximumRedirection 15 -Uri "https://go.microsoft.com/fwlink/?LinkId=2088631" -OutFile $dotnet
           $webviewFile = Get-Item -LiteralPath $webview
           if ([int64]$webviewFile.Length -ne [int64]$entry.SizeInBytes) {
