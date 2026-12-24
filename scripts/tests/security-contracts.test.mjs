@@ -54,6 +54,21 @@ test('treasury voucher deletion protects linked records and requires a verified 
   assert.match(reconciliation, /sqlite_snapshot\\?\.saved/);
 });
 
+test('private license signing keys remain outside the ERP client and owner app boundaries stay isolated', async () => {
+  const [issuer, clientVerifier, ownerBoundary, licenseGuide] = await Promise.all([
+    read('tools/issue-local-license.mjs'),
+    read('js/modules/local-license.js'),
+    read('owner-app/ISOLATION_BOUNDARY_AR.md'),
+    read('docs/LOCAL_LICENSE_C1_SECURITY_AND_USAGE_AR.md')
+  ]);
+  assert.match(issuer, /--key/);
+  assert.match(ownerBoundary, /DPAPI/);
+  assert.match(ownerBoundary, /owner-app/);
+  assert.match(licenseGuide, /لا تُخزن مفاتيح إصدار خاصة داخل SQLite/);
+  assert.doesNotMatch(clientVerifier, /-----BEGIN (?:RSA )?PRIVATE KEY-----/);
+  assert.doesNotMatch(clientVerifier, /privateKey\\s*=/);
+});
+
 test('monthly collections are read-only, searchable and exportable', async () => {
   const [html, reports, utility] = await Promise.all([
     read('index.html'), read('js/modules/reports.js'), read('js/core/collection-ledger-utils.js')
