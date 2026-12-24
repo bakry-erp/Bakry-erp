@@ -67,8 +67,10 @@ test('license startup awaits local SQLite readiness and retries transient startu
 test('Bakry AI can retrieve customer data, contracts, guarantors and payments locally', () => {
   const source = read('js/modules/bakry-ai.js');
   assert.match(source, /async function queryLocalCustomerAnswer/);
+  assert.match(source, /async function readLocalStore/);
+  assert.match(source, /App\.PageData\?\.get\?\.\(name\)/);
   for (const store of ['customers','sales','installments','transactions','units','products']) {
-    assert.ok(source.includes("MotoDB.getAll('" + store + "')"), 'missing local store: ' + store);
+    assert.ok(source.includes("readLocalStore('" + store + "')"), 'missing local store: ' + store);
   }
   assert.match(source, /sale\['g'\+n\+'_name'\]/);
   assert.match(source, /آخر الحركات المالية المرتبطة/);
@@ -88,4 +90,15 @@ test('monthly installment dues statement is additive, local, exportable and page
   assert.match(html, /rep-monthly-dues-table-body/);
   assert.match(html, /rep-monthly-dues-rate/);
   assert.match(html, /rep-monthly-dues-filter/);
+});
+
+test('trial activation banner is shown only when the local license is genuinely missing', () => {
+  const license = read('js/modules/local-license.js');
+  const html = read('index.html');
+  assert.match(license, /local && lastStatus\.state === 'missing' && !lastStatus\.active/);
+  assert.match(license, /trialBanner\.classList\.toggle\('hidden', !trial\)/);
+  assert.match(license, /local && !allowed && !trial/);
+  for (const id of ['trial-mode-login-banner','trial-mode-banner']) assert.ok(html.includes('id="' + id + '"'));
+  assert.match(html, /تفعيل النسخة الكاملة/);
+  assert.match(html, /معرض البكري — النسخة التجريبية/);
 });

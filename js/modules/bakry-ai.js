@@ -42,10 +42,19 @@
     if (!response.ok) throw new Error(data.error || 'تعذر تنفيذ الطلب المحلي.');
     return data;
   }
+  async function readLocalStore(name) {
+    await MotoDB.ensureReady();
+    try {
+      // Reuse page snapshots so repeated AI questions do not keep re-reading tables.
+      const cached = await App.PageData?.get?.(name);
+      if (Array.isArray(cached)) return cached;
+    } catch (_) { /* fall back to authoritative local SQLite data */ }
+    return MotoDB.getAll(name);
+  }
   async function loadDataSummary() {
     await MotoDB.ensureReady();
     const names = ['customers','sales','installments','transactions','units','suppliers','supplier_dues','purchases','collection_notes'];
-    const rows = await Promise.all(names.map(async name => [name, await MotoDB.getAll(name)]));
+    const rows = await Promise.all(names.map(async name => [name, await readLocalStore(name)]));
     const data = Object.fromEntries(rows);
     const today = new Date().toISOString().slice(0,10);
     const overdue = (data.installments || []).filter(row => {
@@ -95,8 +104,8 @@
     if (!/(?:عميل|العميل|بيانات|تفاصيل|ملف العميل|ضامن|الضامنين)/i.test(rawQuestion)) return null;
     await MotoDB.ensureReady();
     const [customers,sales,installments,transactions,units,products] = await Promise.all([
-      MotoDB.getAll('customers'), MotoDB.getAll('sales'), MotoDB.getAll('installments'),
-      MotoDB.getAll('transactions'), MotoDB.getAll('units'), MotoDB.getAll('products')
+      readLocalStore('customers'), readLocalStore('sales'), readLocalStore('installments'),
+      readLocalStore('transactions'), readLocalStore('units'), readLocalStore('products')
     ]);
     const q = normalizeCustomerLookup(rawQuestion);
     const candidates = [];
@@ -118,9 +127,9 @@
     }
     const customer = candidates[0].customer;
     const customerId = Number(customer.id);
-    const customerSales = (sales||[]).filter(sale=>Number(sale.customerId)===customerId);
+    const customerSales = (sales||[]).filter(sale=>Number(sale.customerId ?? sale.customer_id)===customerId);
     const saleIds = new Set(customerSales.map(sale=>Number(sale.id)));
-    const customerInstallments = (installments||[]).filter(row=>saleIds.has(Number(row.saleId)));
+    const customerInstallments = (installments||[]).filter(row=>saleIds.has(Number(row.saleId ?? row.sale_id)));
     const installmentIds = new Set(customerInstallments.map(row=>Number(row.id)));
     const customerTransactions = (transactions||[]).filter(row=>saleIds.has(Number(row.saleId??row.sale_id)) || installmentIds.has(Number(row.installmentId??row.installment_id)));
     const unitMap = new Map((units||[]).map(row=>[Number(row.id),row]));
@@ -138,7 +147,7 @@
     const totalDebt = customerSales.reduce((sum,sale)=>sum+Math.max(0,Number(sale.remainingAmount)||0),0);
     lines.push('إجمالي المتبقي على العقود: '+money(totalDebt));
     for (const sale of customerSales) {
-      const schedule = customerInstallments.filter(row=>Number(row.saleId)===Number(sale.id))
+      const schedule = customerInstallments.filter(row=>Number(row.saleId ?? row.sale_id)===Number(sale.id))
         .sort((a,b)=>Number(a.installmentNumber)-Number(b.installmentNumber));
       const unit=unitMap.get(Number(sale.unitId)), product=unit?productMap.get(Number(unit.productId)):null;
       lines.push('', 'العقد / الفاتورة '+(sale.invoiceNo||sale.id)+': '+(sale.type==='installment'?'تقسيط':'بيع نقدي'));

@@ -195,13 +195,23 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmtqcYgRviY5AQDO32qshyoUVdjpD
       const allowed = !local || Boolean(lastStatus.active && lastStatus.canWrite);
       document.documentElement.classList.toggle('bakry-local-unlicensed', local && !allowed);
       document.documentElement.classList.toggle('bakry-local-licensed', local && allowed);
+      const trial = local && lastStatus.state === 'missing' && !lastStatus.active;
+      for (const id of ['trial-mode-login-banner', 'trial-mode-banner']) {
+        const trialBanner = document.getElementById(id);
+        if (!trialBanner) continue;
+        trialBanner.classList.toggle('hidden', !trial);
+        trialBanner.setAttribute('aria-hidden', trial ? 'false' : 'true');
+        trialBanner.style.display = trial ? 'flex' : 'none';
+      }
       const banner = document.getElementById('local-license-readonly-banner');
       if (banner) {
-        banner.style.display = local && !allowed ? 'block' : 'none';
+        // Only a genuinely missing local activation is a trial. Storage faults,
+        // expired licenses and integrity failures retain their separate messages.
+        banner.style.display = local && !allowed && !trial ? 'block' : 'none';
         if (local && lastStatus.state === 'storage-unavailable') {
           banner.textContent = 'تعذر التحقق مؤقتًا من قاعدة التراخيص SQLite. هذا لا يعني أن اشتراكك منتهي أو غير مفعل؛ أعد المحاولة بعد استعادة اتصال قاعدة البيانات. لم يتم تغيير الترخيص أو حذف أي بيانات.';
         } else if (local && lastStatus.state === 'missing') {
-          banner.textContent = 'لم يتم العثور على تفعيل محلي في مساحة التخزين الخاصة بهذا المتصفح. إذا كان الاشتراك مفعّلًا في متصفح أو ملف مستخدم آخر، فلكل متصفح مساحة محلية مستقلة.';
+          banner.textContent = 'هذه نسخة تجريبية محلية من معرض البكري. فعّل النسخة الكاملة من زر التفعيل الظاهر أعلى الشاشة.';
         } else if (local && lastStatus.state === 'verification-unavailable') {
           banner.textContent = 'تعذر التحقق من الترخيص مؤقتًا. نحتفظ بآخر تحقق صالح لفترة قصيرة ونعيد الاتصال بمحرك SQLite تلقائيًا.';
         } else if (local) {
