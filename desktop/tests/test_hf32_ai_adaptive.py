@@ -323,7 +323,8 @@ def test_pinned_ai_runtimes_are_prepared_before_frontend_packaging():
     root = Path(__file__).resolve().parents[2]
     builder = (root / "tools/build_frontend_bundle.py").read_text(encoding="utf-8")
     runtime_builder = (root / "tools/prepare_ai_runtimes.py").read_text(encoding="utf-8")
-    assert "ensure_ai_runtimes(ROOT)" in builder
+    assert "ensure_ai_runtimes(ROOT)" not in builder
+    assert "Optional llama.cpp runtimes" in builder
     assert "win-x64-cpu-b13641" in runtime_builder
     assert "win-arm64-cpu" in runtime_builder
     assert "win-x64-win7" in runtime_builder

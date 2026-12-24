@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ctypes
 import json
+import logging
 import os
 import platform
 import re
@@ -429,6 +430,40 @@ class LocalAIEngine:
             text,
         ) or (re.match(r"^(?:ممكن|يعني)\b", text) and re.search(r"(?:اكتر|اكثر|توضح|تكمل|تفصل|ليه)", text)))
 
+    @classmethod
+    def _rules_only_answer(cls, prompt: str, data_context=None, history=None) -> str:
+        """Deterministic offline assistant; never pretends to be a language model."""
+        text = str(prompt or "").strip()
+        q = cls._normalize_question(text)
+        pages = [
+            (("الرئيسية", "لوحة التحكم"), "الرئيسية", "ملخص حالة المعرض ومؤشرات الأداء والتنبيهات السريعة."),
+            (("العملاء", "عميل", "الملف الائتماني"), "العملاء والملف الائتماني", "إدارة بيانات العملاء ومراجعة تعاملاتهم وأرصدتهم."),
+            (("المبيعات", "فاتورة بيع"), "المبيعات", "إنشاء ومراجعة فواتير البيع النقدي والتقسيط."),
+            (("الأقساط", "قسط", "التحصيل"), "الأقساط والتحصيل", "متابعة جداول الأقساط والمستحقات وتسجيل التحصيلات."),
+            (("المشتريات", "شراء", "مورد"), "المشتريات", "تسجيل فواتير الشراء ومتابعة الموردين."),
+            (("المخزون", "الأصناف", "الوحدات"), "المخزون", "متابعة الوحدات المتاحة وحركتها."),
+            (("الخزينة", "قبض", "صرف"), "الخزينة", "مراجعة المقبوضات والمصروفات وحركة الرصيد."),
+            (("المرتجع", "المرتجعات"), "المرتجعات", "تسجيل ومراجعة المرتجعات وفق ضوابط الفاتورة والمخزون."),
+            (("التقارير", "إحصائيات", "تحليل"), "التقارير", "عرض ملخصات الأداء والأرقام والمؤشرات."),
+            (("الإعدادات",), "الإعدادات", "ضبط تفضيلات البرنامج والنسخ الاحتياطي."),
+        ]
+        for words, title, description in pages:
+            if any(cls._normalize_question(word) in q for word in words):
+                return f"قسم {title}: {description} لو تقولي عايز تعمل إيه فيه، أوضح لك الخطوات المناسبة."
+        if any(word in q for word in ("مرحبا", "اهلا", "السلام عليكم", "صباح الخير", "مساء الخير")):
+            return "أهلًا بيك 👋 أنا مساعد المعرض المحلي. أقدر أشرح أقسام البرنامج وأساعدك تفهم الأرقام المتاحة، من غير اتصال بالإنترنت."
+        if cls._needs_showroom_context(text):
+            if isinstance(data_context, dict) and data_context:
+                safe = {k: v for k, v in data_context.items() if k not in {"sources", "sourceNames", "tableNames", "files"}}
+                if safe:
+                    return "الملخص المتاح من بيانات المعرض:\n" + json.dumps(safe, ensure_ascii=False, indent=2)[:6000]
+            return "السؤال محتاج بيانات تشغيلية من المعرض، لكن ملخص البيانات المطلوب مش متاح في الطلب الحالي. افتح القسم المعني أو حدّد العميل/الفاتورة."
+        if cls._is_follow_up_question(text) and history:
+            return "فاهم إن ده استكمال لكلام سابق، لكن الوضع المحلي الأساسي لا يستنتج تفاصيل غير موجودة في الرسالة الحالية. اكتب النقطة أو الرقم المقصود."
+        if any(word in q for word in ("ازاي", "كيف", "طريقة", "اشرح", "ما هو", "يعني ايه")):
+            return "أقدر أشرح الوظائف المعروفة داخل البرنامج. اذكر اسم القسم أو العملية عشان أديك خطوات دقيقة. في الوضع المحلي الأساسي لا أملك نموذجًا لغويًا عامًا."
+        return "أنا متاح محليًا بدون محرك أو نموذج، لكن قدراتي محددة: شرح أقسام Bakry ERP وقراءة ملخصات البيانات التي يمررها البرنامج. سؤالك خارج المعلومات والقواعد المتاحة؛ وضّح اسم القسم أو المطلوب."
+
     def chat(self, prompt: str, data_context: dict[str, Any] | None = None,
              history: list[dict[str, str]] | None = None) -> dict[str, Any]:
         text = str(prompt or "").strip()
@@ -436,7 +471,8 @@ class LocalAIEngine:
             raise ValueError("اكتب رسالة مناسبة للمحادثة.")
         status = self.status()
         if not status["ready"]:
-            return {"available": False, "answer": "المحادثة الذكية الكاملة غير متاحة على هذا الجهاز حاليًا. تظل أدوات المعرض والتحليلات المحلية الأساسية متاحة دون اتصال.", "engine": "light"}
+            return {"available": True, "answer": self._rules_only_answer(text, data_context, history),
+                    "engine": "rules-only", "modelName": ""}
         config = self._read_config()
         runner = str(status["runtimePath"])
         model = str(status["modelPath"])
@@ -506,15 +542,19 @@ class LocalAIEngine:
                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=150, check=False,
                     startupinfo=startupinfo, creationflags=creationflags,
                     universal_newlines=True, encoding="utf-8", errors="replace")
-        except subprocess.TimeoutExpired:
-            raise RuntimeError("استغرق الرد وقتًا أطول من قدرة الجهاز الحالية. جرّب الوضع الأخف.")
-        except OSError as exc:
-            raise RuntimeError("تعذر تشغيل المحادثة المحلية على هذا الجهاز.") from exc
+        except (subprocess.TimeoutExpired, OSError) as exc:
+            logging.getLogger("bakry.local_ai").warning("Optional model failed; using rules-only: %s", type(exc).__name__)
+            return {"available": True, "answer": self._rules_only_answer(text, data_context, history), "engine": "rules-only", "modelName": "", "fallback": True}
+        except Exception:
+            logging.getLogger("bakry.local_ai").exception("Optional model crashed; using rules-only assistant")
+            return {"available": True, "answer": self._rules_only_answer(text, data_context, history), "engine": "rules-only", "modelName": "", "fallback": True}
         if completed.returncode != 0:
-            raise RuntimeError("تعذر تشغيل النموذج المحلي. تأكد من توافقه ومن توفر الذاكرة.")
+            logging.getLogger("bakry.local_ai").warning("Optional model exited with code %s; using rules-only", completed.returncode)
+            return {"available": True, "answer": self._rules_only_answer(text, data_context, history), "engine": "rules-only", "modelName": "", "fallback": True}
         answer = self._sanitize_user_facing_answer((completed.stdout or "").strip())
         if not answer:
-            raise RuntimeError("لم يصل رد من المساعد. جرّب رسالة أقصر أو نموذجًا أخف.")
+            logging.getLogger("bakry.local_ai").warning("Optional model returned empty response; using rules-only")
+            return {"available": True, "answer": self._rules_only_answer(text, data_context, history), "engine": "rules-only", "modelName": "", "fallback": True}
         return {"available": True, "answer": answer[-16000:], "engine": "local", "modelName": status["modelName"]}
 
     @staticmethod
