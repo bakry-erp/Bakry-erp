@@ -457,3 +457,46 @@ def test_local_ai_ui_proxy_accepts_loopback_alias_and_rejects_remote_origin(tmp_
     assert url == "http://127.0.0.1:18081/ai/status"
     assert kwargs["headers"]["origin"] == "http://127.0.0.1:18080"
     assert kwargs["headers"]["host"] == "127.0.0.1:18081"
+
+
+def test_rules_only_chat_works_without_engine_or_model(tmp_path):
+    engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
+    with patch.object(engine, "status", return_value={"ready": False}):
+        result = engine.chat("اشرح قسم العملاء")
+    assert result["available"] is True
+    assert result["engine"] == "rules-only"
+    assert "العملاء" in result["answer"]
+
+
+def test_rules_only_chat_answers_greeting_and_operational_data_safely(tmp_path):
+    engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
+    with patch.object(engine, "status", return_value={"ready": False}):
+        greeting = engine.chat("السلام عليكم")
+        operational = engine.chat("ما إجمالي المبيعات المسجلة؟", {"salesTotal": 1350, "tableNames": ["sales"]})
+    assert greeting["available"] is True and "أهلًا" in greeting["answer"]
+    assert operational["available"] is True and "1350" in operational["answer"]
+    assert "sales" not in operational["answer"]
+
+
+def test_optional_runner_failure_falls_back_to_rules_only(tmp_path):
+    runtime = tmp_path / "runtime"
+    runtime.mkdir()
+    runner = _write_test_runner(runtime)
+    model = tmp_path / "chosen.gguf"
+    model.write_bytes(b"GGUF\\x03\\x00\\x00\\x00test-model-placeholder")
+    engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
+    device = {"os": platform.system(), "osRelease": "test", "architecture": platform.machine(),
+              "is64Bit": ctypes.sizeof(ctypes.c_void_p) == 8, "isWindows7": False,
+              "isLegacyWindows": False, "ramBytes": 8*1024**3, "ramGb": 8,
+              "availableRamBytes": 6*1024**3, "availableRamGb": 6, "cpuCores": 4,
+              "gpuAvailable": False, "recommendedTier": "balanced", "recommendedLabel": "متوازن",
+              "recommendedContext": 2048}
+    engine._write_config({"runner": str(runner), "model": str(model)})
+    with patch.object(engine, "status", return_value={"ready": True, "runtimePath": str(runner),
+             "modelPath": str(model), "device": device, "modelName": "chosen.gguf"}), \\
+         patch("desktop.backend.local_ai.subprocess.run", side_effect=OSError("missing DLL")):
+        result = engine.chat("اشرح قسم المبيعات")
+    assert result["available"] is True
+    assert result["engine"] == "rules-only"
+    assert result["fallback"] is True
+    assert "المبيعات" in result["answer"]
