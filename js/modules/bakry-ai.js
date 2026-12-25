@@ -780,14 +780,17 @@
     const node = $('bakry-ai-model-status');
     const chatStatus = $('bakry-ai-status');
     if (node) {
-      if (!desktopAvailable()) node.textContent = 'المحادثة الحرة الكاملة تتطلب نسخة سطح المكتب مع محرك ونموذج محليين.';
-      else if (engineStatus?.runtimeWarning) node.textContent = engineStatus.runtimeWarning + (engineStatus.ready ? ' تم استخدام المحرك المضمن.' : '');
-      else if (engineStatus?.ready) node.textContent = 'تم اختيار النموذج المناسب تلقائيًا. المساعد جاهز للعمل دون إنترنت.';
-      else if (engineStatus?.runnerAvailable && !engineStatus?.modelAvailable) node.textContent = 'محرك التشغيل جاهز. أضف ملف النموذج اللغوي عند توفره لتفعيل المحادثة الحرة.';
-      else if (engineStatus?.device?.recommendedTier === 'rules-only') node.textContent = 'إمكانيات الجهاز محدودة؛ ستظل المساعدة الأساسية للمعرض متاحة دون تحميل نموذج.';
-      else node.textContent = 'اختر ملف المحرك من الزر أدناه، ثم أضف النموذج اللغوي عند توفره.';
+      if (!desktopAvailable()) node.textContent = 'المساعدة الأساسية تعمل محليًا؛ المحادثة التوليدية المدمجة متاحة في نسخة Windows EXE.';
+      else if (engineStatus?.runtimeWarning) node.textContent = engineStatus.runtimeWarning;
+      else if (engineStatus?.ready && engineStatus?.selectedModelTier === 'egyptian-small') node.textContent = 'نموذج DigitalAhmed المصري والمحرك المحلي مدمجان داخل البرنامج وجاهزان دون إنترنت.';
+      else if (engineStatus?.ready) node.textContent = 'المحرك والنموذج المحليان جاهزان. المساعد يعمل دون إنترنت.';
+      else if (engineStatus?.runnerAvailable && !engineStatus?.modelAvailable) node.textContent = 'تم العثور على المحرك المدمج، لكن النموذج غير متاح داخل موارد هذا التثبيت.';
+      else if (engineStatus?.device?.recommendedTier === 'rules-only') node.textContent = 'ذاكرة الجهاز المتاحة لا تكفي للمحادثة التوليدية؛ ستظل المساعدة الأساسية وبيانات SQLite متاحة.';
+      else node.textContent = 'جارٍ التحقق من مكونات Bakry AI المدمجة في البرنامج.';
     }
-    if (chatStatus) chatStatus.textContent = engineStatus?.runtimeWarning && engineStatus?.ready ? 'المحادثة المحلية جاهزة بالمحرك المضمن' : (engineStatus?.ready ? 'المحادثة المحلية جاهزة' : (engineStatus?.runnerAvailable ? 'محرك المساعد جاهز وينتظر النموذج' : 'المساعدة المحلية الأساسية متاحة'));
+    if (chatStatus) chatStatus.textContent = engineStatus?.ready
+      ? 'المحادثة المحلية جاهزة دون إنترنت'
+      : (engineStatus?.runnerAvailable ? 'محرك المساعد المدمج تم اكتشافه' : 'المساعدة المحلية الأساسية متاحة');
     updateAiPathFields();
   }
   function renderAssistant() {
@@ -890,8 +893,12 @@
   }
   function updateAiPathFields() {
     const runner = $('bakry-ai-runner-path'), model = $('bakry-ai-model-path');
-    if (runner) { runner.value = engineStatus?.runtimePath || ''; runner.placeholder = 'اختر ملف llama-cli.exe'; }
-    if (model) { model.value = engineStatus?.modelPath || ''; model.placeholder = 'أضف ملف GGUF عند توفره'; }
+    if (runner) runner.value = engineStatus?.runtimePath || '';
+    if (model) model.value = engineStatus?.modelPath || '';
+    const manualPaths = document.querySelector('#bakry-ai-settings-card .bakry-ai-path-settings');
+    if (manualPaths) manualPaths.hidden = true;
+    const autoButton = $('bakry-ai-auto-select');
+    if (autoButton) autoButton.textContent = 'فحص المساعد المدمج';
     const native = desktopAvailable();
     ['bakry-ai-pick-runner','bakry-ai-pick-model','bakry-ai-save-paths'].forEach(id => {
       const button=$(id); if(button) button.disabled=!native;
@@ -931,7 +938,7 @@
     const host = $('settings-admin-wrapper');
     if (!host || $('bakry-ai-settings-card')) return;
     const card = document.createElement('section'); card.id = 'bakry-ai-settings-card'; card.className = 'card glass-card mb-4 bakry-ai-settings-card';
-    card.innerHTML = `<div class="card-header"><h3><i class="fa-solid fa-robot"></i> مساعد Bakry AI المحلي</h3></div><div class="card-body"><label class="bakry-ai-setting-toggle"><input id="bakry-ai-enabled" type="checkbox"><span><strong>تشغيل المساعد الذكي</strong><small>يظهر زر المساعد يسار الشاشة عند التفعيل ويختفي عند الإيقاف.</small></span></label><p class="bakry-ai-settings-note">يحدد المساعد تلقائيًا أنسب وضع تشغيل حسب إمكانيات الجهاز. لا يحتاج اتصالًا بالإنترنت أثناء الاستخدام، ولا يغيّر بيانات المعرض تلقائيًا.</p><div class="bakry-ai-auto-model"><div><strong>اختيار النموذج تلقائيًا</strong><small id="bakry-ai-model-status">جارٍ فحص إمكانيات الجهاز…</small></div><button type="button" class="btn btn-secondary" id="bakry-ai-auto-select">فحص واختيار تلقائي</button></div><div class="bakry-ai-path-settings"><label>ملف محرك التشغيل<input id="bakry-ai-runner-path" type="text" readonly placeholder="اختر ملف llama-cli.exe"></label><button type="button" class="btn btn-secondary" id="bakry-ai-pick-runner">اختيار المحرك</button><label>ملف النموذج اللغوي<input id="bakry-ai-model-path" type="text" readonly placeholder="أضف ملف GGUF عند توفره"></label><button type="button" class="btn btn-secondary" id="bakry-ai-pick-model">اختيار النموذج</button><small>يُحفظ كل مسار محليًا. يمكنك اختيار المحرك الآن وإضافة النموذج لاحقًا دون إعادة تثبيت البرنامج.</small><button type="button" class="btn btn-outline-secondary btn-sm" id="bakry-ai-save-paths">حفظ المسارات المحددة</button></div><div class="bakry-ai-memory-search"><label>البحث في محادثاتك<input id="bakry-ai-memory-query" type="search" placeholder="ابحث في المحادثات السابقة"></label><button type="button" class="btn btn-secondary btn-sm" id="bakry-ai-memory-search-btn">بحث</button><div id="bakry-ai-memory-results"></div></div><div class="bakry-ai-settings-actions"><button type="button" class="btn btn-primary" id="bakry-ai-save-settings">حفظ الإعدادات</button><button type="button" class="btn btn-secondary" id="bakry-ai-clear-memory">مسح ذاكرة المحادثات</button></div><p id="bakry-ai-settings-status" role="status" aria-live="polite"></p></div>`;
+    card.innerHTML = `<div class="card-header"><h3><i class="fa-solid fa-robot"></i> مساعد Bakry AI المحلي</h3></div><div class="card-body"><label class="bakry-ai-setting-toggle"><input id="bakry-ai-enabled" type="checkbox"><span><strong>تشغيل المساعد الذكي</strong><small>يظهر زر المساعد يسار الشاشة عند التفعيل ويختفي عند الإيقاف.</small></span></label><p class="bakry-ai-settings-note">المحرك المحلي ونموذج DigitalAhmed مدمجان داخل حزمة Windows، ويختار البرنامج الإعداد المناسب تلقائيًا حسب الذاكرة ومعمارية الجهاز. لا يحتاج اتصالًا بالإنترنت ولا يغيّر بيانات المعرض تلقائيًا.</p><div class="bakry-ai-auto-model"><div><strong>اختيار النموذج تلقائيًا</strong><small id="bakry-ai-model-status">جارٍ فحص إمكانيات الجهاز…</small></div><button type="button" class="btn btn-secondary" id="bakry-ai-auto-select">فحص واختيار تلقائي</button></div><div class="bakry-ai-path-settings"><label>ملف محرك التشغيل<input id="bakry-ai-runner-path" type="text" readonly placeholder="اختر ملف llama-cli.exe"></label><button type="button" class="btn btn-secondary" id="bakry-ai-pick-runner">اختيار المحرك</button><label>النموذج المدمج<input id="bakry-ai-model-path" type="text" readonly placeholder="يتم اكتشافه تلقائيًا"></label><button type="button" class="btn btn-secondary" id="bakry-ai-pick-model">اختيار النموذج</button><small>تُخفى إعدادات المسارات اليدوية في النسخة المدمجة؛ يجري اكتشاف المحرك والنموذج تلقائيًا.</small><button type="button" class="btn btn-outline-secondary btn-sm" id="bakry-ai-save-paths">حفظ المسارات المحددة</button></div><div class="bakry-ai-memory-search"><label>البحث في محادثاتك<input id="bakry-ai-memory-query" type="search" placeholder="ابحث في المحادثات السابقة"></label><button type="button" class="btn btn-secondary btn-sm" id="bakry-ai-memory-search-btn">بحث</button><div id="bakry-ai-memory-results"></div></div><div class="bakry-ai-settings-actions"><button type="button" class="btn btn-primary" id="bakry-ai-save-settings">حفظ الإعدادات</button><button type="button" class="btn btn-secondary" id="bakry-ai-clear-memory">مسح ذاكرة المحادثات</button></div><p id="bakry-ai-settings-status" role="status" aria-live="polite"></p></div>`;
     host.appendChild(card);
     $('bakry-ai-save-settings').addEventListener('click',saveSettings);
     $('bakry-ai-pick-runner').addEventListener('click',()=>chooseAiPath('runner'));
