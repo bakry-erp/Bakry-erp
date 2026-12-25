@@ -392,6 +392,23 @@ App.Accounting = {
             let committed = false;
             let result = null;
             try {
+                const previewTx = await MotoDB.getById('transactions', transactionId);
+                if (!previewTx || String(previewTx.category || '') !== 'شراء بضاعة' ||
+                    String(previewTx.type || previewTx.transactionType || '') !== 'صرف' ||
+                    !/سداد دفعة مالية للمورد/.test(String(previewTx.description || ''))) {
+                    throw new Error('هذا السند ليس دفعة مورد موثقة من شاشة مستحقات الموردين.');
+                }
+                const previewDueId = Number(previewTx.supplierDueId || previewTx.supplier_due_id || previewTx.refId || previewTx.ref_id);
+                const previewDue = await MotoDB.getById('supplier_dues', previewDueId);
+                if (!previewDue || previewDue.purchaseId || previewDue.purchase_id) {
+                    throw new Error('تعذر مطابقة السند مع مديونية مورد مستقلة. فواتير الشراء لها مسار مراجعة منفصل.');
+                }
+                if (!await BakryDialogs.confirm(
+                    `عكس سند سداد مورد واحد: ${previewTx.code || previewTx.id}\nالمورد: ${previewDue.supplierName || 'مورد رقم ' + previewDue.supplierId}\nالفاتورة: ${previewDue.invoiceNo || previewDue.id}\nالمبلغ: ${Number(previewTx.amount || 0).toLocaleString('ar-EG')} ج.م\nسيُعاد المبلغ للخزنة وتُخفض دفعات المورد بنفس القيمة، مع الاحتفاظ بالسند الأصلي وتسجيل سند قبض عكسي.\nهل تريد المتابعة؟`
+                )) return false;
+                const verifiedBackup = App.TreasuryReconciliation?._createVerifiedCleanupBackup;
+                if (typeof verifiedBackup !== 'function') throw new Error('آلية النسخ الاحتياطي المالي الموثق غير متاحة؛ لم نعكس السند.');
+                await verifiedBackup.call(App.TreasuryReconciliation);
                 await MotoDB._withUserMutationLock(async () => {
                     MotoDB._assertUserWriteAllowed();
                     const tx = await MotoDB.getById('transactions', transactionId);
@@ -486,12 +503,6 @@ App.Accounting = {
                         _cloudUuid: MotoDB.makeRecordUuid(),
                         _cloudRevision: 0
                     };
-                    if (!await BakryDialogs.confirm(
-                        `عكس سند سداد مورد واحد: ${tx.code || tx.id}\nالمورد: ${due.supplierName || 'مورد رقم ' + due.supplierId}\nالفاتورة: ${due.invoiceNo || due.id}\nالمبلغ: ${(selectedAmountCents / 100).toLocaleString('ar-EG')} ج.م\nسيُعاد المبلغ للخزنة وتُخفض دفعات المورد بنفس القيمة، مع الاحتفاظ بالسند الأصلي وتسجيل سند قبض عكسي.\nهل تريد المتابعة؟`
-                    )) return;
-                    const backup = App.TreasuryReconciliation?._createVerifiedCleanupBackup;
-                    if (typeof backup !== 'function') throw new Error('آلية النسخ الاحتياطي المالي الموثق غير متاحة؛ لم نعكس السند.');
-                    await backup.call(App.TreasuryReconciliation);
                     const audit = MotoDB._createAutomaticAudit('supplier_dues', 'put', updatedDue, {
                         action: 'عكس سند سداد مورد منفرد',
                         details: `عكس السند ${tx.code || tx.id} بمبلغ ${selectedAmountCents / 100} ج.م للفاتورة ${due.invoiceNo || due.id}. تم الاحتفاظ بالسند الأصلي وربط حركة قبض عكسية به.`
