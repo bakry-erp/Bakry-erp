@@ -89,6 +89,26 @@ test('monthly collections are read-only, searchable and exportable', async () =>
   assert.match(reports, /لا يغيّر أي رصيد أو سجل/);
 });
 
+test('AI model and source protection disclosures match the shipped package', async () => {
+  const [manifestText, aiReadme, licenses, security] = await Promise.all([
+    read('desktop/resources/ai/BUNDLE_MANIFEST.json'),
+    read('desktop/resources/ai/README_AR.md'),
+    read('desktop/resources/ai/THIRD_PARTY_LICENSES_AR.md'),
+    read('docs/security/DEFENSE_IN_DEPTH_AR.md')
+  ]);
+  const manifest = JSON.parse(manifestText);
+  const miniNabd = manifest.components.find(item => item.id === 'mini-nabd-egyptian-v0-q4-k-m');
+  assert.ok(miniNabd, 'Mini-NABD candidate must be documented');
+  assert.match(miniNabd.status, /not-bundled/);
+  assert.match(miniNabd.expectedFile, /mini-nabd.*gguf/i);
+  assert.match(aiReadme, /لا تحتوي ملفات التشغيل التنفيذية أو DLLs/);
+  assert.match(aiReadme, /Mini-NABD أيضًا غير مضمّن/);
+  assert.match(licenses, /لم يُضمّن أي نموذج GGUF حتى الآن/);
+  assert.match(security, /يمكن استخراج ZIP وقراءة الشيفرة/);
+  assert.match(security, /لا نغيّر طريقة بناء EXE/);
+});
+
+
 test('existing AI, guarantor risk, treasury review and trial notice modules remain present', async () => {
   const [ai, localAi, features, treasury, cloud] = await Promise.all([
     read('js/modules/bakry-ai.js'),
