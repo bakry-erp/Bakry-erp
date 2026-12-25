@@ -3,7 +3,7 @@
   "mode": "offline-only",
   "adaptiveSelection": true,
   "automaticNetworkDownloads": false,
-  "buildTimePinnedRuntimeDownloads": true,
+  "buildTimePinnedRuntimeDownloads": false,
   "operationalDatabaseMigration": false,
   "modelStorage": "models/",
   "runtimeStorage": "runtimes/",
@@ -12,7 +12,7 @@
     {
       "id": "llama-cpp-runtime-win-x64-cpu",
       "type": "runtime",
-      "status": "bundled-from-HF33-user-archive; sidecar-completeness-verified; inference-tested-on-Windows-x64; full-OS-matrix-not-verified",
+      "status": "not-present-in-current-checkout; previous-HF33-archive-not-included; runner-and-DLL-absent-from-current-EXE",
       "target": "Windows 10/11 x64 CPU; not selected for Windows 7/8/8.1 or Windows x86",
       "entrypoint": "runtimes/win-x64-cpu/llama-completion.exe",
       "version": "1.2.0-dev (build 13569)",
@@ -24,7 +24,7 @@
     {
       "id": "llama-cpp-runtime-win-x64-cpu-b13641",
       "type": "runtime",
-      "status": "build-time-pinned-download; sha256-verified; bundled-in-Windows-packages",
+      "status": "pinned-preparer-available; not-in-current-checkout; current-EXE-workflows-do-not-run-preparer",
       "target": "Windows 10/11 x64 CPU",
       "entrypoint": "runtimes/win-x64-cpu-b13641/llama-completion.exe",
       "version": "llama.cpp b13641",
@@ -36,7 +36,7 @@
     {
       "id": "llama-cpp-runtime-win-arm64-b13641",
       "type": "runtime",
-      "status": "build-time-pinned-download; sha256-verified; bundled-in-Windows-packages",
+      "status": "pinned-preparer-available; not-in-current-checkout; current-EXE-workflows-do-not-run-preparer",
       "target": "Windows ARM64 CPU",
       "entrypoint": "runtimes/win-arm64-cpu/llama-completion.exe",
       "version": "llama.cpp b13641",
@@ -48,7 +48,7 @@
     {
       "id": "llama-cpp-runtime-win7-community-x64",
       "type": "runtime",
-      "status": "build-time-pinned-download; sha256-verified; PE-checked; launches-on-current-Windows; actual-Windows-7-test-pending; patch-license-scope-not-stated-upstream",
+      "status": "pinned-preparer-available; not-in-current-checkout; current-EXE-workflows-do-not-run-preparer; community-patch-license-scope-not-cleared",
       "target": "Windows 7 x64 SSE4.2; Windows 8/8.1 compatibility is unverified",
       "entrypoint": "runtimes/win-x64-win7/llama-completion.exe",
       "version": "llama.cpp community b10333 SSE4.2",
@@ -60,15 +60,28 @@
     {
       "id": "llama-cpp-runtime-win-x86",
       "type": "runtime",
-      "status": "special-legacy-build-required",
+      "status": "not-bundled; no verified compatible runtime",
       "target": "Windows x86",
       "license": "MIT",
       "source": "https://github.com/ggml-org/llama.cpp"
     },
     {
+      "id": "mini-nabd-egyptian-v0-q4-k-m",
+      "type": "language-model",
+      "status": "candidate-not-bundled; file-hash-not-verified-for-redistribution; local-selection-only",
+      "target": "Windows x64 CPU with llama.cpp; recommended device memory 4GB or more; no Windows x86 runtime",
+      "expectedFile": "mini-nabd-q4_k_m.gguf",
+      "approximateSize": "1.12 GB (publisher listing)",
+      "baseModel": "Qwen2.5-1.5B-Instruct (unchanged weights in v0)",
+      "dialect": "Egyptian-Arabic system-prompt style; not dialect fine-tuned in v0",
+      "limitations": "small-talk and simple explanations; MSA may appear on technical topics; not suitable for hard reasoning or long code",
+      "license": "Apache-2.0 according to publisher model card; verify license and notices before redistribution",
+      "source": "https://huggingface.co/abalayla/mini-nabd"
+    },
+    {
       "id": "rightnow-arabic-0.5b-turbo-q4-k-m",
       "type": "language-model",
-      "status": "not-bundled; official-artifact-verified-and-inference-tested; select-local-file-in-Bakry-AI-settings",
+      "status": "not-bundled; official-artifact-verified-and-inference-tested-previously; select-local-file-only",
       "expectedFile": "RightNow-Arabic-0.5B-Turbo-q4_k_m.gguf",
       "approximateSize": "424 MiB (from the user-selected Q4_K_M variant)",
       "officialFileSha256": "03a58f3cb23af68dbe4247ac2f3f67fdeb8bc3df8bb7e41e0ac0049f8b5211a1",
@@ -76,9 +89,21 @@
       "source": "https://huggingface.co/RightNowAI/RightNow-Arabic-0.5B-Turbo"
     },
     {
+      "id": "mini-nabd-egyptian-style-qwen2.5-1.5b-q4-k-m",
+      "type": "language-model",
+      "status": "not-bundled; candidate-reviewed; v0-uses-unchanged-Qwen2.5-1.5B-Instruct-weights-and-Egyptian-system-prompt-only",
+      "expectedFile": "mini-nabd-q4_k_m.gguf",
+      "approximateSize": "1.12 GB",
+      "recommendedMinimumRam": "4 GB",
+      "recommendedContext": 2048,
+      "license": "Model repository lists Apache-2.0; retain the license and notices if redistributing the model.",
+      "limitations": "Small talk and short explanations; MSA may appear in technical topics; not a fine-tuned Egyptian reasoning model. No pinned file SHA-256 verified for redistribution.",
+      "source": "https://huggingface.co/abalayla/mini-nabd"
+    },
+    {
       "id": "whisper-cpp-runtime",
       "type": "speech-recognition-runtime",
-      "status": "binary-not-bundled",
+      "status": "not-bundled",
       "license": "MIT",
       "source": "https://github.com/ggml-org/whisper.cpp"
     },
@@ -96,5 +121,7 @@
       "license": "GPL-3.0-or-later-project; each voice has its own license",
       "source": "https://github.com/OHF-Voice/piper1-gpl"
     }
-  ]
+  ],
+  "runtimePreparationScript": "tools/prepare_ai_runtimes.py",
+  "runtimePreparationStatus": "script-exists-but-current-windows-release-workflows-do-not-invoke-it; runtime-binaries-are-not-present-in-published-EXEs"
 }
