@@ -538,7 +538,7 @@
           </section>`;
         return;
       }
-      const canSettle = typeof currentRole === 'undefined' || currentRole === 'admin';
+      const canSettle = currentRole === 'admin';
       panel.innerHTML = `
         <section class="treasury-return-cutover treasury-return-cutover-action">
           <strong>رصيد مرتجعات العملاء التاريخية يحتاج تسوية واحدة</strong>
