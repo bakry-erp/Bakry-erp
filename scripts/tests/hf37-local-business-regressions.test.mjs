@@ -602,3 +602,16 @@ test('Bakry AI can inspect committed supplier returns and separate cash refunds 
   assert.match(source, /purchase_return_cash_refund/);
   assert.match(source, /resolveEntityMatches\(matches\)/);
 });
+
+test('Windows GUI and CLI license issuers require a signed device fingerprint for new licenses', () => {
+  const gui = read('tools/license-issuer-update/LicenseIssuer.ps1');
+  const cli = read('tools/issue-local-license.mjs');
+  const docs = read('docs/LOCAL_LICENSE_C1_SECURITY_AND_USAGE_AR.md');
+  assert.ok(gui.includes('$deviceFingerprint ='));
+  assert.ok(gui.includes('"deviceFingerprint":"'));
+  assert.ok(gui.includes('64}$'));
+  assert.match(cli, /args\['device-fingerprint'\]/);
+  assert.match(cli, /deviceFingerprint,/);
+  assert.match(docs, /الأكواد القديمة التي لا تحتوي deviceFingerprint/);
+  assert.match(docs, /PWA/);
+});
