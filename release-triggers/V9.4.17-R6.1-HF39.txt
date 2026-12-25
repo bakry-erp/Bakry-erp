@@ -1,3 +1,4 @@
-HF39 direct release trigger.
-This marker publishes the verified V9.4.17 R6.1 HF39 source ZIP and then builds the four Windows installers directly into the HF39 GitHub Release without relying on Actions artifact storage.
-Public app version stays V9.4.17 R6.1; SQLite schema 8 and Worker protocol 13 remain unchanged.
+HF39 direct release trigger — publish from main 4bf8b14625cd4efcb37456dcfeff1de994fbde30.
+Create the V9.4.17 R6.1 HF39 GitHub Release, generate and verify the full offline source ZIP, then dispatch Windows 10/11 x86/x64 and Windows 7 x86/x64 installer matrices.
+Publish installers, application ZIPs, SHA-256 files, source ZIP, checksums and Arabic release notes directly to GitHub Releases. Do not upload Actions artifacts.
+The public app version remains V9.4.17 R6.1; SQLite schema 8 and Worker protocol 13 remain unchanged.
