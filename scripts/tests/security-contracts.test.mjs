@@ -129,6 +129,9 @@ test('Bakry AI uses the authoritative treasury calculator for cash and bank bala
   assert.match(ai, /treasuryBankBalance/);
   assert.match(ai, /treasuryTotalBalance/);
   assert.match(ai, /لن أقدّر الرصيد من إجمالي القبض والصرف/);
+  assert.match(ai, /asksClosingBalance/);
+  assert.match(ai, /calculateTreasury\(transactions\|\|\[\],purchases\|\|\[\]\)/);
+  assert.match(ai, /إجمالي الخزينة/);
   assert.match(metrics, /cashBalance/);
   assert.match(metrics, /bankBalance/);
   assert.match(metrics, /safeBalance: netMovement/);
