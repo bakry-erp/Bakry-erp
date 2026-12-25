@@ -1875,10 +1875,10 @@ App.Sales = {
         },
 
         deleteInvoice: async function(saleId, options = {}) {
-            const accountingTreasuryAuthorized = options.fromTreasuryReview === true &&
-                currentRole === 'accounting' &&
-                Boolean(App.Auth?.checkPasswordMatch?.('admin', options.adminPassword));
-            if (currentRole !== 'admin' && !accountingTreasuryAuthorized) {
+            const treasuryPasswordVerified = options.fromTreasuryReview === true &&
+                options.adminPassword !== undefined && options.adminPassword !== null &&
+                Boolean(App.Auth?.checkPasswordMatch?.('admin', String(options.adminPassword)));
+            if (currentRole !== 'admin' && !treasuryPasswordVerified) {
                 alert('مرتجع الفواتير وإلغاء العقود متاحان للمدير أو للمحاسب بعد التحقق من كلمة مرور المدير.');
                 return;
             }
@@ -2054,9 +2054,15 @@ App.Sales = {
                     '',
                     'هل تريد اعتماد المرتجع وإلغاء الفاتورة بالكامل؟'
                 ].join('\n');
-                const localPassword = await BakryDialogs.password('اعتماد مرتجع الفاتورة وإلغاء العقد: أدخل كلمة مرور مدير النظام.');
+                const localPassword = options.fromTreasuryReview === true &&
+                    options.adminPassword !== undefined && options.adminPassword !== null
+                    ? String(options.adminPassword)
+                    : await BakryDialogs.password('اعتماد مرتجع الفاتورة وإلغاء العقد: أدخل كلمة مرور مدير النظام.');
                 if (localPassword === null) return;
-                if (localPassword !== PWD_CONFIG.admin) { alert('كلمة مرور Admin غير صحيحة. لم يتم تغيير أي بيانات.'); return; }
+                const passwordValid = typeof App.Auth?.checkPasswordMatch === 'function'
+                    ? Boolean(App.Auth.checkPasswordMatch('admin', localPassword))
+                    : localPassword === PWD_CONFIG.admin;
+                if (!passwordValid) { alert('كلمة مرور Admin غير صحيحة. لم يتم تغيير أي بيانات.'); return; }
                 if (!await BakryDialogs.confirm(preview)) return;
 
                 const unitForReturn = unit ? {
