@@ -371,6 +371,121 @@
         }
       } else if(!selection.ambiguous.length) lines.push('عدد فواتير الشراء المسجلة: '+(purchases||[]).length+'. اكتب رقم الفاتورة أو اسم المورد لعرض تفاصيلها.');
     }
+
+    if (asksSales) {
+      const [sales, customers, units, products, installments, transactions, saleGuarantors, guarantors] = await Promise.all([
+        readLocalStore('sales'), readLocalStore('customers'), readLocalStore('units'),
+        readLocalStore('products'), readLocalStore('installments'), readLocalStore('transactions'),
+        readLocalStore('sale_guarantors'), readLocalStore('guarantors')
+      ]);
+      const customerMap = new Map((customers || []).map(row => [Number(row.id), row]));
+      const unitMap = new Map((units || []).map(row => [Number(row.id), row]));
+      const productMap = new Map((products || []).map(row => [Number(row.id), row]));
+      const guarantorMap = new Map((guarantors || []).map(row => [Number(row.id), row]));
+      const candidates = (sales || []).map(sale => {
+        const customer = customerMap.get(Number(sale.customerId || sale.customer_id)) || {};
+        const unit = unitMap.get(Number(sale.unitId || sale.unit_id));
+        const product = unit ? productMap.get(Number(unit.productId || unit.product_id)) || {} : {};
+        const values = [sale.invoiceNo, sale.code, sale.id, customer.name, customer.code,
+          unit && (unit.chassis || unit.chassisNumber), unit && (unit.motor || unit.motorNumber),
+          product.brand, product.model].map(normalizeCustomerLookup).filter(value => value.length >= 3);
+        return { sale, customer, unit, product, score: values.reduce((best, value) =>
+          q.includes(value) ? Math.max(best, value.length) : best, 0) };
+      }).filter(item => item.score > 0);
+      const selection = resolveEntityMatches(candidates);
+      if (selection.ambiguous.length) {
+        lines.push('وجدت أكثر من فاتورة بيع مطابقة. حدّد رقم الفاتورة أو كود العميل: ' +
+          selection.ambiguous.slice(0, 8).map(item =>
+            (item.sale.invoiceNo || item.sale.id) + ' — ' + (item.customer.name || 'عميل غير محدد')).join(' | '));
+      } else if (selection.match) {
+        const item = selection.match;
+        const sale = item.sale;
+        const saleId = Number(sale.id);
+        const schedule = (installments || []).filter(row => Number(row.saleId || row.sale_id) === saleId)
+          .sort((a, b) => Number(a.installmentNumber) - Number(b.installmentNumber));
+        const scheduleIds = new Set(schedule.map(row => Number(row.id)));
+        const linked = (transactions || []).filter(tx =>
+          Number(tx.saleId || tx.sale_id) === saleId ||
+          scheduleIds.has(Number(tx.installmentId || tx.installment_id)) ||
+          (scheduleIds.has(Number(tx.refId || tx.ref_id)) && ['قسط شهري', 'عكس تحصيل قسط'].includes(String(tx.category || ''))));
+        const paidCount = schedule.filter(row =>
+          String(row.status || '').toLowerCase() === 'paid' ||
+          Number(row.paidAmount || 0) >= Number(row.amount || 0)).length;
+        const netCollected = linked.reduce((sum, tx) => {
+          const type = String(tx.type || tx.transactionType || '');
+          const category = String(tx.category || '');
+          const amount = Math.max(0, Number(tx.amount) || 0);
+          if (type === 'قبض' && ['مبيعات كاش', 'مقدم قسط', 'قسط شهري'].includes(category)) return sum + amount;
+          if (type === 'صرف' && ['عكس تحصيل قسط', 'عكس مقدم بيع', 'رد مقدم بيع', 'مرتجع تحصيل', 'استرداد عميل'].includes(category)) return sum - amount;
+          return sum;
+        }, 0);
+        const linesForSale = [
+          'ملف فاتورة البيع — معرض البكري',
+          'رقم الفاتورة: ' + (sale.invoiceNo || sale.id) + ' | النوع: ' + (sale.type === 'installment' ? 'تقسيط' : 'نقدي'),
+          'العميل: ' + (item.customer.name || '—') + ' | كود العميل: ' + (item.customer.code || '—'),
+          'هاتف العميل: ' + (admin ? decryptCustomerValue(item.customer.phone) || '—' : (item.customer.phone ? 'محجوب حسب الصلاحية' : '—')),
+          'التاريخ: ' + (sale.saleDate || sale.date || '—') + ' | الفرع: ' + (sale.branch || '—'),
+          'المنتج: ' + ([item.product.brand, item.product.model, item.product.year, item.product.cc, item.unit && item.unit.model].filter(Boolean).join(' ') || '—'),
+          'الشاسيه: ' + (item.unit && (item.unit.chassis || item.unit.chassisNumber) || '—') +
+            ' | الموتور: ' + (item.unit && (item.unit.motor || item.unit.motorNumber) || '—'),
+          'قيمة البيع: ' + money(sale.salePrice || sale.totalAmount) + ' | المقدم: ' + money(sale.downpayment) +
+            ' | المتبقي المسجل: ' + money(sale.remainingAmount),
+          'صافي المقبوضات والعكوسات المرتبطة: ' + money(netCollected),
+          'عدد الأقساط: ' + schedule.length + ' | المكتمل: ' + paidCount + ' | المتبقي: ' + Math.max(0, schedule.length - paidCount)
+        ];
+        if (admin) {
+          const links = (saleGuarantors || []).filter(row => Number(row.saleId || row.sale_id) === saleId);
+          const printed = new Set();
+          for (const link of links) {
+            const guarantor = guarantorMap.get(Number(link.guarantorId || link.guarantor_id)) || {};
+            const name = guarantor.name || guarantor.fullName || link.name || link.guarantorName || '—';
+            const phone = decryptCustomerValue(guarantor.phone || guarantor.mobile || link.phone || link.guarantorPhone);
+            const key = normalizeCustomerLookup(phone || name);
+            if (key) printed.add(key);
+            linesForSale.push('الضامن: ' + name + ' | الهاتف: ' + (phone || '—') +
+              ' | الصلة: ' + (link.relationship || link.rel || guarantor.relationship || '—'));
+          }
+          if (!links.length) {
+            for (let slot = 1; slot <= 3; slot++) {
+              const name = sale['g' + slot + '_name'];
+              const phone = decryptCustomerValue(sale['g' + slot + '_phone']);
+              const key = normalizeCustomerLookup(phone || name);
+              if (!name && !phone) continue;
+              if (key && printed.has(key)) continue;
+              if (key) printed.add(key);
+              linesForSale.push('الضامن ' + slot + ': ' + (name || '—') + ' | الهاتف: ' + (phone || '—'));
+            }
+          }
+        }
+        for (const row of schedule.slice(0, 30)) {
+          const paid = Math.max(0, Number(row.paidAmount || (row.status === 'paid' ? row.amount : 0)) || 0);
+          linesForSale.push('• قسط ' + (row.installmentNumber || '—') + ' | القيمة ' + money(row.amount) +
+            ' | المسدد ' + money(paid) + ' | المتبقي ' + money(Math.max(0, Number(row.amount) - paid)) +
+            ' | الموعد ' + (row.dueDate || '—') + ' | ' + (row.status || '—'));
+        }
+        for (const tx of linked.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0, 12)) {
+          linesForSale.push('• حركة ' + (tx.code || tx.id) + ' | ' + (tx.date || '—') + ' | ' +
+            (tx.type || '—') + ' | ' + (tx.category || '—') + ' | ' + money(tx.amount));
+        }
+        lines.push(...linesForSale);
+      } else {
+        const today = new Date().toISOString().slice(0, 10);
+        const todayOnly = /(?:اليوم|النهارده|النهاردة)/.test(raw);
+        const rows = (sales || []).filter(row => !todayOnly ||
+          String(row.saleDate || row.date || '').slice(0, 10) === today);
+        const total = rows.reduce((sum, row) => sum + Math.max(0, Number(row.salePrice || row.totalAmount) || 0), 0);
+        const debt = rows.reduce((sum, row) => sum + Math.max(0, Number(row.remainingAmount) || 0), 0);
+        lines.push((todayOnly ? 'ملخص مبيعات اليوم ' + today : 'ملخص المبيعات المسجلة') +
+          ': عدد الفواتير ' + rows.length + ' | قيمة البيع ' + money(total) + ' | المتبقي ' + money(debt));
+        for (const row of rows.slice().sort((a, b) => Number(b.id) - Number(a.id)).slice(0, 10)) {
+          const customer = customerMap.get(Number(row.customerId || row.customer_id)) || {};
+          lines.push('• ' + (row.invoiceNo || row.id) + ' | ' + (customer.name || '—') + ' | ' +
+            (row.type === 'installment' ? 'تقسيط' : 'نقدي') + ' | ' + money(row.salePrice || row.totalAmount) +
+            ' | ' + (row.saleDate || row.date || '—'));
+        }
+        lines.push('اكتب رقم الفاتورة أو اسم العميل لعرض تفاصيل فاتورة بعينها.');
+      }
+    }
     if(asksTreasury){
       const transactions=await readLocalStore('transactions');
       const reverse=/مرتجع|عكوسات/.test(raw);
