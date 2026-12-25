@@ -104,7 +104,7 @@ def test_digitalahmed_egyptian_finetune_is_selected_on_a_4gb_device(tmp_path):
          patch.object(engine, "_model_dirs", return_value=[models]):
         status = engine.auto_configure()
     assert status["ready"] is True
-    assert status["selectedModelTier"] == "egyptian-small-trial"
+    assert status["selectedModelTier"] == "egyptian-small"
     assert status["modelName"] == model.name
     assert status["modelBytes"] == 398 * 1024 * 1024
     assert engine._read_config()["contextSize"] == 1024
