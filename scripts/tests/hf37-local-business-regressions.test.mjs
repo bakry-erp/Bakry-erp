@@ -1472,7 +1472,7 @@ test('historical return cutover stops on broken reversal references instead of e
   assert.equal(result.cashAdjustmentDue, 0);
   assert.equal(result.requiresManualReview, true);
   assert.equal(result.canSettle, false);
-  assert.deepEqual(JSON.parse(JSON.stringify(result.unsupportedTransactionIds)), [601]);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.unsupportedTransactionIds)), [601, 699]);
 });
 
 test('historical return cutover blocks unknown methods, missing dates and already over-debited accounts', () => {
