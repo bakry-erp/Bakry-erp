@@ -568,7 +568,7 @@
         return false;
       }
       if (analysis.requiresManualReview) {
-        await BakryDialogs.alert('توجد حركات تاريخية بلا تاريخ أو بتصنيف غير مدعوم. يلزم فحصها يدويًا قبل أي خصم.');
+        await BakryDialogs.alert('توجد حركات تاريخية بلا تاريخ أو بمبلغ/تصنيف غير صالح. يلزم فحصها يدويًا قبل أي خصم.');
         return false;
       }
       if (analysis.adjustmentDue <= 0.009) {
@@ -592,36 +592,60 @@
         '',
         'لن يتم تعديل أو حذف أي سند تاريخي. ستُنشأ نسخة SQLite موثقة، ثم سند صرف واحد لكل وسيلة دفع، مع سجل تدقيق يمنع التكرار.',
         'هل تعتمد التسوية؟'
-      ].join('\\n'));
+      ].join('\n'));
       if (!confirmed) return false;
+
       this._cleaning = true;
       const panel = document.getElementById('treasury-return-cutover-panel');
       if (panel) panel.setAttribute('aria-busy','true');
+      let result = null;
+      let committed = false;
       try {
-        const result = await MotoDB.settleLegacyReturnCutover({
+        result = await MotoDB.settleLegacyReturnCutover({
           expectedTransactionIds: analysis.creditTransactionIds,
           expectedAmount: analysis.adjustmentDue,
           expectedCashAmount: analysis.cashAdjustmentDue,
           expectedBankAmount: analysis.bankAdjustmentDue,
           adminPassword: password
         });
-        if (result?.settled) {
-          await BakryDialogs.alert('تمت تسوية المرتجعات التاريخية بنجاح. إجمالي الخصم: ' +
-            this.formatMoney(result.adjustmentAmount) + '. السندات التاريخية الأصلية محفوظة ولم تُحذف.');
-        } else if (result?.noAdjustmentRequired) {
-          await BakryDialogs.alert('لا يوجد خصم تاريخي إضافي مطلوب؛ لم يتم إنشاء أي حركة.');
-        }
-        await this.render(true);
-        await App.Accounting?.updateSafeMetrics?.();
-        return Boolean(result?.settled);
+        committed = Boolean(result?.settled);
       } catch (error) {
-        await BakryDialogs.alert('تعذرت تسوية المرتجعات التاريخية: ' + (error?.message || error) +
-          '\\nلم يتم اعتماد أي تغيير مالي.');
-        return false;
-      } finally {
         this._cleaning = false;
         if (panel) panel.removeAttribute('aria-busy');
+        await BakryDialogs.alert('تعذرت تسوية المرتجعات التاريخية: ' + (error?.message || error) +
+          '\nلم يتم اعتماد أي تغيير مالي.');
+        return false;
       }
+
+      const warnings = [];
+      try { await this.render(true); }
+      catch (error) {
+        console.warn('تعذر تحديث تقرير الخزينة بعد تسوية المرتجعات التاريخية:', error);
+        warnings.push('تعذر تحديث تقرير المراجعة فورًا؛ أعد فتح التبويب.');
+      }
+      try { await App.Accounting?.updateSafeMetrics?.(); }
+      catch (error) {
+        console.warn('تعذر تحديث مؤشرات الخزينة بعد التسوية التاريخية:', error);
+        warnings.push('تعذر تحديث بعض المؤشرات فورًا؛ أعد فتح لوحة التحكم.');
+      }
+      this._cleaning = false;
+      if (panel) panel.removeAttribute('aria-busy');
+
+      if (result?.alreadySettled) {
+        await BakryDialogs.alert('التسوية كانت معتمدة بالفعل، ولم يُخصم أي مبلغ إضافي.');
+        return false;
+      }
+      if (result?.noAdjustmentRequired) {
+        await BakryDialogs.alert('لا يوجد خصم تاريخي إضافي مطلوب؛ لم يتم إنشاء أي حركة.');
+        return false;
+      }
+      if (committed) {
+        await BakryDialogs.alert('تمت تسوية المرتجعات التاريخية بنجاح. إجمالي الخصم: ' +
+          this.formatMoney(result.adjustmentAmount) + '. السندات التاريخية الأصلية محفوظة ولم تُحذف.' +
+          (warnings.length ? '\n\nتنبيه: ' + warnings.join(' ') : ''));
+        return true;
+      }
+      return false;
     },
 
     setFilter(filter) {
