@@ -623,7 +623,7 @@ test('single downpayment reversal atomically reallocates only unpaid installment
     monthlyPayment: 400, lastInstallment: 400,
     installmentSchedule: [
       { installmentNumber: 1, amount: 400, dueDate: '2027-01-01', locked: true },
-      { installmentNumber: 2, amount: 400, dueDate: '2027-02-01', locked: true }
+      { installmentNumber: 2, amount: 400, dueDate: '2027-02-01', locked: false }
     ]
   };
   const selected = {
@@ -635,6 +635,9 @@ test('single downpayment reversal atomically reallocates only unpaid installment
     { id: 71, saleId: 17, installmentNumber: 1, amount: 400, paidAmount: 0, status: 'pending', dueDate: '2027-01-01', _cloudRevision: 3 },
     { id: 72, saleId: 17, installmentNumber: 2, amount: 400, paidAmount: 0, status: 'pending', dueDate: '2027-02-01', _cloudRevision: 4 }
   ];
+  const engineSandbox = { window: {} };
+  vm.runInNewContext(read('js/core/installment-engine.js'), engineSandbox);
+  const installmentEngine = engineSandbox.window.BakryInstallmentEngine;
   let captured = null, backupCount = 0, lockCalls = 0;
   const sandbox = {
     App: {
@@ -645,12 +648,7 @@ test('single downpayment reversal atomically reallocates only unpaid installment
       logActivity: () => {},
       saveAutoBackup: async () => {}
     },
-    window: {
-      BakryInstallmentEngine: {
-        toMinor: value => Math.round(Number(value) * 100),
-        fromMinor: cents => cents / 100
-      }
-    },
+    window: { BakryInstallmentEngine: installmentEngine },
     MotoDB: {
       _withUserMutationLock: async callback => { lockCalls++; return callback(); },
       _assertUserWriteAllowed: () => {},
@@ -677,8 +675,12 @@ test('single downpayment reversal atomically reallocates only unpaid installment
   assert.deepEqual(
     JSON.parse(JSON.stringify(captured.additionalUpdates
       .filter(x => x.store === 'installments').map(x => x.row.amount))),
-    [450, 450]
+    [400, 500]
   );
+  assert.equal(captured.sale.installmentSchedule[0].locked, true);
+  assert.equal(captured.sale.installmentSchedule[0].amount, 400);
+  assert.equal(captured.sale.installmentSchedule[1].locked, false);
+  assert.equal(captured.sale.installmentSchedule[1].amount, 500);
   assert.equal(captured.additionalUpdates.find(x => x.store === 'transactions').row.reversedByTransactionId, 99);
   assert.equal(captured.additionalTransactions[0].row.category, 'مقدم قسط');
   assert.equal(captured.additionalTransactions[0].row.type, 'صرف');
@@ -687,6 +689,9 @@ test('single downpayment reversal atomically reallocates only unpaid installment
 });
 
 test('downpayment reversal refuses collected installments or mismatched deposit totals', async () => {
+  const engineSandbox = { window: {} };
+  vm.runInNewContext(read('js/core/installment-engine.js'), engineSandbox);
+  const installmentEngine = engineSandbox.window.BakryInstallmentEngine;
   async function attempt({ paid = 0, secondDeposit = 100 } = {}) {
     const sale = { id: 17, type: 'installment', salePrice: 1000, downpayment: 200, remainingAmount: 800, _cloudRevision: 2 };
     const selected = { id: 44, category: 'مقدم قسط', type: 'قبض', amount: 100, saleId: 17, refId: 17 };
@@ -700,7 +705,7 @@ test('downpayment reversal refuses collected installments or mismatched deposit 
         Auth: { checkPasswordMatch: () => true },
         TreasuryReconciliation: { _createVerifiedCleanupBackup: async () => { backupCount++; return { sqlite_snapshot: { saved: true } }; } }
       },
-      window: { BakryInstallmentEngine: { toMinor: value => Math.round(Number(value) * 100), fromMinor: cents => cents / 100 } },
+      window: { BakryInstallmentEngine: installmentEngine },
       MotoDB: {
         _withUserMutationLock: async callback => callback(),
         _assertUserWriteAllowed: () => {},
@@ -754,4 +759,72 @@ test('downpayment reversal rejects conflicting sale references and stale voucher
   assert.match(method, /await MotoDB\._withUserMutationLock/);
   assert.match(method, /await App\.TreasuryReconciliation\?\._createVerifiedCleanupBackup\?\.\(\)/);
   assert.match(method, /await MotoDB\._applyInstallmentScheduleChangeUnlocked/);
+});
+
+test('a later downpayment reversal excludes prior reversal vouchers from the active deposit total', async () => {
+  const engineSandbox = { window: {} };
+  vm.runInNewContext(read('js/core/installment-engine.js'), engineSandbox);
+  const installmentEngine = engineSandbox.window.BakryInstallmentEngine;
+  const sale = {
+    id: 17, type: 'installment', salePrice: 1000, downpayment: 100, remainingAmount: 900,
+    _cloudRevision: 4,
+    installmentSchedule: [
+      { installmentNumber: 1, amount: 400, dueDate: '2027-01-01', locked: true },
+      { installmentNumber: 2, amount: 500, dueDate: '2027-02-01', locked: false }
+    ]
+  };
+  const oldReceipt = {
+    id: 44, category: 'مقدم قسط', type: 'قبض', amount: 100, saleId: 17, refId: 17,
+    reversedAt: '2026-12-24T10:00:00Z', reversedByTransactionId: 99
+  };
+  const currentReceipt = {
+    id: 45, category: 'مقدم قسط', type: 'قبض', amount: 100, saleId: 17, refId: 17, _cloudRevision: 2
+  };
+  const previousReversal = {
+    id: 99, category: 'مقدم قسط', type: 'صرف', amount: 100, saleId: 17, refId: 17,
+    reversalOfTransactionId: 44, sourceKind: 'sale-initial-payment-reversal'
+  };
+  const rows = [
+    { id: 71, saleId: 17, installmentNumber: 1, amount: 400, paidAmount: 0, status: 'pending', dueDate: '2027-01-01', _cloudRevision: 3 },
+    { id: 72, saleId: 17, installmentNumber: 2, amount: 500, paidAmount: 0, status: 'pending', dueDate: '2027-02-01', _cloudRevision: 4 }
+  ];
+  let captured = null, backupCount = 0;
+  const sandbox = {
+    App: {
+      Auth: { checkPasswordMatch: () => true },
+      TreasuryReconciliation: { _createVerifiedCleanupBackup: async () => { backupCount++; return { sqlite_snapshot: { saved: true } }; } },
+      invalidateDataSnapshot: () => {},
+      Accounting: { updateSafeMetrics: async () => {}, renderTransactions: async () => {} },
+      logActivity: () => {},
+      saveAutoBackup: async () => {}
+    },
+    window: { BakryInstallmentEngine: installmentEngine },
+    MotoDB: {
+      _withUserMutationLock: async callback => callback(),
+      _assertUserWriteAllowed: () => {},
+      getById: async (store,id) => store === 'transactions' && Number(id) === 45 ? { ...currentReceipt }
+        : store === 'sales' && Number(id) === 17 ? { ...sale } : null,
+      getAll: async store => store === 'transactions' ? [{ ...oldReceipt }, { ...currentReceipt }, { ...previousReversal }]
+        : store === 'installments' ? rows.map(row => ({ ...row })) : [],
+      makeCloudLocalId: () => 100,
+      makeRecordUuid: () => 'downpayment-reversal-uuid-2',
+      generateNextTxCode: async () => 'TX-REV-100',
+      _applyInstallmentScheduleChangeUnlocked: async payload => { captured = payload; }
+    },
+    BakryDialogs: { confirm: async () => true, alert: async () => {} },
+    currentRole: 'admin',
+    console
+  };
+  vm.runInNewContext(read('js/modules/sales.js'), sandbox);
+  assert.equal(await sandbox.App.Sales.reverseDownpaymentVoucher(45, '1234'), true);
+  assert.equal(backupCount, 1);
+  assert.ok(captured);
+  assert.equal(captured.sale.downpayment, 0);
+  assert.equal(captured.sale.remainingAmount, 1000);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(captured.additionalUpdates
+      .filter(x => x.store === 'installments').map(x => x.row.amount))),
+    [400, 600]
+  );
+  assert.equal(captured.additionalTransactions[0].row.reversalOfTransactionId, 45);
 });
