@@ -1960,8 +1960,40 @@ async getById(name,id) { await this.ensureReady(); return (await this.getStorage
   async updateBatch(...args) { return this._withUserMutationLock(() => this._updateBatchUnlocked(...args)); },
   async delete(...args) { return this._withUserMutationLock(() => this._deleteUnlocked(...args)); },
   async deleteSaleCascade(...args) { return this._withUserMutationLock(() => this._deleteSaleCascadeUnlocked(...args)); },
-  async returnSaleInvoice(...args) { return this._withUserMutationLock(() => this._returnSaleInvoiceUnlocked(...args)); },
-  async cancelSaleInvoiceCompletely(...args) { return this._withUserMutationLock(() => this._cancelSaleInvoiceCompletelyUnlocked(...args)); },
+  async returnSaleInvoice(...args) {
+    return this._withUserMutationLock(async () => {
+      await this.ensureReady();
+      this._assertUserWriteAllowed();
+      const settings = window.App?.Settings;
+      if (typeof settings?.createLocalBackupSnapshot !== 'function') {
+        throw new Error('محرك النسخ الاحتياطي غير متاح؛ أوقفنا مرتجع الفاتورة قبل أي تغيير.');
+      }
+      const backup = await settings.createLocalBackupSnapshot(true, {
+        automatic: true, reason: 'pre-sale-invoice-return'
+      });
+      if (!backup?.sqlite_snapshot?.saved) {
+        throw new Error('لم يتم إنشاء نسخة SQLite احتياطية موثقة؛ لم نعتمد مرتجع الفاتورة أو نغير الخزنة والمخزون.');
+      }
+      return this._returnSaleInvoiceUnlocked(...args);
+    });
+  },
+  async cancelSaleInvoiceCompletely(...args) {
+    return this._withUserMutationLock(async () => {
+      await this.ensureReady();
+      this._assertUserWriteAllowed();
+      const settings = window.App?.Settings;
+      if (typeof settings?.createLocalBackupSnapshot !== 'function') {
+        throw new Error('محرك النسخ الاحتياطي غير متاح؛ أوقفنا الإلغاء الشامل للفاتورة قبل أي تغيير.');
+      }
+      const backup = await settings.createLocalBackupSnapshot(true, {
+        automatic: true, reason: 'pre-sale-invoice-full-cancel'
+      });
+      if (!backup?.sqlite_snapshot?.saved) {
+        throw new Error('لم يتم إنشاء نسخة SQLite احتياطية موثقة؛ لم نعتمد الإلغاء الشامل أو نغير الخزنة والمخزون.');
+      }
+      return this._cancelSaleInvoiceCompletelyUnlocked(...args);
+    });
+  },
   async deleteLegacyOrphanTransactions(...args) { return this._withUserMutationLock(() => this._deleteLegacyOrphanTransactionsUnlocked(...args)); },
   async cleanupTreasuryReconciliationIssue(...args) { return this._withUserMutationLock(() => this._cleanupTreasuryReconciliationIssueUnlocked(...args)); },
   async applyInstallmentScheduleChange(...args) { return this._withUserMutationLock(() => this._applyInstallmentScheduleChangeUnlocked(...args)); },
