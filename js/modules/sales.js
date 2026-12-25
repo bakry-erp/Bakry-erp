@@ -1597,12 +1597,16 @@ App.Sales = {
                         .map(row => Number(row.reversalOfTransactionId)));
                     const linkedDeposits = transactions.filter(row =>
                         String(row.category || '') === 'مقدم قسط' &&
-                        (Number(row.saleId || row.refId) === previewSaleId) &&
+                        (Number(row.saleId) === previewSaleId || Number(row.refId) === previewSaleId) &&
                         !row.reversedAt && !row.reversedByTransactionId &&
                         !reversalIds.has(Number(row.id))
                     );
-                    if (linkedDeposits.some(row => !['قبض','صرف'].includes(String(row.type || row.transactionType || '')))) {
-                        throw new Error('توجد حركة مقدم غير مفهومة ضمن الفاتورة؛ لم نغيّر أي بيانات.');
+                    if (linkedDeposits.some(row =>
+                        (row.saleId != null && Number(row.saleId) !== previewSaleId) ||
+                        (row.refId != null && Number(row.refId) !== previewSaleId) ||
+                        !['قبض','صرف'].includes(String(row.type || row.transactionType || ''))
+                    )) {
+                        throw new Error('توجد حركة مقدم ذات مراجع متعارضة أو نوع غير مفهوم ضمن الفاتورة؛ لم نغيّر أي بيانات.');
                     }
                     const engine = window.BakryInstallmentEngine;
                     const toCents = value => {
