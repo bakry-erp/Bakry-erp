@@ -60,6 +60,7 @@
     const cashDebitTransactionIds = [];
     const bankDebitTransactionIds = [];
     const creditTransactions = [];
+    const movementTransactions = [];
     const undatedTransactionIds = [];
     const unsupportedTransactionIds = [];
     let settled = false;
@@ -161,6 +162,21 @@
         continue;
       }
 
+      const movementRow = Object.freeze({
+        id,
+        code: String(tx?.code || ''),
+        date: String(tx?.date || tx?.occurredAt || ''),
+        dateKey,
+        type,
+        category,
+        amount: roundMoney(rawAmount),
+        paymentMethod: String(tx?.paymentMethod || ''),
+        invoiceNo: String(tx?.invoiceNo || tx?.invoice_no || ''),
+        customerName: String(tx?.customerName || tx?.customer_name || ''),
+        description: String(tx?.description || tx?.note || '')
+      });
+      movementTransactions.push(movementRow);
+
       if (type === 'صرف') {
         // Historical customer refunds already debited the ledger. Subtract them
         // from the proposed cutover adjustment so we never debit the same refund twice.
@@ -239,6 +255,7 @@
       cashDebitTransactionIds: Object.freeze(unique(cashDebitTransactionIds)),
       bankDebitTransactionIds: Object.freeze(unique(bankDebitTransactionIds)),
       creditTransactions: Object.freeze(creditTransactions.slice().sort((a,b)=>a.dateKey.localeCompare(b.dateKey)||a.id-b.id)),
+      movementTransactions: Object.freeze(movementTransactions.slice().sort((a,b)=>a.dateKey.localeCompare(b.dateKey)||a.id-b.id)),
       undatedTransactionIds: Object.freeze(unique(undatedTransactionIds)),
       unsupportedTransactionIds: Object.freeze(unique(unsupportedTransactionIds)),
       settled,
