@@ -739,3 +739,19 @@ test('accounting routes downpayment receipts to a safe reversal and blocks indiv
   assert.match(sales, /_applyInstallmentScheduleChangeUnlocked/);
   assert.match(sales, /sale-initial-payment-reversal/);
 });
+
+test('downpayment reversal rejects conflicting sale references and stale voucher or sale revisions', () => {
+  const sales = read('js/modules/sales.js');
+  const start = sales.indexOf('reverseDownpaymentVoucher: async function(transactionId, adminPassword)');
+  const end = sales.indexOf('cancelInvoiceCompletely: async function(saleId)', start);
+  assert.ok(start >= 0 && end > start);
+  const method = sales.slice(start, end);
+  assert.match(method, /Number\(row\.saleId\) === previewSaleId \|\| Number\(row\.refId\) === previewSaleId/);
+  assert.match(method, /row\.saleId != null && Number\(row\.saleId\) !== previewSaleId/);
+  assert.match(method, /row\.refId != null && Number\(row\.refId\) !== previewSaleId/);
+  assert.match(method, /Number\(tx\._cloudRevision \|\| 0\) !== Number\(previewTx\._cloudRevision \|\| 0\)/);
+  assert.match(method, /Number\(sale\._cloudRevision \|\| 0\) !== Number\(previewSale\._cloudRevision \|\| 0\)/);
+  assert.match(method, /await MotoDB\._withUserMutationLock/);
+  assert.match(method, /await App\.TreasuryReconciliation\?\._createVerifiedCleanupBackup\?\.\(\)/);
+  assert.match(method, /await MotoDB\._applyInstallmentScheduleChangeUnlocked/);
+});
