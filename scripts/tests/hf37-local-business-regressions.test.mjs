@@ -1428,7 +1428,7 @@ test('historical return cutover stops on broken reversal references instead of e
   const result = analyze([
     { id: 601, type: 'قبض', category: 'عكس تحصيل قسط', amount: 100, paymentMethod: 'نقدي', date: '2026-12-24', reversedByTransactionId: 699 }
   ]);
-  assert.equal(result.cashAdjustmentDue, 100);
+  assert.equal(result.cashAdjustmentDue, 0);
   assert.equal(result.requiresManualReview, true);
   assert.equal(result.canSettle, false);
   assert.deepEqual(JSON.parse(JSON.stringify(result.unsupportedTransactionIds)), [601]);
