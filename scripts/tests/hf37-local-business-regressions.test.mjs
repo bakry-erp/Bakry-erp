@@ -830,7 +830,7 @@ test('cash invoice voucher return requires a unique cash sale and selected recei
   assert.match(accounting, /String\(sale\.type \|\| ''\) !== 'cash'/);
   assert.match(accounting, /requiredTransactionId: Number\(id\)/);
   const sales = read('js/modules/sales.js');
-  assert.match(sales, /selectedVoucher\.id/);
+  assert.match(sales, /find\(row => Number\(row\.id\) === requiredTransactionId\)/);
   assert.match(sales, /selectedVoucher\.invoiceNo/);
   assert.match(sales, /selectedVoucher\.category/);
 });
@@ -843,6 +843,12 @@ test('expense voucher deletion routes through partial treasury refund without a 
   assert.match(ledger, /providedAdminPassword === null/);
   assert.match(ledger, /المبلغ الذي عاد فعليًا إلى الخزينة/);
   assert.match(ledger, /expense_reversal/);
+  const lockAt = ledger.indexOf('MotoDB._withUserMutationLock(async () =>');
+  const backupAt = ledger.indexOf('await settings.createLocalBackupSnapshot(true');
+  const commitAt = ledger.indexOf('getStorageDriver().commitBatch');
+  assert.ok(lockAt >= 0 && backupAt > lockAt && commitAt > backupAt);
+  assert.match(ledger, /reason: 'pre-expense-reversal'/);
+  assert.match(ledger, /if \(!backup\?\.sqlite_snapshot\?\.saved\)/);
 });
 
 test('manual standalone voucher deletion rechecks and backs up under one SQLite write lock', () => {
