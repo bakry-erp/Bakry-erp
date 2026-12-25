@@ -1,0 +1,193 @@
+/* HF38: restore consistent left/right page alignment using the HF31 archive as reference only. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+.app-container { width: 100%; max-width: 100%; min-width: 0; }
+.main-content, .content-wrapper { min-width: 0; max-width: 100%; }
+.content-wrapper { width: 100%; overflow-x: hidden; }
+.page, .page.active {
+  width: 100%; max-width: 100%; min-width: 0;
+  margin-left: 0; margin-right: 0; box-sizing: border-box;
+}
+.page > *, .page .card, .page .glass-card, .page .hf9-panel,
+.page .accounting-grid, .page .card-pnl-row, .page .hf31-credit-dashboard,
+.page .hf31-supplier-sale-panel { min-width: 0; max-width: 100%; }
+.page-title-row {
+  display: flex; flex-wrap: wrap; align-items: flex-start;
+  justify-content: space-between; gap: 12px; width: 100%; min-width: 0;
+}
+.page-title-row > * { min-width: 0; max-width: 100%; }
+.page h1, .page h2, .page h3, .page p, .page label { overflow-wrap: anywhere; }
+.page input, .page select, .page textarea, .page button { max-width: 100%; }
+.page .table-responsive, .page .purchase-table-wrap, .page .data-table-wrapper,
+.page .hf9-table-wrap {
+  display: block; width: 100%; max-width: 100%; min-width: 0;
+  overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.page table { max-width: 100%; }
+.page th, .page td { overflow-wrap: anywhere; }
+.page .form-group, .page .form-row, .page .form-grid,
+.page .hf9-form-grid, .page .hf14-promise-fields-row,
+.page .hf14-promise-extra-row, .page .hf10-table-toolbar {
+  min-width: 0; max-width: 100%;
+}
+/* Keep the calculator's existing functions and visual language; fix width overflow only. */
+#calculator-page > div[style*="justify-content: center"] {
+  width: 100%; max-width: 100%; min-width: 0;
+  margin-left: auto; margin-right: auto;
+}
+#calculator-page > div[style*="justify-content: center"] > .card {
+  width: 580px !important; max-width: 100% !important;
+  min-width: 0; margin-left: auto; margin-right: auto;
+}
+#calculator-page .form-group, #calculator-page .form-group input { min-width: 0; }
+#calculator-page .form-group input { width: 100% !important; }
+#calculator-page .card > div[style*="grid-template-columns"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+#calculator-page .card > div[style*="display: flex"][style*="gap"] {
+  flex-wrap: wrap; min-width: 0;
+}
+#calculator-page .card > div[style*="display: flex"][style*="gap"] > button {
+  min-width: 130px; flex: 1 1 145px !important;
+}
+/* Long KPI labels must wrap inside their own cells instead of widening accounting pages. */
+#accounting-page .accounting-grid, #reports-page .accounting-grid,
+#reports-page .health-indicators-grid { min-width: 0; max-width: 100%; }
+#accounting-page .accounting-summary-card, #reports-page .accounting-summary-card {
+  min-width: 0; max-width: 100%;
+}
+#accounting-page .card-pnl-row, #reports-page .card-pnl-row {
+  min-width: 0; max-width: 100%;
+}
+#accounting-page .card-pnl-row > div, #reports-page .card-pnl-row > div {
+  min-width: 0; max-width: 100%;
+}
+#accounting-page .card-pnl-row .lbl, #reports-page .card-pnl-row .lbl,
+#accounting-page .card-pnl-row .val, #reports-page .card-pnl-row .val {
+  overflow-wrap: anywhere; word-break: break-word;
+}
+#purchases-page .hf9-panel, #customer-credit-page .hf9-panel,
+#unclassified-customers-page .hf9-panel, #guarantor-risk-page .hf9-panel {
+  width: 100%; max-width: 100%; min-width: 0;
+}
+.hf9-panel, .hf9-panel-title, .hf10-table-toolbar,
+.hf31-credit-dashboard, .hf31-credit-header, .hf31-credit-person,
+.hf31-credit-overview, .hf31-supplier-sale-panel {
+  min-width: 0; max-width: 100%;
+}
+.hf9-panel-title { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.hf10-table-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+.hf10-table-toolbar label { min-width: min(100%, 230px); flex: 1 1 260px; }
+.hf10-table-toolbar input { width: 100%; min-width: 0; }
+.hf31-credit-metrics { min-width: 0; max-width: 100%; }
+.hf31-credit-header { flex-wrap: wrap; align-items: flex-start; }
+.hf31-credit-tabs, .hf31-purchase-tabs {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  max-width: 100%; min-width: 0;
+}
+.hf31-credit-tabs a, .hf31-purchase-tabs button {
+  max-width: 100%; min-width: 0; white-space: normal;
+  line-height: 1.45; font-family: inherit; font-weight: 700;
+}
+.hf31-purchase-tabs button { padding: 10px 14px; border-radius: 10px; }
+.hf31-credit-tabs a.active {
+  font-weight: 800; border: 1px solid currentColor; box-shadow: inset 0 -2px 0 currentColor;
+}
+.page .search-filter-card, .page .search-inputs, .page .cases-toolbar,
+.page .filter-row, .page .audit-filter-row {
+  min-width: 0; max-width: 100%; flex-wrap: wrap;
+}
+.page .search-inputs > *, .page .cases-toolbar > *, .page .filter-row > * {
+  min-width: 0; max-width: 100%;
+}
+.page .search-inputs .form-group, .page .cases-toolbar input,
+.page .filter-row input, .page .filter-row select {
+  min-width: 0; max-width: 100%;
+}
+.page .inventory-audit-stat, .page .health-card, .page .stat-card,
+.page .kpi-card { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.sub-tabs-container, .page .sub-tabs-container {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  width: 100%; max-width: 100%; min-width: 0;
+}
+.sub-tabs-container .sub-tab {
+  flex: 0 1 auto; max-width: 100%; min-width: 0; white-space: normal;
+  line-height: 1.45; min-height: 40px; padding: 9px 13px;
+  border-radius: 10px; font-family: inherit; font-weight: 700;
+}
+.hf10-page-nav { display: none !important; }
+#bakry-breadcrumbs { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; overflow-y: hidden; }
+#bakry-breadcrumbs ol { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+html[data-theme="dark"] .sub-tabs-container .sub-tab,
+body[data-theme="dark"] .sub-tabs-container .sub-tab,
+html[data-theme="dark"] .hf31-purchase-tabs button,
+body[data-theme="dark"] .hf31-purchase-tabs button,
+html[data-theme="dark"] .hf31-credit-tabs a,
+body[data-theme="dark"] .hf31-credit-tabs a {
+  color: #e5edf7; background: #17283d; border: 1px solid #38516d;
+}
+html[data-theme="dark"] .hf31-credit-tabs a.active,
+body[data-theme="dark"] .hf31-credit-tabs a.active {
+  color: #fff; background: #145b91; border-color: #3aa4e8;
+}
+html[data-theme="dark"] .sub-tabs-container .sub-tab.active,
+body[data-theme="dark"] .sub-tabs-container .sub-tab.active,
+html[data-theme="dark"] .hf31-purchase-tabs button.active,
+body[data-theme="dark"] .hf31-purchase-tabs button.active {
+  color: #fff; background: #145b91; border-color: #3aa4e8;
+}
+html[data-theme="bluegold"] .sub-tabs-container .sub-tab,
+body[data-theme="bluegold"] .sub-tabs-container .sub-tab,
+html[data-theme="bluegold"] .hf31-purchase-tabs button,
+body[data-theme="bluegold"] .hf31-purchase-tabs button,
+html[data-theme="bluegold"] .hf31-credit-tabs a,
+body[data-theme="bluegold"] .hf31-credit-tabs a {
+  color: #f0e2bd; background: #0c3159; border: 1px solid #37618b;
+}
+html[data-theme="bluegold"] .hf31-credit-tabs a.active,
+body[data-theme="bluegold"] .hf31-credit-tabs a.active {
+  color: #fff4d1; background: #245c8d; border-color: #d6ad58;
+}
+html[data-theme="bluegold"] .sub-tabs-container .sub-tab.active,
+body[data-theme="bluegold"] .sub-tabs-container .sub-tab.active,
+html[data-theme="bluegold"] .hf31-purchase-tabs button.active,
+body[data-theme="bluegold"] .hf31-purchase-tabs button.active {
+  color: #fff4d1; background: #245c8d; border-color: #d6ad58;
+}
+html[data-theme="dark"] .hf31-credit-dashboard, body[data-theme="dark"] .hf31-credit-dashboard,
+html[data-theme="bluegold"] .hf31-credit-dashboard, body[data-theme="bluegold"] .hf31-credit-dashboard,
+html[data-theme="dark"] .hf31-supplier-sale-panel, body[data-theme="dark"] .hf31-supplier-sale-panel,
+html[data-theme="bluegold"] .hf31-supplier-sale-panel, body[data-theme="bluegold"] .hf31-supplier-sale-panel {
+  color: #edf4fb; font-family: inherit;
+}
+html[data-theme="dark"] .hf31-credit-dashboard .hf9-credit-card,
+body[data-theme="dark"] .hf31-credit-dashboard .hf9-credit-card,
+html[data-theme="dark"] .hf31-supplier-sale-panel,
+body[data-theme="dark"] .hf31-supplier-sale-panel {
+  color: #e5edf7; background: #142235; border-color: #344b65;
+}
+html[data-theme="bluegold"] .hf31-credit-dashboard .hf9-credit-card,
+body[data-theme="bluegold"] .hf31-credit-dashboard .hf9-credit-card,
+html[data-theme="bluegold"] .hf31-supplier-sale-panel,
+body[data-theme="bluegold"] .hf31-supplier-sale-panel {
+  color: #f2e7cb; background: #0c3159; border-color: #416a92;
+}
+@media (max-width: 1100px) {
+  .content-wrapper { padding-left: 22px; padding-right: 22px; }
+  .page .page-title-row { align-items: flex-start; }
+}
+@media (max-width: 800px) {
+  .main-content { width: 100% !important; max-width: 100% !important; margin: 0 !important; }
+  .content-wrapper { width: 100%; max-width: 100%; min-width: 0; padding: 16px; }
+  .page-title-row { flex-direction: column; align-items: stretch; }
+  #calculator-page .card > div[style*="grid-template-columns"] {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+  #calculator-page .card { padding: 20px 16px !important; }
+}
+@media (max-width: 560px) {
+  .content-wrapper { padding: 12px; }
+  .page .sub-tabs-container .sub-tab { flex: 1 1 135px; }
+  .hf10-table-toolbar label { min-width: 100%; }
+}

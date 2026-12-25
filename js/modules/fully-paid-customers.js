@@ -11,13 +11,13 @@
   const dateValue = value => { if (!value) return ''; const raw=String(value); const iso=raw.match(/^(\d{4})-(\d{2})-(\d{2})/); if(iso)return `${iso[3]}/${iso[2]}/${iso[1]}`; const d=new Date(raw); return Number.isNaN(d.getTime())?raw:d.toLocaleDateString('ar-EG'); };
   App.FullyPaidCustomers = {
     rows: [], filtered: [], page: 1, pageSize: 10, loading: false, _seq: 0,
-    // Keep a customer visible once any installment contract has been completed.
+    // Match the dashboard definition: ALL installment contracts must be paid.
     summarizeCustomerContracts(contracts, completedRows) {
       const completedCount = (contracts || []).filter(contract => contract?.fullyPaid === true).length;
       const remainingCount = (contracts || []).filter(contract => contract?.fullyPaid !== true).length;
-      if (!completedCount || !Array.isArray(completedRows) || completedRows.length !== completedCount) return null;
-      return { completedContractsCount: completedCount, remainingContractsCount: remainingCount,
-        totalInstallmentContractsCount: completedCount + remainingCount };
+      if (!completedCount || remainingCount !== 0 || !Array.isArray(completedRows) || completedRows.length !== completedCount) return null;
+      return { completedContractsCount: completedCount, remainingContractsCount: 0,
+        totalInstallmentContractsCount: completedCount };
     },
     _receiptInstallmentId: receiptInstallmentId,
     async render(force=false) {
@@ -31,6 +31,8 @@
           MotoDB.getAll('units'), MotoDB.getAll('products'), MotoDB.getAll('transactions')
         ]);
         if(seq!==this._seq)return;
+        const customerStats = window.BakryCustomerInstallmentStatus?.summarizeCustomers?.(customers, sales, installments) || null;
+        const dashboardFullyPaidIds = new Set((customerStats?.fullyPaidCustomerIds || []).map(Number));
         const custMap=new Map(customers.map(row=>[Number(row.id),row]));
         const unitMap=new Map(units.map(row=>[Number(row.id),row]));
         const productMap=new Map(products.map(row=>[Number(row.id),row]));
@@ -81,6 +83,7 @@
         const uniqueText=values=>[...new Set(values.map(value=>String(value||'').trim()).filter(Boolean))].join('، ');
         const result=[];
         for(const [customerId,contracts] of contractsByCustomer){
+          if (customerStats && !dashboardFullyPaidIds.has(Number(customerId))) continue;
           const rows=completedByCustomer.get(customerId)||[];
           const contractSummary=this.summarizeCustomerContracts(contracts,rows);
           if(!contractSummary)continue;
@@ -106,9 +109,10 @@
         }
         this.rows=result.sort((a,b)=>String(b.lastPaidDate).localeCompare(String(a.lastPaidDate)));
         const completedContracts=this.rows.reduce((sum,row)=>sum+row.completedContractsCount,0);
-        const remainingContracts=this.rows.reduce((sum,row)=>sum+row.remainingContractsCount,0);
+        const mismatchCount = Number.isFinite(Number(customerStats?.balanceMismatchContractCount))
+          ? Number(customerStats.balanceMismatchContractCount) : inconsistent;
         const summary=document.getElementById('fully-paid-summary');
-        if(summary)summary.innerHTML=`<article class="inventory-audit-stat"><div><small>عملاء أتموا عقدًا واحدًا أو أكثر</small><strong>${this.rows.length.toLocaleString('ar-EG')}</strong></div></article><article class="inventory-audit-stat"><div><small>العقود المكتملة</small><strong>${completedContracts.toLocaleString('ar-EG')}</strong></div></article><article class="inventory-audit-stat"><div><small>عقود أخرى متبقية</small><strong>${remainingContracts.toLocaleString('ar-EG')}</strong></div></article><article class="inventory-audit-stat"><div><small>عقود تحتاج مراجعة تطابق الرصيد</small><strong>${inconsistent.toLocaleString('ar-EG')}</strong></div></article>`;
+        if(summary)summary.innerHTML=`<article class="inventory-audit-stat"><div><small>عملاء اكتمل سداد جميع عقود التقسيط لديهم</small><strong>${this.rows.length.toLocaleString('ar-EG')}</strong></div></article><article class="inventory-audit-stat"><div><small>إجمالي العقود المكتملة</small><strong>${completedContracts.toLocaleString('ar-EG')}</strong></div></article><article class="inventory-audit-stat"><div><small>عقود تحتاج مراجعة تطابق الرصيد</small><strong>${mismatchCount.toLocaleString('ar-EG')}</strong></div></article>`;
         this.search();
         const status=document.getElementById('fully-paid-status');if(status)status.textContent=`تمت المراجعة محليًا — ${new Date().toLocaleString('ar-EG')}`;
       } catch(error){console.error('Fully paid contracts page failed',error);if(body)body.innerHTML=`<tr><td colspan="13" class="text-center text-crimson">تعذر تحميل الصفحة: ${esc(error.message||error)}</td></tr>`;}
@@ -133,7 +137,7 @@
           const td=document.createElement('td');
           if(i===3){
             const invoices=document.createElement('div');invoices.textContent=String(values[i]??'');
-            const state=document.createElement('small');state.className='text-secondary';state.textContent='مكتمل '+row.completedContractsCount+' عقد — متبقي '+row.remainingContractsCount+' عقد';
+            const state=document.createElement('small');state.className='text-secondary';state.textContent='جميع عقود التقسيط مكتملة ('+row.completedContractsCount+' عقد)';
             td.append(invoices,state);
           } else td.textContent=String(values[i]??'');
           if([1,2,7,8].includes(i))td.dir='ltr';tr.appendChild(td);

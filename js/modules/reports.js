@@ -143,6 +143,13 @@ App.Reports = {
                     }
                 });
 
+                // Customer refund/reversal outflows reduce recognized sales revenue.
+                // Supplier-return receipts/offsets and unrelated treasury reversals are excluded.
+                const customerReturnAdjustments = window.BakryLiveMetrics?.calculateCustomerReturnAdjustments
+                    ? window.BakryLiveMetrics.calculateCustomerReturnAdjustments(transactions, fromDate, toDate)
+                    : { amount: 0, count: 0 };
+                revenue -= Number(customerReturnAdjustments.amount) || 0;
+
                 // Operating Expenses
                 const opTxs = transactions.filter(t => t.type === 'صرف' && ['مصاريف تشغيلية', 'رواتب وأجور', 'خدمات وصيانة', 'مصاريف أخرى'].includes(t.category));
                 opTxs.forEach(t => {
@@ -156,6 +163,9 @@ App.Reports = {
 
                 // Update UI Financial summaries
                 document.getElementById('report-pnl-revenue').textContent = revenue.toLocaleString('ar-EG') + " ج.م";
+                const revenueNote = document.getElementById('report-pnl-revenue-note');
+                if (revenueNote) revenueNote.textContent =
+                    `تم خصم ${Number(customerReturnAdjustments.amount || 0).toLocaleString('ar-EG')} ج.م من مردودات وعكوسات العملاء (${Number(customerReturnAdjustments.count || 0).toLocaleString('ar-EG')} حركة).`;
                 document.getElementById('report-pnl-cogs').textContent = cogs.toLocaleString('ar-EG') + " ج.م";
                 document.getElementById('report-pnl-expenses').textContent = opExpenses.toLocaleString('ar-EG') + " ج.م";
                 

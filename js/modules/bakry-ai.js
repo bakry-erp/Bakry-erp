@@ -118,6 +118,15 @@
   function decryptCustomerValue(value) {
     try { return window.App?.Security?.decrypt?.(value) || value || ''; } catch (_) { return value || ''; }
   }
+  function normalizedArabicWords(value) {
+    return String(value ?? '').normalize('NFKC').toLocaleLowerCase('ar-EG')
+      .replace(/[\u064b-\u065f\u0670\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي')
+      .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+      .replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
+      .replace(/[^a-z0-9\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+/gi, ' ')
+      .trim().split(/\s+/).filter(Boolean);
+  }
   function resolveEntityMatches(matches) {
     const ordered = (Array.isArray(matches) ? matches : [])
       .filter(item => Number.isFinite(Number(item?.score)) && Number(item.score) > 0)
@@ -132,7 +141,7 @@
   }
   async function queryLocalCustomerAnswer(question) {
     const rawQuestion = String(question || '');
-    if (!/(?:عميل|العميل|عملاء|اسم العميل|ملف العميل)/i.test(rawQuestion)) return null;
+    if (!/(?:عميل|العميل|عملاء|اسم العميل|ملف العميل|بياناته|بياناتها|حسابه|حسابها|عقده|عقدها|اقساطه|أقساطه|مبيعاته|رصيده|دفع|سدد|سدّد|اشترى|اشتري)/i.test(rawQuestion)) return null;
     await MotoDB.ensureReady();
     const [customers,sales,installments,transactions,units,products,guarantors,saleGuarantors] = await Promise.all([
       readLocalStore('customers'), readLocalStore('sales'), readLocalStore('installments'),
@@ -141,16 +150,34 @@
     ]);
     const guarantorsById = new Map((guarantors || []).map(row=>[Number(row.id),row]));
     const q = normalizeCustomerLookup(rawQuestion);
+    const queryWords = new Set(normalizedArabicWords(rawQuestion).filter(word => word.length >= 2));
     const candidates = [];
     for (const customer of customers || []) {
       const fields = [customer.name, customer.code, customer.phone, decryptCustomerValue(customer.phone), customer.nid, decryptCustomerValue(customer.nid)]
         .map(normalizeCustomerLookup).filter(value => value.length >= 3 && q.includes(value));
-      const score = fields.reduce((max,value)=>Math.max(max,value.length),0);
+      let score = fields.reduce((max,value)=>Math.max(max,value.length),0);
+      const nameWords = normalizedArabicWords(customer.name);
+      const matchedNameWords = nameWords.filter(word => {
+        if (word.length < 2) return false;
+        if (queryWords.has(word)) return true;
+        return [...queryWords].some(queryWord => queryWord.length >= 3 &&
+          (word.startsWith(queryWord) || queryWord.startsWith(word)));
+      });
+      if (matchedNameWords.length >= 2) {
+        score = Math.max(score, 1000 + matchedNameWords.reduce((sum,word)=>sum+word.length,0));
+      } else if (matchedNameWords.length === 1 && matchedNameWords[0].length >= 4) {
+        score = Math.max(score, 100 + matchedNameWords[0].length);
+      }
       if (score) candidates.push({customer,score});
     }
     candidates.sort((a,b)=>b.score-a.score);
     if (!candidates.length) {
-      if (/(?:بيانات|تفاصيل|ملف العميل|ضامن|الضامنين)/.test(rawQuestion)) return 'اكتب اسم العميل أو كود العميل أو رقم هاتفه حتى أعرض ملفه الكامل من قاعدة البيانات المحلية.';
+      if (/(?:بيانات|تفاصيل|ملف العميل|بياناته|حسابه|عقده|أقساطه|دفع|سدد|عليه|عليها)/.test(rawQuestion)) {
+        const nameHint = rawQuestion.replace(/(?:عميل|العميل|بياناته|بيانات|تفاصيل|عاوز|عايز|محتاج|اعرض|هاتلي|هات|ملفه|حسابه|من فضلك)/g, ' ').trim();
+        return nameHint
+          ? `لم أجد سجل عميل مطابقًا لعبارة «${nameHint}» في البيانات المحلية. لم يتم تعديل أي بيانات.`
+          : 'لم أجد اسم عميل واضحًا في السؤال. جرّب كتابة الاسم كما هو مسجل في المعرض.';
+      }
       return null;
     }
     const best = candidates.filter(item=>item.score===candidates[0].score);
@@ -178,6 +205,14 @@
     const extraFields = [['المهنة',customer.job||customer.occupation],['جهة العمل',customer.workplace||customer.workAddress],['هاتف إضافي',customer.phone2||customer.alternativePhone],['ملاحظات',customer.notes]];
     for (const [label,value] of extraFields) if (value) lines.push(label+': '+value);
     const totalDebt = customerSales.reduce((sum,sale)=>sum+Math.max(0,Number(sale.remainingAmount)||0),0);
+    const totalContractValue = customerSales.reduce((sum,sale)=>sum+Math.max(0,Number(sale.salePrice??sale.totalAmount)||0),0);
+    const totalPaidFromContracts = customerSales.reduce((sum,sale)=>{
+      const contractValue=Math.max(0,Number(sale.salePrice??sale.totalAmount)||0);
+      const remaining=Math.max(0,Number(sale.remainingAmount)||0);
+      return sum+Math.max(0,contractValue-Math.min(contractValue,remaining));
+    },0);
+    lines.push('إجمالي قيمة العقود المسجل: '+money(totalContractValue));
+    lines.push('إجمالي المدفوع حسب بيانات العقود: '+money(totalPaidFromContracts));
     lines.push('إجمالي المتبقي على العقود: '+money(totalDebt));
     for (const sale of customerSales) {
       const schedule = customerInstallments.filter(row=>Number(row.saleId ?? row.sale_id)===Number(sale.id))
@@ -681,11 +716,12 @@
     let q = String(question || '').normalize('NFKC').toLocaleLowerCase('ar-EG');
     q = q.replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا');
     if (explicitlyGeneralQuestion(q)) return false;
-    const explicitContext = /(?:المعرض|عندنا|عندي|في النظام|في البرنامج|مسجل(?:ة)?|بيانات العميل|بيانات المعرض|بيانات الضامن|ملف العميل|ملف المورد)/.test(q);
-    const dataIntent = /(?:كم|كام|عدد|اجمالي|إجمالي|قيمة|رصيد|متبقي|مديون|مستحق|متاخر|مين|من هو|ما اسم|اسم العميل|اسم المورد|اسم الضامن|اسم الفرع|رقم|هاتف|تليفون|موبايل|هات|هاتلي|جيبلي|اعرض|وريني|ابحث|دور على|كشف|تقرير|ملخص|حساب|احصاء|احصائيات|تفاصيل|بيانات|معلومات|ملف|حركة|الحركات|اخر|آخر|احدث|أحدث)/.test(q);
-    const businessData = /(?:عميل|عملاء|مبيعات|بيع|تقسيط|قسط|تحصيل|مورد|شراء|مشتريات|فاتورة|مخزون|قطعة|وحدة|خزينة|خزنة|البنك|بنك|نقدية|قبض|صرف|ضامن|كفيل|فرع|فروع|شاسيه|موتور|مرتجع|عكوسات|سند|قضية|قضايا|الصادر|رقم صادر|صادر|وعد سداد|وعود السداد|سجل العمليات|سجل النشاط)/.test(q);
+    const explicitContext = /(?:المعرض|عندنا|عندي|في النظام|في البرنامج|مسجل(?:ة)?|بيانات العميل|بيانات المعرض|بيانات الضامن|ملف العميل|ملف المورد|بياناته|بياناتها|حسابه|حسابها|ملفه|ملفها|عقده|عقدها|أقساطه|اقساطه|مبيعاته|رصيده|تاريخه)/.test(q);
+    const dataIntent = /(?:كم|كام|هل|فيه|موجود|موجوده|متوفر|متوفرة|متاح|متاحة|عندك|عندي|عايز اعرف|عاوز اعرف|عدد|اجمالي|إجمالي|قيمة|رصيد|متبقي|مديون|مستحق|متاخر|متأخر|متعثر|تعثر|مين|من هو|ما اسم|اسم العميل|اسم المورد|اسم الضامن|اسم الفرع|رقم|هاتف|تليفون|موبايل|هات|هاتلي|جيبلي|اعرض|وريني|ابحث|دور على|كشف|تقرير|ملخص|حساب|احصاء|احصائيات|تفاصيل|بيانات|معلومات|ملف|حركة|الحركات|اخر|آخر|احدث|أحدث|دفع|سدد|سدّد|اشترى|بيع|اشترى|سداد)/.test(q);
+    const businessData = /(?:عميل|عملاء|مبيعات|بيع|اشترى|شراء|تقسيط|قسط|اقساط|أقساط|سداد|تحصيل|مورد|مشتريات|فاتورة|مخزون|موديل|دراجة|قطع|قطعة|وحدة|خزينة|خزنة|البنك|بنك|نقدية|قبض|صرف|ضامن|كفيل|فرع|فروع|شاسيه|موتور|مرتجع|عكوسات|سند|قضية|قضايا|الصادر|رقم صادر|صادر|وعد سداد|وعود السداد|مستحقات|متعثر|تعثر|سجل العمليات|سجل النشاط)/.test(q);
     const namedRecord = /(?:العميل|عميل|الضامن|ضامن|المورد|مورد|القضية|قضية|الصادر|رقم صادر|كود|رقم|فاتورة|الشاسيه|شاسيه|الموتور|موتور)\s+[\u0621-\u064A\d]/.test(q);
-    return explicitContext || namedRecord || (dataIntent && businessData);
+    const namedPersonDataQuestion = /(?:^|\s)[\u0621-\u064A]{2,}(?:\s+[\u0621-\u064A]{2,}){0,3}\s+(?:دفع|دفعته|سدد|سدّد|سداد|عليه|عليها|له|لها|معاه|معاها|اشترى|اشترت|بياناته|بياناتها|حسابه|حسابها|عقده|عقدها|اقساطه|اقساطها|مبيعاته|رصيده|اخر قسط|آخر قسط)/.test(q);
+    return explicitContext || namedRecord || namedPersonDataQuestion || (dataIntent && businessData);
   }
   function isFollowUpQuestion(question) {
     let q = String(question || '').normalize('NFKC').toLocaleLowerCase('ar-EG').trim();
@@ -778,16 +814,30 @@
     try {
       const detailedCustomerAnswer = needsData ? await queryLocalProgramAnswer(question) : null;
       const summary = needsData && !detailedCustomerAnswer ? await loadDataSummary() : {};
-      let answer = needsData ? (detailedCustomerAnswer || localAnswer(question, summary)) : 'أقدر أساعدك في السؤال، لكن محرك المحادثة المحلي غير متاح الآن.';
+      let answer = needsData
+        ? (detailedCustomerAnswer || localAnswer(question, summary))
+        : (engineStatus?.ready
+          ? 'جارٍ استخدام المساعد المحلي للإجابة عن سؤالك.'
+          : 'أقدر أراجع بيانات المعرض وتقاريره المحلية. المحادثة العامة المفتوحة تحتاج نموذجًا لغويًا محليًا جاهزًا على الجهاز.');
       if (desktopAvailable()) {
         try {
-          const result = await desktopRequest('chat',{prompt:question,dataContext:needsData ? summary : {},history});
-          // Every showroom-data answer is deterministic and sourced from SQLite
-          // plus the program's finance calculators. A small local model may phrase
-          // general chat, but it must never replace a verified balance, count or
-          // record lookup with generated text.
-          if (result.available && result.answer && !needsData) answer = result.answer;
-          else if (status) status.textContent = 'وضع المساعدة الخفيف متاح على هذا الجهاز.';
+          const result = await desktopRequest('chat',{
+            prompt:question,
+            dataContext:needsData ? {
+              ...summary,
+              verifiedLocalAnswer: detailedCustomerAnswer || '',
+              instruction: 'استخدم الوقائع المرفقة فقط. لا تخترع سجلات أو أرقامًا أو أرصدة. إذا لم تتوفر المعلومة فقل ذلك بوضوح.'
+            } : {},
+            history
+          });
+          // Every showroom-data answer is deterministic and sourced from SQLite. SQLite-backed facts remain authoritative. The model may explain a
+          // grounded result, but never substitutes generated numbers for it.
+          if (result.available && result.answer) {
+            if (!needsData) answer = result.answer;
+            else if (detailedCustomerAnswer && result.answer.trim()) {
+              answer = detailedCustomerAnswer + '\\n\\n' + sanitizeChatText(result.answer);
+            }
+          } else if (status) status.textContent = 'وضع المساعدة المحلي بالقواعد والبيانات متاح على هذا الجهاز.';
         } catch (_) { if (status) status.textContent = 'حصلت مشكلة مؤقتة؛ جرّب سؤالًا أقصر.'; }
       }
       answer = sanitizeChatText(answer);
