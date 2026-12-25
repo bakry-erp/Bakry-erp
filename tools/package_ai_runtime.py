@@ -60,9 +60,11 @@ def inspect_imports(runner, objdump):
     imports = []
     for line in result.stdout.splitlines():
         marker = "DLL Name:"
-        if marker.lower() in line.lower():
-            name = line.split(marker, 1)[1].split(")", 1)[0].strip().lower()
-            imports.append(name)
+        marker_index = line.lower().find(marker.lower())
+        if marker_index >= 0:
+            name = line[marker_index + len(marker):].split(")", 1)[0].strip().lower()
+            if name:
+                imports.append(name)
     if not imports:
         raise RuntimeError("No PE import table was found; static runtime verification is inconclusive.")
     forbidden = ("libstdc++", "libgcc", "libwinpthread", "libgomp", "libomp", "libatomic")
