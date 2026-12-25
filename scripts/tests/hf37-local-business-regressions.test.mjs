@@ -147,6 +147,9 @@ test('Bakry AI recognises common Egyptian Arabic record lookup phrasing', () => 
   assert.match(source, /جيبلي\|اعرض\|وريني/);
   assert.match(source, /اسم المورد\|اسم الضامن\|اسم الفرع/);
   assert.match(source, /اخر\|آخر\|احدث\|أحدث/);
+  assert.match(source, /خزنة\|الخزنة/);
+  assert.match(source, /بنك\|البنك/);
+  assert.match(source, /const asksClosingBalance=/);
 });
 
 test('Bakry AI resolves named records and report-style phrasing without a leading verb', () => {
