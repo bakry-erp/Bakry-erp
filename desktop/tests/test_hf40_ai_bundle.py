@@ -120,3 +120,53 @@ def test_hf40_bundled_digitalahmed_runs_an_offline_inference_smoke(tmp_path):
     assert answer["available"] is True
     assert answer["engine"] == "local", answer
     assert answer["answer"].strip(), answer
+
+
+def test_hf40_pefile_import_inspection_accepts_system_dlls_without_objdump(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    import sys
+    from tools.package_ai_runtime import inspect_imports
+
+    class FakePE:
+        DIRECTORY_ENTRY_IMPORT = [SimpleNamespace(dll=b"KERNEL32.dll"), SimpleNamespace(dll=b"WS2_32.dll")]
+
+        def __init__(self, _path, fast_load=False):
+            self.fast_load = fast_load
+
+        def parse_data_directories(self, directories):
+            assert directories == [1]
+
+    fake_pefile = SimpleNamespace(
+        PE=FakePE,
+        DIRECTORY_ENTRY={"IMAGE_DIRECTORY_ENTRY_IMPORT": 1},
+    )
+    monkeypatch.setitem(sys.modules, "pefile", fake_pefile)
+    runner = tmp_path / "llama-cli.exe"
+    runner.write_bytes(b"test")
+    assert inspect_imports(runner) == ["kernel32.dll", "ws2_32.dll"]
+
+
+def test_hf40_pefile_import_inspection_rejects_non_system_runtime_dependencies(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    import sys
+    from tools.package_ai_runtime import inspect_imports
+
+    class FakePE:
+        DIRECTORY_ENTRY_IMPORT = [SimpleNamespace(dll=b"KERNEL32.dll"), SimpleNamespace(dll=b"libstdc++-6.dll")]
+
+        def __init__(self, _path, fast_load=False):
+            pass
+
+        def parse_data_directories(self, directories):
+            assert directories == [1]
+
+    fake_pefile = SimpleNamespace(
+        PE=FakePE,
+        DIRECTORY_ENTRY={"IMAGE_DIRECTORY_ENTRY_IMPORT": 1},
+    )
+    monkeypatch.setitem(sys.modules, "pefile", fake_pefile)
+    runner = tmp_path / "llama-cli.exe"
+    runner.write_bytes(b"test")
+    import pytest
+    with pytest.raises(RuntimeError, match="non-system runtime DLL"):
+        inspect_imports(runner)
