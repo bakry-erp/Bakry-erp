@@ -1437,6 +1437,16 @@ test('historical return cutover blocks an old receipt reversed after the cutoff 
   assert.equal(result.requiresManualReview, true);
   assert.equal(result.canSettle, false);
   assert.deepEqual(JSON.parse(JSON.stringify(result.unsupportedTransactionIds)), [701, 702]);
+
+  // Some legacy rows store only reversalOfTransactionId on the reversal row,
+  // without a reversedByTransactionId on the original receipt.
+  const oneWayLink = analyze([
+    { id: 703, type: 'قبض', category: 'عكس تحصيل قسط', amount: 90, paymentMethod: 'نقدي', date: '2026-12-24' },
+    { id: 704, type: 'صرف', category: 'عكس تحصيل قسط', amount: 25, paymentMethod: 'نقدي', date: '2026-12-26', reversalOfTransactionId: 703 }
+  ]);
+  assert.equal(oneWayLink.requiresManualReview, true);
+  assert.equal(oneWayLink.canSettle, false);
+  assert.deepEqual(JSON.parse(JSON.stringify(oneWayLink.unsupportedTransactionIds)), [703, 704]);
 });
 
 test('historical return cutover blocks pre-cutover reversals with a mismatched treasury account or amount', () => {
