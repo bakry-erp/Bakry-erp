@@ -672,7 +672,7 @@ App.Accounting = {
                     }
                     const backup = await verifiedBackup.call(App.TreasuryReconciliation);
                     if (!backup?.sqlite_snapshot?.saved) {
-                        throw new Error('لم يتم إنشاء نسخة SQLite احتياطية مؤكدة؛ لم نحذف السند.');
+                        throw new Error('لم يتم حفظ نسخة SQLite احتياطية موثقة؛ لم نحذف السند.');
                     }
                     await MotoDB._deleteUnlocked('transactions', id);
                     committed = true;
