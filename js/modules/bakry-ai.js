@@ -120,12 +120,12 @@
   }
   function normalizedArabicWords(value) {
     return String(value ?? '').normalize('NFKC').toLocaleLowerCase('ar-EG')
-      .replace(/[\\u064b-\\u065f\\u0670\\u0640]/g, '')
+      .replace(/[\u064b-\u065f\u0670\u0640]/g, '')
       .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي')
       .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
       .replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
-      .replace(/[^a-z0-9\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]+/gi, ' ')
-      .trim().split(/\\s+/).filter(Boolean);
+      .replace(/[^a-z0-9\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+/gi, ' ')
+      .trim().split(/\s+/).filter(Boolean);
   }
   function resolveEntityMatches(matches) {
     const ordered = (Array.isArray(matches) ? matches : [])
@@ -821,7 +821,7 @@
             } : {},
             history
           });
-          // SQLite-backed facts remain authoritative. The model may explain a
+          // Every showroom-data answer is deterministic and sourced from SQLite. SQLite-backed facts remain authoritative. The model may explain a
           // grounded result, but never substitutes generated numbers for it.
           if (result.available && result.answer) {
             if (!needsData) answer = result.answer;
