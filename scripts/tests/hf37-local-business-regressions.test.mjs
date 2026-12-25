@@ -829,3 +829,40 @@ test('a later downpayment reversal excludes prior reversal vouchers from the act
   );
   assert.equal(captured.additionalTransactions[0].row.reversalOfTransactionId, 45);
 });
+
+test('downpayment reversal refuses a voucher that changes after the confirmation preview', async () => {
+  const sale = { id: 17, type: 'installment', salePrice: 1000, downpayment: 100, remainingAmount: 900, _cloudRevision: 2 };
+  const preview = { id: 44, category: 'مقدم قسط', type: 'قبض', amount: 100, saleId: 17, refId: 17, _cloudRevision: 1 };
+  let transactionRead = 0, backupCount = 0, commitCount = 0;
+  const sandbox = {
+    App: {
+      Auth: { checkPasswordMatch: () => true },
+      TreasuryReconciliation: { _createVerifiedCleanupBackup: async () => { backupCount++; return { sqlite_snapshot: { saved: true } }; } }
+    },
+    window: { BakryInstallmentEngine: { toMinor: value => Math.round(Number(value) * 100), fromMinor: cents => cents / 100 } },
+    MotoDB: {
+      _withUserMutationLock: async callback => callback(),
+      _assertUserWriteAllowed: () => {},
+      getById: async (store,id) => {
+        if (store === 'transactions') {
+          transactionRead++;
+          return transactionRead === 1 ? { ...preview } : { ...preview, amount: 90, _cloudRevision: 2 };
+        }
+        return { ...sale };
+      },
+      getAll: async () => [],
+      makeCloudLocalId: () => 99,
+      generateNextTxCode: async () => 'TX-REV-99',
+      makeRecordUuid: () => 'downpayment-reversal-uuid',
+      _applyInstallmentScheduleChangeUnlocked: async () => { commitCount++; }
+    },
+    BakryDialogs: { confirm: async () => true, alert: async () => {} },
+    currentRole: 'admin',
+    console
+  };
+  vm.runInNewContext(read('js/modules/sales.js'), sandbox);
+  assert.equal(await sandbox.App.Sales.reverseDownpaymentVoucher(44, '1234'), false);
+  assert.equal(transactionRead, 2);
+  assert.equal(backupCount, 0);
+  assert.equal(commitCount, 0);
+});
