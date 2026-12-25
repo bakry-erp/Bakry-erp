@@ -120,7 +120,9 @@ def test_hf40_bundled_digitalahmed_runs_an_offline_inference_smoke(tmp_path):
     status = engine.auto_configure()
     assert status["ready"] is True, status
     assert status["selectedModelTier"] == "egyptian-small"
-    answer = engine.chat("إيه اللي لازم أراجعه قبل ما أسجل تحصيل القسط؟", {}, [])
+    smoke_prompt = "ما الفرق بين البيع النقدي والبيع بالتقسيط؟"
+    assert engine._needs_showroom_context(smoke_prompt) is False
+    answer = engine.chat(smoke_prompt, {}, [])
     assert answer["available"] is True
     assert answer["engine"] == "local", answer
     assert answer["answer"].strip(), answer

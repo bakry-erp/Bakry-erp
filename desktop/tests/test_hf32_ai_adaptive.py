@@ -541,6 +541,8 @@ def test_ai_config_endpoint_can_store_runtime_before_model(tmp_path):
     runner = _write_test_runner(runner_dir)
     token = "test-desktop-token-" + ("x" * 48)
     app = create_api_app(root, data_dir, desktop_token=token)
+    # The test covers the no-model state; CI also has the bundled GGUF in app resources.
+    app.state.local_ai._model_dirs = lambda: []
     headers = {"Origin": "http://127.0.0.1:18080", "X-Bakry-Desktop-Token": token}
     with TestClient(app, base_url="http://127.0.0.1:18081") as client:
         response = client.post("/ai/config", json={"runner": str(runner), "model": ""}, headers=headers)
