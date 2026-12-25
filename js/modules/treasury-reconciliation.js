@@ -541,20 +541,23 @@
           : this._cutoverSettling ? 'جارٍ تنفيذ التسوية…' : 'اعتماد خصم الرصيد التاريخي مرة واحدة';
       }
 
-      const rows = Array.isArray(analysis.creditTransactions) ? analysis.creditTransactions : [];
+      const rows = Array.isArray(analysis.movementTransactions)
+        ? analysis.movementTransactions
+        : (Array.isArray(analysis.creditTransactions) ? analysis.creditTransactions : []);
       if (body) {
         const shown = rows.slice(0, 100);
         body.innerHTML = shown.length ? shown.map(row => '<tr>' +
           '<td>' + this.escape(row.date || row.dateKey) + '</td>' +
+          '<td>' + this.escape(row.type || '—') + '</td>' +
           '<td>' + this.escape(row.code || row.id) + '</td>' +
           '<td>' + this.escape(row.invoiceNo || '—') + '</td>' +
           '<td>' + this.escape(row.customerName || '—') + '</td>' +
           '<td>' + this.escape(row.category) + '</td>' +
-          '<td>' + this.escape(row.paymentMethod) + '</td>' +
+          '<td>' + this.escape(row.paymentMethod || '—') + '</td>' +
           '<td>' + moneyText(row.amount) + '</td></tr>').join('')
-          : '<tr><td colspan="7" class="text-center text-muted">لا توجد إيصالات مرتجعات عملاء قديمة مؤهلة للخصم.</td></tr>';
+          : '<tr><td colspan="8" class="text-center text-muted">لا توجد حركات مرتجعات عملاء قديمة مؤهلة للمراجعة.</td></tr>';
         if (rows.length > shown.length) {
-          body.innerHTML += '<tr><td colspan="7" class="text-center text-muted">يتم عرض أول ' +
+          body.innerHTML += '<tr><td colspan="8" class="text-center text-muted">يتم عرض أول ' +
             shown.length.toLocaleString('ar-EG') + ' من أصل ' + rows.length.toLocaleString('ar-EG') +
             ' حركة. صدّر التقرير الكامل للمراجعة.</td></tr>';
         }
@@ -636,11 +639,14 @@
       }
       const analysis = this._legacyReturnCutover;
       if (!analysis) { alert('أعد فحص الخزينة أولًا.'); return; }
+      const movements = Array.isArray(analysis.movementTransactions)
+        ? analysis.movementTransactions
+        : (analysis.creditTransactions || []);
       const rows = [
-        ['التاريخ','رقم السند','رقم الفاتورة','اسم العميل','التصنيف','وسيلة الدفع','المبلغ'],
-        ...(analysis.creditTransactions || []).map(row => [
-          row.date || row.dateKey, row.code || row.id, row.invoiceNo, row.customerName,
-          row.category, row.paymentMethod, row.amount
+        ['التاريخ','نوع الحركة','رقم السند','رقم الفاتورة','اسم العميل','التصنيف','وسيلة الدفع','المبلغ'],
+        ...movements.map(row => [
+          row.date || row.dateKey, row.type || '—', row.code || row.id,
+          row.invoiceNo, row.customerName, row.category, row.paymentMethod, row.amount
         ])
       ];
       const quote = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
