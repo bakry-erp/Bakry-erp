@@ -220,11 +220,11 @@
       "licenseFile": "models/LICENSE-Nawah-Apache-2.0.txt",
       "pinnedFileSha256": "96bcc83418bb0caf90658d9320ee744110e17c3c759668af1f333c250c75d214",
       "pinnedXetHash": "1fb6e427141cce4a693ee9bc376614ec59523fe8e5949c8bcca103f385106c51",
-      "maxModelSizeBytes": 100000000,
+      "maxModelSizeBytes": 99999999,
       "hashPolicy": "Download the fixed GGUF revision and verify raw file bytes against the SHA-256 shown on the exact Hugging Face file page. Validate its separate Xet pointer hash when provided.",
       "usage": "Single-turn Arabic grounded RAG. The assistant must pass a support preamble followed by numbered knowledge/data passages; answer only from them and refuse unsupported facts.",
       "limitations": "The model is trained for Modern Standard Arabic (MSA), not Egyptian dialect, and is single-turn. Bakry AI adapts a few safe phrases after generation, but fluent Egyptian style is not guaranteed. It is a support answerer, not a general-knowledge or financial calculator. SQLite remains the sole source of financial records and balances.",
-      "sizePolicy": "Not included in current HF40 Windows installer; its own standalone model cap remains below 100 MB if separately evaluated.",
+      "sizePolicy": "Optional secondary model is not included in the default HF40 installer; if separately evaluated, its own size ceiling remains strictly below 100,000,000 bytes.",
       "notIncludedIn": [
         "Windows 7 x86",
         "Windows 7 x64",
