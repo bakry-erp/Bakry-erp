@@ -87,7 +87,7 @@ def inspect_imports(runner, objdump=None):
             raise RuntimeError("Could not inspect PE imports with pefile: " + str(exc))
     if not imports:
         raise RuntimeError("No PE import table was found; static runtime verification is inconclusive.")
-    forbidden = ("libstdc++", "libgcc", "libwinpthread", "libgomp", "libomp", "libatomic")
+    forbidden = ("libstdc++", "libgcc", "libgcc_s", "libwinpthread", "libgomp", "libomp", "libatomic", "libssp", "libquadmath", "libgfortran", "msys-2.0", "msys-1.0", "cygwin1.dll")
     unexpected = [name for name in imports if any(token in name for token in forbidden)]
     if unexpected:
         raise RuntimeError(
