@@ -1604,7 +1604,14 @@ test('local customer lookup matches multiple Arabic name tokens and natural paym
   assert.match(source, /لم أجد سجل عميل مطابقًا/);
   assert.match(source, /بياناته|بياناتها|حسابه/);
   assert.match(source, /namedPersonDataQuestion/);
-  assert.match(source, /دفع\|دفعته\|سدد/);
+  const start = source.indexOf('function explicitlyGeneralQuestion(');
+  const end = source.indexOf('function isFollowUpQuestion(', start);
+  assert.ok(start >= 0 && end > start);
+  const contextDetector = vm.runInNewContext(`(() => { ${source.slice(start, end)}; return needsShowroomContext; })()`);
+  assert.equal(contextDetector('محمود دفع كام؟'), true);
+  assert.equal(contextDetector('محمود طارق عليه كام؟'), true);
+  assert.equal(contextDetector('كم موديل متاح في المخزون؟'), true);
+  assert.equal(contextDetector('اشرح معنى المحاسبة بشكل عام'), false);
 });
 
 test('duplicated HF10 page navigation is removed while central breadcrumbs remain', () => {
