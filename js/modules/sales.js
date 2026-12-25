@@ -1595,19 +1595,33 @@ App.Sales = {
                     const reversalIds = new Set(transactions
                         .filter(row => Number(row.reversalOfTransactionId) > 0)
                         .map(row => Number(row.reversalOfTransactionId)));
-                    const linkedDeposits = transactions.filter(row =>
+                    const linkedDepositRows = transactions.filter(row =>
                         String(row.category || '') === 'مقدم قسط' &&
-                        (Number(row.saleId) === previewSaleId || Number(row.refId) === previewSaleId) &&
+                        (Number(row.saleId) === previewSaleId || Number(row.refId) === previewSaleId)
+                    );
+                    if (linkedDepositRows.some(row =>
+                        (row.saleId != null && Number(row.saleId) !== previewSaleId) ||
+                        (row.refId != null && Number(row.refId) !== previewSaleId)
+                    )) {
+                        throw new Error('توجد حركة مقدم بمراجع متعارضة مع رقم العقد؛ لم نغيّر أي بيانات.');
+                    }
+                    const unsupportedDepositMovements = linkedDepositRows.filter(row => {
+                        const type = String(row.type || row.transactionType || '');
+                        const isRecordedReversal = type === 'صرف' &&
+                            (String(row.sourceKind || row.source_kind || '') === 'sale-initial-payment-reversal' ||
+                             Number(row.reversalOfTransactionId) > 0);
+                        return !['قبض','صرف'].includes(type) || (type === 'صرف' && !isRecordedReversal);
+                    });
+                    if (unsupportedDepositMovements.length) {
+                        throw new Error('توجد حركة مقدم غير مفهومة أو غير موثقة كعكس سابق؛ يلزم فحص يدوي قبل المتابعة.');
+                    }
+                    // Only live receipt vouchers contribute to the currently recorded
+                    // downpayment. Prior reversal vouchers are audit entries, not deposits.
+                    const linkedDeposits = linkedDepositRows.filter(row =>
+                        String(row.type || row.transactionType || '') === 'قبض' &&
                         !row.reversedAt && !row.reversedByTransactionId &&
                         !reversalIds.has(Number(row.id))
                     );
-                    if (linkedDeposits.some(row =>
-                        (row.saleId != null && Number(row.saleId) !== previewSaleId) ||
-                        (row.refId != null && Number(row.refId) !== previewSaleId) ||
-                        !['قبض','صرف'].includes(String(row.type || row.transactionType || ''))
-                    )) {
-                        throw new Error('توجد حركة مقدم ذات مراجع متعارضة أو نوع غير مفهوم ضمن الفاتورة؛ لم نغيّر أي بيانات.');
-                    }
                     const engine = window.BakryInstallmentEngine;
                     const toCents = value => {
                         const number = Number(value);
@@ -1615,10 +1629,8 @@ App.Sales = {
                         return engine.toMinor(number);
                     };
                     const oldDownpaymentCents = toCents(sale.downpayment || 0);
-                    const recordedDepositCents = linkedDeposits.reduce((sum, row) => {
-                        const amount = toCents(row.amount || 0);
-                        return sum + (row.type === 'قبض' ? amount : -amount);
-                    }, 0);
+                    const recordedDepositCents = linkedDeposits.reduce((sum, row) =>
+                        sum + toCents(row.amount || 0), 0);
                     if (recordedDepositCents !== oldDownpaymentCents) {
                         throw new Error('إجمالي إيصالات المقدم النشطة لا يطابق المقدم المسجل في الفاتورة؛ يلزم فحص يدوي قبل العكس.');
                     }
@@ -1653,21 +1665,38 @@ App.Sales = {
                         throw new Error('لا يمكن إعادة توزيع قيمة العقد على جدول الأقساط الحالي.');
                     }
 
-                    const allocations = scheduleCents.map((weight,index) => {
-                        const exact = newDebtCents * weight / oldScheduleTotal;
-                        const floor = Math.floor(exact);
-                        return { index, cents: floor, remainder: exact - floor };
+                    const savedSchedule = Array.isArray(sale.installmentSchedule) ? sale.installmentSchedule : [];
+                    const scheduleItems = installmentRows.map((row,index) => {
+                        const saved = savedSchedule.find(item =>
+                            Number(item.installmentNumber) === Number(row.installmentNumber)
+                        ) || {};
+                        return {
+                            installmentNumber: Number(row.installmentNumber),
+                            amount: engine.fromMinor(scheduleCents[index]),
+                            dueDate: String(row.dueDate || saved.dueDate || ''),
+                            locked: saved.locked === true || row.locked === true
+                        };
                     });
-                    let centsLeft = newDebtCents - allocations.reduce((sum,item) => sum + item.cents, 0);
-                    const distributionOrder = allocations.slice().sort((a,b) =>
-                        b.remainder - a.remainder ||
-                        Number(installmentRows[a.index].installmentNumber) - Number(installmentRows[b.index].installmentNumber)
+                    if (typeof engine.redistributeKeepingLocked !== 'function') {
+                        throw new Error('محرك الحفاظ على الأقساط المثبتة غير متاح؛ أوقفنا عكس المقدم لحماية التوزيع اليدوي.');
+                    }
+                    const firstDate = String(
+                        sale.firstInstallmentDate ||
+                        scheduleItems[0]?.dueDate ||
+                        new Date().toISOString().slice(0,10)
                     );
-                    for (let index = 0; index < centsLeft; index++) distributionOrder[index].cents += 1;
-
+                    const distribution = engine.redistributeKeepingLocked(
+                        engine.fromMinor(newDebtCents), scheduleItems, firstDate
+                    );
+                    if (!Array.isArray(distribution?.schedule) ||
+                        distribution.schedule.length !== installmentRows.length ||
+                        distribution.schedule.reduce((sum,item) => sum + toCents(item.amount), 0) !== newDebtCents) {
+                        throw new Error('توزيع الأقساط الناتج لا يطابق إجمالي المديونية الجديدة؛ لم يتم اعتماد أي تغيير.');
+                    }
                     const updatedInstallments = installmentRows.map((row,index) => ({
                         ...row,
-                        amount: engine.fromMinor(allocations[index].cents),
+                        amount: engine.fromMinor(toCents(distribution.schedule[index].amount)),
+                        dueDate: String(distribution.schedule[index].dueDate || row.dueDate || ''),
                         paidAmount: 0,
                         paidDate: null
                     }));
