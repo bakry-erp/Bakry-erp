@@ -1597,12 +1597,14 @@ test('completed-contract page follows dashboard customer-level classification', 
   assert.match(source, /dashboardFullyPaidIds\.has\(Number\(customerId\)\)/);
 });
 
-test('local customer lookup matches multiple Arabic name tokens', () => {
+test('local customer lookup matches multiple Arabic name tokens and natural payment questions', () => {
   const source = read('js/modules/bakry-ai.js');
   assert.match(source, /function normalizedArabicWords/);
   assert.match(source, /matchedNameWords\.length >= 2/);
   assert.match(source, /لم أجد سجل عميل مطابقًا/);
   assert.match(source, /بياناته|بياناتها|حسابه/);
+  assert.match(source, /namedPersonDataQuestion/);
+  assert.match(source, /دفع\|دفعته\|سدد/);
 });
 
 test('duplicated HF10 page navigation is removed while central breadcrumbs remain', () => {
