@@ -1030,6 +1030,7 @@ App.Installments = {
                 await BakryDialogs.alert('كلمة مرور المدير غير صحيحة. لم يتم تغيير أي بيانات.');
                 return false;
             }
+            let committed = false;
             try {
                 const engine = window.BakryInstallmentEngine;
                 const tx = await MotoDB.getById('transactions', transactionId);
@@ -1108,25 +1109,36 @@ App.Installments = {
                 )) return false;
                 const projectedAfter = projected.map(row => Number(row.id) === Number(inst.id) ? updatedInstallment : row);
                 const updatedSale = { ...sale, remainingAmount: engine.fromMinor(engine.outstanding(projectedAfter)) };
+                if (typeof App.TreasuryReconciliation?._createVerifiedCleanupBackup !== 'function') {
+                    throw new Error('آلية النسخ الاحتياطي المالي الموثق غير متاحة؛ لم يتم عكس الإيصال.');
+                }
+                await App.TreasuryReconciliation._createVerifiedCleanupBackup();
                 await MotoDB.applyInstallmentPaymentBatch({
                     installments: [updatedInstallment],
                     sale: updatedSale,
                     transactions: [reversal],
                     updatedTransactions: [updatedReceipt]
                 });
-                App.logActivity(
-                    'عكس إيصال قسط منفرد',
-                    `تم عكس الإيصال ${selected.code || selected.id} بقيمة ${engine.fromMinor(amountCents)} ج.م للقسط رقم (${inst.installmentNumber}) بعد التحقق من كلمة مرور المدير. تم الاحتفاظ بالأصل وتسجيل حركة خزينة عكسية.`
-                );
+                committed = true;
+                try {
+                    App.logActivity(
+                        'عكس إيصال قسط منفرد',
+                        `تم عكس الإيصال ${selected.code || selected.id} بقيمة ${engine.fromMinor(amountCents)} ج.م للقسط رقم (${inst.installmentNumber}) بعد التحقق من كلمة مرور المدير. تم الاحتفاظ بالأصل وتسجيل حركة خزينة عكسية.`
+                    );
+                } catch (auditError) { console.warn('تم حفظ عكس الإيصال ذريًا، وتعذر تسجيل رسالة النشاط الإضافية:', auditError); }
                 try { await App.saveAutoBackup(); }
                 catch (backupError) { console.warn('تم اعتماد عكس الإيصال ذريًا لكن تعذر تحديث النسخة الاحتياطية التلقائية:', backupError); }
-                await this.openPlanCard(inst.saleId);
-                if (typeof this.render === 'function') this.render();
+                try {
+                    await this.openPlanCard(inst.saleId);
+                    if (typeof this.render === 'function') this.render();
+                } catch (refreshError) { console.warn('تم عكس الإيصال، لكن تعذر تحديث بطاقة العقد فورًا:', refreshError); }
                 await BakryDialogs.alert('تم عكس الإيصال المحدد فقط بنجاح. بقية إيصالات القسط لم تتغير.');
                 return true;
             } catch (error) {
-                await BakryDialogs.alert('تعذر عكس الإيصال: ' + (error?.message || error) + '\\nلم يتم اعتماد أي تعديل غير مكتمل.');
-                return false;
+                await BakryDialogs.alert(committed
+                    ? 'تم عكس الإيصال بنجاح، لكن حدث خطأ بعد الحفظ أثناء تحديث الشاشة: ' + (error?.message || error)
+                    : 'تعذر عكس الإيصال: ' + (error?.message || error) + '\\nلم يتم اعتماد أي تعديل مالي.');
+                return committed;
             }
         },
 
