@@ -26,13 +26,20 @@
       if(body) body.innerHTML='<tr><td colspan="13" class="text-center">جارٍ مراجعة العقود والأقساط…</td></tr>';
       try {
         await MotoDB.ensureReady();
-        const [sales, installments, customers, units, products, transactions] = await Promise.all([
-          MotoDB.getAll('sales'), MotoDB.getAll('installments'), MotoDB.getAll('customers'),
-          MotoDB.getAll('units'), MotoDB.getAll('products'), MotoDB.getAll('transactions')
-        ]);
+        // Use the same single SQLite snapshot strategy as the dashboard, then
+        // use its customer IDs as the only source of truth for this page.
+        const snapshot = await MotoDB.getSnapshot(['sales','installments','customers','units','products','transactions']);
+        const { sales, installments, customers, units, products, transactions } = snapshot;
         if(seq!==this._seq)return;
-        const customerStats = window.BakryCustomerInstallmentStatus?.summarizeCustomers?.(customers, sales, installments) || null;
-        const dashboardFullyPaidIds = new Set((customerStats?.fullyPaidCustomerIds || []).map(Number));
+        const classifier = window.BakryCustomerInstallmentStatus;
+        if (!classifier || typeof classifier.summarizeCustomers !== 'function' || typeof classifier.assessContract !== 'function') {
+          throw new Error('تعذر تحميل تصنيف العملاء المشترك. لم يتم عرض رقم تقديري.');
+        }
+        const customerStats = classifier.summarizeCustomers(customers, sales, installments);
+        if (!customerStats || !Array.isArray(customerStats.fullyPaidCustomerIds)) {
+          throw new Error('تعذر احتساب العملاء مكتملة السداد من لقطة SQLite الحالية.');
+        }
+        const dashboardFullyPaidIds = new Set(customerStats.fullyPaidCustomerIds.map(Number));
         const custMap=new Map(customers.map(row=>[Number(row.id),row]));
         const unitMap=new Map(units.map(row=>[Number(row.id),row]));
         const productMap=new Map(products.map(row=>[Number(row.id),row]));
@@ -48,19 +55,22 @@
             if(!receiptsByInstallment.has(key))receiptsByInstallment.set(key,[]);receiptsByInstallment.get(key).push(tx);
           }
         }
-        const contractsByCustomer=new Map();
-        const completedByCustomer=new Map();
-        let inconsistent=0;
+        const contractsByCustomer=new Map([...dashboardFullyPaidIds].map(customerId=>[customerId,[]]));
+        const completedByCustomer=new Map([...dashboardFullyPaidIds].map(customerId=>[customerId,[]]));
         for(const sale of sales){
-          if(sale.type!=='installment')continue;
+          if(String(sale.type||'').trim().toLowerCase()!=='installment')continue;
           const customer=custMap.get(Number(sale.customerId)); if(!customer)continue;
-          const schedule=(schedules.get(Number(sale.id))||[]).slice().sort((a,b)=>Number(a.installmentNumber)-Number(b.installmentNumber));
-          const assessment=window.BakryCustomerInstallmentStatus?.assessContract(sale,schedule);
-          if(!assessment?.fullyPaid && assessment?.inconsistent)inconsistent++;
           const customerId=Number(customer.id);
-          if(!contractsByCustomer.has(customerId))contractsByCustomer.set(customerId,[]);
-          contractsByCustomer.get(customerId).push({saleId:Number(sale.id),fullyPaid:assessment?.fullyPaid===true});
-          if(!assessment?.fullyPaid)continue;
+          // The dashboard classifier has already decided which customers are
+          // fully paid. Build rows only for those IDs and fail visibly if the
+          // same snapshot cannot reconcile a contract to that classification.
+          if(!dashboardFullyPaidIds.has(customerId))continue;
+          const schedule=(schedules.get(Number(sale.id))||[]).slice().sort((a,b)=>Number(a.installmentNumber)-Number(b.installmentNumber));
+          const assessment=classifier.assessContract(sale,schedule);
+          if(!assessment?.fullyPaid) {
+            throw new Error('تعذر مطابقة عقد مكتمل مع تصنيف لوحة التحكم. أعد تحديث الصفحة لمراجعة نفس لقطة البيانات.');
+          }
+          contractsByCustomer.get(customerId).push({saleId:Number(sale.id),fullyPaid:true});
 
           let lastDate='';
           for(const inst of schedule){
@@ -82,11 +92,13 @@
 
         const uniqueText=values=>[...new Set(values.map(value=>String(value||'').trim()).filter(Boolean))].join('، ');
         const result=[];
-        for(const [customerId,contracts] of contractsByCustomer){
-          if (customerStats && !dashboardFullyPaidIds.has(Number(customerId))) continue;
+        for(const customerId of dashboardFullyPaidIds){
+          const contracts=contractsByCustomer.get(customerId)||[];
           const rows=completedByCustomer.get(customerId)||[];
           const contractSummary=this.summarizeCustomerContracts(contracts,rows);
-          if(!contractSummary)continue;
+          if(!contractSummary) {
+            throw new Error('عميل مصنف كمكتمل في لوحة التحكم دون ظهور جميع عقوده المكتملة في نفس لقطة البيانات.');
+          }
           const first=rows[0];
           result.push({...first,
             saleId:rows.length===1?first.saleId:null,
@@ -107,12 +119,14 @@
             installmentCount:rows.reduce((sum,row)=>sum+row.installmentCount,0)
           });
         }
+        if (result.length !== Number(customerStats.customersFullyPaid)) {
+          throw new Error('اختلاف داخلي بين قائمة الصفحة وعدد العملاء المكتملة في لوحة التحكم؛ لم يتم عرض رقم غير مطابق.');
+        }
         this.rows=result.sort((a,b)=>String(b.lastPaidDate).localeCompare(String(a.lastPaidDate)));
         const completedContracts=this.rows.reduce((sum,row)=>sum+row.completedContractsCount,0);
-        const mismatchCount = Number.isFinite(Number(customerStats?.balanceMismatchContractCount))
-          ? Number(customerStats.balanceMismatchContractCount) : inconsistent;
+        const mismatchCount = Number(customerStats.balanceMismatchContractCount) || 0;
         const summary=document.getElementById('fully-paid-summary');
-        if(summary)summary.innerHTML=`<article class="inventory-audit-stat"><div><small>عملاء اكتمل سداد جميع عقود التقسيط لديهم</small><strong>${this.rows.length.toLocaleString('ar-EG')}</strong></div></article><article class="inventory-audit-stat"><div><small>إجمالي العقود المكتملة</small><strong>${completedContracts.toLocaleString('ar-EG')}</strong></div></article><article class="inventory-audit-stat"><div><small>عقود تحتاج مراجعة تطابق الرصيد</small><strong>${mismatchCount.toLocaleString('ar-EG')}</strong></div></article>`;
+        if(summary)summary.innerHTML=`<article class="inventory-audit-stat"><div><small>عملاء اكتمل سداد جميع عقود التقسيط لديهم</small><strong>${Number(customerStats.customersFullyPaid).toLocaleString('ar-EG')}</strong></div></article><article class="inventory-audit-stat"><div><small>إجمالي العقود المكتملة</small><strong>${completedContracts.toLocaleString('ar-EG')}</strong></div></article><article class="inventory-audit-stat"><div><small>عقود تحتاج مراجعة تطابق الرصيد</small><strong>${mismatchCount.toLocaleString('ar-EG')}</strong></div></article>`;
         this.search();
         const status=document.getElementById('fully-paid-status');if(status)status.textContent=`تمت المراجعة محليًا — ${new Date().toLocaleString('ar-EG')}`;
       } catch(error){console.error('Fully paid contracts page failed',error);if(body)body.innerHTML=`<tr><td colspan="13" class="text-center text-crimson">تعذر تحميل الصفحة: ${esc(error.message||error)}</td></tr>`;}
