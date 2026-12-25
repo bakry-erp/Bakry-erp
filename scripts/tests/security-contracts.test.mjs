@@ -132,7 +132,7 @@ test('AI model and source protection disclosures match the shipped package', asy
   assert.match(guide, /الأقساط والتحصيل/);
   assert.match(guide, /الخزينة والمحاسبة/);
   assert.match(guide, /لا تخمّن أرقامًا أو أسماء/);
-  assert.match(licenses, /Apache-2\\.0/);
+  assert.ok(licenses.includes('Apache-2.0'));
   assert.match(licenses, /MIT/);
   assert.match(security, /يمكن استخراج ZIP وقراءة الشيفرة/);
   assert.match(security, /لا نغيّر طريقة بناء EXE/);
