@@ -92,32 +92,59 @@ test('monthly collections are read-only, searchable and exportable', async () =>
 });
 
 test('AI model and source protection disclosures match the shipped package', async () => {
-  const [manifestText, aiReadme, licenses, security, localAi, modelReadme] = await Promise.all([
+  const [manifestText, aiReadme, licenses, security, localAi, modelReadme, guide] = await Promise.all([
     read('desktop/resources/ai/BUNDLE_MANIFEST.json'),
     read('desktop/resources/ai/README_AR.md'),
     read('desktop/resources/ai/THIRD_PARTY_LICENSES_AR.md'),
     read('docs/security/DEFENSE_IN_DEPTH_AR.md'),
     read('desktop/backend/local_ai.py'),
-    read('desktop/resources/ai/models/README.txt')
+    read('desktop/resources/ai/models/README.txt'),
+    read('desktop/resources/ai/knowledge/BAKRY_ERP_GUIDE_AR.md')
   ]);
   const manifest = JSON.parse(manifestText);
   const digitalAhmed = manifest.components.find(item => item.id === 'digitalahmed-v3-egyptian-qwen2.5-0.5b-q4-k-m');
+  const nawah = manifest.components.find(item => item.id === 'nawah-50m-rag-support-2k-q8-0');
   const miniNabd = manifest.components.find(item => item.id === 'mini-nabd-egyptian-style-qwen2.5-1.5b-q4-k-m');
-  assert.ok(digitalAhmed, 'DigitalAhmed V3 candidate must be documented');
-  assert.match(digitalAhmed.status, /not-bundled/);
+  assert.ok(digitalAhmed, 'DigitalAhmed V3 is the selected bundled Egyptian-Arabic model');
+  assert.match(digitalAhmed.status, /pinned-download.*SHA-256.*bundled/i);
   assert.match(digitalAhmed.expectedFile, /DigitalAhmed.*Q4_K_M.*gguf/i);
   assert.match(digitalAhmed.fineTuning, /Egyptian Arabic instruction dataset/);
+  assert.equal(digitalAhmed.includedIn.length, 4);
+  assert.equal(digitalAhmed.approximateSize, '398 MB');
+  assert.equal(Number(digitalAhmed.maxModelSizeBytes), 400000000);
+  assert.match(digitalAhmed.pinnedFileSha256, /^[a-f0-9]{64}$/i);
+  assert.ok(nawah, 'the compact Nawah RAG model remains documented as optional');
+  assert.match(nawah.status, /not-bundled/i);
+  assert.equal(nawah.includedIn?.length || 0, 0);
+  assert.equal(nawah.approximateSize, '57 MB');
+  assert.ok(Number(nawah.maxModelSizeBytes) < 100000000);
   assert.match(miniNabd.status, /not-bundled/);
-  assert.match(aiReadme, /نسخة Windows 10\/11 x64 تجهّز أثناء البناء محرك llama\.cpp الرسمي CPU build b13641/);
-  assert.match(aiReadme, /Windows 7 x64 لا يحتوي محركًا مضمّنًا حاليًا/);
-  assert.match(aiReadme, /ملف GGUF نفسه غير موجود في أي EXE/);
-  assert.match(aiReadme, /DigitalAhmed V3 Q4_K_M/);
-  assert.match(aiReadme, /لم نتحقق بعد من SHA-256/);
+  assert.match(aiReadme, /Windows 7 x86/);
+  assert.match(aiReadme, /Windows 7 x64/);
+  assert.ok(aiReadme.includes('Windows 10/11 x86'));
+  assert.ok(aiReadme.includes('Windows 10/11 x64'));
+  assert.match(aiReadme, /DigitalAhmed.*Q4_K_M/);
+  assert.match(aiReadme, /398 MB/);
+  assert.match(aiReadme, /حد أقصى 400 ميجابايت/);
+  assert.match(aiReadme, /Nawah.*غير مضمّن/);
+  assert.match(aiReadme, /fork مجتمعي غير رسمي/);
   assert.match(localAi, /"tier": "egyptian-small"/);
   assert.match(localAi, /لا تقل إنك أحمد أو تتقمص شخصية صاحب أي نموذج/);
-  assert.match(modelReadme, /DigitalAhmed-V3-qwen2\.5-0\.5B\.Q4_K_M\.gguf/);
-  assert.match(modelReadme, /لا توجد ملفات GGUF فعلية/);
-  assert.match(licenses, /لم يُضمّن أي نموذج GGUF حتى الآن/);
+  assert.ok(localAi.includes('bakry-runtime.json'));
+  assert.match(localAi, /static_linking/);
+  assert.match(localAi, /_answer_numbers_are_grounded/);
+  assert.match(localAi, /أجب عن سؤال العميل بالفصحى اعتماداً فقط/);
+  assert.ok(modelReadme.includes('DigitalAhmed-V3-qwen2.5-0.5B.Q4_K_M.gguf'));
+  assert.match(modelReadme, /لا يلزم تنزيل ملف النموذج على جهاز المستخدم/);
+  const localGuide = manifest.components.find(item => item.id === 'bakry-erp-egyptian-user-guide');
+  assert.ok(localGuide, 'the Arabic program knowledge guide must be packaged');
+  assert.equal(localGuide.includedIn.length, 4);
+  assert.match(localAi, /_load_program_knowledge/);
+  assert.match(guide, /الأقساط والتحصيل/);
+  assert.match(guide, /الخزينة والمحاسبة/);
+  assert.match(guide, /لا تخمّن أرقامًا أو أسماء/);
+  assert.ok(licenses.includes('Apache-2.0'));
+  assert.match(licenses, /MIT/);
   assert.match(security, /يمكن استخراج ZIP وقراءة الشيفرة/);
   assert.match(security, /لا نغيّر طريقة بناء EXE/);
 });
@@ -201,14 +228,27 @@ test('manual update signal advances internal hotfix without changing public rele
   assert.equal(manifest.version, '9.4.17');
   assert.equal(manifest.displayVersion, 'V9.4.17');
   assert.equal(manifest.release, 'R6.1');
-  assert.equal(manifest.hotfixRevision, 39);
-  assert.equal(manifest.cacheName, 'bakry-erp-local-v9417-r61-hf39');
-  assert.equal(manifest.assets.resourceSetVersion, '9.4.17-r61-hf39');
+  assert.equal(manifest.hotfixRevision, 40);
+  assert.equal(manifest.cacheName, 'bakry-erp-local-v9417-r61-hf40');
+  assert.equal(manifest.assets.resourceSetVersion, '9.4.17-r61-hf40');
   assert.ok(manifest.assets.resources.every(entry => {
     const parsed = new URL(entry.url, 'https://bakry.invalid/');
     const version = parsed.searchParams.get('v');
     return version === null || version === '9.4.17-r61' || /^9\.4\.17-r61-hf\d+$/.test(version);
   }));
-  assert.ok(html.includes('9.4.17-r61-hf39'));
-  assert.match(identity, /version: RELEASE_VERSION, build: 'R6.1', hotfixRevision: 39/);
+  assert.ok(html.includes('9.4.17-r61-hf40'));
+  assert.match(identity, /version: RELEASE_VERSION, build: 'R6.1', hotfixRevision: 40/);
+});
+
+
+test('release asset integrity accepts LF/CRLF text checkouts but keeps binary hashes exact', async () => {
+  const [releaseTool, serviceWorker] = await Promise.all([
+    read('scripts/release/prepare-release-manifest.mjs'),
+    read('sw.js')
+  ]);
+  assert.match(releaseTool, /TEXT_RESOURCE_EXTENSIONS/);
+  assert.match(releaseTool, /acceptedHashes/);
+  assert.match(serviceWorker, /verifiedResourceDigest/);
+  assert.match(serviceWorker, /new TextDecoder/);
+  assert.match(serviceWorker, /TextEncoder/);
 });

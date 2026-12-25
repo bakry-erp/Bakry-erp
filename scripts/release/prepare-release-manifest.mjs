@@ -26,6 +26,26 @@ if (process.argv.includes('--write') && process.argv.includes('--check')) {
 function fail(message) { throw new Error(`[release-manifest] ${message}`); }
 function sha256(bytes) { return createHash('sha256').update(bytes).digest('hex'); }
 
+// Canonicalize textual resources to UTF-8/LF, while accepting legacy manifests
+// that stored hashes for either LF or CRLF checkout bytes.
+const TEXT_RESOURCE_EXTENSIONS = new Set(['.css', '.js', '.mjs', '.json', '.sql', '.html', '.svg', '.webmanifest']);
+function resourceHashes(fileBytes, absolutePath) {
+  const rawHash = sha256(fileBytes);
+  if (!TEXT_RESOURCE_EXTENSIONS.has(path.extname(absolutePath).toLowerCase())) {
+    return { canonicalHash: rawHash, acceptedHashes: new Set([rawHash]) };
+  }
+  let text;
+  try { text = new TextDecoder('utf-8', { fatal: true }).decode(fileBytes); }
+  catch (_) { fail(`Text resource is not valid UTF-8: ${absolutePath}`); }
+  const normalizedText = text.replace(/\r\n?/g, '\n');
+  const lfBytes = Buffer.from(normalizedText, 'utf8');
+  const crlfBytes = Buffer.from(normalizedText.replace(/\n/g, '\r\n'), 'utf8');
+  return {
+    canonicalHash: sha256(lfBytes),
+    acceptedHashes: new Set([rawHash, sha256(lfBytes), sha256(crlfBytes)]),
+  };
+}
+
 function resolveAsset(url) {
   if (typeof url !== 'string' || !url.startsWith('./') || url.startsWith('/') || url.includes('\\')) {
     fail(`Unsafe or non-relative resource URL: ${String(url)}`);
@@ -64,20 +84,22 @@ function normalizeResources(resources) {
     }
 
     if (!fs.existsSync(absolute) || !fs.statSync(absolute).isFile()) fail(`Required resource is missing: ${url}`);
-    const actualHash = sha256(fs.readFileSync(absolute));
+    const { canonicalHash, acceptedHashes } = resourceHashes(fs.readFileSync(absolute), absolute);
     if (!/^[a-f0-9]{64}$/i.test(String(entry.sha256 || ''))) fail(`Missing/invalid SHA-256: ${url}`);
-    if (entry.sha256.toLowerCase() !== actualHash) {
-      if (mode === 'check') fail(`SHA-256 mismatch for ${url}; expected ${entry.sha256}, found ${actualHash}`);
-      entry.sha256 = actualHash;
+    if (mode === 'check' && !acceptedHashes.has(entry.sha256.toLowerCase())) {
+      fail(`SHA-256 mismatch for ${url}; expected ${entry.sha256}, canonical UTF-8/LF hash is ${canonicalHash}`);
+    }
+    if (mode === 'write' && entry.sha256.toLowerCase() !== canonicalHash) {
+      entry.sha256 = canonicalHash;
       hashChanges += 1;
     }
 
     const pathKey = new URL(url, 'https://bakry.invalid/').pathname;
     const previousForPath = physical.get(pathKey);
-    if (previousForPath && previousForPath.sha256 !== actualHash) {
+    if (previousForPath && previousForPath.sha256 !== canonicalHash) {
       fail(`Different cache URLs point to different bytes at the same file path: ${url}`);
     }
-    physical.set(pathKey, { sha256: actualHash, url });
+    physical.set(pathKey, { sha256: canonicalHash, url });
     exact.set(url, entry);
     result.push(entry);
   }

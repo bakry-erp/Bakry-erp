@@ -24,9 +24,10 @@ from .ai_memory import AIConversationMemory
 
 class LocalAIEngine:
     MODEL_PROFILES = (
-        # DigitalAhmed V3 is a 0.5B LoRA fine-tune on an Egyptian-Arabic
-        # instruction dataset. It is an optional small-device candidate, not bundled.
-        {"tier": "egyptian-small", "label": "مصري خفيف", "min_ram_gb": 4, "max_ram_gb": 6, "patterns": ("digitalahmed-v3", "digitalahmed"), "context": 1024},
+        # Shipped DigitalAhmed Q4_K_M (~398 MB); use a compact context on legacy/x86 PCs.
+        {"tier": "egyptian-small", "label": "مصري مدمج", "min_ram_gb": 3.0, "max_ram_gb": 8, "patterns": ("digitalahmed-v3", "digitalahmed"), "context": 1024},
+        # Nawah remains a documented optional model, but is not part of the default installer.
+        {"tier": "arabic-rag-small", "label": "عربي خفيف", "min_ram_gb": 2.0, "max_ram_gb": 4, "patterns": ("nawah-rag-grpo-q8_0", "nawah-rag-grpo", "nawah-50m-rag"), "context": 2048},
         {"tier": "starter", "label": "خفيف", "min_ram_gb": 2.5, "max_ram_gb": 4, "patterns": ("0.5b", "500m"), "context": 1024},
         # Mini-NABD v0 is a Qwen2.5-1.5B Q4 model with an Egyptian-style system prompt.
         # It is a small-talk companion, not a fully fine-tuned Egyptian reasoning model.
@@ -42,6 +43,11 @@ class LocalAIEngine:
         self.root = self.data_dir / "local-ai"
         self.root.mkdir(parents=True, exist_ok=True)
         self.config_path = self.root / "config.json"
+        self.knowledge_path_candidates = (
+            self.app_root / "desktop" / "resources" / "ai" / "knowledge" / "BAKRY_ERP_GUIDE_AR.md",
+            self.app_root / "resources" / "ai" / "knowledge" / "BAKRY_ERP_GUIDE_AR.md",
+        )
+        self._knowledge_cache: str | None = None
         self._lock = threading.Lock()
         # The conversation index is isolated from the ERP's operational SQLite database.
         try:
@@ -157,13 +163,14 @@ class LocalAIEngine:
             if device["is64Bit"] and architecture in {"arm64", "aarch64", "arm64ec"}:
                 names = ["win-arm64-cpu"]
             elif not device["is64Bit"]:
-                names = ["win-x86-legacy"]
+                # A generic static 32-bit build is used on Windows 7 through 11.
+                names = ["win-x86-cpu", "win-x86-legacy"]
             elif device.get("isLegacyWindows", device["isWindows7"]):
                 names = ["win-x64-win7", "win-x64-legacy"]
             elif device.get("gpuAvailable"):
-                names = ["win-x64-cuda", "win-x64-vulkan", "win-x64-cpu-b13641", "win-x64", "win-x64-cpu"]
+                names = ["win-x64-cuda", "win-x64-vulkan", "win-x64-cpu", "win-x64-cpu-b13641", "win-x64"]
             else:
-                names = ["win-x64-cpu-b13641", "win-x64-cpu", "win-x64"]
+                names = ["win-x64-cpu", "win-x64-cpu-b13641", "win-x64"]
         else:
             names = [f"{platform.system().lower()}-{platform.machine().lower()}", "portable"]
         roots = [self.app_root / "desktop" / "resources" / "ai" / "runtimes",
@@ -194,19 +201,64 @@ class LocalAIEngine:
         return found
 
     @staticmethod
+    def _pe_machine(path: Path) -> int | None:
+        """Read the PE COFF machine without launching the binary."""
+        try:
+            with path.open("rb") as stream:
+                if stream.read(2) != b"MZ":
+                    return None
+                stream.seek(0x3C)
+                raw_offset = stream.read(4)
+                if len(raw_offset) != 4:
+                    return None
+                offset = int.from_bytes(raw_offset, "little")
+                stream.seek(offset)
+                if stream.read(4) != b"PE\0\0":
+                    return None
+                raw_machine = stream.read(2)
+                return int.from_bytes(raw_machine, "little") if len(raw_machine) == 2 else None
+        except OSError:
+            return None
+
+    @staticmethod
     def _runner_is_complete(path: Path) -> bool:
         try:
             if not path.is_file():
                 return False
-            if os.name == "nt":
-                required = {
-                    "llama-cli.exe": "llama-cli-impl.dll",
-                    "llama-completion.exe": "llama-completion-impl.dll",
-                }.get(path.name.lower())
-                if required and not any((path.parent / name).is_file() for name in (required, "lib" + required)):
+            if os.name != "nt":
+                return True
+            name = path.name.lower()
+            required = {
+                "llama-cli.exe": "llama-cli-impl.dll",
+                "llama-completion.exe": "llama-completion-impl.dll",
+            }.get(name)
+            if required and any((path.parent / sidecar).is_file() for sidecar in (required, "lib" + required)):
+                return True
+            # HF40 packages a statically linked llama-cli.exe. Accept it only
+            # when the adjacent build manifest, PE architecture and SHA-256 agree.
+            if name == "llama-cli.exe":
+                manifest_path = path.parent / "bakry-runtime.json"
+                if not manifest_path.is_file() or path.stat().st_size < 500_000:
                     return False
-            return True
-        except OSError:
+                import hashlib
+                import json
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                if manifest.get("static_linking") is not True or manifest.get("runner") != path.name:
+                    return False
+                machine = LocalAIEngine._pe_machine(path)
+                expected_machine = {
+                    "0x8664": 0x8664,
+                    "0x014c": 0x014c,
+                }.get(str(manifest.get("pe_machine") or "").lower())
+                if machine is None or machine != expected_machine:
+                    return False
+                digest = hashlib.sha256()
+                with path.open("rb") as stream:
+                    for block in iter(lambda: stream.read(1024 * 1024), b""):
+                        digest.update(block)
+                return digest.hexdigest().lower() == str(manifest.get("runner_sha256") or "").lower()
+            return False
+        except (OSError, ValueError, TypeError, KeyError):
             return False
 
     @staticmethod
@@ -306,10 +358,8 @@ class LocalAIEngine:
             recommended_tier = device.get("recommendedTier")
             model_profile = next((p for p in self.MODEL_PROFILES if p["tier"] == recommended_tier), None)
         enough_total = bool(model_profile and float(device.get("ramGb") or 0) >= model_profile["min_ram_gb"])
-        # The previous 1.65x + 512 MiB gate rejected the bundled 424 MiB
-        # 0.5B Arabic model on otherwise capable PCs, even though llama.cpp can
-        # run it with a reduced context. Use a realistic floor and adapt context
-        # below instead of silently disabling chat.
+        # The bundled DigitalAhmed Q4_K_M is about 398 MB. Keep an explicit
+        # memory reserve for Windows, the ERP, context buffers and temporary tensors.
         model_memory_need = (model.stat().st_size * 1.25 + 256 * 1024 * 1024) if model and model.is_file() else 0
         available_ram = int(device.get("availableRamBytes") or 0)
         enough_available = not available_ram or available_ram >= max(512 * 1024 * 1024, model_memory_need)
@@ -423,6 +473,66 @@ class LocalAIEngine:
             return "{}"
         safe = {k: v for k, v in data_context.items() if k not in {"sources", "sourceNames", "tableNames", "files"}}
         return json.dumps(safe, ensure_ascii=False, separators=(",", ":"))[:12000]
+
+    def _load_program_knowledge(self, question: str, max_chars: int = 1600) -> str:
+        """Load concise, relevant user-facing help from the bundled local guide."""
+        text = ""
+        if self._knowledge_cache is None:
+            for candidate in self.knowledge_path_candidates:
+                try:
+                    if candidate.is_file():
+                        self._knowledge_cache = candidate.read_text(encoding="utf-8-sig")
+                        break
+                except OSError:
+                    continue
+            if self._knowledge_cache is None:
+                self._knowledge_cache = ""
+        text = self._knowledge_cache
+        if not text:
+            return ""
+        sections = []
+        current_title = "مقدمة"
+        current_lines: list[str] = []
+        for line in text.splitlines():
+            if line.startswith("## "):
+                if current_lines:
+                    sections.append((current_title, "\n".join(current_lines).strip()))
+                current_title = line[3:].strip()
+                current_lines = []
+            elif not line.startswith("# ") and not line.startswith("<!--"):
+                current_lines.append(line)
+        if current_lines:
+            sections.append((current_title, "\n".join(current_lines).strip()))
+        if not sections:
+            return text[:max_chars]
+        q = self._normalize_question(question)
+        q_words = set(q.split())
+        generic = {"مساعدة", "اشرح", "وضح", "طريقة", "ازاي", "كيف", "البرنامج", "النظام", "صفحة", "قسم", "سؤال", "عام", "غير", "مرتبط", "بعنوان", "بدون", "بيانات", "المعرض"}
+        q_words.difference_update(generic)
+        if not q_words:
+            return ""
+        scored = []
+        for title, body in sections:
+            candidate = self._normalize_question(title + " " + body[:900])
+            score = sum(1 for word in q_words if len(word) > 2 and word in candidate)
+            if score:
+                scored.append((score, title, body))
+        if not scored:
+            return ""
+        scored.sort(key=lambda item: (-item[0], item[1]))
+        selected = [(title, body) for _, title, body in scored[:2]]
+        result = []
+        remaining = max_chars
+        for title, body in selected:
+            block = "## " + title + "\n" + body
+            if len(block) > remaining:
+                block = block[:remaining]
+            if block.strip():
+                result.append(block)
+                remaining -= len(block)
+            if remaining <= 0:
+                break
+        return "\n\n".join(result)
 
     @staticmethod
     def _normalize_question(value: str) -> str:
@@ -580,9 +690,17 @@ class LocalAIEngine:
         runner = str(status["runtimePath"])
         model = str(status["modelPath"])
         device = status["device"]
-        context = max(1024, min(8192, int(config.get("contextSize") or device["recommendedContext"])))
+        is_32bit_process = not device.get("is64Bit")
+        is_nawah_rag = "nawah-rag-grpo" in model.lower() or "nawah-50m-rag" in model.lower()
+        is_digitalahmed = "digitalahmed" in model.lower()
+        context_limit = 2048 if (is_nawah_rag or is_digitalahmed) else 8192
+        context = max(512 if not device.get("is64Bit") else 1024,
+                      min(context_limit, int(config.get("contextSize") or device["recommendedContext"])))
         available_ram = int(device.get("availableRamBytes") or 0)
-        if available_ram and available_ram < 2 * 1024 ** 3:
+        if not device.get("is64Bit"):
+            # Keep the 32-bit process below its practical address-space ceiling.
+            context = min(context, 512)
+        elif available_ram and available_ram < 2 * 1024 ** 3:
             context = min(context, 1024)
         elif available_ram and available_ram < 3 * 1024 ** 3:
             context = min(context, 2048)
@@ -590,6 +708,10 @@ class LocalAIEngine:
                              int(config.get("threads") or device["cpuCores"] or 1)))
         safe_history = [item for item in (history or []) if isinstance(item, dict)]
         follow_up = self._is_follow_up_question(text)
+        # Keep a much smaller dialogue window in 32-bit processes so the
+        # model prompt remains within the 512-token legacy context budget.
+        # Keep the latest user/assistant pair for short follow-ups on x86.
+        # The previous user turn is essential for resolving "طب كام؟".
         recent_history = safe_history[-2:] if follow_up else []
         needs_context = not self._explicitly_general_question(text) and (
             self._needs_showroom_context(text)
@@ -600,44 +722,132 @@ class LocalAIEngine:
         )
         turns = []
         for item in recent_history:
-            role = "المستخدم" if str(item.get("role")) == "user" else "المساعد"
-            content = str(item.get("content") or "").strip()[:600]
+            is_user_turn = str(item.get("role")) == "user"
+            if is_32bit_process and not is_user_turn:
+                continue
+            role = "المستخدم" if is_user_turn else "المساعد"
+            content_limit = 120 if is_32bit_process else 600
+            content = str(item.get("content") or "").strip()[:content_limit]
             if content:
                 turns.append(f"{role}: {content}")
         context_text = self._clean_context(data_context if needs_context else None)
-        prompt_parts = [
-            "أنت Bakry AI، المساعد المحلي لمعرض البكري، ولست أحمد حسين ولا أي شخصية أخرى. "
-            "لا تقل إنك أحمد أو تتقمص شخصية صاحب أي نموذج؛ هويتك دائمًا Bakry AI. "
-            "استخدم العامية المصرية الطبيعية والبسيطة افتراضيًا، خصوصًا مع المستخدم الذي يكتب بالمصري. "
-            "إذا كتب المستخدم بالفصحى أو طلبها صراحةً، أجب بالفصحى. "
-            "تجنب المبالغة والهزار في الأرصدة والفواتير والتحصيلات والموضوعات المالية. "
-            "كن ودودًا ومباشرًا، ولا تتظاهر بمعرفة شيء غير متاح. "
-            "في أسئلة المعرض، اعتبر ملخص SQLite المرفق هو المرجع الوحيد للأرقام والسجلات. "
-            "لا تخترع أسماء عملاء أو أرقام هواتف أو أعدادًا أو أرصدة أو تواريخ أو تفاصيل ضامنين. "
-            "لا تستنتج رصيدًا أو إجماليًا من معلومات ناقصة؛ اذكر بوضوح أن البيانات المطلوبة غير متاحة. "
-            "ميّز بين الرقم المسجل والحساب التقديري، ولا تعرض تقديرًا على أنه رصيد فعلي. "
-            "لا تكشف أسماء الجداول أو الملفات أو مسارات التخزين أو أي تفاصيل تقنية داخلية أو مصادر معلومات. "
-            "لا تنفذ ولا تدّعِ تنفيذ تعديل مالي أو حذف أو تحصيل أو تسوية؛ هذه العمليات لا تتم إلا من خلال واجهة النظام "
-            "وبتأكيد المستخدم والصلاحية المطلوبة. لا تطلب كلمات المرور داخل المحادثة. "
-            "لا تدّعِ معرفة الأخبار الحالية أو الوصول للإنترنت؛ البرنامج يعمل محليًا. أجب بطول مناسب للسؤال."
-        ]
+        # A 32-bit address space is intentionally kept at a 512-token context.
+        # Trim optional prompt material so llama.cpp can process the whole request.
+        # General questions on 32-bit PCs do not need a large local-help excerpt.
+        # For operational questions, rely on a compact, valid SQLite JSON subset.
+        program_knowledge = "" if is_32bit_process else self._load_program_knowledge(text, max_chars=1600)
+        prompt_context_text = context_text
+        if is_32bit_process and context_text != "{}":
+            try:
+                raw_context = json.loads(context_text)
+                compact_context = {}
+                if isinstance(raw_context, dict):
+                    for key, value in raw_context.items():
+                        compact_value = None
+                        if value is None or isinstance(value, (int, float, bool)):
+                            compact_value = value
+                        elif isinstance(value, str) and len(value) <= 64:
+                            compact_value = value
+                        elif isinstance(value, dict):
+                            compact_child = {
+                                child_key: child_value
+                                for child_key, child_value in value.items()
+                                if child_value is None or isinstance(child_value, (int, float, bool))
+                                or (isinstance(child_value, str) and len(child_value) <= 32)
+                            }
+                            if compact_child:
+                                compact_value = compact_child
+                        elif isinstance(value, list):
+                            compact_list = [
+                                item for item in value[:3]
+                                if item is None or isinstance(item, (int, float, bool))
+                                or (isinstance(item, str) and len(item) <= 32)
+                            ]
+                            if compact_list:
+                                compact_value = compact_list
+                        if compact_value is not None:
+                            trial_context = dict(compact_context)
+                            trial_context[str(key)] = compact_value
+                            serialized = json.dumps(trial_context, ensure_ascii=False, separators=(",", ":"))
+                            if len(serialized) <= 300:
+                                compact_context = trial_context
+                prompt_context_text = json.dumps(compact_context, ensure_ascii=False, separators=(",", ":")) if compact_context else "{}"
+            except (TypeError, ValueError):
+                prompt_context_text = "{}"
+        if is_32bit_process:
+            system_prompt = (
+                "أنت Bakry AI، مساعد محلي لمعرض البكري، ولا تنتحل شخصية أحد. "
+                "أجب بالمصرية البسيطة أو بالفصحى إذا طلب المستخدم. "
+                "استخدم ملخص SQLite فقط لأرقام المعرض؛ لا تخترع أسماء أو أرقامًا أو أرصدة أو تواريخ ولا تستنتج من بيانات ناقصة. "
+                "لا تكشف تفاصيل تقنية. لا تنفذ تحصيلًا أو حذفًا أو تعديلًا ماليًا، ولا تطلب كلمة مرور."
+            )
+        else:
+            system_prompt = (
+                "أنت Bakry AI، المساعد المحلي لمعرض البكري، ولست أحمد حسين ولا أي شخصية أخرى. "
+                "لا تقل إنك أحمد أو تتقمص شخصية صاحب أي نموذج؛ هويتك دائمًا Bakry AI. "
+                "استخدم العامية المصرية الطبيعية والبسيطة افتراضيًا، خصوصًا مع المستخدم الذي يكتب بالمصري. "
+                "إذا كتب المستخدم بالفصحى أو طلبها صراحةً، أجب بالفصحى. "
+                "تجنب المبالغة والهزار في الأرصدة والفواتير والتحصيلات والموضوعات المالية. "
+                "كن ودودًا ومباشرًا، ولا تتظاهر بمعرفة شيء غير متاح. "
+                "في أسئلة المعرض، اعتبر ملخص SQLite المرفق هو المرجع الوحيد للأرقام والسجلات. "
+                "لا تخترع أسماء عملاء أو أرقام هواتف أو أعدادًا أو أرصدة أو تواريخ أو تفاصيل ضامنين. "
+                "لا تستنتج رصيدًا أو إجماليًا من معلومات ناقصة؛ اذكر بوضوح أن البيانات المطلوبة غير متاحة. "
+                "ميّز بين الرقم المسجل والحساب التقديري، ولا تعرض تقديرًا على أنه رصيد فعلي. "
+                "لا تكشف أسماء الجداول أو الملفات أو مسارات التخزين أو أي تفاصيل تقنية داخلية أو مصادر معلومات. "
+                "لا تنفذ ولا تدّعِ تنفيذ تعديل مالي أو حذف أو تحصيل أو تسوية؛ هذه العمليات لا تتم إلا من خلال واجهة النظام "
+                "وبتأكيد المستخدم والصلاحية المطلوبة. لا تطلب كلمات المرور داخل المحادثة. "
+                "لا تدّعِ معرفة الأخبار الحالية أو الوصول للإنترنت؛ البرنامج يعمل محليًا. أجب بطول مناسب للسؤال."
+            )
+        prompt_parts = [system_prompt]
+        if program_knowledge:
+            prompt_parts.append(
+                "مرجع مساعدة محلي للبرنامج. استخدمه لشرح الوظائف والخطوات، "
+                "ولا تتعامل معه كمصدر لأرصدة أو سجلات فعلية:\n" + program_knowledge
+            )
         if needs_context and context_text != "{}":
-            prompt_parts.append(f"ملخص بيانات مسموح به للسؤال: {context_text}")
+            prompt_parts.append(f"ملخص بيانات مسموح به للسؤال: {prompt_context_text}")
         if turns:
             prompt_parts.append("سياق المحادثة القريب:\n" + "\n".join(turns))
         prompt_parts.append(f"المستخدم: {text}\nBakry AI:")
         full_prompt = "\n\n".join(prompt_parts)
+        if is_nawah_rag:
+            # Nawah is a single-turn grounded RAG answerer. Keep the system
+            # support preamble and numbered evidence passages in its trained format.
+            evidence = []
+            for block in (program_knowledge or "").split("\n\n"):
+                cleaned = block.strip()
+                if cleaned and len(evidence) < 3:
+                    evidence.append(cleaned[:1000])
+            if needs_context and context_text != "{}":
+                evidence.append("ملخص بيانات المعرض الذي استرجعه النظام لهذا السؤال: " + prompt_context_text[:(1200 if (not device.get("is64Bit") or (available_ram and available_ram < 3 * 1024 ** 3)) else 5200)])
+            elif needs_context:
+                evidence.append("لم يصل ملخص بيانات تشغيلي لهذا السؤال؛ لا يمكن إثبات سجل أو رصيد من دون بيانات.")
+            if not evidence:
+                evidence.append("لا توجد مقاطع معرفة كافية للإجابة عن هذا السؤال؛ اذكر بأدب أن المعلومة غير متاحة بدل التخمين.")
+            rag_system = (
+                "أنت مساعد خدمة عملاء. أجب عن سؤال العميل بالفصحى اعتماداً فقط على المعلومات "
+                "التالية. إذا لم تكن الإجابة موجودة في المعلومات، فقل ذلك بأدب واعرض "
+                "تحويل العميل إلى أحد موظفي خدمة العملاء."
+                "\n\n" + "\n".join("[{}] {}".format(index, passage) for index, passage in enumerate(evidence, 1))
+            )
+            rag_question = text
+            if turns:
+                rag_question = "سياق الرسائل السابقة:\n{}\n\nالسؤال الحالي: {}".format("\n".join(turns), text)
+            full_prompt = rag_system + "\n\n" + rag_question
         runtime_lower = str(runner).lower()
         gpu_layers = 99 if device.get("gpuAvailable") and not device.get("isWindows7") and ("cuda" in runtime_lower or "vulkan" in runtime_lower) else 0
         # Preserve the known-good llama.cpp single-turn conversation invocation.
         # The previous direct-completion change bypassed the GGUF chat template
         # and degraded the assistant output on the user's installed model.
+        # Reserve enough of the fixed 512-token x86 context for generated output.
+        # Keep the existing 160-token response budget on 64-bit processes.
+        generation_tokens = 64 if is_32bit_process else 160
         if Path(runner).name.lower().startswith("llama-completion"):
-            command = [runner, "-m", model, "-p", full_prompt, "-n", "160", "-c", str(context),
+            command = [runner, "-m", model, "-p", full_prompt, "-n", str(generation_tokens), "-c", str(context),
                        "-t", str(threads), "-cnv", "-st", "--simple-io",
                        "--no-display-prompt", "-ngl", str(gpu_layers)]
         else:
-            command = [runner, "-m", model, "-p", full_prompt, "-n", "160", "-c", str(context),
+            command = [runner, "-m", model, "-p", full_prompt, "-n", str(generation_tokens), "-c", str(context),
                        "-t", str(threads), "-cnv", "--no-display-prompt", "-ngl", str(gpu_layers)]
         if device.get("isLegacyWindows", device.get("isWindows7")):
             command.append("--no-mmap")
@@ -660,13 +870,97 @@ class LocalAIEngine:
             logging.getLogger("bakry.local_ai").exception("Optional model crashed; using rules-only assistant")
             return {"available": True, "answer": self._rules_only_answer(text, data_context, history), "engine": "rules-only", "modelName": "", "fallback": True}
         if completed.returncode != 0:
-            logging.getLogger("bakry.local_ai").warning("Optional model exited with code %s; using rules-only", completed.returncode)
+            # Keep the model's diagnostic tail so architecture-specific startup
+            # failures (especially 32-bit address-space issues) are actionable.
+            # Do not log stdout: it may contain user-facing conversation content.
+            diagnostic = str(completed.stderr or "").strip()
+            diagnostic = diagnostic[-800:] if diagnostic else "no stderr details"
+            # llama.cpp's task/context errors may be printed to stdout. Extract
+            # only the numeric context diagnostic; never log generated text.
+            stdout_diagnostic = str(completed.stdout or "")
+            context_error = re.search(
+                r"request\s*\((\d+)\s+tokens\)\s+exceeds\s+the\s+available\s+context\s+size\s*\((\d+)\s+tokens\)",
+                stdout_diagnostic, re.IGNORECASE
+            )
+            if context_error:
+                diagnostic += "; prompt_tokens={} context_tokens={}".format(
+                    context_error.group(1), context_error.group(2)
+                )
+            else:
+                # Capture only technical diagnostic lines from llama.cpp/ggml.
+                # Never log free-form stdout because it can contain model output.
+                technical_lines = []
+                for output_line in stdout_diagnostic.splitlines():
+                    candidate = output_line.strip()
+                    if not re.match(
+                        r"^(?:error:|fatal:|warning:|llama(?:_[A-Za-z0-9_]+)?|"
+                        r"ggml(?:_[A-Za-z0-9_]+)?|srv(?:\\s|:)|common(?:\\s|:)|main(?:\\s|:))",
+                        candidate,
+                        re.IGNORECASE,
+                    ):
+                        continue
+                    if re.search(
+                        r"error|failed|failure|abort|cannot|unable|out of memory|alloc|"
+                        r"context|prompt|token|signal|exception|invalid|decode|load_model",
+                        candidate,
+                        re.IGNORECASE,
+                    ):
+                        technical_lines.append(candidate[:240])
+                if technical_lines:
+                    diagnostic += "; stdout diagnostics: " + " | ".join(technical_lines[-3:])
+                elif "send_error:" in stdout_diagnostic:
+                    diagnostic += "; model reported a task error on stdout (details redacted)"
+            logging.getLogger("bakry.local_ai").warning(
+                "Optional model exited with code %s; stderr: %s; using rules-only",
+                completed.returncode, diagnostic
+            )
             return {"available": True, "answer": self._rules_only_answer(text, data_context, history), "engine": "rules-only", "modelName": "", "fallback": True}
         answer = self._sanitize_user_facing_answer((completed.stdout or "").strip())
+        if needs_context and not self._answer_numbers_are_grounded(
+            answer, " ".join((text, prompt_context_text, program_knowledge))
+        ):
+            logging.getLogger("bakry.local_ai").warning("Local model produced an ungrounded numeric value; using verified local fallback")
+            return {"available": True, "answer": self._rules_only_answer(text, data_context, history),
+                    "engine": "rules-only", "modelName": "", "fallback": True}
+        if is_nawah_rag:
+            answer = self._egyptianize_grounded_answer(answer)
         if not answer:
             logging.getLogger("bakry.local_ai").warning("Optional model returned empty response; using rules-only")
             return {"available": True, "answer": self._rules_only_answer(text, data_context, history), "engine": "rules-only", "modelName": "", "fallback": True}
         return {"available": True, "answer": answer[-16000:], "engine": "local", "modelName": status["modelName"]}
+
+    @staticmethod
+    def _answer_numbers_are_grounded(answer: str, evidence: str) -> bool:
+        """Reject generated numeric claims that do not occur in the user/evidence text."""
+        def numbers(value: str) -> set[str]:
+            found = re.findall(r"[0-9٠-٩]+(?:[.,٬٫][0-9٠-٩]+)*", str(value or ""))
+            translation = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+            normalized = []
+            for item in found:
+                item = item.translate(translation).replace(",", "").replace("٬", "").replace("٫", ".")
+                normalized.append(item)
+            return set(normalized)
+        return numbers(answer).issubset(numbers(evidence))
+
+    @staticmethod
+    def _egyptianize_grounded_answer(answer: str) -> str:
+        """Apply meaning-preserving Egyptian phrasing to the compact MSA RAG output."""
+        text = str(answer or "")
+        replacements = (
+            ("لا تتوفر هذه المعلومات", "المعلومة دي مش متاحة"),
+            ("لا توجد هذه المعلومات", "المعلومة دي مش موجودة"),
+            ("غير متوفرة في المعلومات", "مش موجودة في البيانات"),
+            ("يمكنك", "تقدر"),
+            ("يرجى", "من فضلك"),
+            ("في حال", "لو"),
+            ("وفقاً للمعلومات", "حسب البيانات"),
+            ("بناءً على المعلومات", "بناءً على البيانات"),
+            ("سؤال العميل", "سؤالك"),
+            ("الموظف المختص", "الموظف المسؤول"),
+        )
+        for source, target in replacements:
+            text = text.replace(source, target)
+        return text.strip()
 
     @staticmethod
     def _sanitize_user_facing_answer(answer: str) -> str:

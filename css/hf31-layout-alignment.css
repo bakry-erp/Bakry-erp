@@ -1,0 +1,269 @@
+/* HF40 — restore HF31's right/left page alignment without replacing page layouts.
+   This layer is additive: it changes direction/alignment and safe wrapping only.
+   It deliberately does not set card widths, grid columns, component order or spacing. */
+html[dir="rtl"] .main-content,
+html[dir="rtl"] .main-content .content-wrapper,
+html[dir="rtl"] .main-content .page,
+html[dir="rtl"] .main-content .page.active {
+  direction: rtl;
+  text-align: right;
+}
+
+/* Shared page structure: the same reading direction on every application page. */
+.main-content .page :is(
+  .page-title-row,
+  .page-header,
+  .section-header,
+  .search-filter-card,
+  .search-inputs,
+  .cases-toolbar,
+  .filter-row,
+  .audit-filter-row,
+  .inventory-audit-toolbar,
+  .inventory-audit-actions,
+  .pagination-row,
+  .pager-actions,
+  .form-grid,
+  .form-row,
+  .form-group,
+  .input-group,
+  .sub-tabs-container,
+  .table-responsive,
+  .table-container,
+  .data-table-wrapper,
+  .purchase-table-wrap,
+  .hf9-table-wrap
+) {
+  direction: rtl;
+  text-align: right;
+}
+
+/* Let existing flex rows use the full available line without changing their design. */
+.main-content .page :is(
+  .page-title-row,
+  .page-header,
+  .section-header,
+  .search-inputs,
+  .cases-toolbar,
+  .filter-row,
+  .audit-filter-row,
+  .inventory-audit-toolbar,
+  .inventory-audit-actions,
+  .pagination-row,
+  .pager-actions,
+  .sub-tabs-container
+) {
+  flex-wrap: wrap;
+}
+
+/* Do not let a long Arabic label or control push a neighboring column off-screen. */
+.main-content .page :is(
+  .page-title-row,
+  .page-header,
+  .section-header,
+  .search-inputs,
+  .cases-toolbar,
+  .filter-row,
+  .audit-filter-row,
+  .inventory-audit-toolbar,
+  .inventory-audit-actions,
+  .pagination-row,
+  .pager-actions,
+  .form-grid,
+  .form-row,
+  .sub-tabs-container
+) > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Tables retain their existing columns and sizing; only their default direction aligns RTL. */
+.main-content .page .table-responsive,
+.main-content .page .table-container,
+.main-content .page .data-table-wrapper,
+.main-content .page .purchase-table-wrap,
+.main-content .page .hf9-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  direction: rtl;
+}
+.main-content .page table,
+.main-content .page .data-table {
+  direction: rtl;
+  max-width: 100%;
+}
+.main-content .page .data-table th,
+.main-content .page .data-table td {
+  direction: rtl;
+  text-align: right;
+  vertical-align: middle;
+}
+
+/* Keep deliberate center/left/right alignments authored by individual controls. */
+.main-content .page .text-center,
+.main-content .page .data-table .text-center {
+  text-align: center !important;
+}
+.main-content .page .text-left,
+.main-content .page .data-table .text-left {
+  text-align: left !important;
+}
+.main-content .page .text-right,
+.main-content .page .data-table .text-right {
+  text-align: right !important;
+}
+
+/* Numeric identifiers, dates and contact values must remain readable left-to-right. */
+.main-content .page :is(
+  input[type="number"],
+  input[type="tel"],
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"],
+  input[type="email"],
+  input[type="url"],
+  input[id*="phone" i],
+  input[name*="phone" i],
+  input[id*="mobile" i],
+  input[name*="mobile" i],
+  input[id*="date" i],
+  input[name*="date" i],
+  input[id*="nid" i],
+  input[name*="nid" i],
+  input[id*="national" i],
+  input[name*="national" i],
+  input[id*="chassis" i],
+  input[name*="chassis" i],
+  input[id*="motor" i],
+  input[name*="motor" i],
+  input[id*="code" i],
+  input[name*="code" i],
+  input[id*="invoice" i],
+  input[name*="invoice" i],
+  input[id*="activation-modal-key" i],
+  input[id*="tenant-slug" i],
+  input[id*="admin-username" i],
+  a[href^="tel:"],
+  .ltr,
+  .text-ltr,
+  .numeric-value,
+  .phone-number,
+  .date-value,
+  .time-value,
+  .identifier-value,
+  .serial-number,
+  .invoice-number,
+  .customer-code,
+  .receipt-number,
+  .chassis-number,
+  .motor-number,
+  td[data-field*="phone" i],
+  td[data-key*="phone" i],
+  td[data-field*="date" i],
+  td[data-key*="date" i],
+  td[data-field*="chassis" i],
+  td[data-key*="chassis" i],
+  td[data-field*="motor" i],
+  td[data-key*="motor" i],
+  td[data-field*="code" i],
+  td[data-key*="code" i],
+  td[data-field*="invoice" i],
+  td[data-key*="invoice" i],
+  [data-phone],
+  [data-numeric],
+  [data-date],
+  [data-code],
+  [data-serial],
+  [dir="ltr"],
+  [data-direction="ltr"]
+) {
+  direction: ltr !important;
+  unicode-bidi: isolate;
+}
+.main-content .page :is(
+  input[type="number"],
+  input[type="tel"],
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"],
+  input[type="email"],
+  input[type="url"],
+  .ltr,
+  .text-ltr,
+  .numeric-value,
+  .phone-number,
+  .date-value,
+  .time-value,
+  .identifier-value,
+  .serial-number,
+  .invoice-number,
+  .customer-code,
+  .receipt-number,
+  .chassis-number,
+  .motor-number,
+  td[data-field*="phone" i],
+  td[data-key*="phone" i],
+  td[data-field*="date" i],
+  td[data-key*="date" i],
+  td[data-field*="chassis" i],
+  td[data-key*="chassis" i],
+  td[data-field*="motor" i],
+  td[data-key*="motor" i],
+  td[data-field*="code" i],
+  td[data-key*="code" i],
+  td[data-field*="invoice" i],
+  td[data-key*="invoice" i],
+  [data-phone],
+  [data-numeric],
+  [data-date],
+  [data-code],
+  [data-serial],
+  [dir="ltr"],
+  [data-direction="ltr"]
+) {
+  text-align: left;
+}
+
+/* First-priority pages: explicit scope makes future page-specific rules predictable. */
+#inventory-audit-page,
+#outgoing-register-page,
+#cases-page,
+#six-month-audit-page,
+#fully-paid-customers-page,
+#audit-page {
+  direction: rtl;
+  text-align: right;
+}
+#inventory-audit-page .inventory-audit-toolbar,
+#outgoing-register-page .search-filter-card,
+#six-month-audit-page .search-filter-card,
+#fully-paid-customers-page .search-filter-card,
+#cases-page .cases-toolbar,
+#audit-page .search-filter-card {
+  direction: rtl;
+  text-align: right;
+}
+@media (max-width: 800px) {
+  .main-content .page :is(
+    .page-title-row,
+    .page-header,
+    .section-header,
+    .search-inputs,
+    .cases-toolbar,
+    .filter-row,
+    .audit-filter-row,
+    .inventory-audit-toolbar,
+    .inventory-audit-actions,
+    .pagination-row,
+    .pager-actions
+  ) {
+    flex-wrap: wrap;
+  }
+  .main-content .page :is(input, select, textarea, button) {
+    max-width: 100%;
+  }
+}
