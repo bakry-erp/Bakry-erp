@@ -1674,6 +1674,10 @@ test('Bakry AI hides private contact numbers for non-admin users and keeps SQLit
   assert.match(source, /reveal\(customer\.phone\)/);
   assert.match(source, /reveal\(match\.phone\)/);
   assert.match(source, /reveal\(customer\?\.phone\)/);
+  assert.match(source, /maskPlain\(phone\)/);
+  assert.match(source, /maskPlain\(address\)/);
+  assert.match(source, /reveal\(row\.phone\)/);
+  assert.match(source, /currentAiRole\(\)==='admin'.*الهاتف محجوب حسب الصلاحية/);
   assert.match(source, /if \(result\.available && result\.answer && !needsData\)/);
   assert.doesNotMatch(source, /detailedCustomerAnswer \+ '\\\\n\\\\n'/);
 });
