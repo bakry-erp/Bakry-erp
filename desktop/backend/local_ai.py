@@ -24,7 +24,10 @@ from .ai_memory import AIConversationMemory
 
 class LocalAIEngine:
     MODEL_PROFILES = (
-        {"tier": "starter", "label": "خفيف", "min_ram_gb": 2.5, "max_ram_gb": 6, "patterns": ("0.5b", "500m"), "context": 1024},
+        {"tier": "starter", "label": "خفيف", "min_ram_gb": 2.5, "max_ram_gb": 4, "patterns": ("0.5b", "500m"), "context": 1024},
+        # Mini-NABD v0 is a Qwen2.5-1.5B Q4 model with an Egyptian-style system prompt.
+        # It is a small-talk companion, not a fully fine-tuned Egyptian reasoning model.
+        {"tier": "mini-nabd", "label": "مصري صغير", "min_ram_gb": 4, "max_ram_gb": 6, "patterns": ("mini-nabd",), "context": 2048},
         {"tier": "balanced", "label": "متوازن", "min_ram_gb": 6, "max_ram_gb": 10, "patterns": ("1.5b", "1_5b"), "context": 2048},
         {"tier": "plus", "label": "متقدم", "min_ram_gb": 10, "max_ram_gb": 16, "patterns": ("3b",), "context": 3072},
         {"tier": "pro", "label": "قوي", "min_ram_gb": 16, "max_ram_gb": 10**6, "patterns": ("7b", "8b"), "context": 4096},
@@ -256,7 +259,10 @@ class LocalAIEngine:
             # currently available memory budget, even when total RAM is high.
             matches.sort(key=lambda p: ("fp16" in p.name.lower(), "q4" not in p.name.lower(), p.stat().st_size))
             for candidate in matches:
-                estimated_need = int(candidate.stat().st_size * 1.65 + 512 * 1024 * 1024)
+                # Match status() memory gating so a compact quantized model
+                # is not rejected by discovery on a 4 GB laptop before it can
+                # benefit from its reduced context and thread limits.
+                estimated_need = int(candidate.stat().st_size * 1.25 + 256 * 1024 * 1024)
                 if estimated_need <= memory_budget:
                     return candidate.resolve()
         return None
@@ -524,12 +530,18 @@ class LocalAIEngine:
                 turns.append(f"{role}: {content}")
         context_text = self._clean_context(data_context if needs_context else None)
         prompt_parts = [
-            "أنت Bakry AI، مساعد شخصي ودود يتحدث العربية المصرية أو الفصحى حسب أسلوب المستخدم. "
-            "تحدث بحرية وبشكل طبيعي في الموضوعات العامة، وكن صريحًا عندما لا تعرف. "
-            "عند السؤال عن معرض البكري استخدم ملخص الأرقام المتاح ولا تخترع بيانات أو حسابات. "
-            "لا تكشف أسماء الجداول أو الملفات أو أي تفاصيل تقنية داخلية أو مصادر معلومات. "
-            "لا تنفذ أو توحِ بتنفيذ تعديل مالي أو حذف أو تسوية بيانات؛ يلزم إجراء صريح من خلال واجهة النظام. "
-            "لا تدّعِ معرفة الأخبار الحالية أو الوصول للإنترنت. أجب مباشرة وباختصار مناسب."
+            "أنت Bakry AI، المساعد المحلي لمعرض البكري. استخدم العامية المصرية الطبيعية والبسيطة افتراضيًا، "
+            "خصوصًا مع المستخدم الذي يكتب بالمصري. إذا كتب المستخدم بالفصحى أو طلبها صراحةً، أجب بالفصحى. "
+            "تجنب المبالغة والهزار في الأرصدة والفواتير والتحصيلات والموضوعات المالية. "
+            "كن ودودًا ومباشرًا، ولا تتظاهر بمعرفة شيء غير متاح. "
+            "في أسئلة المعرض، اعتبر ملخص SQLite المرفق هو المرجع الوحيد للأرقام والسجلات. "
+            "لا تخترع أسماء عملاء أو أرقام هواتف أو أعدادًا أو أرصدة أو تواريخ أو تفاصيل ضامنين. "
+            "لا تستنتج رصيدًا أو إجماليًا من معلومات ناقصة؛ اذكر بوضوح أن البيانات المطلوبة غير متاحة. "
+            "ميّز بين الرقم المسجل والحساب التقديري، ولا تعرض تقديرًا على أنه رصيد فعلي. "
+            "لا تكشف أسماء الجداول أو الملفات أو مسارات التخزين أو أي تفاصيل تقنية داخلية أو مصادر معلومات. "
+            "لا تنفذ ولا تدّعِ تنفيذ تعديل مالي أو حذف أو تحصيل أو تسوية؛ هذه العمليات لا تتم إلا من خلال واجهة النظام "
+            "وبتأكيد المستخدم والصلاحية المطلوبة. لا تطلب كلمات المرور داخل المحادثة. "
+            "لا تدّعِ معرفة الأخبار الحالية أو الوصول للإنترنت؛ البرنامج يعمل محليًا. أجب بطول مناسب للسؤال."
         ]
         if needs_context and context_text != "{}":
             prompt_parts.append(f"ملخص بيانات مسموح به للسؤال: {context_text}")

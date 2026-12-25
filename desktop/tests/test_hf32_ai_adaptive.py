@@ -75,6 +75,31 @@ def test_model_selector_uses_available_memory_not_only_total_ram(tmp_path):
     assert "0.5B" in selected.name
 
 
+def test_mini_nabd_egyptian_profile_is_detected_on_a_4gb_device(tmp_path):
+    app_root = tmp_path / "app"
+    models = app_root / "desktop" / "resources" / "ai" / "models"
+    models.mkdir(parents=True)
+    model = models / "mini-nabd-q4_k_m.gguf"
+    with model.open("wb") as stream:
+        stream.write(b"GGUF\x03\x00\x00\x00")
+        stream.truncate(1_120_000_000)
+    engine = LocalAIEngine(tmp_path / "data", app_root=app_root)
+    device = {"ramGb": 4.0, "availableRamBytes": 3 * 1024**3, "availableRamGb": 3.0}
+    with patch.object(engine, "_model_dirs", return_value=[models]):
+        selected = engine._discover_model({}, device)
+    assert selected == model.resolve()
+
+
+def test_mini_nabd_profile_uses_a_2k_context_on_a_4gb_device(tmp_path):
+    engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
+    with patch.object(engine, "_total_memory_bytes", return_value=4 * 1024**3), \
+         patch.object(engine, "_available_memory_bytes", return_value=3 * 1024**3), \
+         patch.object(engine, "_gpu_available", return_value=False):
+        device = engine.detect_device()
+    assert device["recommendedTier"] == "mini-nabd"
+    assert device["recommendedContext"] == 2048
+
+
 def test_small_gguf_can_run_with_reduced_available_memory(tmp_path):
     app_root = tmp_path / "app"
     runtime = app_root / "desktop" / "resources" / "ai" / "runtimes" / "portable-test"
@@ -119,6 +144,35 @@ def test_local_ai_keeps_short_and_mixed_language_outputs_for_user_review():
     # Do not reject an answer solely by language ratio: names, numbers and
     # short Egyptian Arabic replies can legitimately contain Latin text.
     assert LocalAIEngine._sanitize_user_facing_answer("أيوه، USB متصل.") == "أيوه، USB متصل."
+
+
+def test_model_prompt_defaults_to_egyptian_and_protects_financial_truth(tmp_path):
+    app_root = tmp_path / "app"
+    models = app_root / "desktop" / "resources" / "ai" / "models"
+    runtime = app_root / "desktop" / "resources" / "ai" / "runtimes" / "portable-test"
+    models.mkdir(parents=True)
+    runtime.mkdir(parents=True)
+    model = models / "mini-nabd-q4_k_m.gguf"
+    model.write_bytes(b"GGUF\x03\x00\x00\x00test-model-placeholder")
+    runner = _write_test_runner(runtime)
+    engine = LocalAIEngine(tmp_path / "data", app_root=app_root)
+    device = {"os":platform.system(), "osRelease":"test", "architecture":platform.machine(),
+              "is64Bit":ctypes.sizeof(ctypes.c_void_p) == 8, "isWindows7":False,
+              "ramBytes":8*1024**3, "ramGb":8, "availableRamBytes":6*1024**3,
+              "availableRamGb":6, "cpuCores":4, "gpuAvailable":False,
+              "recommendedTier":"balanced", "recommendedLabel":"متوازن", "recommendedContext":2048}
+    completed = subprocess.CompletedProcess([], 0, stdout="أيوه، أقدر أساعدك.", stderr="")
+    with patch.object(engine, "detect_device", return_value=device), \
+         patch.object(engine, "_runtime_dirs", return_value=[runtime]), \
+         patch.object(engine, "_model_dirs", return_value=[models]), \
+         patch("desktop.backend.local_ai.subprocess.run", return_value=completed) as run:
+        result = engine.chat("إيه إجمالي المبيعات؟", {"salesTotal": 1200})
+    assert result["available"] is True
+    prompt = run.call_args[0][0][run.call_args[0][0].index("-p") + 1]
+    assert "العامية المصرية الطبيعية والبسيطة" in prompt
+    assert "لا تخترع أسماء عملاء أو أرقام هواتف" in prompt
+    assert "لا تستنتج رصيدًا أو إجماليًا من معلومات ناقصة" in prompt
+    assert "لا تطلب كلمات المرور داخل المحادثة" in prompt
 
 
 def test_context_sanitization_never_exposes_provenance(tmp_path):
@@ -483,7 +537,7 @@ def test_optional_runner_failure_falls_back_to_rules_only(tmp_path):
     runtime.mkdir()
     runner = _write_test_runner(runtime)
     model = tmp_path / "chosen.gguf"
-    model.write_bytes(b"GGUF\\x03\\x00\\x00\\x00test-model-placeholder")
+    model.write_bytes(b"GGUF\x03\x00\x00\x00test-model-placeholder")
     engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
     device = {"os": platform.system(), "osRelease": "test", "architecture": platform.machine(),
               "is64Bit": ctypes.sizeof(ctypes.c_void_p) == 8, "isWindows7": False,
