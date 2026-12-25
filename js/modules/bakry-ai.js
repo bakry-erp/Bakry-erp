@@ -141,7 +141,7 @@
   }
   async function queryLocalCustomerAnswer(question, allowBareName = false) {
     const rawQuestion = String(question || '');
-    if (!allowBareName && !/(?:عميل|العميل|عملاء|اسم العميل|ملف العميل|بياناته|بياناتها|حسابه|حسابها|عقده|عقدها|اقساطه|أقساطه|مبيعاته|رصيده|دفع|سدد|سدّد|اشترى|اشتري)/i.test(rawQuestion)) return null;
+    if (!allowBareName && !/(?:عميل|العميل|عملاء|اسم العميل|ملف العميل|بياناته|بياناتها|حسابه|حسابها|عقده|عقدها|اقساطه|أقساطه|مبيعاته|رصيده|دفع|دفعته|سدد|سدّد|اشترى|اشتري|عليه|عليها|عنده|عندها|متبقي|مدفوع|قسط|أقساط)/i.test(rawQuestion)) return null;
     await MotoDB.ensureReady();
     const [customers,sales,installments,transactions,units,products,guarantors,saleGuarantors] = await Promise.all([
       readLocalStore('customers'), readLocalStore('sales'), readLocalStore('installments'),
@@ -173,7 +173,7 @@
     candidates.sort((a,b)=>b.score-a.score);
     if (!candidates.length) {
       if (allowBareName || /(?:بيانات|تفاصيل|ملف العميل|بياناته|حسابه|عقده|أقساطه|دفع|سدد|عليه|عليها)/.test(rawQuestion)) {
-        const nameHint = rawQuestion.replace(/(?:عميل|العميل|بياناته|بيانات|تفاصيل|عاوز|عايز|محتاج|اعرض|هاتلي|هات|ملفه|حسابه|من فضلك)/g, ' ').trim();
+        const nameHint = rawQuestion.replace(/(?:عميل|العميل|بياناته|بيانات|تفاصيل|عاوز|عايز|محتاج|اعرض|هاتلي|هات|ملفه|حسابه|من فضلك|كام|كم|دفع|دفعته|سدد|عليه|عليها|عنده|عندها|متبقي|مدفوع|قسط|أقساط)/g, ' ').trim();
         return nameHint
           ? `لم أجد سجل عميل مطابقًا لعبارة «${nameHint}» في البيانات المحلية. لم يتم تعديل أي بيانات.`
           : 'لم أجد اسم عميل واضحًا في السؤال. جرّب كتابة الاسم كما هو مسجل في المعرض.';
@@ -183,7 +183,7 @@
     const best = candidates.filter(item=>item.score===candidates[0].score);
     if (best.length > 1) {
       return 'وجدت أكثر من عميل مطابق. حدّد العميل بكود العميل أو رقم الهاتف:\n' +
-        best.slice(0,6).map(item=>'• '+(item.customer.name||'بدون اسم')+' — '+(item.customer.code||'بدون كود')+' — '+(decryptCustomerValue(item.customer.phone)||'بدون هاتف')).join('\n');
+        best.slice(0,6).map(item=>'• '+(item.customer.name||'بدون اسم')+' — '+(item.customer.code||'بدون كود')+' — '+(currentAiRole()==='admin'?(decryptCustomerValue(item.customer.phone)||'بدون هاتف'):(item.customer.phone?'الهاتف محجوب حسب الصلاحية':'بدون هاتف'))).join('\n');
     }
     const customer = candidates[0].customer;
     const customerId = Number(customer.id);
@@ -198,7 +198,7 @@
     const reveal = value => adminView ? (decryptCustomerValue(value)||'—') : (value?'محجوب حسب صلاحية المستخدم':'—');
     const lines = [
       'ملف العميل: '+(customer.name||'بدون اسم'),
-      'كود العميل: '+(customer.code||'—')+' | الهاتف: '+(decryptCustomerValue(customer.phone)||'—'),
+      'كود العميل: '+(customer.code||'—')+' | الهاتف: '+reveal(customer.phone),
       'الرقم القومي: '+reveal(customer.nid)+' | العنوان: '+(customer.address||'—'),
       'عدد عقود البيع: '+customerSales.length+' | عقود التقسيط: '+customerSales.filter(s=>s.type==='installment').length
     ];
@@ -315,12 +315,12 @@
     const paid=schedule.filter(row=>String(row.status||'').toLowerCase()==='paid'||Number(row.paidAmount)>=Number(row.amount)).length;
     return [
       'ملف الضامن — معرض البكري',
-      'الاسم: '+(match.name||'—')+' | الهاتف: '+(match.phone||'—'),
+      'الاسم: '+(match.name||'—')+' | الهاتف: '+reveal(match.phone),
       'الرقم القومي: '+reveal(match.nid)+' | الصلة: '+(match.rel||'—'),
       'العنوان: '+(match.address||'—'),
       'العمل/المهنة: '+(match.guarantor?.job||match.guarantor?.occupation||match.guarantor?.workplace||'—')+' | كود الضامن: '+(match.guarantor?.code||match.guarantor?.id||'—'),
       'رقم الفاتورة: '+(sale.invoiceNo||sale.id)+' | العميل المرتبط: '+(customer?.name||'—'),
-      'هاتف العميل: '+(decryptCustomerValue(customer?.phone)||'—'),
+      'هاتف العميل: '+reveal(customer?.phone),
       'المنتج: '+([product?.brand,product?.year,product?.cc,unit?.model].filter(Boolean).join(' ')||'—'),
       'الشاسيه: '+(unit?.chassis||unit?.chassisNumber||'—')+' | الموتور: '+(unit?.motor||unit?.motorNumber||'—'),
       'قيمة العقد: '+money(sale.salePrice??sale.totalAmount)+' | المتبقي المسجل: '+money(sale.remainingAmount),
