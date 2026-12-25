@@ -121,7 +121,7 @@ test('AI model and source protection disclosures match the shipped package', asy
   assert.match(aiReadme, /fork مجتمعي غير رسمي/);
   assert.match(localAi, /"tier": "egyptian-small"/);
   assert.match(localAi, /لا تقل إنك أحمد أو تتقمص شخصية صاحب أي نموذج/);
-  assert.match(localAi, /bakry-runtime\\.json/);
+  assert.ok(localAi.includes('bakry-runtime.json'));
   assert.match(localAi, /static_linking/);
   assert.match(modelReadme, /DigitalAhmed-V3-qwen2\\.5-0\\.5B\\.Q4_K_M\\.gguf/);
   assert.match(modelReadme, /لا يلزم تنزيل ملف النموذج على جهاز المستخدم/);
