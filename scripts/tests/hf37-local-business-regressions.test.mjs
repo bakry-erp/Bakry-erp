@@ -896,3 +896,24 @@ test('a later downpayment reversal excludes earlier reversal vouchers from the a
   assert.equal(captured.sale.installmentSchedule[0].amount, 400);
   assert.equal(captured.additionalTransactions[0].row.reversalOfTransactionId, 45);
 });
+
+test('historical orphan invoice return snapshots SQLite under the same mutation lock before financial commit', () => {
+  const records = read('js/data/moto-db-records.js');
+  const start = records.indexOf('async returnLegacyOrphanInvoiceGroup(...args)');
+  const end = records.indexOf('async clearTenantReplicaForCloudRestore', start);
+  assert.ok(start >= 0 && end > start);
+  const wrapper = records.slice(start, end);
+  const lockAt = wrapper.indexOf('this._withUserMutationLock(async () =>');
+  const readyAt = wrapper.indexOf('await this.ensureReady()');
+  const backupAt = wrapper.indexOf('await settings.createLocalBackupSnapshot(true');
+  const verifiedAt = wrapper.indexOf('if (!backup?.sqlite_snapshot?.saved)');
+  const commitAt = wrapper.indexOf('this._returnLegacyOrphanInvoiceGroupUnlocked(...args)');
+  assert.ok(lockAt >= 0 && readyAt > lockAt && backupAt > readyAt && verifiedAt > backupAt && commitAt > verifiedAt);
+  assert.match(wrapper, /reason: 'pre-legacy-orphan-invoice-return'/);
+  const treasury = read('js/modules/treasury-reconciliation.js');
+  const callerStart = treasury.indexOf('async returnOrphanInvoiceGroup(groupKey)');
+  const callerEnd = treasury.indexOf('async deleteInvoiceFromReview(saleId)', callerStart);
+  const caller = treasury.slice(callerStart, callerEnd);
+  assert.match(caller, /MotoDB\.returnLegacyOrphanInvoiceGroup/);
+  assert.doesNotMatch(caller, /_createVerifiedCleanupBackup/);
+});
