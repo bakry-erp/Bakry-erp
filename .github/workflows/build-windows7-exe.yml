@@ -179,12 +179,14 @@ jobs:
             -DGGML_FMA=OFF \
             -DGGML_F16C=OFF \
             -DGGML_SSE42=OFF \
+            -DGGML_BMI2=OFF \
             -DBUILD_SHARED_LIBS=OFF \
             -DLLAMA_BUILD_TOOLS=ON \
             -DLLAMA_BUILD_SERVER=OFF \
             -DLLAMA_BUILD_TESTS=OFF \
             -DLLAMA_BUILD_EXAMPLES=OFF \
-            -DLLAMA_BUILD_WEBUI=OFF
+            -DLLAMA_BUILD_WEBUI=OFF \
+            -DLLAMA_OPENSSL=OFF
           cmake --build build --parallel 4 --target llama-cli
 
       - name: Package and verify static AI runtime for this architecture
