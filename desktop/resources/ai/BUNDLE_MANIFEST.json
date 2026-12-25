@@ -82,13 +82,14 @@
     {
       "id": "mini-nabd-egyptian-style-qwen2.5-1.5b-q4-k-m",
       "type": "language-model",
-      "status": "secondary-candidate-not-bundled; unchanged-Qwen2.5-1.5B-weights-with-Egyptian-system-prompt-only; not-dialect-fine-tuned",
+      "status": "secondary-candidate-not-bundled; local-selection-only; exact-file-sha256-not-verified",
+      "target": "Windows x64 with compatible llama.cpp runtime; 4GB RAM publisher recommendation; no Windows x86 runtime",
       "expectedFile": "mini-nabd-q4_k_m.gguf",
       "approximateSize": "1.12 GB (publisher listing)",
-      "recommendedMinimumRam": "4 GB",
-      "recommendedContext": 2048,
+      "baseModel": "Qwen2.5-1.5B-Instruct (unchanged weights in v0)",
+      "dialect": "Egyptian-Arabic style through system prompt only; no Egyptian dialect fine-tuning",
       "license": "Apache-2.0 according to publisher model card; verify license and notices before redistribution",
-      "limitations": "Simple chat and short explanations; MSA may appear in technical topics; not suitable for hard reasoning or long code; no pinned SHA-256 verified for redistribution",
+      "limitations": "small talk and short explanations; MSA may appear in technical topics; not a hard-reasoning model",
       "source": "https://huggingface.co/abalayla/mini-nabd"
     },
     {
