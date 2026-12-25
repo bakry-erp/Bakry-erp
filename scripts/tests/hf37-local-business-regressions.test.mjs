@@ -361,8 +361,12 @@ test('supplier payment reversal is atomic and refuses any due-to-ledger mismatch
   const end = accounting.indexOf('deleteTransaction: async function(id)', start);
   assert.ok(start >= 0 && end > start);
   const method = accounting.slice(start, end);
-  assert.match(method, /_withUserMutationLock/);
-  assert.match(method, /_createVerifiedCleanupBackup/);
+  const lockAt = method.indexOf('MotoDB._withUserMutationLock(async () =>');
+  const backupAt = method.indexOf('await verifiedBackup.call(App.TreasuryReconciliation)');
+  const commitAt = method.indexOf('getStorageDriver().commitBatch');
+  assert.ok(lockAt >= 0 && backupAt > lockAt && commitAt > backupAt);
+  assert.match(method, /dueSupplierId/);
+  assert.match(method, /txSupplierId !== dueSupplierId/);
   assert.match(method, /activePaymentsCents !== paidCents/);
   assert.match(method, /reversalOfTransactionId/);
   assert.match(method, /category: 'عكس سداد مورد'/);
