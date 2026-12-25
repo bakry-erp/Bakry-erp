@@ -549,7 +549,7 @@
       if (!isCustomerReturn) continue;
       if (hasPositiveId(tx?.purchaseId) || hasPositiveId(tx?.supplierId)
           || hasPositiveId(tx?.supplierDueId) || /purchase|supplier/i.test(sourceKind)) continue;
-      const dateKey = transactionDateKey(tx);
+      const dateKey = legacyTransactionDateKey(tx);
       if (!dateKey || (fromDate && dateKey < fromDate) || (toDate && dateKey > toDate)) continue;
       const gross = Math.max(0, number(tx?.amount));
       const alreadyReversed = Math.min(gross, Math.max(0, number(tx?.reversedAmount)));
