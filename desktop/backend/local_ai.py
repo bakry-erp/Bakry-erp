@@ -24,9 +24,10 @@ from .ai_memory import AIConversationMemory
 
 class LocalAIEngine:
     MODEL_PROFILES = (
-        # DigitalAhmed V3 is a 0.5B LoRA fine-tune on an Egyptian-Arabic
-        # instruction dataset. HF40 bundles its pinned Q4_K_M file in Windows builds.
-        {"tier": "egyptian-small", "label": "مصري خفيف", "min_ram_gb": 4, "max_ram_gb": 6, "patterns": ("digitalahmed-v3", "digitalahmed"), "context": 1024},
+        # Shipped Nawah RAG model: 51.8M Arabic grounded-QA, Q8_0 ~57 MB.
+        {"tier": "arabic-rag-small", "label": "عربي خفيف", "min_ram_gb": 2.0, "max_ram_gb": 4, "patterns": ("nawah-rag-grpo-q8_0", "nawah-rag-grpo", "nawah-50m-rag"), "context": 2048},
+        # DigitalAhmed remains an optional evaluation candidate; it is over the 100 MB limit.
+        {"tier": "egyptian-small-trial", "label": "مصري تجريبي", "min_ram_gb": 4, "max_ram_gb": 8, "patterns": ("digitalahmed-v3", "digitalahmed"), "context": 1024},
         {"tier": "starter", "label": "خفيف", "min_ram_gb": 2.5, "max_ram_gb": 4, "patterns": ("0.5b", "500m"), "context": 1024},
         # Mini-NABD v0 is a Qwen2.5-1.5B Q4 model with an Egyptian-style system prompt.
         # It is a small-talk companion, not a fully fine-tuned Egyptian reasoning model.
@@ -691,7 +692,10 @@ class LocalAIEngine:
         runner = str(status["runtimePath"])
         model = str(status["modelPath"])
         device = status["device"]
-        context = max(1024, min(8192, int(config.get("contextSize") or device["recommendedContext"])))
+        is_nawah_rag = "nawah-rag-grpo" in model.lower() or "nawah-50m-rag" in model.lower()
+        context_limit = 2048 if is_nawah_rag else 8192
+        context = max(512 if not device.get("is64Bit") else 1024,
+                      min(context_limit, int(config.get("contextSize") or device["recommendedContext"])))
         available_ram = int(device.get("availableRamBytes") or 0)
         if not device.get("is64Bit"):
             # Keep the 32-bit process below its practical address-space ceiling.
