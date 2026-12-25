@@ -56,9 +56,11 @@ on:
       - "scripts/**"
       - "frontend_bundle.zip"
       - ".github/workflows/**"
+  release:
+    types: [published]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: bakry-offline-validation-${{ github.ref }}
@@ -171,11 +173,39 @@ jobs:
         run: python tools/build_frontend_bundle.py
       - name: Package complete tracked project and offline bundle
         shell: pwsh
-        run: python tools/build_project_archive.py --output BakryERP-V9.4.17-R6.1-Full-Project.zip
+        run: |
+          $zip = "BakryERP-V9.4.17-R6.1-HF38-Full-Project.zip"
+          python tools/build_project_archive.py --output $zip
+          if ($LASTEXITCODE -ne 0) { throw "Full source ZIP build failed." }
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $zip" | Set-Content -LiteralPath "$zip.sha256" -Encoding ascii
+          @"
+          # معرض البكري ERP V9.4.17 R6.1 — HF38
+
+          - إصلاح محاذاة الصفحات بالاستناد إلى مرجع HF31 دون تغيير تصميم الصفحات الأصلي.
+          - توحيد تصنيف العملاء مكتملة السداد مع لوحة التحكم.
+          - خصم مردودات العملاء من صافي الإيرادات في تقرير الأرباح والخسائر فقط.
+          - تحسين بحث Bakry AI عن أسماء العملاء العربية.
+          - تشغيل محلي دون اتصال باستخدام SQLite؛ لا تغيير في مخطط قاعدة البيانات.
+          - رقم الإصدار العام ثابت: V9.4.17 R6.1؛ الإصلاح الداخلي HF38.
+          "@ | Set-Content -LiteralPath "RELEASE_NOTES_AR.md" -Encoding utf8
       - name: Upload complete project ZIP
         uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
-          name: BakryERP-V9.4.17-R6.1-Full-Project
-          path: BakryERP-V9.4.17-R6.1-Full-Project.zip
+          name: BakryERP-V9.4.17-R6.1-HF38-Full-Project
+          path: |
+            BakryERP-V9.4.17-R6.1-HF38-Full-Project.zip
+            BakryERP-V9.4.17-R6.1-HF38-Full-Project.zip.sha256
+            RELEASE_NOTES_AR.md
           if-no-files-found: error
           retention-days: 30
+      - name: Publish source ZIP and Arabic release notes directly to GitHub Release
+        if: github.event_name == 'release' && github.event.action == 'published'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.release.tag_name }}
+          files: |
+            BakryERP-V9.4.17-R6.1-HF38-Full-Project.zip
+            BakryERP-V9.4.17-R6.1-HF38-Full-Project.zip.sha256
+            RELEASE_NOTES_AR.md
