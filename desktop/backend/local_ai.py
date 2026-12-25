@@ -24,10 +24,10 @@ from .ai_memory import AIConversationMemory
 
 class LocalAIEngine:
     MODEL_PROFILES = (
-        # Shipped Nawah RAG model: 51.8M Arabic grounded-QA, Q8_0 ~57 MB.
+        # Shipped DigitalAhmed Q4_K_M (~398 MB); use a compact context on legacy/x86 PCs.
+        {"tier": "egyptian-small", "label": "مصري مدمج", "min_ram_gb": 3.0, "max_ram_gb": 8, "patterns": ("digitalahmed-v3", "digitalahmed"), "context": 1024},
+        # Nawah remains a documented optional model, but is not part of the default installer.
         {"tier": "arabic-rag-small", "label": "عربي خفيف", "min_ram_gb": 2.0, "max_ram_gb": 4, "patterns": ("nawah-rag-grpo-q8_0", "nawah-rag-grpo", "nawah-50m-rag"), "context": 2048},
-        # DigitalAhmed remains an optional evaluation candidate; it is over the 100 MB limit.
-        {"tier": "egyptian-small-trial", "label": "مصري تجريبي", "min_ram_gb": 4, "max_ram_gb": 8, "patterns": ("digitalahmed-v3", "digitalahmed"), "context": 1024},
         {"tier": "starter", "label": "خفيف", "min_ram_gb": 2.5, "max_ram_gb": 4, "patterns": ("0.5b", "500m"), "context": 1024},
         # Mini-NABD v0 is a Qwen2.5-1.5B Q4 model with an Egyptian-style system prompt.
         # It is a small-talk companion, not a fully fine-tuned Egyptian reasoning model.
@@ -358,10 +358,8 @@ class LocalAIEngine:
             recommended_tier = device.get("recommendedTier")
             model_profile = next((p for p in self.MODEL_PROFILES if p["tier"] == recommended_tier), None)
         enough_total = bool(model_profile and float(device.get("ramGb") or 0) >= model_profile["min_ram_gb"])
-        # The previous 1.65x + 512 MiB gate rejected the bundled 424 MiB
-        # 0.5B Arabic model on otherwise capable PCs, even though llama.cpp can
-        # run it with a reduced context. Use a realistic floor and adapt context
-        # below instead of silently disabling chat.
+        # The bundled DigitalAhmed Q4_K_M is about 398 MB. Keep an explicit
+        # memory reserve for Windows, the ERP, context buffers and temporary tensors.
         model_memory_need = (model.stat().st_size * 1.25 + 256 * 1024 * 1024) if model and model.is_file() else 0
         available_ram = int(device.get("availableRamBytes") or 0)
         enough_available = not available_ram or available_ram >= max(512 * 1024 * 1024, model_memory_need)
@@ -693,7 +691,8 @@ class LocalAIEngine:
         model = str(status["modelPath"])
         device = status["device"]
         is_nawah_rag = "nawah-rag-grpo" in model.lower() or "nawah-50m-rag" in model.lower()
-        context_limit = 2048 if is_nawah_rag else 8192
+        is_digitalahmed = "digitalahmed" in model.lower()
+        context_limit = 2048 if (is_nawah_rag or is_digitalahmed) else 8192
         context = max(512 if not device.get("is64Bit") else 1024,
                       min(context_limit, int(config.get("contextSize") or device["recommendedContext"])))
         available_ram = int(device.get("availableRamBytes") or 0)
@@ -813,10 +812,10 @@ class LocalAIEngine:
             logging.getLogger("bakry.local_ai").warning("Optional model exited with code %s; using rules-only", completed.returncode)
             return {"available": True, "answer": self._rules_only_answer(text, data_context, history), "engine": "rules-only", "modelName": "", "fallback": True}
         answer = self._sanitize_user_facing_answer((completed.stdout or "").strip())
-        if is_nawah_rag and not self._answer_numbers_are_grounded(
-            answer, " ".join((text, context_text if needs_context else "", program_knowledge))
+        if needs_context and not self._answer_numbers_are_grounded(
+            answer, " ".join((text, context_text, program_knowledge))
         ):
-            logging.getLogger("bakry.local_ai").warning("Nawah produced an ungrounded numeric value; using verified local fallback")
+            logging.getLogger("bakry.local_ai").warning("Local model produced an ungrounded numeric value; using verified local fallback")
             return {"available": True, "answer": self._rules_only_answer(text, data_context, history),
                     "engine": "rules-only", "modelName": "", "fallback": True}
         if is_nawah_rag:

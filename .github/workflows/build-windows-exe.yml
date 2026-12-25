@@ -128,13 +128,13 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r desktop/requirements.txt pytest
 
-      - name: Restore pinned Nawah sub-100MB model cache
+      - name: Restore pinned DigitalAhmed 398MB model cache
         uses: actions/cache@v4
         with:
           path: desktop/resources/ai/models
-          key: bakry-nawah-rag-q8-57mb-7cf707c
+          key: bakry-digitalahmed-v3-q4km-398mb-f6e6ce1
 
-      - name: Prepare and verify bundled Nawah Q8 model
+      - name: Prepare and verify bundled DigitalAhmed Q4_K_M model
         shell: pwsh
         run: |
           Set-Location $env:GITHUB_WORKSPACE

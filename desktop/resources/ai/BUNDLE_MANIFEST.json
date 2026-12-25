@@ -76,21 +76,31 @@
     {
       "id": "digitalahmed-v3-egyptian-qwen2.5-0.5b-q4-k-m",
       "type": "language-model",
-      "status": "optional-trial-not-packaged; exceeds-the-100MB-per-model-constraint",
-      "target": "Optional Egyptian-Arabic model evaluation only; not included in released Windows installers.",
+      "status": "pinned-download; raw-file-SHA-256-verified; bundled-in-all-Windows-x86-x64-installers",
+      "target": "Default Egyptian-Arabic fine-tuned model bundled in Windows 7 SP1 through Windows 11 x86/x64 installers; runtime and memory requirements are checked locally.",
       "expectedFile": "DigitalAhmed-V3-qwen2.5-0.5B.Q4_K_M.gguf",
-      "approximateSize": "398 MB (publisher quantization table)",
+      "approximateSize": "398 MB",
       "parameterCount": "0.5B",
       "baseModel": "Qwen2.5-0.5B-Instruct",
       "fineTuning": "LoRA fine-tuning via Unsloth on a custom Egyptian Arabic instruction dataset (publisher model card)",
       "license": "Apache-2.0",
-      "limitations": "The smallest listed DigitalAhmed V3 quants are above 300 MB. It is not bundled because the user's hard limit is below 100 MB per model. The script tools/prepare_digitalahmed_trial.py is retained for separate evaluation only.",
+      "limitations": "0.5B-parameter Q4_K_M model fine-tuned on a custom Egyptian Arabic instruction dataset. Quality and latency depend on CPU/RAM; x86 and legacy Windows use reduced context. Financial balances, customer records and invoice values remain authoritative only when read directly from SQLite; model-generated numeric claims from contextual questions are checked against supplied evidence.",
       "source": "https://huggingface.co/mradermacher/DigitalAhmed-V3-qwen2.5-0.5B-GGUF",
       "repoId": "mradermacher/DigitalAhmed-V3-qwen2.5-0.5B-GGUF",
       "pinnedRevision": "f6e6ce1a69705db8a887e7faa7062b93af3273a4",
       "hashPolicy": "Verify downloaded raw file bytes against the SHA-256 displayed on the exact pinned Hugging Face file page. Validate its separate Xet object hash when supplied; never treat the Xet hash as the file SHA.",
       "pinnedFileSha256": "2a9a384c9e1fc2b60b551a469598b2bfc15eea62ca44c082986a04cd5d7a2312",
-      "pinnedXetHash": "b9d5ca6b315a9953b2dd4f238c5318381a3f84469983a6cbb3639c79e09a4ce2"
+      "pinnedXetHash": "b9d5ca6b315a9953b2dd4f238c5318381a3f84469983a6cbb3639c79e09a4ce2",
+      "quantization": "Q4_K_M",
+      "maxModelSizeBytes": 400000000,
+      "includedIn": [
+        "Windows 7 x86",
+        "Windows 7 x64",
+        "Windows 10/11 x86",
+        "Windows 10/11 x64"
+      ],
+      "sizePolicy": "CI accepts only verified DigitalAhmed GGUF files at or below 400,000,000 bytes; raw SHA-256, pinned revision, GGUF magic and Apache-2.0 notices are required.",
+      "usage": "Default offline Egyptian-Arabic conversational assistant. The prompt constrains answers to the user's request, locally retrieved help and permission-filtered SQLite summaries; model output never writes financial data."
     },
     {
       "id": "mini-nabd-egyptian-style-qwen2.5-1.5b-q4-k-m",
@@ -196,8 +206,8 @@
     {
       "id": "nawah-50m-rag-support-2k-q8-0",
       "type": "language-model",
-      "status": "pinned-download; raw-file-SHA-256-verified; bundled-in-all-Windows-x86-x64-installers",
-      "target": "Windows 7 SP1 through Windows 11; x86/x64 when paired with matching static llama.cpp runtime; minimum 2 GB RAM target, actual hardware smoke required",
+      "status": "optional-secondary-model-not-bundled; not-used-by-default-HF40-installers",
+      "target": "Optional compact Arabic RAG candidate retained for evaluation only; not included in the shipped Windows installers.",
       "source": "https://huggingface.co/oddadmix/Nawah-50M-RAG-Support-2K",
       "repoId": "oddadmix/Nawah-50M-RAG-Support-2K",
       "pinnedRevision": "7cf707c",
@@ -212,15 +222,15 @@
       "pinnedXetHash": "1fb6e427141cce4a693ee9bc376614ec59523fe8e5949c8bcca103f385106c51",
       "maxModelSizeBytes": 100000000,
       "hashPolicy": "Download the fixed GGUF revision and verify raw file bytes against the SHA-256 shown on the exact Hugging Face file page. Validate its separate Xet pointer hash when provided.",
-      "includedIn": [
+      "usage": "Single-turn Arabic grounded RAG. The assistant must pass a support preamble followed by numbered knowledge/data passages; answer only from them and refuse unsupported facts.",
+      "limitations": "The model is trained for Modern Standard Arabic (MSA), not Egyptian dialect, and is single-turn. Bakry AI adapts a few safe phrases after generation, but fluent Egyptian style is not guaranteed. It is a support answerer, not a general-knowledge or financial calculator. SQLite remains the sole source of financial records and balances.",
+      "sizePolicy": "Not included in current HF40 Windows installer; its own standalone model cap remains below 100 MB if separately evaluated.",
+      "notIncludedIn": [
         "Windows 7 x86",
         "Windows 7 x64",
         "Windows 10/11 x86",
         "Windows 10/11 x64"
-      ],
-      "usage": "Single-turn Arabic grounded RAG. The assistant must pass a support preamble followed by numbered knowledge/data passages; answer only from them and refuse unsupported facts.",
-      "limitations": "The model is trained for Modern Standard Arabic (MSA), not Egyptian dialect, and is single-turn. Bakry AI adapts a few safe phrases after generation, but fluent Egyptian style is not guaranteed. It is a support answerer, not a general-knowledge or financial calculator. SQLite remains the sole source of financial records and balances.",
-      "sizePolicy": "CI rejects any model at or above 100 MB (100,000,000 bytes)."
+      ]
     }
   ],
   "runtimePreparationScript": "tools/package_ai_runtime.py",
@@ -230,11 +240,10 @@
   "pinnedRuntimeSourceCommit": "f3e05920c2db79e72d0abf85788bc2ba9b551435",
   "hf40CompatibilityNote": "The runtime source is an unofficial Windows 7 compatibility fork. Build-time static linking and PE checks are automated; real hardware testing on physical Windows 7 devices remains required.",
   "publishedStatus": "HF40 implementation branch; CI packaging verification pending",
-  "shippedModelId": "nawah-50m-rag-support-2k-q8-0",
-  "shippedModelSizeLimitBytes": 100000000,
-  "trialModelId": "digitalahmed-v3-egyptian-qwen2.5-0.5b-q4-k-m",
-  "digitalAhmedTrialScript": "tools/prepare_digitalahmed_trial.py",
+  "shippedModelId": "digitalahmed-v3-egyptian-qwen2.5-0.5b-q4-k-m",
+  "shippedModelSizeLimitBytes": 400000000,
   "runtimeSizeLimitBytes": 100000000,
-  "modelPreparationStatus": "The default shipped model is Nawah-50M-RAG-Support-2K Q8_0 (about 57 MB), pinned and verified by raw SHA-256. DigitalAhmed V3 remains an optional trial script only because all available quantizations exceed the strict per-model 100 MB limit.",
-  "compatibilityNote": "The runtime source is an unofficial Windows 7 compatibility fork. Build-time static linking and PE checks are automated; real hardware testing on physical Windows 7 devices remains required."
+  "modelPreparationStatus": "The default shipped model is DigitalAhmed V3 Q4_K_M (publisher listing about 398 MB), pinned to an immutable revision and verified against the raw-file SHA-256. It is included in all four Windows 7/10/11 x86/x64 installers. CI rejects files above 400,000,000 bytes. llama.cpp runtime binaries retain a separate 100 MB ceiling. No model or runtime download is required after installation.",
+  "compatibilityNote": "The runtime source is an unofficial Windows 7 compatibility fork. Build-time static linking and PE checks are automated; real hardware testing on physical Windows 7 devices remains required.",
+  "secondaryModelId": "nawah-50m-rag-support-2k-q8-0"
 }
