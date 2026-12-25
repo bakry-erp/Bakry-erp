@@ -842,27 +842,25 @@
         : (engineStatus?.ready
           ? 'جارٍ استخدام المساعد المحلي للإجابة عن سؤالك.'
           : 'أقدر أراجع بيانات المعرض وتقاريره المحلية. المحادثة العامة المفتوحة تحتاج نموذجًا لغويًا محليًا جاهزًا على الجهاز.');
-      if (desktopAvailable()) {
+      if (desktopAvailable() && !needsData) {
         try {
           const result = await desktopRequest('chat',{
             prompt:question,
-            dataContext:needsData ? {
-              ...summary,
-              verifiedLocalAnswer: detailedCustomerAnswer || '',
-              instruction: 'استخدم الوقائع المرفقة فقط. لا تخترع سجلات أو أرقامًا أو أرصدة. إذا لم تتوفر المعلومة فقل ذلك بوضوح.'
-            } : {},
+            dataContext:{},
             history
           });
-          // Every showroom-data answer is deterministic and sourced from SQLite. SQLite-backed facts remain authoritative. The model may explain a
-          // grounded result, but never substitutes generated numbers for it.
-          if (result.available && result.answer && !needsData) {
+          if (result.available && result.answer) {
             answer = result.answer;
-          } else if (needsData && status) {
-            status.textContent = 'تمت الإجابة من بيانات SQLite المحلية مع احترام صلاحيات الحساب.';
           } else if (status) {
-            status.textContent = 'وضع المساعدة المحلي بالقواعد والبيانات متاح على هذا الجهاز.';
+            status.textContent = 'المساعدة المحلية الأساسية متاحة على هذا الجهاز.';
           }
-        } catch (_) { if (status) status.textContent = 'حصلت مشكلة مؤقتة؛ جرّب سؤالًا أقصر.'; }
+        } catch (_) {
+          if (status) status.textContent = 'حصلت مشكلة مؤقتة؛ جرّب سؤالًا أقصر.';
+        }
+      } else if (needsData && status) {
+        // Operational showroom answers are returned directly by the permission-aware
+        // SQLite query path. Do not spend CPU on a generative model for financial facts.
+        status.textContent = 'تمت الإجابة من بيانات SQLite المحلية مع احترام صلاحيات الحساب.';
       }
       answer = sanitizeChatText(answer);
       messages.push({role:'assistant',text:answer,at:new Date().toISOString()});
