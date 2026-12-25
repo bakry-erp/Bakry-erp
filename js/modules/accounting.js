@@ -408,7 +408,6 @@ App.Accounting = {
                 )) return false;
                 const verifiedBackup = App.TreasuryReconciliation?._createVerifiedCleanupBackup;
                 if (typeof verifiedBackup !== 'function') throw new Error('آلية النسخ الاحتياطي المالي الموثق غير متاحة؛ لم نعكس السند.');
-                await verifiedBackup.call(App.TreasuryReconciliation);
                 await MotoDB._withUserMutationLock(async () => {
                     MotoDB._assertUserWriteAllowed();
                     const tx = await MotoDB.getById('transactions', transactionId);
@@ -423,6 +422,12 @@ App.Accounting = {
                     }
                     const due = await MotoDB.getById('supplier_dues', dueId);
                     if (!due || Number(due.id) !== dueId) throw new Error('مديونية المورد المرتبطة بالسند غير موجودة.');
+                    const dueSupplierId = Number(due.supplierId || due.supplier_id);
+                    const txSupplierId = Number(tx.supplierId || tx.supplier_id);
+                    if (!Number.isSafeInteger(dueSupplierId) || dueSupplierId <= 0 ||
+                        (txSupplierId > 0 && txSupplierId !== dueSupplierId)) {
+                        throw new Error('هوية المورد في السند لا تطابق سجل المديونية؛ أوقفنا العكس لحماية حساب مورد آخر.');
+                    }
                     if (due.purchaseId || due.purchase_id) {
                         throw new Error('هذه المديونية مرتبطة بفاتورة شراء ومرتجعات مخزون؛ استخدم مراجعة فاتورة الشراء حتى لا ينفصل رصيد الفاتورة عن المورد.');
                     }
@@ -461,6 +466,9 @@ App.Accounting = {
                     if (paidCents > dueTotalCents || activePaymentsCents !== paidCents) {
                         throw new Error('إجمالي دفعات الخزنة لا يطابق المدفوع المسجل على المورد؛ أوقفنا العملية لمراجعة الحساب يدويًا.');
                     }
+                    // Snapshot while the shared mutation lock is held, so the verified
+                    // backup is the exact financial state immediately before this commit.
+                    await verifiedBackup.call(App.TreasuryReconciliation);
                     const selectedAmountCents = toMinor(tx.amount);
                     if (selectedAmountCents <= 0 || selectedAmountCents > paidCents) {
                         throw new Error('قيمة السند المحدد غير صالحة للعكس.');
