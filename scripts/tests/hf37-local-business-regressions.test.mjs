@@ -392,3 +392,97 @@ test('reversed supplier payment is a positive treasury receipt and a new reversa
   assert.equal(metrics.cashOutflow, 0);
   assert.equal(metrics.safeBalance, 125);
 });
+
+test('supplier payment writes due, treasury receipt and audit in one SQLite commit', async () => {
+  const values = {
+    'pay-sup-due-id': '17',
+    'pay-sup-actual-amount': '50.55',
+    'pay-sup-notes': 'دفعة اختبار',
+    'pay-sup-payment-method': 'نقدي'
+  };
+  const writes = [];
+  let lockCalls = 0;
+  let committedBatch = null;
+  const due = { id: 17, supplierId: 9, supplierName: 'مورد تجريبي', invoiceNo: 'INV-9', totalAmount: 500, paidAmount: 100, remainingAmount: 400 };
+  const sandbox = {
+    App: {
+      invalidateDataSnapshot: () => {},
+      logActivity: () => {},
+      showDesktopToast: () => {},
+      saveAutoBackup: async () => {},
+      PageData: { get: async () => [] }
+    },
+    window: { CloudSync: { isActive: () => false } },
+    document: { getElementById: id => values[id] === undefined ? null : { value: values[id] } },
+    MotoDB: {
+      _withUserMutationLock: async callback => { lockCalls++; return callback(); },
+      _assertUserWriteAllowed: () => {},
+      getById: async (store,id) => store === 'supplier_dues' && Number(id) === 17 ? { ...due } : null,
+      getAll: async store => store === 'suppliers' ? [{ id: 9, name: 'مورد تجريبي' }] : [],
+      makeCloudLocalId: () => 101,
+      makeRecordUuid: () => 'test-operation-uuid',
+      generateNextTxCode: async () => 'TX-TEST-1',
+      _createAutomaticAudit: (store,method,row,meta) => ({ id: 77, store, method, row, meta }),
+      _auditWrite: audit => ({ store: 'audit_logs', method: 'put', value: audit }),
+      getStorageDriver: () => ({
+        commitBatch: async batch => { committedBatch = batch; writes.push(...batch.writes); }
+      }),
+      _rememberAutomaticAudit: () => {}
+    },
+    BakryDialogs: { alert: async () => {}, confirm: async () => true },
+    currentRole: 'admin',
+    console
+  };
+  vm.runInNewContext(read('js/modules/accounting.js'), sandbox);
+  const api = sandbox.App.Accounting;
+  api.closePaySupplierModal = () => {};
+  api.render = async () => {};
+  await api.submitSupplierPayment({ preventDefault() {} });
+  assert.equal(lockCalls, 1);
+  assert.ok(committedBatch);
+  assert.deepEqual(writes.map(x => [x.store,x.method]), [
+    ['supplier_dues','put'], ['transactions','add'], ['audit_logs','put']
+  ]);
+  assert.equal(writes[0].value.paidAmount, 150.55);
+  assert.equal(writes[0].value.remainingAmount, 349.45);
+  assert.equal(writes[1].value.amount, 50.55);
+  assert.equal(writes[1].value.supplierDueId, 17);
+  assert.equal(writes[1].value.supplierId, 9);
+  assert.equal(writes[1].value.sourceKind, 'supplier-due-payment');
+  assert.equal(writes[2].value.supplierPaymentSnapshot.dueBefore.paidAmount, 100);
+  assert.equal(writes[2].value.supplierPaymentSnapshot.dueAfter.paidAmount, 150.55);
+});
+
+test('supplier payment overpayment is rejected before any SQLite commit', async () => {
+  const values = {
+    'pay-sup-due-id': '17',
+    'pay-sup-actual-amount': '999',
+    'pay-sup-notes': '',
+    'pay-sup-payment-method': 'نقدي'
+  };
+  let committed = false;
+  const due = { id: 17, supplierId: 9, totalAmount: 500, paidAmount: 100 };
+  const alerts = [];
+  const sandbox = {
+    App: { invalidateDataSnapshot: () => {}, PageData: { get: async () => [] } },
+    window: { CloudSync: { isActive: () => false } },
+    document: { getElementById: id => values[id] === undefined ? null : { value: values[id] } },
+    MotoDB: {
+      _withUserMutationLock: async callback => callback(),
+      _assertUserWriteAllowed: () => {},
+      getById: async () => ({ ...due }),
+      getAll: async store => store === 'suppliers' ? [{ id: 9, name: 'مورد تجريبي' }] : [],
+      makeCloudLocalId: () => 101,
+      generateNextTxCode: async () => 'TX-TEST-2',
+      getStorageDriver: () => ({ commitBatch: async () => { committed = true; } })
+    },
+    BakryDialogs: { alert: async message => alerts.push(message) },
+    currentRole: 'admin',
+    console
+  };
+  vm.runInNewContext(read('js/modules/accounting.js'), sandbox);
+  const api = sandbox.App.Accounting;
+  await api.submitSupplierPayment({ preventDefault() {} });
+  assert.equal(committed, false);
+  assert.ok(alerts.some(message => /يتجاوز المتبقي/.test(message)));
+});
