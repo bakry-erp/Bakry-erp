@@ -567,16 +567,32 @@
     if(asksTreasury){
       const transactions=await readLocalStore('transactions');
       const reverse=/مرتجع|عكوسات/.test(raw);
-      const subset=(transactions||[]).filter(tx=>!reverse||/(?:مرتجع|عكس|استرداد)/.test(String(tx.category||'')+' '+String(tx.description||'')));
-      const querySubset=q.length>7?subset.filter(tx=>[tx.code,tx.category,tx.description,tx.date,tx.user].map(normalizeCustomerLookup).some(v=>v.length>2&&q.includes(v))):subset;
-      const chosen=querySubset.length?querySubset:subset;
-      const income=chosen.filter(tx=>String(tx.type||tx.transactionType)==='قبض').reduce((sum,tx)=>sum+Math.max(0,Number(tx.amount)||0),0);
-      const expense=chosen.filter(tx=>String(tx.type||tx.transactionType)==='صرف').reduce((sum,tx)=>sum+Math.max(0,Number(tx.amount)||0),0);
-      lines.push(reverse?'حركات المرتجعات والعكوسات المسجلة':'ملخص حركات الخزينة',
-        'عدد الحركات: '+chosen.length+' | إجمالي القبض: '+money(income)+' | إجمالي الصرف: '+money(expense)+' | صافي الحركات: '+money(income-expense));
-      for(const tx of chosen.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,15))
-        lines.push('• '+(tx.code||tx.id)+' | '+(tx.date||'—')+' | '+(tx.type||'—')+' | '+(tx.category||'—')+' | '+money(tx.amount)+' | '+(tx.description||''));
-      lines.push('الأرقام هنا إجمالي الحركات المعروضة وليست بالضرورة رصيد الخزينة الختامي.');
+      const asksClosingBalance=/(?:رصيد|الموجود|كام|كم|متبقي|الإجمالي)/.test(raw);
+      if(asksClosingBalance&&!reverse){
+        const purchases=await readLocalStore('purchases');
+        const metrics=typeof window.BakryLiveMetrics?.calculateTreasury==='function'
+          ? window.BakryLiveMetrics.calculateTreasury(transactions||[],purchases||[])
+          : null;
+        if(metrics&&Number.isFinite(Number(metrics.cashBalance))&&
+            Number.isFinite(Number(metrics.bankBalance))&&Number.isFinite(Number(metrics.safeBalance))){
+          lines.push('الرصيد الحالي من دفتر الخزينة المعتمد',
+            'النقدية: '+money(metrics.cashBalance)+' | البنك: '+money(metrics.bankBalance)+' | إجمالي الخزينة: '+money(metrics.safeBalance),
+            'تم احتساب الرصيد من كامل الحركات المسجلة مع فصل النقدية عن البنك، وليس من نتائج بحث جزئية.');
+        }else{
+          lines.push('تعذر حساب الرصيد الختامي من محرك دفتر الخزينة المعتمد؛ لم نقدر الرصيد من إجمالي القبض والصرف.');
+        }
+      }else{
+        const subset=(transactions||[]).filter(tx=>!reverse||/(?:مرتجع|عكس|استرداد)/.test(String(tx.category||'')+' '+String(tx.description||'')));
+        const querySubset=q.length>7?subset.filter(tx=>[tx.code,tx.category,tx.description,tx.date,tx.user].map(normalizeCustomerLookup).some(v=>v.length>2&&q.includes(v))):subset;
+        const chosen=querySubset.length?querySubset:subset;
+        const income=chosen.filter(tx=>String(tx.type||tx.transactionType)==='قبض').reduce((sum,tx)=>sum+Math.max(0,Number(tx.amount)||0),0);
+        const expense=chosen.filter(tx=>String(tx.type||tx.transactionType)==='صرف').reduce((sum,tx)=>sum+Math.max(0,Number(tx.amount)||0),0);
+        lines.push(reverse?'حركات المرتجعات والعكوسات المسجلة':'ملخص حركات الخزينة',
+          'عدد الحركات: '+chosen.length+' | إجمالي القبض: '+money(income)+' | إجمالي الصرف: '+money(expense)+' | صافي الحركات المعروضة: '+money(income-expense));
+        for(const tx of chosen.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,15))
+          lines.push('• '+(tx.code||tx.id)+' | '+(tx.date||'—')+' | '+(tx.type||'—')+' | '+(tx.category||'—')+' | '+money(tx.amount)+' | '+(tx.description||''));
+        lines.push('الأرقام هنا إجمالي الحركات المعروضة وليست بالضرورة رصيد الخزينة الختامي.');
+      }
     }
     if(asksBranch){
       const [branches,sales,units]=await Promise.all([readLocalStore('branches'),readLocalStore('sales'),readLocalStore('units')]);
