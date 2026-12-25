@@ -25,6 +25,48 @@
     const match = String(text || '').match(/(?:للعميل|العميل)\s*\(([^)]*)\)/);
     return match ? match[1].trim() : '';
   };
+  const LEGACY_RETURN_CUTOVER_DATE = '2026-12-25';
+  const LEGACY_RETURN_CREDIT_PATTERN = /مرتجع|مردود|استرداد|عكس|رد\s*(?:مبلغ|مقدم|تحصيل)/i;
+  function cutoverDateKey(tx) {
+    for (const rawValue of [tx?.createdAt, tx?.created_at, tx?.date, tx?.timestamp]) {
+      if (rawValue == null) continue;
+      const raw = String(rawValue).trim();
+      const iso = raw.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (iso) return iso[1];
+      const dmy = raw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+      if (dmy) return dmy[3] + '-' + dmy[2].padStart(2, '0') + '-' + dmy[1].padStart(2, '0');
+    }
+    return '';
+  }
+  function legacyReturnBalanceCandidates(transactions = [], cutoffDate = LEGACY_RETURN_CUTOVER_DATE) {
+    const rows = Array.isArray(transactions) ? transactions : [];
+    const alreadyReversed = new Set(rows
+      .map(row => Number(row?.reversalOfTransactionId))
+      .filter(id => Number.isSafeInteger(id) && id > 0));
+    return rows.filter(tx => {
+      const id = Number(tx?.id);
+      const amount = Number(tx?.amount);
+      const type = String(tx?.type || tx?.transactionType || '');
+      const category = String(tx?.category || '').trim();
+      const sourceKind = String(tx?.sourceKind || tx?.source_kind || '').trim();
+      const description = String(tx?.description || tx?.note || '');
+      const dateKey = cutoverDateKey(tx);
+      if (!Number.isSafeInteger(id) || id <= 0 || !Number.isFinite(amount) || amount <= 0) return false;
+      if (type !== 'قبض' || !dateKey || dateKey >= cutoffDate) return false;
+      if (!LEGACY_RETURN_CREDIT_PATTERN.test(category + ' ' + description)) return false;
+      if (/مشتريات|مورد/i.test(category) || ['purchase_return_cash_refund', 'supplier-payment-reversal', 'invoice_return_history', 'invoice_return'].includes(sourceKind)) return false;
+      if (Number(tx?.purchaseId || tx?.purchase_id || tx?.supplierDueId || tx?.supplier_due_id || tx?.supplierId || tx?.supplier_id) > 0) return false;
+      if (Number(tx?.reversalOfTransactionId) > 0 || alreadyReversed.has(id) || tx?.reversedAt || tx?.reversedByTransactionId) return false;
+      return true;
+    }).map(tx => ({
+      transaction: tx,
+      id: Number(tx.id),
+      dateKey: cutoverDateKey(tx),
+      amount: Math.round(Number(tx.amount) * 100) / 100,
+      invoiceNo: invoiceFrom(tx.description) || String(tx.invoiceNo || tx.invoice_no || ''),
+      customerName: customerFrom(tx.description) || String(tx.customerName || tx.customer_name || '')
+    })).sort((a, b) => a.dateKey.localeCompare(b.dateKey) || a.id - b.id);
+  }
   const installmentNumberFrom = text => {
     const value = String(text || '');
     const match = value.match(/(?:للقسط|القسط|قسط\s+شهري|قسط)\s*(?:رقم\s*)?[\(#]?\s*(\d+)\s*\)?/i);
@@ -424,7 +466,7 @@
     return rows;
   }
 
-  const Engine = Object.freeze({ analyze, invoiceFrom, customerFrom, installmentNumberFrom, resolveLegacyInvoiceTransactions, customerIdentityConflict });
+  const Engine = Object.freeze({ analyze, invoiceFrom, customerFrom, installmentNumberFrom, resolveLegacyInvoiceTransactions, customerIdentityConflict, legacyReturnBalanceCandidates, LEGACY_RETURN_CUTOVER_DATE });
   window.BakryTreasuryReconciliationEngine = Engine;
 
   App.TreasuryReconciliation = {
