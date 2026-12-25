@@ -1664,6 +1664,8 @@ test('local customer lookup matches multiple Arabic name tokens and natural paym
   assert.equal(contextDetector('كم موديل متاح في المخزون؟'), true);
   assert.equal(contextDetector('محمود اشترى امتى؟'), true);
   assert.equal(contextDetector('اشرح معنى المحاسبة بشكل عام'), false);
+  assert.equal(contextDetector('ما الفرق بين البيع النقدي والتقسيط؟'), false);
+  assert.equal(contextDetector('اشرح قسم المبيعات'), false);
   assert.match(source, /إجمالي المدفوع حسب بيانات العقود/);
   assert.match(source, /إجمالي قيمة العقود المسجل/);
   assert.match(source, /دفع\|دفعته\|سدد\|سدّد\|سداد\|عليه\|عليها/);
