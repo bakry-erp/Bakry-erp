@@ -25,7 +25,7 @@ from .ai_memory import AIConversationMemory
 class LocalAIEngine:
     MODEL_PROFILES = (
         # DigitalAhmed V3 is a 0.5B LoRA fine-tune on an Egyptian-Arabic
-        # instruction dataset. It is an optional small-device candidate, not bundled.
+        # instruction dataset. HF40 bundles its pinned Q4_K_M file in Windows builds.
         {"tier": "egyptian-small", "label": "مصري خفيف", "min_ram_gb": 4, "max_ram_gb": 6, "patterns": ("digitalahmed-v3", "digitalahmed"), "context": 1024},
         {"tier": "starter", "label": "خفيف", "min_ram_gb": 2.5, "max_ram_gb": 4, "patterns": ("0.5b", "500m"), "context": 1024},
         # Mini-NABD v0 is a Qwen2.5-1.5B Q4 model with an Egyptian-style system prompt.
