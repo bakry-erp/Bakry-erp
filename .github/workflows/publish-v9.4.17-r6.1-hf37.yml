@@ -29,6 +29,7 @@ jobs:
       SOURCE_RUN_ID: "51734394229"
     steps:
       - name: Verify the tested main commit and all successful build runs
+        id: precheck
         shell: bash
         run: |
           set -euo pipefail
@@ -57,13 +58,44 @@ jobs:
             .cacheName == "bakry-erp-local-v9417-r61-hf37"
           ' <<< "$manifest" >/dev/null
 
-          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release $RELEASE_TAG already exists; refusing to overwrite it."
-            exit 1
+          existing_release="$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json url,name,tagName,assets 2>/dev/null || true)"
+          skip_publish=false
+          if [[ -n "$existing_release" ]]; then
+            missing_asset=""
+            for asset_name in \
+              "BakryERP-Setup-x64-V9.4.17-R6.1.exe" \
+              "BakryERP-Setup-x64-V9.4.17-R6.1.exe.sha256" \
+              "BakryERP-Windows-x64-V9.4.17-R6.1.zip" \
+              "BakryERP-Setup-x86-V9.4.17-R6.1.exe" \
+              "BakryERP-Setup-x86-V9.4.17-R6.1.exe.sha256" \
+              "BakryERP-Windows-x86-V9.4.17-R6.1.zip" \
+              "BakryERP-Setup-Windows7-x64-V9.4.17-R6.1.exe" \
+              "BakryERP-Setup-Windows7-x64-V9.4.17-R6.1.exe.sha256" \
+              "BakryERP-Windows7-x64-V9.4.17-R6.1.zip" \
+              "BakryERP-Setup-Windows7-x86-V9.4.17-R6.1.exe" \
+              "BakryERP-Setup-Windows7-x86-V9.4.17-R6.1.exe.sha256" \
+              "BakryERP-Windows7-x86-V9.4.17-R6.1.zip" \
+              "BakryERP-V9.4.17-R6.1-Full-Project.zip" \
+              "BakryERP-V9.4.17-R6.1-Full-Project.zip.sha256" \
+              "SHA256SUMS.txt" \
+              "RELEASE_NOTES_AR.md" ; do
+              if ! jq -e --arg name "$asset_name" '.assets | any(.[]; .name == $name)' <<< "$existing_release" >/dev/null; then
+                missing_asset="$asset_name"
+                break
+              fi
+            done
+            if [[ -z "$missing_asset" ]]; then
+              skip_publish=true
+              echo "Release $RELEASE_TAG already contains all 16 expected assets."
+            else
+              echo "Existing release is incomplete; the missing asset will be uploaded: $missing_asset"
+            fi
           fi
+          echo "skip_publish=$skip_publish" >> "$GITHUB_OUTPUT"
           echo "Verified release commit $TARGET_SHA and all three successful Actions runs."
 
       - name: Download and verify the four Windows installers and full project ZIP
+        if: steps.precheck.outputs.skip_publish != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -129,6 +161,7 @@ jobs:
           echo "Verified all four installer EXEs, all four application ZIPs, and the complete source ZIP."
 
       - name: Create the official GitHub Release and upload all verified assets
+        if: steps.precheck.outputs.skip_publish != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -160,15 +193,17 @@ jobs:
           تتضمن الأصول مثبتات Windows الأربعة، وملفات SHA-256، وحزم التطبيق الكاملة ZIP، ونسخة المشروع الكاملة ZIP. استخدم ملف SHA-256 المطابق للتحقق من سلامة كل مثبت قبل تشغيله.
           EOF
 
-          gh release create "$RELEASE_TAG" \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$TARGET_SHA" \
-            --title "معرض البكري ERP V9.4.17 R6.1 (HF37)" \
-            --notes-file release-assets/RELEASE_NOTES_AR.md \
-            --latest
+          if ! gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$TARGET_SHA" \
+              --title "معرض البكري ERP V9.4.17 R6.1 (HF37)" \
+              --notes-file release-assets/RELEASE_NOTES_AR.md \
+              --latest
+          fi
 
           mapfile -t assets < release-assets/files-to-publish.txt
           assets+=("release-assets/SHA256SUMS.txt" "release-assets/RELEASE_NOTES_AR.md")
-          gh release upload "$RELEASE_TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY"
+          gh release upload "$RELEASE_TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
 
-          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json url,name,tagName,isLatest,assets
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json url,name,tagName,assets
