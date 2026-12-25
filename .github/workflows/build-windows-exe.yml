@@ -7,6 +7,9 @@ on:
       - "desktop/**"
       - "tools/build_frontend_bundle.py"
       - "tools/prepare_ai_runtimes.py"
+      - "tools/prepare_ai_model.py"
+      - "tools/package_ai_runtime.py"
+      - ".github/workflows/build-windows-exe.yml"
       - "index.html"
       - "owner.html"
       - "sqlite-test.html"
@@ -23,6 +26,20 @@ on:
       - "manifest.webmanifest"
       - "owner.manifest.webmanifest"
       - "setup/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - "tools/prepare_ai_model.py"
+      - "tools/package_ai_runtime.py"
+      - "tools/build_frontend_bundle.py"
+      - "index.html"
+      - "js/**"
+      - "css/**"
+      - "database/**"
+      - "release.json"
+      - "setup/**"
+      - ".github/workflows/build-windows-exe.yml"
   release:
     types: [published]
   workflow_dispatch:
@@ -48,21 +65,33 @@ jobs:
   build-windows:
     name: Windows 10/11 ${{ matrix.arch }} build
     runs-on: windows-2022
-    timeout-minutes: 35
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
         include:
           - arch: x64
             python_arch: x64
+            prefix: x86_64-w64-mingw32-
+            runtime_target: win-x64-cpu
           - arch: x86
             python_arch: x86
+            prefix: i686-w64-mingw32-
+            runtime_target: win-x86-cpu
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           clean: true
           fetch-depth: 1
+
+      - name: Checkout pinned Windows 7-compatible llama.cpp source
+        uses: actions/checkout@v4
+        with:
+          repository: Amengh/llama.cpp-windows7
+          ref: f3e05920c2db79e72d0abf85788bc2ba9b551435
+          path: third_party/llama.cpp-windows7
+          persist-credentials: false
 
       - name: Verify repository files and paths
         shell: pwsh
@@ -99,17 +128,66 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r desktop/requirements.txt pytest
 
-      - name: Prepare hash-pinned local AI runtime for x64
-        if: matrix.arch == 'x64'
+      - name: Restore pinned DigitalAhmed model cache
+        uses: actions/cache@v4
+        with:
+          path: desktop/resources/ai/models
+          key: bakry-digitalahmed-v3-q4-k-m-f6e6ce1a69705db8a887e7faa7062b93af3273a4
+
+      - name: Prepare and verify bundled DigitalAhmed model
         shell: pwsh
         run: |
           Set-Location $env:GITHUB_WORKSPACE
-          python tools/prepare_ai_runtimes.py --only win-x64-cpu-b13641
-          $runner = "desktop/resources/ai/runtimes/win-x64-cpu-b13641/llama-completion.exe"
-          $sidecar = "desktop/resources/ai/runtimes/win-x64-cpu-b13641/llama-completion-impl.dll"
-          if (-not (Test-Path -LiteralPath $runner -PathType Leaf)) { throw "Verified x64 llama.cpp runner was not prepared." }
-          if (-not (Test-Path -LiteralPath $sidecar -PathType Leaf)) { throw "Verified x64 llama.cpp implementation DLL was not prepared." }
-          Write-Host "PASS: hash-pinned llama.cpp b13641 runtime and implementation DLL are present for Windows 10/11 x64."
+          python tools/prepare_ai_model.py
+
+      - name: Set up source-build MinGW toolchains
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            base-devel
+            mingw-w64-x86_64-toolchain
+            mingw-w64-i686-toolchain
+            mingw-w64-x86_64-cmake
+            ninja
+
+      - name: Build statically linked Windows-compatible llama.cpp
+        shell: msys2 {0}
+        run: |
+          cd "$GITHUB_WORKSPACE/third_party/llama.cpp-windows7"
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=${{ matrix.prefix }}gcc \
+            -DCMAKE_CXX_COMPILER=${{ matrix.prefix }}g++ \
+            -DCMAKE_C_FLAGS="-O2 -D_WIN32_WINNT=0x0601 -static" \
+            -DCMAKE_CXX_FLAGS="-O2 -D_WIN32_WINNT=0x0601 -static-libgcc -static-libstdc++ -static" \
+            -DCMAKE_EXE_LINKER_FLAGS="-static -static-libgcc -static-libstdc++" \
+            -DLLAMA_WIN7_COMPAT=ON \
+            -DLLAMA_NATIVE=OFF \
+            -DGGML_NATIVE=OFF \
+            -DGGML_OPENMP=OFF \
+            -DGGML_AVX=OFF \
+            -DGGML_AVX2=OFF \
+            -DGGML_AVX512=OFF \
+            -DGGML_FMA=OFF \
+            -DGGML_F16C=OFF \
+            -DGGML_SSE42=OFF \
+            -DBUILD_SHARED_LIBS=OFF \
+            -DLLAMA_BUILD_TOOLS=ON \
+            -DLLAMA_BUILD_SERVER=OFF \
+            -DLLAMA_BUILD_TESTS=OFF \
+            -DLLAMA_BUILD_EXAMPLES=OFF \
+            -DLLAMA_BUILD_WEBUI=OFF
+          cmake --build build --parallel 4 --target llama-cli
+
+      - name: Package and verify static AI runtime for this architecture
+        shell: pwsh
+        run: |
+          Set-Location $env:GITHUB_WORKSPACE
+          $runner = (Resolve-Path -LiteralPath "third_party/llama.cpp-windows7/build/bin/llama-cli.exe").Path
+          $objdump = Get-Command "${{ matrix.prefix }}objdump" -ErrorAction Stop
+          python tools/package_ai_runtime.py --runner "$runner" --target "${{ matrix.runtime_target }}" --objdump "$($objdump.Source)"
 
       - name: Build offline frontend resource bundle
         shell: pwsh
