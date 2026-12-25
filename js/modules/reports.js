@@ -17,6 +17,17 @@ App.Reports = {
         _buildInstallmentReceiptIndex: (transactions, installments, sales) => BakryCollectionUtils?.buildInstallmentReceiptIndex?.(transactions, installments, sales) || new Map(),
 
         switchReportTab: function(subTabId) {
+            if (subTabId === 'monthly-dues') {
+                Promise.resolve(App.switchTab('installments')).then(() => {
+                    if (App.Installments?.activeSubTab !== 'monthly-dues') {
+                        return App.Installments?.switchSubTab('monthly-dues');
+                    }
+                }).catch(error => {
+                    console.error('Unable to open the monthly dues report:', error);
+                    alert('تعذر فتح كشف التحصيل الشهري والمستحقات.');
+                });
+                return;
+            }
             this.activeReportTab = subTabId;
             
             // Hide all subtab contents inside reports-page
@@ -45,10 +56,6 @@ App.Reports = {
             // Avoid recalculating P&L, inventory and supplier reports on this tab.
             if (subTabId === 'monthly') {
                 this.calculateMonthlyCollectionReport();
-                return;
-            }
-            if (subTabId === 'monthly-dues') {
-                this.calculateMonthlyDuesReport();
                 return;
             }
             this.calculateOnScreenReports();

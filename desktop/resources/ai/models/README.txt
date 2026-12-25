@@ -10,4 +10,4 @@
 
 RightNow-Arabic-0.5B-Turbo Q4_K_M أصغر نسبيًا، لكنه مخصص للفصحى أساسًا ولا يضمن فهم اللهجة المصرية.
 
-لا يوجد أي محرك llama.cpp تنفيذي أو DLL أو GGUF مضمّن حاليًا داخل EXE المنشورة. راجع BUNDLE_MANIFEST.json وTHIRD_PARTY_LICENSES_AR.md.
+محرك llama.cpp الرسمي build b13641 يُضمّن داخل EXE Windows 10/11 x64 فقط. لا يوجد محرك مضمّن في نسخ x86 أو Windows 7 الحالية. لا يوجد أي ملف GGUF مضمّن في أي EXE؛ يلزم اختيار ملف النموذج محليًا بعد التحقق من مصدره وبصمته. راجع BUNDLE_MANIFEST.json وTHIRD_PARTY_LICENSES_AR.md.

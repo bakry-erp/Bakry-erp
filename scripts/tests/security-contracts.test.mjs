@@ -50,6 +50,8 @@ test('treasury voucher deletion protects linked records and requires a verified 
   assert.match(accounting, /const linkedCategories = new Set/);
   assert.match(accounting, /hasLinkedRecord/);
   assert.match(accounting, /_createVerifiedCleanupBackup/);
+  assert.match(accounting, /سيؤثر هذا الحذف على رصيد الخزينة بحسب قيمة السند واتجاهه/);
+  assert.match(accounting, /نسخة SQLite موثقة قبل الحذف ويسجل العملية في سجل التدقيق/);
   const deleteStart = accounting.indexOf('deleteTransaction: async function(id)');
   const deleteEnd = accounting.indexOf('renderSupplierDues: async function()', deleteStart);
   const deleteMethod = accounting.slice(deleteStart, deleteEnd);
@@ -106,7 +108,9 @@ test('AI model and source protection disclosures match the shipped package', asy
   assert.match(digitalAhmed.expectedFile, /DigitalAhmed.*Q4_K_M.*gguf/i);
   assert.match(digitalAhmed.fineTuning, /Egyptian Arabic instruction dataset/);
   assert.match(miniNabd.status, /not-bundled/);
-  assert.match(aiReadme, /لا تحتوي ملفات التشغيل التنفيذية أو DLLs/);
+  assert.match(aiReadme, /نسخة Windows 10\/11 x64 تجهّز أثناء البناء محرك llama\.cpp الرسمي CPU build b13641/);
+  assert.match(aiReadme, /Windows 7 x64 لا يحتوي محركًا مضمّنًا حاليًا/);
+  assert.match(aiReadme, /ملف GGUF نفسه غير موجود في أي EXE/);
   assert.match(aiReadme, /DigitalAhmed V3 Q4_K_M/);
   assert.match(aiReadme, /لم نتحقق بعد من SHA-256/);
   assert.match(localAi, /"tier": "egyptian-small"/);
@@ -153,4 +157,35 @@ test('existing AI, guarantor risk, treasury review and trial notice modules rema
   assert.match(treasury, /createLocalBackupSnapshot/);
   assert.match(treasury, /cleanIssue/);
   assert.match(cloud, /trial-mode-login-banner/);
+});
+
+
+test('application navigation exposes a role-aware clickable breadcrumb trail', async () => {
+  const [html, navigation] = await Promise.all([
+    read('index.html'),
+    read('js/core/app-navigation.js')
+  ]);
+  assert.match(html, /<nav id="bakry-breadcrumbs"[^>]*aria-label="مسار التنقل"/);
+  assert.match(html, /id="bakry-breadcrumbs-list"/);
+  assert.match(navigation, /updateBreadcrumbs: function/);
+  assert.match(navigation, /sessionStorage\.getItem\('bakry_breadcrumb_trail'\)/);
+  assert.match(navigation, /data-breadcrumb-route/);
+  assert.match(navigation, /this\.updateBreadcrumbs\(tabId, allowedList\)/);
+});
+
+
+test('monthly dues statement is available inside installment tracking', async () => {
+  const [html, installments, reports] = await Promise.all([
+    read('index.html'),
+    read('js/modules/installments.js'),
+    read('js/modules/reports.js')
+  ]);
+  assert.ok(html.includes('data-subtab="monthly-dues"'));
+  assert.ok(html.includes("App.Installments.switchSubTab('monthly-dues')"));
+  assert.match(html, /id="monthly-dues-subtab" class="subtab-content"/);
+  assert.match(html, /id="rep-monthly-dues-content"/);
+  assert.equal((html.match(/id="rep-monthly-dues-content"/g) || []).length, 1);
+  assert.match(installments, /subTabId === 'monthly-dues'/);
+  assert.match(installments, /calculateMonthlyDuesReport/);
+  assert.ok(reports.includes("Promise.resolve(App.switchTab('installments'))"));
 });
