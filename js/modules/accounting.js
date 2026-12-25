@@ -390,6 +390,14 @@ App.Accounting = {
                 await BakryDialogs.alert('كلمة مرور المدير غير صحيحة. لم يتم حذف السند أو تغيير أي رصيد.');
                 return;
             }
+            if (String(tx.category || '') === 'قسط شهري' && String(tx.type || tx.transactionType || '') === 'قبض') {
+                if (typeof App.Installments?.deletePaymentVoucher !== 'function') {
+                    await BakryDialogs.alert('مسار عكس إيصال القسط المنفرد غير متاح؛ لم يتم حذف السند.');
+                    return;
+                }
+                await App.Installments.deletePaymentVoucher(id, adminPassword);
+                return;
+            }
             if (App.FinancialLedgerTools?.classifyExpense?.(tx)) {
                 await BakryDialogs.alert('لا يُحذف المصروف من السجل مباشرة حتى لا يختفي أثره المالي. افتح سجل المصروفات واستخدم «إلغاء / إعادة للخزينة» لتسجيل حركة عكسية موثقة.');
                 this.switchSubTab('expenses');
