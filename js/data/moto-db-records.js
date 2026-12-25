@@ -1488,13 +1488,13 @@ async getById(name,id) { await this.ensureReady(); return (await this.getStorage
     const [transactions, purchases] = await Promise.all([
       this.getAll('transactions'), this.getAll('purchases')
     ]);
-    const priorSettlement = transactions.find(row =>
+    const priorSettlements = transactions.filter(row =>
       String(row.sourceKind || row.source_kind || '') === 'historical-return-cutover-settlement');
-    if (priorSettlement) {
+    if (priorSettlements.length) {
       return {
         alreadySettled: true, settled: true,
-        adjustmentAmount: Math.round(Number(priorSettlement.amount || 0) * 100) / 100,
-        transactionIds: [Number(priorSettlement.id)]
+        adjustmentAmount: Math.round(priorSettlements.reduce((sum,row) => sum + Math.max(0,Number(row.amount)||0),0) * 100) / 100,
+        transactionIds: priorSettlements.map(row => Number(row.id)).filter(Number.isSafeInteger)
       };
     }
     const analyzer = window.BakryLiveMetrics?.analyzeLegacyReturnCutover;
