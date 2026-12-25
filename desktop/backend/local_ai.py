@@ -433,16 +433,31 @@ class LocalAIEngine:
     @classmethod
     def _explicitly_general_question(cls, prompt: str) -> bool:
         text = cls._normalize_question(prompt)
-        return bool(re.search(
+        without_store_data = re.search(
             r"(?:بدون|من غير|دون)\s+(?:(?:استخدام|الاستناد\s+الى|الرجوع\s+الى|الاعتماد\s+على)\s+)?"
             r"(?:بيانات|معلومات|ارقام)(?:\s+(?:مبيعات\s+)?المعرض)?|سؤال عام|معلومات عامة",
             text,
-        ))
+        )
+        conceptual_difference = re.search(r"(?:ما|ايه)\s+الفرق\s+بين|الفرق\s+بين", text)
+        explicit_store_detail = re.search(
+            r"(?:في المعرض|عندنا|بيانات|ارقام|عدد|كم|كام|اسم العميل|اسم المورد|رصيد|متبقي|"
+            r"محمود|محمد|احمد|أحمد|عميل|فاتورة|رقم الفاتورة)",
+            text,
+        )
+        return bool(without_store_data or (conceptual_difference and not explicit_store_detail))
 
     @classmethod
     def _needs_showroom_context(cls, prompt: str) -> bool:
         text = cls._normalize_question(prompt)
         if cls._explicitly_general_question(text):
+            return False
+        section_help = re.search(r"(?:اشرح|وضح|كيف|ازاي|طريقة|وظيفة|قسم|صفحة|فين|اين|أين)", text)
+        section_data_detail = re.search(
+            r"(?:كم|كام|عدد|اجمالي|قيمة|رصيد|متبقي|مديون|مستحق|رقم|هاتف|اسم العميل|"
+            r"بيانات|تفاصيل|ملف|فاتورة|محمود|محمد|احمد|أحمد|دفع|سدد|اشترى|تحصيل)",
+            text,
+        )
+        if section_help and not section_data_detail:
             return False
         explicit_context = re.search(
             r"(?:المعرض|عندنا|عندي|في النظام|في البرنامج|مسجل(?:ة)?|بيانات العميل|"
@@ -496,6 +511,8 @@ class LocalAIEngine:
         q = cls._normalize_question(text)
         if any(word in q for word in ("مرحبا", "اهلا", "السلام عليكم", "صباح الخير", "مساء الخير")):
             return "أهلًا بيك 👋 أنا مساعد المعرض المحلي. أقدر أشرح أقسام البرنامج وأساعدك تفهم الأرقام المتاحة، من غير اتصال بالإنترنت."
+        if re.search(r"(?:ما|ايه)\s+الفرق\s+بين\s+البيع\s+النقدي\s+والتقسيط", q):
+            return "البيع النقدي: العميل يدفع قيمة الفاتورة كاملة وقت الشراء، ولا يتبقى عليه قسط. البيع بالتقسيط: يدفع العميل مقدمًا حسب العقد، ويتبقى مبلغ موزع على أقساط بمواعيد استحقاق محددة. لو سؤالك عن فاتورة بعينها أراجع بياناتها المسجلة."
         operational_intent = any(word in q for word in (
             "كام", "كم", "عدد", "اجمالي", "مجموع", "رصيد", "مستحق", "متبقي",
             "مدفوع", "مبيعات", "مشتريات", "اقساط", "تحصيل", "خزينة", "مخزون"
