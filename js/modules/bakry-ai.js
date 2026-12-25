@@ -66,6 +66,12 @@
     const inventoryAvailable = (data.units || []).filter(row => ['متاح','available','in_stock'].includes(String(row.status || '').toLowerCase())).length;
     const cashIn = (data.transactions || []).filter(row => String(row.type || row.transactionType || '') === 'قبض').reduce((sum,row) => sum + Math.max(0, Number(row.amount) || 0), 0);
     const cashOut = (data.transactions || []).filter(row => String(row.type || row.transactionType || '') === 'صرف').reduce((sum,row) => sum + Math.max(0, Number(row.amount) || 0), 0);
+    // Use the same signed ledger calculator as the treasury dashboard. Never
+    // derive a closing balance from gross receipts/payments when this service is
+    // unavailable, and keep cash and bank balances separate.
+    const treasuryMetrics = typeof window.BakryLiveMetrics?.calculateTreasury === 'function'
+      ? window.BakryLiveMetrics.calculateTreasury(data.transactions || [], data.purchases || [])
+      : null;
     const supplierSales = (data.collection_notes || []).filter(row => row.noteType === 'supplier-sale');
     const supplierSalesTotal = supplierSales.reduce((sum,row) => sum + Math.max(0, Number(row.totalAmount) || 0), 0);
     const supplierSalesReceivable = supplierSales.reduce((sum,row) => sum + Math.max(0, Number(row.remainingAmount) || 0), 0);
@@ -75,6 +81,10 @@
       salesTotal, debt, overdueCount: overdue.length,
       overdueAmount: overdue.reduce((sum,row) => sum + Math.max(0, (Number(row.amount)||0) - (Number(row.paidAmount)||0)), 0),
       inventoryAvailable, cashIn, cashOut,
+      treasuryBalanceAvailable: Boolean(treasuryMetrics),
+      treasuryCashBalance: treasuryMetrics ? Number(treasuryMetrics.cashBalance) : null,
+      treasuryBankBalance: treasuryMetrics ? Number(treasuryMetrics.bankBalance) : null,
+      treasuryTotalBalance: treasuryMetrics ? Number(treasuryMetrics.safeBalance) : null,
       supplierSalesCount: supplierSales.length, supplierSalesTotal, supplierSalesReceivable,
       readOnly: true
     };
@@ -85,7 +95,16 @@
     if (/متأخر|تأخير|متأخرات|قسط|أقساط/.test(q)) return `عدد الأقساط المتأخرة حاليًا ${summary.overdueCount.toLocaleString('ar-EG')} قسط، وإجمالي المتبقي عليها ${money(summary.overdueAmount)}. تحب أساعدك تراجعها؟`;
     if (/مديون|متبقي|ديون|رصيد العملاء|مستحقات العملاء/.test(q)) return `إجمالي المبالغ المتبقية على عقود البيع المسجلة ${money(summary.debt)}. وده رصيد العقود، مش رصيد الخزينة. تحب نفصّله؟`;
     if (/مبيعات|بيع|إجمالي البيع/.test(q)) return `إجمالي قيم فواتير البيع المسجلة ${money(summary.salesTotal)} من خلال ${summary.counts.sales.toLocaleString('ar-EG')} عملية بيع.`;
-    if (/خزين|نقد|قبض|صرف/.test(q)) return `إجمالي المقبوضات المسجلة ${money(summary.cashIn)}، وإجمالي المصروفات النقدية ${money(summary.cashOut)}. دي حركة القبض والصرف وليست رصيد الخزينة الختامي.`;
+    if (/(?:رصيد|الموجود|كام|كم|متبقي|الإجمالي)/.test(q) && /(?:خزين|خزنة|الخزنة|نقد|بنك|البنك)/.test(q)) {
+      if (!summary.treasuryBalanceAvailable ||
+          !Number.isFinite(Number(summary.treasuryCashBalance)) ||
+          !Number.isFinite(Number(summary.treasuryBankBalance)) ||
+          !Number.isFinite(Number(summary.treasuryTotalBalance))) {
+        return 'تعذر حساب رصيد الخزنة النقدي والبنكي من محرك دفتر الخزينة الآن؛ لن أقدّر الرصيد من إجمالي القبض والصرف.';
+      }
+      return `الرصيد الحالي المحسوب من دفتر الخزينة في SQLite: النقدية ${money(summary.treasuryCashBalance)}، البنك ${money(summary.treasuryBankBalance)}، والإجمالي ${money(summary.treasuryTotalBalance)}. ده رصيد الحركات المسجلة، وليس توقعًا أو تقديرًا.`;
+    }
+    if (/خزين|خزنة|الخزنة|نقد|نقدية|قبض|صرف|حركة|بنك|البنك/.test(q)) return `إجمالي المقبوضات المسجلة ${money(summary.cashIn)}، وإجمالي المصروفات المسجلة ${money(summary.cashOut)}. دي حركة القبض والصرف وليست رصيد الخزنة الختامي.`;
     if (/مخزون|متاح|قطع|وحدات/.test(q)) return `المتاح حاليًا في المخزون ${summary.inventoryAvailable.toLocaleString('ar-EG')} قطعة.`;
     if (/مورد/.test(q) && /بيع|مبيعات|مديون|متبقي|حساب/.test(q)) return `عمليات البيع للموردين ${summary.supplierSalesCount.toLocaleString('ar-EG')} عملية، بإجمالي ${money(summary.supplierSalesTotal)}، والمتبقي المستحق للمعرض ${money(summary.supplierSalesReceivable)}. ولا يتم خصمها تلقائيًا من مستحقات الشراء.`;
     if (/عميل|عملاء/.test(q)) return `عندك ${summary.counts.customers.toLocaleString('ar-EG')} سجل عميل و${summary.counts.sales.toLocaleString('ar-EG')} عملية بيع مسجلة.`;
@@ -282,7 +301,7 @@
     const asksPurchase=/(?:مشتريات|شراء|فاتورة شراء|المشتريات)/.test(raw)&&!/(?:مرتجع)/.test(raw);
     const asksSales=/(?:مبيعات|فاتورة بيع|فواتير البيع|رقم الفاتورة|تفاصيل الفاتورة|بيانات الفاتورة|عقد بيع|عقد تقسيط|بيع نقدي|بيع كاش|فاتورة\s*(?:رقم\s*)?(?:INV[-/]|[0-9]))/i.test(raw);
     const asksSupplierReturns=/(?:مرتجع مشتريات|مرتجع مورد|مرتجعات الموردين|مرتجع شراء|مرتجعات المشتريات)/.test(raw);
-    const asksTreasury=/(?:خزينة|الخزينة|سند|حركة مالية|قبض|صرف|عكوسات)/.test(raw)||(!asksSupplierReturns&&/(?:مرتجع)/.test(raw));
+    const asksTreasury=/(?:خزينة|الخزينة|خزنة|الخزنة|بنك|البنك|نقدية|سند|حركة مالية|قبض|صرف|عكوسات)/.test(raw)||(!asksSupplierReturns&&/(?:مرتجع)/.test(raw));
     const asksBranch=/(?:فرع|الفروع)/.test(raw);
     const asksCases=/(?:قضية|القضايا|قضايا|رقم القضية)/.test(raw);
     const asksOutgoing=/(?:رقم صادر|الصادر|الصادرات|الصادرين)/.test(raw);
@@ -548,16 +567,32 @@
     if(asksTreasury){
       const transactions=await readLocalStore('transactions');
       const reverse=/مرتجع|عكوسات/.test(raw);
-      const subset=(transactions||[]).filter(tx=>!reverse||/(?:مرتجع|عكس|استرداد)/.test(String(tx.category||'')+' '+String(tx.description||'')));
-      const querySubset=q.length>7?subset.filter(tx=>[tx.code,tx.category,tx.description,tx.date,tx.user].map(normalizeCustomerLookup).some(v=>v.length>2&&q.includes(v))):subset;
-      const chosen=querySubset.length?querySubset:subset;
-      const income=chosen.filter(tx=>String(tx.type||tx.transactionType)==='قبض').reduce((sum,tx)=>sum+Math.max(0,Number(tx.amount)||0),0);
-      const expense=chosen.filter(tx=>String(tx.type||tx.transactionType)==='صرف').reduce((sum,tx)=>sum+Math.max(0,Number(tx.amount)||0),0);
-      lines.push(reverse?'حركات المرتجعات والعكوسات المسجلة':'ملخص حركات الخزينة',
-        'عدد الحركات: '+chosen.length+' | إجمالي القبض: '+money(income)+' | إجمالي الصرف: '+money(expense)+' | صافي الحركات: '+money(income-expense));
-      for(const tx of chosen.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,15))
-        lines.push('• '+(tx.code||tx.id)+' | '+(tx.date||'—')+' | '+(tx.type||'—')+' | '+(tx.category||'—')+' | '+money(tx.amount)+' | '+(tx.description||''));
-      lines.push('الأرقام هنا إجمالي الحركات المعروضة وليست بالضرورة رصيد الخزينة الختامي.');
+      const asksClosingBalance=/(?:رصيد|الموجود|كام|كم|متبقي|الإجمالي)/.test(raw);
+      if(asksClosingBalance&&!reverse){
+        const purchases=await readLocalStore('purchases');
+        const metrics=typeof window.BakryLiveMetrics?.calculateTreasury==='function'
+          ? window.BakryLiveMetrics.calculateTreasury(transactions||[],purchases||[])
+          : null;
+        if(metrics&&Number.isFinite(Number(metrics.cashBalance))&&
+            Number.isFinite(Number(metrics.bankBalance))&&Number.isFinite(Number(metrics.safeBalance))){
+          lines.push('الرصيد الحالي من دفتر الخزينة المعتمد',
+            'النقدية: '+money(metrics.cashBalance)+' | البنك: '+money(metrics.bankBalance)+' | إجمالي الخزينة: '+money(metrics.safeBalance),
+            'تم احتساب الرصيد من كامل الحركات المسجلة مع فصل النقدية عن البنك، وليس من نتائج بحث جزئية.');
+        }else{
+          lines.push('تعذر حساب الرصيد الختامي من محرك دفتر الخزينة المعتمد؛ لم نقدر الرصيد من إجمالي القبض والصرف.');
+        }
+      }else{
+        const subset=(transactions||[]).filter(tx=>!reverse||/(?:مرتجع|عكس|استرداد)/.test(String(tx.category||'')+' '+String(tx.description||'')));
+        const querySubset=q.length>7?subset.filter(tx=>[tx.code,tx.category,tx.description,tx.date,tx.user].map(normalizeCustomerLookup).some(v=>v.length>2&&q.includes(v))):subset;
+        const chosen=querySubset.length?querySubset:subset;
+        const income=chosen.filter(tx=>String(tx.type||tx.transactionType)==='قبض').reduce((sum,tx)=>sum+Math.max(0,Number(tx.amount)||0),0);
+        const expense=chosen.filter(tx=>String(tx.type||tx.transactionType)==='صرف').reduce((sum,tx)=>sum+Math.max(0,Number(tx.amount)||0),0);
+        lines.push(reverse?'حركات المرتجعات والعكوسات المسجلة':'ملخص حركات الخزينة',
+          'عدد الحركات: '+chosen.length+' | إجمالي القبض: '+money(income)+' | إجمالي الصرف: '+money(expense)+' | صافي الحركات المعروضة: '+money(income-expense));
+        for(const tx of chosen.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,15))
+          lines.push('• '+(tx.code||tx.id)+' | '+(tx.date||'—')+' | '+(tx.type||'—')+' | '+(tx.category||'—')+' | '+money(tx.amount)+' | '+(tx.description||''));
+        lines.push('الأرقام هنا إجمالي الحركات المعروضة وليست بالضرورة رصيد الخزينة الختامي.');
+      }
     }
     if(asksBranch){
       const [branches,sales,units]=await Promise.all([readLocalStore('branches'),readLocalStore('sales'),readLocalStore('units')]);
@@ -648,7 +683,7 @@
     if (explicitlyGeneralQuestion(q)) return false;
     const explicitContext = /(?:المعرض|عندنا|عندي|في النظام|في البرنامج|مسجل(?:ة)?|بيانات العميل|بيانات المعرض|بيانات الضامن|ملف العميل|ملف المورد)/.test(q);
     const dataIntent = /(?:كم|كام|عدد|اجمالي|إجمالي|قيمة|رصيد|متبقي|مديون|مستحق|متاخر|مين|من هو|ما اسم|اسم العميل|اسم المورد|اسم الضامن|اسم الفرع|رقم|هاتف|تليفون|موبايل|هات|هاتلي|جيبلي|اعرض|وريني|ابحث|دور على|كشف|تقرير|ملخص|حساب|احصاء|احصائيات|تفاصيل|بيانات|معلومات|ملف|حركة|الحركات|اخر|آخر|احدث|أحدث)/.test(q);
-    const businessData = /(?:عميل|عملاء|مبيعات|بيع|تقسيط|قسط|تحصيل|مورد|شراء|مشتريات|فاتورة|مخزون|قطعة|وحدة|خزينة|قبض|صرف|ضامن|كفيل|فرع|فروع|شاسيه|موتور|مرتجع|عكوسات|سند|قضية|قضايا|الصادر|رقم صادر|صادر|وعد سداد|وعود السداد|سجل العمليات|سجل النشاط)/.test(q);
+    const businessData = /(?:عميل|عملاء|مبيعات|بيع|تقسيط|قسط|تحصيل|مورد|شراء|مشتريات|فاتورة|مخزون|قطعة|وحدة|خزينة|خزنة|البنك|بنك|نقدية|قبض|صرف|ضامن|كفيل|فرع|فروع|شاسيه|موتور|مرتجع|عكوسات|سند|قضية|قضايا|الصادر|رقم صادر|صادر|وعد سداد|وعود السداد|سجل العمليات|سجل النشاط)/.test(q);
     const namedRecord = /(?:العميل|عميل|الضامن|ضامن|المورد|مورد|القضية|قضية|الصادر|رقم صادر|كود|رقم|فاتورة|الشاسيه|شاسيه|الموتور|موتور)\s+[\u0621-\u064A\d]/.test(q);
     return explicitContext || namedRecord || (dataIntent && businessData);
   }
@@ -747,8 +782,11 @@
       if (desktopAvailable()) {
         try {
           const result = await desktopRequest('chat',{prompt:question,dataContext:needsData ? summary : {},history});
-          // Do not let a general LLM reply overwrite verified record data from SQLite.
-          if (result.available && result.answer && !detailedCustomerAnswer) answer = result.answer;
+          // Every showroom-data answer is deterministic and sourced from SQLite
+          // plus the program's finance calculators. A small local model may phrase
+          // general chat, but it must never replace a verified balance, count or
+          // record lookup with generated text.
+          if (result.available && result.answer && !needsData) answer = result.answer;
           else if (status) status.textContent = 'وضع المساعدة الخفيف متاح على هذا الجهاز.';
         } catch (_) { if (status) status.textContent = 'حصلت مشكلة مؤقتة؛ جرّب سؤالًا أقصر.'; }
       }

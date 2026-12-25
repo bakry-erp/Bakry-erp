@@ -116,7 +116,7 @@ test('Bakry AI can query supplier, stock, purchase and treasury records through 
   for (const store of ['suppliers','supplier_dues','purchases','purchase_items','units','products','transactions','branches']) {
     assert.ok(source.includes("readLocalStore('" + store + "')"), 'missing program data store: ' + store);
   }
-  assert.match(source, /verified record data from SQLite/);
+  assert.match(source, /Every showroom-data answer is deterministic and sourced from SQLite/);
 });
 
 test('Bakry AI classifies detail and guarantor questions as local showroom data requests', () => {
@@ -147,6 +147,9 @@ test('Bakry AI recognises common Egyptian Arabic record lookup phrasing', () => 
   assert.match(source, /جيبلي\|اعرض\|وريني/);
   assert.match(source, /اسم المورد\|اسم الضامن\|اسم الفرع/);
   assert.match(source, /اخر\|آخر\|احدث\|أحدث/);
+  assert.match(source, /خزنة\|الخزنة/);
+  assert.match(source, /بنك\|البنك/);
+  assert.match(source, /const asksClosingBalance=/);
 });
 
 test('Bakry AI resolves named records and report-style phrasing without a leading verb', () => {

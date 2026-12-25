@@ -119,6 +119,25 @@ test('AI model and source protection disclosures match the shipped package', asy
 });
 
 
+test('Bakry AI uses the authoritative treasury calculator for cash and bank balances', async () => {
+  const [ai, metrics] = await Promise.all([
+    read('js/modules/bakry-ai.js'),
+    read('js/modules/live-metrics.js')
+  ]);
+  assert.match(ai, /window\.BakryLiveMetrics\?\.calculateTreasury/);
+  assert.match(ai, /treasuryCashBalance/);
+  assert.match(ai, /treasuryBankBalance/);
+  assert.match(ai, /treasuryTotalBalance/);
+  assert.match(ai, /لن أقدّر الرصيد من إجمالي القبض والصرف/);
+  assert.match(ai, /asksClosingBalance/);
+  assert.match(ai, /calculateTreasury\(transactions\|\|\[\],purchases\|\|\[\]\)/);
+  assert.match(ai, /إجمالي الخزينة/);
+  assert.match(metrics, /cashBalance/);
+  assert.match(metrics, /bankBalance/);
+  assert.match(metrics, /safeBalance: netMovement/);
+});
+
+
 test('existing AI, guarantor risk, treasury review and trial notice modules remain present', async () => {
   const [ai, localAi, features, treasury, cloud] = await Promise.all([
     read('js/modules/bakry-ai.js'),
