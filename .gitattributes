@@ -7,11 +7,5 @@ js/modules/fully-paid-customers.js text eol=lf
 js/modules/bakry-ai.js text eol=lf
 js/modules/live-metrics.js text eol=lf
 js/modules/reports.js text eol=lf
-*.css text eol=lf
-*.js text eol=lf
-*.mjs text eol=lf
-*.json text eol=lf
-*.sql text eol=lf
-*.html text eol=lf
-*.webmanifest text eol=lf
-*.svg text eol=lf
+
+css/hf31-layout-alignment.css text eol=lf
