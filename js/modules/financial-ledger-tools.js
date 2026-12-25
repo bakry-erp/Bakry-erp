@@ -110,7 +110,10 @@
       ? await BakryDialogs.password('تأكيد عكس المصروف: أدخل كلمة مرور المدير.')
       : String(providedAdminPassword);
     if (password === null) return;
-    if (password !== PWD_CONFIG.admin) { await BakryDialogs.alert('كلمة مرور المدير غير صحيحة؛ لم يتم تغيير أي بيانات.'); return; }
+    const passwordValid = typeof App.Auth?.checkPasswordMatch === 'function'
+      ? Boolean(App.Auth.checkPasswordMatch('admin', password))
+      : password === PWD_CONFIG.admin;
+    if (!passwordValid) { await BakryDialogs.alert('كلمة مرور المدير غير صحيحة؛ لم يتم تغيير أي بيانات.'); return false; }
     if (!await BakryDialogs.confirm(`سيتم تسجيل قبض عكسي بقيمة ${fmt(amount)} للخزينة، وربطه بالمصروف ${original.code || original.id}. سيبقى السند الأصلي محفوظًا. هل تؤكد؟`)) return;
 
     let result;
