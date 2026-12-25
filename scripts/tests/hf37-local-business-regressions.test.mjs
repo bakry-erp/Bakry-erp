@@ -1614,6 +1614,9 @@ test('local customer lookup matches multiple Arabic name tokens and natural paym
   assert.equal(contextDetector('محمود طارق عليه كام؟'), true);
   assert.equal(contextDetector('كم موديل متاح في المخزون؟'), true);
   assert.equal(contextDetector('اشرح معنى المحاسبة بشكل عام'), false);
+  assert.match(source, /إجمالي المدفوع حسب بيانات العقود/);
+  assert.match(source, /إجمالي قيمة العقود المسجل/);
+  assert.match(source, /دفع\|سدد\|عليه\|عليها/);
 });
 
 test('duplicated HF10 page navigation is removed while central breadcrumbs remain', () => {
