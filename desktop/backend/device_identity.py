@@ -36,7 +36,7 @@ def _read_machine_guid() -> str:
         raise RuntimeError("ربط الترخيص ببصمة الجهاز متاح داخل نسخة Windows فقط.")
     import winreg
 
-    key_path = r"SOFTWARE\\Microsoft\\Cryptography"
+    key_path = r"SOFTWARE\Microsoft\Cryptography"
     access = winreg.KEY_READ | getattr(winreg, "KEY_WOW64_64KEY", 0)
     try:
         with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, key_path, 0, access) as key:
@@ -52,8 +52,8 @@ def _read_system_volume_serial() -> int:
     if os.name != "nt":
         raise RuntimeError("ربط الترخيص ببصمة الجهاز متاح داخل نسخة Windows فقط.")
     root = os.environ.get("SystemDrive", "C:")
-    if not root.endswith("\\\\"):
-        root += "\\\\"
+    if not root.endswith("\\"):
+        root += "\\"
     serial = wintypes.DWORD()
     get_volume = ctypes.windll.kernel32.GetVolumeInformationW
     get_volume.argtypes = [
