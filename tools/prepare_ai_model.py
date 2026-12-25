@@ -19,6 +19,9 @@ REVISION = "f6e6ce1a69705db8a887e7faa7062b93af3273a4"
 FILENAME = "DigitalAhmed-V3-qwen2.5-0.5B.Q4_K_M.gguf"
 DESTINATION = ROOT / "desktop" / "resources" / "ai" / "models"
 MANIFEST_NAME = "digitalahmed-v3-q4_k_m.manifest.json"
+LICENSE_NAME = "LICENSE-DigitalAhmed-Apache-2.0.txt"
+NOTICE_NAME = "NOTICE-DigitalAhmed.txt"
+LICENSE_URL = "https://www.apache.org/licenses/LICENSE-2.0.txt"
 MIN_SIZE = 300_000_000
 MAX_SIZE = 600_000_000
 BLOCK_SIZE = 2 * 1024 * 1024
@@ -165,6 +168,23 @@ def prepare_model(force=False, root=ROOT):
         json.dumps(metadata, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
+    # Include the complete Apache-2.0 license text with the model payload.
+    license_path = destination_root / LICENSE_NAME
+    if not license_path.is_file():
+        with _request(LICENSE_URL, "text/plain") as response:
+            license_text = response.read().decode("utf-8")
+        if "Apache License" not in license_text or "Version 2.0, January 2004" not in license_text:
+            raise RuntimeError("The Apache-2.0 license text could not be verified.")
+        license_path.write_text(license_text, encoding="utf-8")
+    notice = (
+        "DigitalAhmed V3 Q4_K_M\\n"
+        "Source model: https://huggingface.co/" + MODEL_ID + "\\n"
+        "Pinned revision: " + REVISION + "\\n"
+        "File: " + FILENAME + "\\n"
+        "License metadata: Apache-2.0 (Hugging Face model card).\\n"
+        "Bakry AI maintains its own product identity and does not impersonate the model author.\\n"
+    )
+    (destination_root / NOTICE_NAME).write_text(notice, encoding="utf-8")
     return metadata
 
 
