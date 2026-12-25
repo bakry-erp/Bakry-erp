@@ -762,7 +762,7 @@ class LocalAIEngine:
                 if cleaned and len(evidence) < 3:
                     evidence.append(cleaned[:1000])
             if needs_context and context_text != "{}":
-                evidence.append("ملخص بيانات المعرض الذي استرجعه النظام لهذا السؤال: " + context_text[:5200])
+                evidence.append("ملخص بيانات المعرض الذي استرجعه النظام لهذا السؤال: " + context_text[:(1200 if (not device.get("is64Bit") or (available_ram and available_ram < 3 * 1024 ** 3)) else 5200)])
             elif needs_context:
                 evidence.append("لم يصل ملخص بيانات تشغيلي لهذا السؤال؛ لا يمكن إثبات سجل أو رصيد من دون بيانات.")
             if not evidence:
@@ -814,7 +814,7 @@ class LocalAIEngine:
             return {"available": True, "answer": self._rules_only_answer(text, data_context, history), "engine": "rules-only", "modelName": "", "fallback": True}
         answer = self._sanitize_user_facing_answer((completed.stdout or "").strip())
         if is_nawah_rag and not self._answer_numbers_are_grounded(
-            answer, (text + " " + context_text) if needs_context else text
+            answer, " ".join((text, context_text if needs_context else "", program_knowledge))
         ):
             logging.getLogger("bakry.local_ai").warning("Nawah produced an ungrounded numeric value; using verified local fallback")
             return {"available": True, "answer": self._rules_only_answer(text, data_context, history),
