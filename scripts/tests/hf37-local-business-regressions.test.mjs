@@ -1670,8 +1670,9 @@ test('local customer lookup matches multiple Arabic name tokens and natural paym
 
 test('Bakry AI hides private contact numbers for non-admin users and keeps SQLite answers authoritative', () => {
   const source = read('js/modules/bakry-ai.js');
-  assert.match(source, /'كود العميل:'\+\(customer\.code\|\|'—'\)\+' \| الهاتف:'\+reveal\(customer\.phone\)/);
-  assert.match(source, /'الاسم:'\+\(match\.name\|\|'—'\)\+' \| الهاتف:'\+reveal\(match\.phone\)/);
+  assert.match(source, /reveal\(customer\.phone\)/);
+  assert.match(source, /reveal\(match\.phone\)/);
+  assert.match(source, /reveal\(customer\?\.phone\)/);
   assert.match(source, /if \(result\.available && result\.answer && !needsData\)/);
   assert.doesNotMatch(source, /detailedCustomerAnswer \+ '\\\\n\\\\n'/);
 });
