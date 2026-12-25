@@ -454,7 +454,7 @@
       },
       {
         "url": "./js/modules/local-license.js?v=9.4.17-r61",
-        "sha256": "d983c649ecd0d9b936675e17835ea5d5c93ad530d61c8dea139a25084bd375df",
+        "sha256": "cd111a2737b00c0aa2c2667e536259e853fa0039f0c406b623aa3c94c0dad3b7",
         "required": true
       },
       {
@@ -1039,7 +1039,7 @@
       },
       {
         "url": "./js/modules/local-license.js",
-        "sha256": "d983c649ecd0d9b936675e17835ea5d5c93ad530d61c8dea139a25084bd375df",
+        "sha256": "cd111a2737b00c0aa2c2667e536259e853fa0039f0c406b623aa3c94c0dad3b7",
         "required": true
       },
       {
