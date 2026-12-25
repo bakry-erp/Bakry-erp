@@ -1479,7 +1479,7 @@ test('historical return cutover UI is admin-only, preview-first and requires a p
   assert.match(html, /legacy-return-cutover-settle/);
   assert.match(html, /legacy-return-cutover-body/);
   assert.match(controller, /const adminAllowed = typeof currentRole !== 'undefined' && currentRole === 'admin'/);
-  assert.match(controller, /cutoverAnalyzer\\(transactions, purchases, audits\\)/);
+  assert.match(controller, /cutoverAnalyzer\(transactions, purchases, audits\)/);
   assert.match(controller, /window\.prompt\('أدخل كلمة مرور Admin/);
   assert.match(controller, /BakryDialogs\.confirm/);
   assert.match(controller, /expectedCashDebitTransactionIds: analysis\.cashDebitTransactionIds/);
