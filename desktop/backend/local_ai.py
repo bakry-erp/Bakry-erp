@@ -342,8 +342,10 @@ class LocalAIEngine:
         # Save a discovered runtime even before the user has downloaded the GGUF.
         # The assistant remains in its lightweight mode until a valid model exists.
         if runner:
+            selected_profile = self._model_profile_for_name(model.name if model else "")
+            selected_context = int((selected_profile or {}).get("context") or device["recommendedContext"])
             config.update({"runner": str(runner), "autoSelected": True,
-                           "contextSize": int(device["recommendedContext"]),
+                           "contextSize": selected_context,
                            "threads": max(1, min(device["cpuCores"], 8))})
         if model:
             config["model"] = str(model)
