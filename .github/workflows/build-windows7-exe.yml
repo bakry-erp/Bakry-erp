@@ -25,6 +25,16 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Published GitHub Release tag to upload this verified build into"
+        required: false
+        type: string
+      keep_artifact:
+        description: "Optional debug artifact upload; disabled by default"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -411,6 +421,9 @@ jobs:
           Get-FileHash "setup/output/BakryERP-Setup-Windows7-${{ matrix.arch }}-V9.4.17-R6.1.exe" -Algorithm SHA256 | Format-List
 
       - name: Upload Windows 7 package
+        # Release builds upload the installer directly to GitHub Releases.
+        # Keep Actions artifacts disabled unless explicitly enabled for a debug run.
+        if: vars.BAKRY_KEEP_DEBUG_ARTIFACTS == 'true' && inputs.keep_artifact == true && inputs.release_tag == ''
         uses: actions/upload-artifact@v4
         with:
           name: BakryERP-Windows7-${{ matrix.arch }}-V9.4.17-R6.1
@@ -419,14 +432,15 @@ jobs:
             setup/output/BakryERP-Setup-Windows7-${{ matrix.arch }}-V9.4.17-R6.1.exe
             setup/output/BakryERP-Setup-Windows7-${{ matrix.arch }}-V9.4.17-R6.1.exe.sha256
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 1
 
       - name: Publish verified Windows 7 installer to GitHub Release
-        if: github.event_name == 'release' && github.event.action == 'published'
+        if: (github.event_name == 'release' && github.event.action == 'published') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event.release.tag_name }}
+          tag_name: ${{ inputs.release_tag || github.event.release.tag_name }}
           files: |
             setup/output/BakryERP-Setup-Windows7-${{ matrix.arch }}-V9.4.17-R6.1.exe
             setup/output/BakryERP-Setup-Windows7-${{ matrix.arch }}-V9.4.17-R6.1.exe.sha256
             BakryERP-Windows7-${{ matrix.arch }}-V9.4.17-R6.1.zip
+          overwrite_files: true
