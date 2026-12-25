@@ -12,7 +12,7 @@
     {
       "id": "llama-cpp-runtime-win-x64-cpu",
       "type": "runtime",
-      "status": "not-present-in-current-checkout; previous-HF33-archive-not-included; runner-and-DLL-absent-from-current-EXE",
+      "status": "legacy-reference-not-used-by-hf40-builds",
       "target": "Windows 10/11 x64 CPU; not selected for Windows 7/8/8.1 or Windows x86",
       "entrypoint": "runtimes/win-x64-cpu/llama-completion.exe",
       "version": "1.2.0-dev (build 13569)",
@@ -24,7 +24,7 @@
     {
       "id": "llama-cpp-runtime-win-x64-cpu-b13641",
       "type": "runtime",
-      "status": "build-time-pinned-download; SHA256-verified; bundled-in-Windows-10-11-x64-EXE-only",
+      "status": "legacy-reference-not-used-by-hf40-builds",
       "target": "Windows 10/11 x64 CPU",
       "entrypoint": "runtimes/win-x64-cpu-b13641/llama-completion.exe",
       "version": "llama.cpp b13641",
@@ -44,7 +44,7 @@
     {
       "id": "llama-cpp-runtime-win-arm64-b13641",
       "type": "runtime",
-      "status": "pinned-preparer-available; not-in-current-build-matrix; not-bundled",
+      "status": "not-in-current-x86-x64-build-matrix; not-bundled",
       "target": "Windows ARM64 CPU",
       "entrypoint": "runtimes/win-arm64-cpu/llama-completion.exe",
       "version": "llama.cpp b13641",
@@ -56,7 +56,7 @@
     {
       "id": "llama-cpp-runtime-win7-community-x64",
       "type": "runtime",
-      "status": "not-bundled; community-patch-license-scope-not-cleared",
+      "status": "not-used-by-hf40; replaced-by-pinned-source-build",
       "target": "Windows 7 x64 SSE4.2; Windows 8/8.1 compatibility is unverified",
       "entrypoint": "runtimes/win-x64-win7/llama-completion.exe",
       "version": "llama.cpp community b10333 SSE4.2",
@@ -68,7 +68,7 @@
     {
       "id": "llama-cpp-runtime-win-x86",
       "type": "runtime",
-      "status": "not-bundled; no verified compatible runtime",
+      "status": "not-used-by-hf40; replaced-by-pinned-source-build",
       "target": "Windows x86",
       "license": "MIT",
       "source": "https://github.com/ggml-org/llama.cpp"
@@ -76,16 +76,26 @@
     {
       "id": "digitalahmed-v3-egyptian-qwen2.5-0.5b-q4-k-m",
       "type": "language-model",
-      "status": "recommended-candidate-not-bundled; fine-tuned-egyptian-instruction-model; exact-file-sha256-not-yet-verified; local-selection-only",
+      "status": "build-time-pinned-download; SHA256-verified-against-Hugging-Face-LFS-metadata-at-fixed-revision; bundled-in-all-Windows-x86-x64-installers",
       "target": "Windows x64 with compatible llama.cpp runtime; 4GB RAM recommended for conservative context; not verified on Windows 7 or x86",
       "expectedFile": "DigitalAhmed-V3-qwen2.5-0.5B.Q4_K_M.gguf",
       "approximateSize": "398 MB (publisher quantization table)",
       "parameterCount": "0.5B",
       "baseModel": "Qwen2.5-0.5B-Instruct",
       "fineTuning": "LoRA fine-tuning via Unsloth on a custom Egyptian Arabic instruction dataset (publisher model card)",
-      "license": "Apache-2.0 according to both the base model and GGUF quantization model cards; preserve notices and verify artifact hash before redistribution",
-      "limitations": "The publisher describes this as a digital persona of Ahmed Hussein. Bakry system prompt explicitly overrides identity; no independent Bakry ERP financial benchmark or real-device inference acceptance test has been completed.",
-      "source": "https://huggingface.co/mradermacher/DigitalAhmed-V3-qwen2.5-0.5B-GGUF"
+      "license": "Apache-2.0",
+      "limitations": "Compact 0.5B model. Evaluate Egyptian Arabic and Bakry ERP questions on target hardware. SQLite remains the sole source of financial records and balances.",
+      "source": "https://huggingface.co/mradermacher/DigitalAhmed-V3-qwen2.5-0.5B-GGUF",
+      "repoId": "mradermacher/DigitalAhmed-V3-qwen2.5-0.5B-GGUF",
+      "pinnedRevision": "f6e6ce1a69705db8a887e7faa7062b93af3273a4",
+      "hashPolicy": "Resolve immutable Hugging Face LFS SHA-256 metadata at the pinned revision and verify downloaded bytes before packaging.",
+      "includedIn": [
+        "Windows 7 x86",
+        "Windows 7 x64",
+        "Windows 10/11 x86",
+        "Windows 10/11 x64"
+      ],
+      "licenseFile": "models/LICENSE-DigitalAhmed-Apache-2.0.txt"
     },
     {
       "id": "mini-nabd-egyptian-style-qwen2.5-1.5b-q4-k-m",
@@ -130,8 +140,49 @@
       "status": "not-bundled-license-review-required",
       "license": "GPL-3.0-or-later-project; each voice has its own license",
       "source": "https://github.com/OHF-Voice/piper1-gpl"
+    },
+    {
+      "id": "llama-cpp-static-runtime-win7-x64",
+      "type": "runtime",
+      "status": "compiled-from-pinned-source-at-build-time; PE-architecture-and-static-import-verified; bundled-in-Windows-7-x64",
+      "target": "Windows 7 SP1 and later; x64",
+      "source": "https://github.com/Amengh/llama.cpp-windows7",
+      "sourceCommit": "f3e05920c2db79e72d0abf85788bc2ba9b551435",
+      "entrypoint": "runtimes/win-x64-win7/llama-cli.exe",
+      "license": "MIT; source LICENSE copied into runtime folder",
+      "staticLinking": true,
+      "openmp": false
+    },
+    {
+      "id": "llama-cpp-static-runtime-win10-x64",
+      "type": "runtime",
+      "status": "compiled-from-pinned-source-at-build-time; PE-architecture-and-static-import-verified; bundled-in-Windows-10-11-x64",
+      "target": "Windows 7 SP1-compatible build used on Windows 10/11; x64",
+      "source": "https://github.com/Amengh/llama.cpp-windows7",
+      "sourceCommit": "f3e05920c2db79e72d0abf85788bc2ba9b551435",
+      "entrypoint": "runtimes/win-x64-cpu/llama-cli.exe",
+      "license": "MIT; source LICENSE copied into runtime folder",
+      "staticLinking": true,
+      "openmp": false
+    },
+    {
+      "id": "llama-cpp-static-runtime-win-x86",
+      "type": "runtime",
+      "status": "compiled-from-pinned-source-at-build-time; PE-architecture-and-static-import-verified; bundled-in-all-Windows-x86-builds",
+      "target": "Windows 7 SP1 and later; x86",
+      "source": "https://github.com/Amengh/llama.cpp-windows7",
+      "sourceCommit": "f3e05920c2db79e72d0abf85788bc2ba9b551435",
+      "entrypoint": "runtimes/win-x86-cpu/llama-cli.exe",
+      "license": "MIT; source LICENSE copied into runtime folder",
+      "staticLinking": true,
+      "openmp": false
     }
   ],
-  "runtimePreparationScript": "tools/prepare_ai_runtimes.py",
-  "runtimePreparationStatus": "current Windows 10/11 x64 build verifies and packages the official llama.cpp b13641 CPU runtime; x86 and Windows 7 packages do not include an AI runtime; no GGUF model is bundled"
+  "runtimePreparationScript": "tools/package_ai_runtime.py",
+  "runtimePreparationStatus": "HF40 builds static llama.cpp llama-cli engines for Windows 7 x64, Windows 10/11 x64, and Windows x86 from pinned compatibility-fork source; PE architecture and non-system DLL imports are checked. DigitalAhmed Q4_K_M is fetched only during build from a fixed Hugging Face revision, verified against immutable LFS SHA-256 metadata, and included in all four x86/x64 Windows installers. The installed ERP performs no model/runtime download or external connection.",
+  "modelPreparationScript": "tools/prepare_ai_model.py",
+  "pinnedModelRevision": "f6e6ce1a69705db8a887e7faa7062b93af3273a4",
+  "pinnedRuntimeSourceCommit": "f3e05920c2db79e72d0abf85788bc2ba9b551435",
+  "hf40CompatibilityNote": "The runtime source is an unofficial Windows 7 compatibility fork. Build-time static linking and PE checks are automated; real hardware testing on physical Windows 7 devices remains required.",
+  "publishedStatus": "HF40 implementation branch; CI packaging verification pending"
 }
