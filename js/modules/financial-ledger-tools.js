@@ -88,7 +88,7 @@
     }).join('');
   }
 
-  async function reverseExpense(transactionId) {
+  async function reverseExpense(transactionId, providedAdminPassword = null) {
     const role = String(window.currentRole || (typeof currentRole !== 'undefined' ? currentRole : '') || '');
     if (!['admin','accounting'].includes(role)) { await BakryDialogs.alert('إلغاء المصروفات متاح لمدير النظام أو موظف الحسابات فقط.'); return; }
     const original = await MotoDB.getById('transactions', transactionId);
@@ -106,7 +106,9 @@
     const reversalReason = window.prompt('اكتب سبب استرداد المبلغ الذي عاد فعليًا للخزينة:', defaultReason);
     if (reversalReason === null) return;
     if (!String(reversalReason).trim()) { await BakryDialogs.alert('يجب تسجيل سبب الاسترداد لحفظه في سجل التدقيق.'); return; }
-    const password = await BakryDialogs.password('تأكيد عكس المصروف: أدخل كلمة مرور المدير.');
+    const password = providedAdminPassword === null
+      ? await BakryDialogs.password('تأكيد عكس المصروف: أدخل كلمة مرور المدير.')
+      : String(providedAdminPassword);
     if (password === null) return;
     if (password !== PWD_CONFIG.admin) { await BakryDialogs.alert('كلمة مرور المدير غير صحيحة؛ لم يتم تغيير أي بيانات.'); return; }
     if (!await BakryDialogs.confirm(`سيتم تسجيل قبض عكسي بقيمة ${fmt(amount)} للخزينة، وربطه بالمصروف ${original.code || original.id}. سيبقى السند الأصلي محفوظًا. هل تؤكد؟`)) return;
