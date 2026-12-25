@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import hmac
 import json
 import math
 import re
@@ -18,6 +19,8 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+from .device_identity import get_device_fingerprint
 
 CLEAN_DATABASE_NAME = "bakry_erp_clean_local_v1.sqlite"
 LICENSE_DATABASE_NAME = "bakry_local_licenses_v1.sqlite"
@@ -2503,6 +2506,31 @@ class NativeSQLiteEngine:
         if integrity != "ok": raise RuntimeError("فشل فحص قاعدة التراخيص المحلية.")
         return {"opened": True, "databaseName": LICENSE_DATABASE_NAME, "schemaVersion": 1, "integrityCheck": integrity, "purpose": "local-license-only", "businessDataTouched": False}
 
+    @staticmethod
+    def _assert_license_device_binding(token: str) -> None:
+        """Reject a fingerprint-bound license when copied to another Windows install.
+
+        Legacy signed tokens without a deviceFingerprint remain valid for upgrade
+        compatibility; all newly issued tokens include the claim.
+        """
+        parts = str(token or "").strip().split(".")
+        if len(parts) != 3 or parts[0] != "BKRY1":
+            raise RuntimeError("صيغة الترخيص المخزن غير صحيحة.")
+        try:
+            raw = base64.urlsafe_b64decode(parts[1] + "=" * ((4 - len(parts[1]) % 4) % 4))
+            payload = json.loads(raw.decode("utf-8"))
+        except Exception as exc:
+            raise RuntimeError("تعذر قراءة بيانات الترخيص المرتبطة بالجهاز.") from exc
+        claimed = payload.get("deviceFingerprint") if isinstance(payload, dict) else None
+        if claimed is None:
+            return
+        claimed = str(claimed).lower()
+        if not re.fullmatch(r"[a-f0-9]{64}", claimed):
+            raise RuntimeError("بصمة الجهاز داخل الترخيص غير صالحة.")
+        actual = get_device_fingerprint().lower()
+        if not hmac.compare_digest(claimed, actual):
+            raise RuntimeError("هذا الترخيص مرتبط بتثبيت Windows آخر؛ تم منع استخدام قاعدة الترخيص المنسوخة.")
+
     def _license_dispatch(self, action: str, payload: dict) -> dict:
         data = payload.get("data") or {}; record = payload.get("record") or {}; installation_id = payload.get("installationId") or record.get("installationId") or data.get("installationId")
         opened = self._license_open(installation_id)
@@ -2514,6 +2542,8 @@ class NativeSQLiteEngine:
                 if state["active_license_id"]:
                     row = conn.execute("SELECT license_id AS licenseId,installation_id AS installationId,token,token_fingerprint AS tokenFingerprint,plan,plan_label AS planLabel,issued_at AS issuedAt,expires_at AS expiresAt,activated_at AS activatedAt,customer_name AS customerName,issuer_key_id AS issuerKeyId FROM license_activations WHERE license_id=?", (state["active_license_id"],)).fetchone()
                     current = dict(row) if row else None
+                    if current and current.get("token"):
+                        self._assert_license_device_binding(current["token"])
                 return {"databaseName": LICENSE_DATABASE_NAME, "state": {"installationId": state["installation_id"], "activeLicenseId": state["active_license_id"], "lastSeenUtc": state["last_seen_utc"], "lastSeenHmac": state["last_seen_hmac"], "updatedAt": state["updated_at"]}, "current": current}
             if action == "license-db-inspect-atomic":
                 return {"databaseName": LICENSE_DATABASE_NAME, "integrityCheck": conn.execute("PRAGMA integrity_check").fetchone()[0], "integrityPassed": True,
@@ -2521,7 +2551,10 @@ class NativeSQLiteEngine:
                         "installationId": state["installation_id"], "activeLicenseId": state["active_license_id"], "persistent": True, "businessDataTouched": False, "liveBusinessWritesEnabled": False}
             if action == "license-db-touch-atomic":
                 data = payload.get("data") or {}; license_id = str(data.get("licenseId") or "").lower()
-                if not state["active_license_id"] or state["active_license_id"] != license_id or not conn.execute("SELECT 1 FROM license_activations WHERE license_id=?", (license_id,)).fetchone(): raise RuntimeError("لا يمكن تحديث وقت تشغيل ترخيص غير نشط.")
+                active = conn.execute("SELECT token FROM license_activations WHERE license_id=?", (license_id,)).fetchone()
+                if not state["active_license_id"] or state["active_license_id"] != license_id or not active:
+                    raise RuntimeError("لا يمكن تحديث وقت تشغيل ترخيص غير نشط.")
+                self._assert_license_device_binding(active["token"])
                 incoming = data.get("lastSeenUtc"); hmac_value = str(data.get("lastSeenHmac") or "").lower()
                 if not incoming or not re.fullmatch(r"[a-f0-9]{64}", hmac_value): raise ValueError("بصمة أو تاريخ ساعة الترخيص غير صالح.")
                 prior = state["last_seen_utc"]
@@ -2556,6 +2589,13 @@ class NativeSQLiteEngine:
             signature = encode_dss_signature(int.from_bytes(signature[:32], "big"), int.from_bytes(signature[32:], "big"))
         try: public_key.verify(signature, parts[1].encode("ascii"), ec.ECDSA(hashes.SHA256()))
         except InvalidSignature as exc: raise RuntimeError("رفضت طبقة SQLite كودًا لا يحمل توقيع Bakry موثوقًا.") from exc
+        claimed_device = payload.get("deviceFingerprint")
+        if claimed_device is not None:
+            if not re.fullmatch(r"[a-f0-9]{64}", str(claimed_device).lower()):
+                raise ValueError("بصمة الجهاز داخل كود الترخيص غير صالحة.")
+            actual_device = get_device_fingerprint().lower()
+            if not hmac.compare_digest(str(claimed_device).lower(), actual_device):
+                raise RuntimeError("كود الترخيص صادر لجهاز Windows آخر.")
         expected_installation = str(state["installation_id"])
         lid = str(payload.get("licenseId") or "").lower(); plan = payload.get("plan")
         plans = {"permanent", "annual", "semiannual", "quarterly", "custom"}
