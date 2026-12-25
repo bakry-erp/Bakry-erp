@@ -110,7 +110,7 @@ test('AI model and source protection disclosures match the shipped package', asy
   assert.match(miniNabd.status, /not-bundled/);
   assert.match(aiReadme, /نسخة Windows 10\/11 x64 تجهّز أثناء البناء محرك llama\.cpp الرسمي CPU build b13641/);
   assert.match(aiReadme, /Windows 7 x64 لا يحتوي محركًا مضمّنًا حاليًا/);
-  assert.match(aiReadme, /ملف GGUF نفسه غير موجود في أي نسخة EXE/);
+  assert.match(aiReadme, /ملف GGUF نفسه غير موجود في أي EXE/);
   assert.match(aiReadme, /DigitalAhmed V3 Q4_K_M/);
   assert.match(aiReadme, /لم نتحقق بعد من SHA-256/);
   assert.match(localAi, /"tier": "egyptian-small"/);
