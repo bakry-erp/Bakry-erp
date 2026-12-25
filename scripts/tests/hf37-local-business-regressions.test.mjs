@@ -1184,3 +1184,176 @@ test('purchase return cash receipt reverses the complete return atomically and r
   assert.match(accounting, /App\.PurchaseReturns\.reverseReturnVoucher\(id, adminPassword\)/);
   assert.match(metrics, /'عكس مرتجع مشتريات'/);
 });
+
+test('supplier purchase return reversal restores stock, invoice, due and cash in one verified transaction', async () => {
+  const purchaseReturnModule = read('js/modules/purchase-returns.js');
+  const returnId = 555;
+  const purchase = {
+    id: 12, supplierId: 9, purchaseNumber: 'PINV-12', invoiceNo: 'PINV-12',
+    totalAmount: 1000, netTotalAmount: 800, paidAmount: 200, remainingAmount: 600,
+    returnedAmount: 200, returnedPaidRefund: 50, returnedDueOffset: 150,
+    returnedUnitIds: [77], _cloudRevision: 3,
+    returnHistory: [{
+      id: returnId, returnNumber: 'PR-555', purchaseId: 12, supplierId: 9,
+      returnStatus: 'committed', amount: 200, cashRefund: 50, dueOffset: 150,
+      returnedItemIds: [33], returnedUnitIds: [77]
+    }]
+  };
+  const due = { id: 17, supplierId: 9, purchaseId: 12, totalAmount: 800, paidAmount: 200, remainingAmount: 600, status: 'partial' };
+  const item = { id: 33, purchaseId: 12, unitId: 77, lineTotal: 200, unitCost: 200, returnStatus: 'returned', purchaseReturnId: returnId, _cloudRevision: 1 };
+  const unit = { id: 77, status: 'مرتجع للمورد', purchaseReturnId: returnId, _cloudRevision: 1 };
+  const itemBefore = { id: 33, purchaseId: 12, unitId: 77, lineTotal: 200, unitCost: 200 };
+  const unitBefore = { id: 77, status: 'متاح' };
+  const receipt = {
+    id: 90, code: 'TX-90', category: 'مرتجع مشتريات', type: 'قبض', amount: 50,
+    purchaseId: 12, supplierDueId: 17, sourceKind: 'purchase_return_cash_refund', sourceId: String(returnId)
+  };
+  const originalPayment = {
+    id: 80, category: 'شراء بضاعة', type: 'صرف', amount: 250, supplierDueId: 17,
+    description: 'سداد دفعة مالية للمورد — فاتورة شراء PINV-12'
+  };
+  const auditSnapshot = {
+    id: 70,
+    purchaseReturnSnapshot: {
+      returnRecord: { ...purchase.returnHistory[0] },
+      itemsBefore: [itemBefore], unitsBefore: [unitBefore]
+    }
+  };
+  let committedBatch = null;
+  let backupCount = 0;
+  let lockDepth = 0;
+  let backupObservedInsideLock = false;
+  const alerts = [];
+  const app = {
+    Auth: { checkPasswordMatch: (role, password) => role === 'admin' && password === '1234' },
+    TreasuryReconciliation: {
+      _createVerifiedCleanupBackup: async () => {
+        backupCount++;
+        backupObservedInsideLock = lockDepth === 1;
+        return true;
+      }
+    },
+    Accounting: { updateSafeMetrics: async () => {} },
+    HF9Features: { renderPurchases: async () => {} },
+    saveAutoBackup: async () => {},
+    invalidateDataSnapshot: () => {},
+    showDesktopToast: () => {}
+  };
+  const db = {
+    _withUserMutationLock: async callback => {
+      lockDepth++;
+      try { return await callback(); } finally { lockDepth--; }
+    },
+    _assertUserWriteAllowed: () => {},
+    getById: async (store, id) => {
+      if (store === 'transactions' && Number(id) === 90) return { ...receipt };
+      if (store === 'purchases' && Number(id) === 12) return structuredClone(purchase);
+      return null;
+    },
+    getAll: async store => {
+      if (store === 'transactions') return [ { ...receipt }, { ...originalPayment } ];
+      if (store === 'purchase_items') return [ { ...item } ];
+      if (store === 'units') return [ { ...unit } ];
+      if (store === 'sales') return [];
+      if (store === 'supplier_dues') return [ { ...due } ];
+      if (store === 'audit_logs') return [ structuredClone(auditSnapshot) ];
+      return [];
+    },
+    makeCloudLocalId: () => 99,
+    makeRecordUuid: () => 'purchase-return-reversal-test-uuid',
+    generateNextTxCode: async () => 'TX-REV-99',
+    _createAutomaticAudit: (store, method, row, meta) => ({ id: 71, store, method, row, meta }),
+    _rememberAutomaticAudit: () => {},
+    getStorageDriver: () => ({
+      commitBatch: async batch => { committedBatch = batch; }
+    })
+  };
+  const sandbox = {
+    window: { App: app, currentRole: 'admin', CloudSync: { isActive: () => false } },
+    App: app, MotoDB: db, BakryDialogs: {
+      confirm: async () => true,
+      alert: async message => alerts.push(String(message))
+    },
+    currentRole: 'admin', console, structuredClone
+  };
+  vm.runInNewContext(purchaseReturnModule, sandbox);
+  assert.equal(await app.PurchaseReturns.reverseReturnVoucher(90, '1234'), true);
+  assert.equal(backupCount, 1);
+  assert.equal(backupObservedInsideLock, true);
+  assert.ok(committedBatch);
+  const writes = committedBatch.writes;
+  const purchaseWrite = writes.find(write => write.store === 'purchases').value;
+  const dueWrite = writes.find(write => write.store === 'supplier_dues').value;
+  const itemWrite = writes.find(write => write.store === 'purchase_items').value;
+  const unitWrite = writes.find(write => write.store === 'units').value;
+  const receiptWrite = writes.find(write => write.store === 'transactions' && write.method === 'put').value;
+  const reversalWrite = writes.find(write => write.store === 'transactions' && write.method === 'add').value;
+  assert.equal(purchaseWrite.returnedAmount, 0);
+  assert.equal(purchaseWrite.returnedPaidRefund, 0);
+  assert.equal(purchaseWrite.returnedDueOffset, 0);
+  assert.equal(purchaseWrite.netTotalAmount, 1000);
+  assert.equal(purchaseWrite.paidAmount, 250);
+  assert.equal(purchaseWrite.remainingAmount, 750);
+  assert.equal(purchaseWrite.returnHistory[0].returnStatus, 'reversed');
+  assert.equal(dueWrite.totalAmount, 1000);
+  assert.equal(dueWrite.paidAmount, 250);
+  assert.equal(dueWrite.remainingAmount, 750);
+  assert.equal(itemWrite.returnStatus, undefined);
+  assert.equal(itemWrite.purchaseReturnId, undefined);
+  assert.equal(unitWrite.status, 'متاح');
+  assert.equal(unitWrite.purchaseReturnId, undefined);
+  assert.ok(receiptWrite.reversedAt);
+  assert.equal(reversalWrite.amount, 50);
+  assert.equal(reversalWrite.type, 'صرف');
+  assert.equal(reversalWrite.category, 'عكس مرتجع مشتريات');
+  assert.equal(reversalWrite.reversalOfTransactionId, 90);
+  assert.ok(writes.some(write => write.store === 'audit_logs'));
+  assert.ok(alerts.some(message => /تم عكس مرتجع المشتريات بنجاح/.test(message)));
+});
+
+test('supplier purchase return reversal refuses missing audit snapshot before any backup or financial write', async () => {
+  const purchase = {
+    id: 12, supplierId: 9, totalAmount: 1000, returnedAmount: 200, returnedPaidRefund: 50,
+    returnedDueOffset: 150, returnedUnitIds: [77], _cloudRevision: 3,
+    returnHistory: [{
+      id: 555, returnNumber: 'PR-555', purchaseId: 12, supplierId: 9,
+      returnStatus: 'committed', amount: 200, cashRefund: 50, dueOffset: 150,
+      returnedItemIds: [33], returnedUnitIds: [77]
+    }]
+  };
+  const receipt = {
+    id: 90, category: 'مرتجع مشتريات', type: 'قبض', amount: 50,
+    purchaseId: 12, sourceKind: 'purchase_return_cash_refund', sourceId: '555'
+  };
+  let backupCount = 0;
+  let commitCount = 0;
+  const app = {
+    Auth: { checkPasswordMatch: () => true },
+    TreasuryReconciliation: { _createVerifiedCleanupBackup: async () => { backupCount++; return true; } }
+  };
+  const db = {
+    _withUserMutationLock: async callback => callback(),
+    _assertUserWriteAllowed: () => {},
+    getById: async (store, id) => store === 'transactions' ? { ...receipt } : store === 'purchases' ? structuredClone(purchase) : null,
+    getAll: async store => {
+      if (store === 'transactions') return [{ ...receipt }];
+      if (store === 'purchase_items') return [{ id: 33, purchaseId: 12, unitId: 77, lineTotal: 200, returnStatus: 'returned', purchaseReturnId: 555 }];
+      if (store === 'units') return [{ id: 77, status: 'مرتجع للمورد', purchaseReturnId: 555 }];
+      if (store === 'sales') return [];
+      if (store === 'supplier_dues') return [];
+      if (store === 'audit_logs') return [];
+      return [];
+    },
+    getStorageDriver: () => ({ commitBatch: async () => { commitCount++; } })
+  };
+  const sandbox = {
+    window: { App: app, currentRole: 'admin', CloudSync: { isActive: () => false } },
+    App: app, MotoDB: db,
+    BakryDialogs: { confirm: async () => true, alert: async () => {} },
+    currentRole: 'admin', console
+  };
+  vm.runInNewContext(read('js/modules/purchase-returns.js'), sandbox);
+  assert.equal(await app.PurchaseReturns.reverseReturnVoucher(90, '1234'), false);
+  assert.equal(backupCount, 0);
+  assert.equal(commitCount, 0);
+});
