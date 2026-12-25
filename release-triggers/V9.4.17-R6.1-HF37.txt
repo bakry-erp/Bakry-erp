@@ -1,0 +1,3 @@
+Publish the verified official GitHub Release V9.4.17-R6.1-HF37.
+Target commit: 62180cf14b0d81709f90151c8ea6a96807936279
+All installer and source artifacts must pass SHA-256 and ZIP integrity checks before publication.
