@@ -1,11 +1,4 @@
-# Keep release-manifest resource bytes identical across Windows and Linux checkouts.
-index.html text eol=crlf
-css/bakry-hf38-page-repair.css text eol=crlf
-js/core/app-release.js text eol=crlf
-js/modules/hf9-followup-ux.js text eol=crlf
-js/modules/fully-paid-customers.js text eol=crlf
-js/modules/bakry-ai.js text eol=crlf
-js/modules/live-metrics.js text eol=crlf
-js/modules/reports.js text eol=crlf
-
-css/hf31-layout-alignment.css text eol=crlf
+# Preserve the exact committed bytes of release resources on every OS.
+# The release manifest hashes files as stored in Git; do not normalize their
+# intentionally mixed LF/CRLF line endings during Windows or Linux checkout.
+* -text
