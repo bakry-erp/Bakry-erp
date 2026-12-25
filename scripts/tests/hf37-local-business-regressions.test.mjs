@@ -7,7 +7,7 @@ import path from 'node:path';
 const root = process.cwd();
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('completed-contract report keeps customers with other open contracts', () => {
+test('completed-contract page excludes customers who still have open installment contracts', () => {
   const sandbox = {
     App: {},
     window: { BakryCollectionLedgerUtils: {} },
@@ -17,13 +17,10 @@ test('completed-contract report keeps customers with other open contracts', () =
   };
   vm.runInNewContext(read('js/modules/fully-paid-customers.js'), sandbox);
   const api = sandbox.App.FullyPaidCustomers;
-  assert.deepEqual(
-    JSON.parse(JSON.stringify(api.summarizeCustomerContracts(
-      [{ saleId: 10, fullyPaid: true }, { saleId: 11, fullyPaid: false }, { saleId: 12, fullyPaid: false }],
-      [{ saleId: 10 }]
-    ))),
-    { completedContractsCount: 1, remainingContractsCount: 2, totalInstallmentContractsCount: 3 }
-  );
+  assert.equal(api.summarizeCustomerContracts(
+    [{ saleId: 10, fullyPaid: true }, { saleId: 11, fullyPaid: false }, { saleId: 12, fullyPaid: false }],
+    [{ saleId: 10 }]
+  ), null);
   assert.equal(api.summarizeCustomerContracts([{ fullyPaid: false }], []), null);
   assert.equal(api.summarizeCustomerContracts([{ fullyPaid: true }, { fullyPaid: false }], []), null);
   assert.deepEqual(
@@ -35,9 +32,10 @@ test('completed-contract report keeps customers with other open contracts', () =
 test('completed-contract page keeps ten-row pagination and exports remaining contract count', () => {
   const source = read('js/modules/fully-paid-customers.js');
   assert.match(source, /pageSize:\s*10/);
-  assert.match(source, /remainingContractsCount/);
-  assert.match(source, /العقود المتبقية/);
-  assert.match(source, /متبقي .* عقد/);
+  assert.match(source, /BakryCustomerInstallmentStatus\?\.summarizeCustomers/);
+  assert.match(source, /dashboardFullyPaidIds/);
+  assert.match(source, /جميع عقود التقسيط مكتملة/);
+  assert.doesNotMatch(source, /عملاء أتموا عقدًا واحدًا أو أكثر/);
 });
 
 test('purchases page is linked as an ordinary menu page', () => {
@@ -1592,3 +1590,43 @@ test('historical cutover reports a committed settlement as successful even when 
   assert.doesNotMatch(controller, /لم يتم حذف أو تعديل أي سند تاريخي/);
 });
 
+
+test('completed-contract page follows dashboard customer-level classification', () => {
+  const source = read('js/modules/fully-paid-customers.js');
+  assert.match(source, /summarizeCustomers\?\.\(customers, sales, installments\)/);
+  assert.match(source, /dashboardFullyPaidIds\.has\(Number\(customerId\)\)/);
+});
+
+test('local customer lookup matches multiple Arabic name tokens', () => {
+  const source = read('js/modules/bakry-ai.js');
+  assert.match(source, /function normalizedArabicWords/);
+  assert.match(source, /matchedNameWords\.length >= 2/);
+  assert.match(source, /لم أجد سجل عميل مطابقًا/);
+  assert.match(source, /بياناته|بياناتها|حسابه/);
+});
+
+test('duplicated HF10 page navigation is removed while central breadcrumbs remain', () => {
+  const followup = read('js/modules/hf9-followup-ux.js');
+  const navigation = read('js/core/app-navigation.js');
+  assert.doesNotMatch(followup, /function decorateBreadcrumbs/);
+  assert.doesNotMatch(followup, /hf10-page-nav/);
+  assert.match(navigation, /bakry-breadcrumbs/);
+});
+
+test('P&L customer-return adjustment excludes supplier returns and is date filtered', () => {
+  const source = read('js/modules/live-metrics.js');
+  const reports = read('js/modules/reports.js');
+  assert.match(source, /function calculateCustomerReturnAdjustments/);
+  assert.match(reports, /calculateCustomerReturnAdjustments\(transactions, fromDate, toDate\)/);
+  const sandbox = { window: {}, console };
+  vm.runInNewContext(source, sandbox);
+  const result = sandbox.window.BakryLiveMetrics.calculateCustomerReturnAdjustments([
+    { id: 1, type: 'صرف', category: 'عكس تحصيل قسط', amount: 100, date: '2026-12-10', saleId: 10 },
+    { id: 2, type: 'صرف', category: 'مرتجع فاتورة', amount: 50, reversedAmount: 10, date: '2026-12-11', saleId: 10 },
+    { id: 3, type: 'قبض', category: 'مرتجع مشتريات', amount: 500, date: '2026-12-11', purchaseId: 20 },
+    { id: 4, type: 'صرف', category: 'عكس سداد مورد', amount: 30, date: '2026-12-11', supplierId: 4 },
+    { id: 5, type: 'صرف', category: 'عكس مقدم بيع', amount: 20, date: '2026-11-30', saleId: 10 }
+  ], '2026-12-01', '2026-12-31');
+  assert.equal(result.amount, 140);
+  assert.equal(result.count, 2);
+});
