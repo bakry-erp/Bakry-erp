@@ -850,12 +850,13 @@
           });
           // Every showroom-data answer is deterministic and sourced from SQLite. SQLite-backed facts remain authoritative. The model may explain a
           // grounded result, but never substitutes generated numbers for it.
-          if (result.available && result.answer) {
-            if (!needsData) answer = result.answer;
-            else if (detailedCustomerAnswer && result.answer.trim()) {
-              answer = detailedCustomerAnswer + '\\n\\n' + sanitizeChatText(result.answer);
-            }
-          } else if (status) status.textContent = 'وضع المساعدة المحلي بالقواعد والبيانات متاح على هذا الجهاز.';
+          if (result.available && result.answer && !needsData) {
+            answer = result.answer;
+          } else if (needsData && status) {
+            status.textContent = 'تمت الإجابة من بيانات SQLite المحلية مع احترام صلاحيات الحساب.';
+          } else if (status) {
+            status.textContent = 'وضع المساعدة المحلي بالقواعد والبيانات متاح على هذا الجهاز.';
+          }
         } catch (_) { if (status) status.textContent = 'حصلت مشكلة مؤقتة؛ جرّب سؤالًا أقصر.'; }
       }
       answer = sanitizeChatText(answer);
