@@ -685,6 +685,7 @@ test('single downpayment reversal atomically reallocates only unpaid installment
     currentRole: 'admin',
     console
   };
+  vm.runInNewContext(read('js/core/installment-engine.js'), sandbox);
   vm.runInNewContext(read('js/modules/sales.js'), sandbox);
   assert.equal(await sandbox.App.Sales.reverseDownpaymentVoucher(44, '1234'), true);
   assert.equal(lockCalls, 1);
@@ -756,7 +757,8 @@ test('downpayment reversal refuses collected installments or mismatched deposit 
       currentRole: 'admin',
       console
     };
-    vm.runInNewContext(read('js/modules/sales.js'), sandbox);
+    vm.runInNewContext(read('js/core/installment-engine.js'), sandbox);
+  vm.runInNewContext(read('js/modules/sales.js'), sandbox);
     const result = await sandbox.App.Sales.reverseDownpaymentVoucher(44, '1234');
     return { result, committed, backupCount };
   }
