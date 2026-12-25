@@ -185,14 +185,14 @@
       if(typeof verifiedBackup!=='function')throw new Error('النسخ الاحتياطي المالي الموثق غير متاح؛ لم نعكس المرتجع.');
       await MotoDB._withUserMutationLock(async()=>{
         MotoDB._assertUserWriteAllowed();
-        const tx=await MotoDB.getById('transactions',transactionId);
-        if(!tx || Number(tx.id)!==Number(previewTx.id) ||
+        const tx=transactionId?await MotoDB.getById('transactions',transactionId):null;
+        if(transactionId && (!tx || Number(tx.id)!==Number(previewTx?.id) ||
            String(tx.category||'')!=='مرتجع مشتريات' ||
            String(tx.type||tx.transactionType||'')!=='قبض' ||
-           String(tx.sourceKind||tx.source_kind||'')!=='purchase_return_cash_refund')throw new Error('تغير سند الرد منذ المعاينة؛ أعد فتح العملية.');
-        if(tx.reversedAt||tx.reversedByTransactionId)throw new Error('تم عكس سند الرد النقدي بالفعل.');
+           String(tx.sourceKind||tx.source_kind||'')!=='purchase_return_cash_refund'))throw new Error('تغير سند الرد منذ المعاينة؛ أعد فتح العملية.');
+        if(tx && (tx.reversedAt||tx.reversedByTransactionId))throw new Error('تم عكس سند الرد النقدي بالفعل.');
         const allTransactions=await MotoDB.getAll('transactions');
-        if(allTransactions.some(row=>Number(row.reversalOfTransactionId)===Number(tx.id)))throw new Error('يوجد سند عكسي سابق؛ لا يمكن تكرار العكس.');
+        if(tx && allTransactions.some(row=>Number(row.reversalOfTransactionId)===Number(tx.id)))throw new Error('يوجد سند عكسي سابق؛ لا يمكن تكرار العكس.');
         const purchase=await MotoDB.getById('purchases',previewPurchaseId);
         if(!purchase || Number(purchase.supplierId)!==Number(previewPurchase.supplierId))throw new Error('تغيرت فاتورة الشراء أو هوية المورد منذ المعاينة.');
         const returnId=String(tx.sourceId||tx.source_id||'');
@@ -201,8 +201,9 @@
         const returnRecord=returnIndex>=0?history[returnIndex]:null;
         if(!returnRecord || String(returnRecord.returnStatus||'')!=='committed')throw new Error('المرتجع لم يعد معتمدًا أو سبق عكسه.');
         const returnAmount=money(returnRecord.amount),cash=money(returnRecord.cashRefund),offset=money(returnRecord.dueOffset);
-        if(returnAmount<=0 || cash<=0 || offset<0 || Math.abs(cash+offset-returnAmount)>0.009 ||
-           Math.abs(money(tx.amount)-cash)>0.009 ||
+        if(returnAmount<=0 || cash<0 || offset<0 || Math.abs(cash+offset-returnAmount)>0.009 ||
+           (cash>0.009 && (!tx || Math.abs(money(tx.amount)-cash)>0.009)) ||
+           (cash<=0.009 && tx) ||
            Number(returnRecord.purchaseId)!==previewPurchaseId ||
            Number(returnRecord.supplierId)!==Number(purchase.supplierId))throw new Error('تفاصيل المرتجع أو تقسيمه المالي غير متزن.');
         if(Number(purchase._cloudRevision||0)!==Number(previewPurchase._cloudRevision||0))throw new Error('تغيرت فاتورة الشراء منذ المعاينة؛ أعد فتح المرتجع.');
@@ -235,7 +236,8 @@
              Math.abs(money(matches[0].amount)-money(row.cashRefund))>0.009)throw new Error('سند رد نقدي آخر لا يطابق سجل المرتجع؛ أوقفنا العملية.');
         }
         const matchedRefund=allRefunds.filter(row=>String(row.sourceId||row.source_id||'')===returnId);
-        if(matchedRefund.length!==1 || Number(matchedRefund[0].id)!==Number(tx.id))throw new Error('تعذر مطابقة سند القبض المحدد مع مرتجع واحد فقط.');
+        if(cash>0.009 && (matchedRefund.length!==1 || Number(matchedRefund[0].id)!==Number(tx.id)))throw new Error('تعذر مطابقة سند القبض المحدد مع مرتجع واحد فقط.');
+        if(cash<=0.009 && matchedRefund.length!==0)throw new Error('عُثر على سند قبض غير متوقع لمرتجع غير نقدي؛ أوقفنا العملية.');
         const purchaseItems=await MotoDB.getAll('purchase_items');
         const units=await MotoDB.getAll('units');
         const sales=await MotoDB.getAll('sales');
@@ -284,7 +286,7 @@
         const updatedHistory=history.slice();
         const reversedAt=new Date().toISOString();
         const reversalId=id();
-        updatedHistory[returnIndex]={...returnRecord,returnStatus:'reversed',reversedAt,reversedByTransactionId:Number(reversalId),reversalReason:'عكس مرتجع مشتريات من الخزنة بعد كلمة مرور المدير'};
+        updatedHistory[returnIndex]={...returnRecord,returnStatus:'reversed',reversedAt,reversedByTransactionId:cash>0.009?Number(reversalId):null,reversalOperationId:String(reversalId),reversalReason:'عكس مرتجع مشتريات بعد كلمة مرور المدير'};
         const returnedAmountAfter=money(Math.max(0,money(purchase.returnedAmount??committedTotal)-returnAmount));
         const returnedCashAfter=money(Math.max(0,money(purchase.returnedPaidRefund??committedCash)-cash));
         const returnedOffsetAfter=money(Math.max(0,money(purchase.returnedDueOffset??committedOffset)-offset));
