@@ -432,7 +432,7 @@ jobs:
             setup/output/BakryERP-Setup-Windows7-${{ matrix.arch }}-V9.4.17-R6.1.exe
             setup/output/BakryERP-Setup-Windows7-${{ matrix.arch }}-V9.4.17-R6.1.exe.sha256
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 1
 
       - name: Publish verified Windows 7 installer to GitHub Release
         if: (github.event_name == 'release' && github.event.action == 'published') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
