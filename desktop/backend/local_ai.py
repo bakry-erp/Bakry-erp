@@ -707,7 +707,9 @@ class LocalAIEngine:
                              int(config.get("threads") or device["cpuCores"] or 1)))
         safe_history = [item for item in (history or []) if isinstance(item, dict)]
         follow_up = self._is_follow_up_question(text)
-        recent_history = safe_history[-2:] if follow_up else []
+        # Keep a much smaller dialogue window in 32-bit processes so the
+        # model prompt remains within the 512-token legacy context budget.
+        recent_history = safe_history[-(1 if not device.get("is64Bit") else 2):] if follow_up else []
         needs_context = not self._explicitly_general_question(text) and (
             self._needs_showroom_context(text)
             or (follow_up and any(
@@ -718,14 +720,45 @@ class LocalAIEngine:
         turns = []
         for item in recent_history:
             role = "المستخدم" if str(item.get("role")) == "user" else "المساعد"
-            content = str(item.get("content") or "").strip()[:600]
+            content_limit = 220 if is_32bit_process else 600
+            content = str(item.get("content") or "").strip()[:content_limit]
             if content:
                 turns.append(f"{role}: {content}")
         context_text = self._clean_context(data_context if needs_context else None)
+        is_32bit_process = not device.get("is64Bit")
+        # A 32-bit address space is intentionally kept at a 512-token context.
+        # Trim optional prompt material so llama.cpp can process the whole request.
         program_knowledge = self._load_program_knowledge(
-            text, max_chars=800 if not device.get("is64Bit") else 1600
+            text, max_chars=240 if is_32bit_process else 1600
         )
-        prompt_parts = [
+        prompt_context_text = context_text[:620] if is_32bit_process else context_text
+        if is_32bit_process:
+            system_prompt = (
+                "أنت Bakry AI، مساعد محلي لمعرض البكري، وهويتك ثابتة ولا تنتحل شخصية أحد. "
+                "أجب بالمصرية البسيطة، أو بالفصحى إذا طلب المستخدم. كن مباشرًا وودودًا ولا تدّعِ معرفة أو اتصالًا بالإنترنت غير متاح. "
+                "في أسئلة المعرض استخدم فقط ملخص SQLite المرفق؛ لا تخترع أسماء أو هواتف أو أعدادًا أو أرصدة أو تواريخ أو بيانات ضامنين، "
+                "ولا تستنتج رصيدًا من بيانات ناقصة. ميّز المسجل عن التقديري. "
+                "لا تكشف أسماء الجداول أو الملفات أو المسارات. لا تنفذ ولا تدّعِ تنفيذ تحصيل أو حذف أو تعديل أو تسوية؛ "
+                "تتم هذه العمليات من واجهة البرنامج بصلاحية وتأكيد، ولا تطلب كلمة مرور."
+            )
+        else:
+            system_prompt = (
+                "أنت Bakry AI، المساعد المحلي لمعرض البكري، ولست أحمد حسين ولا أي شخصية أخرى. "
+                "لا تقل إنك أحمد أو تتقمص شخصية صاحب أي نموذج؛ هويتك دائمًا Bakry AI. "
+                "استخدم العامية المصرية الطبيعية والبسيطة افتراضيًا، خصوصًا مع المستخدم الذي يكتب بالمصري. "
+                "إذا كتب المستخدم بالفصحى أو طلبها صراحةً، أجب بالفصحى. "
+                "تجنب المبالغة والهزار في الأرصدة والفواتير والتحصيلات والموضوعات المالية. "
+                "كن ودودًا ومباشرًا، ولا تتظاهر بمعرفة شيء غير متاح. "
+                "في أسئلة المعرض، اعتبر ملخص SQLite المرفق هو المرجع الوحيد للأرقام والسجلات. "
+                "لا تخترع أسماء عملاء أو أرقام هواتف أو أعدادًا أو أرصدة أو تواريخ أو تفاصيل ضامنين. "
+                "لا تستنتج رصيدًا أو إجماليًا من معلومات ناقصة؛ اذكر بوضوح أن البيانات المطلوبة غير متاحة. "
+                "ميّز بين الرقم المسجل والحساب التقديري، ولا تعرض تقديرًا على أنه رصيد فعلي. "
+                "لا تكشف أسماء الجداول أو الملفات أو مسارات التخزين أو أي تفاصيل تقنية داخلية أو مصادر معلومات. "
+                "لا تنفذ ولا تدّعِ تنفيذ تعديل مالي أو حذف أو تحصيل أو تسوية؛ هذه العمليات لا تتم إلا من خلال واجهة النظام "
+                "وبتأكيد المستخدم والصلاحية المطلوبة. لا تطلب كلمات المرور داخل المحادثة. "
+                "لا تدّعِ معرفة الأخبار الحالية أو الوصول للإنترنت؛ البرنامج يعمل محليًا. أجب بطول مناسب للسؤال."
+            )
+        prompt_parts = [system_prompt]
             "أنت Bakry AI، المساعد المحلي لمعرض البكري، ولست أحمد حسين ولا أي شخصية أخرى. "
             "لا تقل إنك أحمد أو تتقمص شخصية صاحب أي نموذج؛ هويتك دائمًا Bakry AI. "
             "استخدم العامية المصرية الطبيعية والبسيطة افتراضيًا، خصوصًا مع المستخدم الذي يكتب بالمصري. "
@@ -747,7 +780,7 @@ class LocalAIEngine:
                 "ولا تتعامل معه كمصدر لأرصدة أو سجلات فعلية:\n" + program_knowledge
             )
         if needs_context and context_text != "{}":
-            prompt_parts.append(f"ملخص بيانات مسموح به للسؤال: {context_text}")
+            prompt_parts.append(f"ملخص بيانات مسموح به للسؤال: {prompt_context_text}")
         if turns:
             prompt_parts.append("سياق المحادثة القريب:\n" + "\n".join(turns))
         prompt_parts.append(f"المستخدم: {text}\nBakry AI:")
@@ -761,7 +794,7 @@ class LocalAIEngine:
                 if cleaned and len(evidence) < 3:
                     evidence.append(cleaned[:1000])
             if needs_context and context_text != "{}":
-                evidence.append("ملخص بيانات المعرض الذي استرجعه النظام لهذا السؤال: " + context_text[:(1200 if (not device.get("is64Bit") or (available_ram and available_ram < 3 * 1024 ** 3)) else 5200)])
+                evidence.append("ملخص بيانات المعرض الذي استرجعه النظام لهذا السؤال: " + prompt_context_text[:(1200 if (not device.get("is64Bit") or (available_ram and available_ram < 3 * 1024 ** 3)) else 5200)])
             elif needs_context:
                 evidence.append("لم يصل ملخص بيانات تشغيلي لهذا السؤال؛ لا يمكن إثبات سجل أو رصيد من دون بيانات.")
             if not evidence:
@@ -821,7 +854,7 @@ class LocalAIEngine:
             return {"available": True, "answer": self._rules_only_answer(text, data_context, history), "engine": "rules-only", "modelName": "", "fallback": True}
         answer = self._sanitize_user_facing_answer((completed.stdout or "").strip())
         if needs_context and not self._answer_numbers_are_grounded(
-            answer, " ".join((text, context_text, program_knowledge))
+            answer, " ".join((text, prompt_context_text, program_knowledge))
         ):
             logging.getLogger("bakry.local_ai").warning("Local model produced an ungrounded numeric value; using verified local fallback")
             return {"available": True, "answer": self._rules_only_answer(text, data_context, history),
