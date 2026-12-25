@@ -133,7 +133,7 @@ App.Installments = {
                 await App.HF9Features?.renderPromises?.();
             } else if (subTabId === 'monthly-dues') {
                 const period = document.getElementById('rep-monthly-dues-period');
-                if (period && !/^\\d{4}-\\d{2}$/.test(period.value)) {
+                if (period && !/^\d{4}-\d{2}$/.test(period.value)) {
                     const now = new Date();
                     period.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
                 }

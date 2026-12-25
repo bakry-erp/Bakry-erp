@@ -573,7 +573,7 @@
       },
       {
         "url": "./js/modules/installments.js?v=9.4.17-r61-hf36",
-        "sha256": "ea9fb938cf19763e72128cf5e564165c131f4cafa955bb35058aad77ce85a077",
+        "sha256": "f827cf871e6876da7b5922eb929d22882db406c3b3df8461319b28be986ce7ce",
         "required": true
       },
       {
@@ -1058,7 +1058,7 @@
       },
       {
         "url": "./js/modules/reports.js",
-        "sha256": "6655338d66d43a637d5bc0eb0586cbe42d62f96bb30c0a32a56128336be07dc0",
+        "sha256": "de2a3798b3082309fde3f91e69e0376c25249706eb37b250b0a099afd74f7ea9",
         "required": true
       },
       {
@@ -1363,7 +1363,7 @@
       },
       {
         "url": "./css/style.css",
-        "sha256": "af3f5cb66faf611a86c5cade1f5fabcbedadd5acc032f81179e5b197cc5207af",
+        "sha256": "681a2434fc901bd45bb64d8312116abc872f1a16447ed22134f2c49697f639fc",
         "required": true
       },
       {
