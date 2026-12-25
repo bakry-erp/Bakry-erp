@@ -849,7 +849,7 @@
             dataContext:{},
             history
           });
-          if (result.available && result.answer) {
+          if (result.available && result.answer && !needsData) {
             answer = result.answer;
           } else if (status) {
             status.textContent = 'المساعدة المحلية الأساسية متاحة على هذا الجهاز.';
