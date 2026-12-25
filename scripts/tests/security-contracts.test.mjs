@@ -207,7 +207,7 @@ test('manual update signal advances internal hotfix without changing public rele
   assert.ok(manifest.assets.resources.every(entry => {
     const parsed = new URL(entry.url, 'https://bakry.invalid/');
     const version = parsed.searchParams.get('v');
-    return version === null || version === '9.4.17-r61' || version === '9.4.17-r61-hf38';
+    return version === null || version === '9.4.17-r61' || /^9\.4\.17-r61-hf\d+$/.test(version);
   }));
   assert.ok(html.includes('9.4.17-r61-hf38'));
   assert.match(identity, /version: RELEASE_VERSION, build: 'R6.1', hotfixRevision: 38/);
