@@ -2,7 +2,7 @@
    Preserve the existing page design, spacing, cards, and form/grid dimensions. */
 html, body {
   max-width: 100%;
-  overflow-x: clip;
+  overflow-x: hidden;
 }
 .app-container, .main-content, .content-wrapper, .page, .page.active {
   min-width: 0;
@@ -115,6 +115,14 @@ html[data-theme="dark"] .hf31-supplier-sale-panel,
 body[data-theme="dark"] .hf31-supplier-sale-panel {
   color: #e7edf6;
 }
+html[data-theme="dark"] .hf31-credit-dashboard .hf9-credit-card,
+body[data-theme="dark"] .hf31-credit-dashboard .hf9-credit-card,
+html[data-theme="dark"] .hf31-credit-dashboard .hf11-rating-editor,
+body[data-theme="dark"] .hf31-credit-dashboard .hf11-rating-editor {
+  color: #e7edf6;
+  background: #142235;
+  border-color: #344b65;
+}
 html[data-theme="dark"] .hf31-credit-header,
 body[data-theme="dark"] .hf31-credit-header,
 html[data-theme="dark"] .hf31-credit-overview,
@@ -207,6 +215,14 @@ body[data-theme="bluegold"] .hf31-credit-dashboard,
 html[data-theme="bluegold"] .hf31-supplier-sale-panel,
 body[data-theme="bluegold"] .hf31-supplier-sale-panel {
   color: #f2e7cb;
+}
+html[data-theme="bluegold"] .hf31-credit-dashboard .hf9-credit-card,
+body[data-theme="bluegold"] .hf31-credit-dashboard .hf9-credit-card,
+html[data-theme="bluegold"] .hf31-credit-dashboard .hf11-rating-editor,
+body[data-theme="bluegold"] .hf31-credit-dashboard .hf11-rating-editor {
+  color: #f2e7cb;
+  background: #0c3159;
+  border-color: #416a92;
 }
 html[data-theme="bluegold"] .hf31-credit-header,
 body[data-theme="bluegold"] .hf31-credit-header,
