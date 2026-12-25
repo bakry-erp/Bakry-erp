@@ -790,30 +790,52 @@
       const localPassword = await BakryDialogs.password('مرتجع فاتورة تاريخية يتيمة: أدخل كلمة مرور مدير النظام.');
       if (localPassword === null) return;
       if (localPassword !== PWD_CONFIG.admin) { alert('كلمة مرور Admin غير صحيحة. لم يتم تغيير أي بيانات.'); return; }
+      let invalidMovement = null;
       const netCents = group.transactions.reduce((sum, tx) => {
         const amount = Number(tx.amount);
-        if (!Number.isFinite(amount) || amount < 0) return sum;
+        if (!Number.isFinite(amount) || amount < 0) {
+          invalidMovement = tx.code || tx.id || 'غير معروف';
+          return sum;
+        }
         const category = String(tx.category || '');
         const type = String(tx.type || tx.transactionType || '');
         const isReceipt = ['مبيعات كاش', 'مقدم قسط', 'قسط شهري'].includes(category) && type === 'قبض';
         const isReversal = ['عكس تحصيل قسط', 'عكس مقدم بيع', 'رد مقدم بيع', 'مرتجع تحصيل', 'استرداد عميل'].includes(category) && type === 'صرف';
-        return sum + (isReceipt ? 1 : isReversal ? -1 : 0) * Math.round(amount * 100);
+        if (!isReceipt && !isReversal) {
+          invalidMovement = tx.code || tx.id || 'غير معروف';
+          return sum;
+        }
+        return sum + (isReceipt ? 1 : -1) * Math.round(amount * 100);
       }, 0);
+      if (invalidMovement) { alert(`الحركة ${invalidMovement} تحتوي مبلغًا أو تصنيفًا غير صالح؛ أوقفنا التسوية دون أي تغيير.`); return; }
       if (netCents < 0) { alert('صافي الحركات سالب بسبب عكوسات أكبر من المقبوضات؛ يلزم فحص يدوي.'); return; }
       const refund = netCents / 100;
       const confirmed = await BakryDialogs.confirm(
         `مرتجع فاتورة تاريخية غير موجودة حاليًا\nرقم الفاتورة: ${invoice}\nالعميل: ${customer}\nعدد الحركات التاريخية التي ستُؤرشف: ${group.transactions.length}\nصافي المبلغ المحصل فعليًا: ${this.formatMoney(refund)}\n\nستظل الإيصالات الأصلية محفوظة في دفتر الخزينة كحركات تاريخية مؤرشفة، وسيُسجل سند صرف مرتجع واحد بصافي المقبوضات الفعلية؛ وبذلك يتعادل أثر المقبوضات مع المرتجع دون حذف تاريخ الخزينة أو مضاعفة الخصم. ستختفي المجموعة من حالات المراجعة، ولن يُحذف ملف العميل.\n\nتنبيه: لا توجد فاتورة بيع حالية موثقة أو رابط آمن بدراجة؛ لذلك لن نغير المخزون أو حالة أي دراجة بالتخمين. هل تعتمد التسوية؟`
       );
       if (!confirmed) return;
+      let committed = false;
+      let result = null;
+      const warnings = [];
       try {
-        const result = await MotoDB.returnLegacyOrphanInvoiceGroup({ invoiceNo: invoice, customerName: customer, transactions: group.transactions });
-        await App.saveAutoBackup();
-        alert(`تمت تسوية الفاتورة التاريخية ${result.invoiceNo}.\nالمبلغ المرتجع من الخزينة: ${this.formatMoney(result.refundAmount)}\nالحركات المؤرشفة والمحفوظة في سجل التدقيق: ${result.archivedTransactions}\nملف العميل محفوظ. لم يتم تعديل المخزون لعدم وجود فاتورة بيع موثقة.`);
+        await this._createVerifiedCleanupBackup();
+        result = await MotoDB.returnLegacyOrphanInvoiceGroup({ invoiceNo: invoice, customerName: customer, transactions: group.transactions });
+        committed = true;
+      } catch (error) {
+        alert(`تعذر اعتماد المرتجع التاريخي قبل الحفظ: ${error?.message || error}\nلم يتم اعتماد أي تغيير مالي.`);
+        return;
+      }
+      if (!committed || !result) return;
+      try { await App.saveAutoBackup(); }
+      catch (error) { console.warn('تم اعتماد المرتجع التاريخي، لكن تعذر إنشاء نسخة ما بعد العملية:', error); warnings.push('تعذر تحديث النسخة الاحتياطية اللاحقة؛ نسخة ما قبل العملية الموثقة محفوظة.'); }
+      try {
         await this.render(true);
         await App.Accounting.updateSafeMetrics();
       } catch (error) {
-        alert(`تعذر تنفيذ المرتجع التاريخي: ${error?.message || error}\nلم يتم اعتماد حذف أو صرف جزئي.`);
+        console.warn('تم اعتماد المرتجع التاريخي، لكن تعذر تحديث التقرير/المؤشرات فورًا:', error);
+        warnings.push('تعذر تحديث التقرير أو المؤشرات فورًا؛ أعد فتح تبويب الخزنة لتحديثها.');
       }
+      alert(`تمت تسوية الفاتورة التاريخية ${result.invoiceNo}.\nالمبلغ المرتجع من الخزينة: ${this.formatMoney(result.refundAmount)}\nالحركات المؤرشفة والمحفوظة في سجل التدقيق: ${result.archivedTransactions}\nملف العميل محفوظ. لم يتم تعديل المخزون لعدم وجود فاتورة بيع موثقة.${warnings.length ? '\n\nتنبيه: ' + warnings.join(' ') : ''}`);
     },
 
     async deleteInvoiceFromReview(saleId) {
