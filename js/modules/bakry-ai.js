@@ -277,12 +277,12 @@
   async function queryLocalProgramEntityAnswer(question) {
     const raw=String(question||'');
     const q=normalizeCustomerLookup(raw);
-    const asksSupplier=/(?:مورد|المورد|الموردين|حساب المورد|بيانات المورد)/.test(raw);
-    const asksProduct=/(?:مخزون|المخزون|منتج|موديل|دراجة|موتور|شاسيه|قطعة|الوحدات المتاحة)/.test(raw);
+    const asksSupplier=/(?:مورد|المورد|الموردين|حساب المورد|بيانات المورد)/.test(raw)&&!/(?:مرتجع)/.test(raw);
+    const asksProduct=/(?:مخزون|المخزون|منتج|موديل|دراجة|موتور|شاسيه|قطعة|الوحدات المتاحة)/.test(raw)&&!/(?:فاتورة|عقد بيع|عقد تقسيط|مبيعات)/.test(raw);
     const asksPurchase=/(?:مشتريات|شراء|فاتورة شراء|المشتريات)/.test(raw)&&!/(?:مرتجع)/.test(raw);
     const asksSales=/(?:مبيعات|فاتورة بيع|فواتير البيع|رقم الفاتورة|تفاصيل الفاتورة|بيانات الفاتورة|عقد بيع|عقد تقسيط|بيع نقدي|بيع كاش|فاتورة\s*(?:رقم\s*)?(?:INV[-/]|[0-9]))/i.test(raw);
     const asksSupplierReturns=/(?:مرتجع مشتريات|مرتجع مورد|مرتجعات الموردين|مرتجع شراء|مرتجعات المشتريات)/.test(raw);
-    const asksTreasury=/(?:خزينة|الخزينة|سند|حركة مالية|قبض|صرف|مرتجع|عكوسات)/.test(raw);
+    const asksTreasury=/(?:خزينة|الخزينة|سند|حركة مالية|قبض|صرف|عكوسات)/.test(raw)||(!asksSupplierReturns&&/(?:مرتجع)/.test(raw));
     const asksBranch=/(?:فرع|الفروع)/.test(raw);
     const asksCases=/(?:قضية|القضايا|قضايا|رقم القضية)/.test(raw);
     const asksOutgoing=/(?:رقم صادر|الصادر|الصادرات|الصادرين)/.test(raw);
