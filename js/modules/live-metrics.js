@@ -46,11 +46,15 @@
     let customerReturnCashCredits = 0;
     let customerReturnBankCredits = 0;
     let customerReturnDebitsAlreadyApplied = 0;
+    let customerReturnCashDebitsAlreadyApplied = 0;
+    let customerReturnBankDebitsAlreadyApplied = 0;
     let supplierCashReceipts = 0;
     let supplierNonCashOffsets = 0;
     const creditTransactionIds = [];
     const cashCreditTransactionIds = [];
     const bankCreditTransactionIds = [];
+    const cashDebitTransactionIds = [];
+    const bankDebitTransactionIds = [];
     const creditTransactions = [];
     const undatedTransactionIds = [];
     const unsupportedTransactionIds = [];
@@ -97,8 +101,21 @@
       if (tx?.reversedAt || tx?.reversedByTransactionId || reversedIds.has(id) ||
           Number(tx?.reversalOfTransactionId) > 0) continue;
       if (type === 'صرف') {
-        // Historical customer refunds already debited the ledger; never debit twice.
+        // Historical customer refunds already debited the ledger. Subtract them
+        // from the proposed cutover adjustment so we never debit the same refund twice.
         customerReturnDebitsAlreadyApplied += rawAmount;
+        const method = String(tx?.paymentMethod || '').trim();
+        if (paymentMethodIsBank(method)) {
+          customerReturnBankDebitsAlreadyApplied += rawAmount;
+          bankDebitTransactionIds.push(id);
+        } else if (paymentMethodIsCash(method)) {
+          customerReturnCashDebitsAlreadyApplied += rawAmount;
+          cashDebitTransactionIds.push(id);
+        } else {
+          // The debit exists, but its cash/bank destination is unknown.
+          // Block a one-time adjustment rather than guessing the treasury account.
+          unsupportedTransactionIds.push(id);
+        }
         continue;
       }
       if (type !== 'قبض') {
@@ -151,19 +168,28 @@
       customerReturnCashCredits: roundMoney(customerReturnCashCredits),
       customerReturnBankCredits: roundMoney(customerReturnBankCredits),
       customerReturnDebitsAlreadyApplied: roundMoney(customerReturnDebitsAlreadyApplied),
+      customerReturnCashDebitsAlreadyApplied: roundMoney(customerReturnCashDebitsAlreadyApplied),
+      customerReturnBankDebitsAlreadyApplied: roundMoney(customerReturnBankDebitsAlreadyApplied),
       supplierCashReceipts: roundMoney(supplierCashReceipts),
       supplierNonCashOffsets: roundMoney(supplierNonCashOffsets),
       creditTransactionIds: Object.freeze(unique(creditTransactionIds)),
       cashCreditTransactionIds: Object.freeze(unique(cashCreditTransactionIds)),
       bankCreditTransactionIds: Object.freeze(unique(bankCreditTransactionIds)),
+      cashDebitTransactionIds: Object.freeze(unique(cashDebitTransactionIds)),
+      bankDebitTransactionIds: Object.freeze(unique(bankDebitTransactionIds)),
       creditTransactions: Object.freeze(creditTransactions.slice().sort((a,b)=>a.dateKey.localeCompare(b.dateKey)||a.id-b.id)),
       undatedTransactionIds: Object.freeze(unique(undatedTransactionIds)),
-      unsupportedTransactionIds: Object.freeze(unsupportedTransactionIds),
+      unsupportedTransactionIds: Object.freeze(unique(unsupportedTransactionIds)),
       settled,
-      requiresManualReview: undatedTransactionIds.length > 0 || unsupportedTransactionIds.length > 0,
-      cashAdjustmentDue: settled ? 0 : roundMoney(customerReturnCashCredits),
-      bankAdjustmentDue: settled ? 0 : roundMoney(customerReturnBankCredits),
-      adjustmentDue: settled ? 0 : roundMoney(customerReturnCredits)
+      requiresManualReview: undatedTransactionIds.length > 0 || unsupportedTransactionIds.length > 0 ||
+        (!settled && (customerReturnCashCredits - customerReturnCashDebitsAlreadyApplied < -0.009 ||
+          customerReturnBankCredits - customerReturnBankDebitsAlreadyApplied < -0.009)),
+      cashAdjustmentDue: settled ? 0 : roundMoney(customerReturnCashCredits - customerReturnCashDebitsAlreadyApplied),
+      bankAdjustmentDue: settled ? 0 : roundMoney(customerReturnBankCredits - customerReturnBankDebitsAlreadyApplied),
+      adjustmentDue: settled ? 0 : roundMoney(customerReturnCredits - customerReturnDebitsAlreadyApplied),
+      canSettle: !settled && undatedTransactionIds.length === 0 && unsupportedTransactionIds.length === 0 &&
+        customerReturnCashCredits - customerReturnCashDebitsAlreadyApplied >= -0.009 &&
+        customerReturnBankCredits - customerReturnBankDebitsAlreadyApplied >= -0.009
     });
   }
 
