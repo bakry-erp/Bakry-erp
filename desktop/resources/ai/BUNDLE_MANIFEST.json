@@ -76,26 +76,19 @@
     {
       "id": "digitalahmed-v3-egyptian-qwen2.5-0.5b-q4-k-m",
       "type": "language-model",
-      "status": "build-time-pinned-download; raw-file-SHA256-verified; bundled-in-all-Windows-x86-x64-installers; runtime-inference-smoke-test-enabled",
-      "target": "Windows x86 and x64 (Windows 7 SP1 through Windows 11) with the matching bundled llama.cpp static runtime; 4GB RAM recommended for conservative context. Device smoke tests are required before release.",
+      "status": "optional-trial-not-packaged; exceeds-the-100MB-per-model-constraint",
+      "target": "Optional Egyptian-Arabic model evaluation only; not included in released Windows installers.",
       "expectedFile": "DigitalAhmed-V3-qwen2.5-0.5B.Q4_K_M.gguf",
       "approximateSize": "398 MB (publisher quantization table)",
       "parameterCount": "0.5B",
       "baseModel": "Qwen2.5-0.5B-Instruct",
       "fineTuning": "LoRA fine-tuning via Unsloth on a custom Egyptian Arabic instruction dataset (publisher model card)",
       "license": "Apache-2.0",
-      "limitations": "Compact 0.5B model. GitHub CI checks inference on modern Windows hosts using each target binary; a physical Windows 7 test remains necessary. SQLite remains the sole source of financial records and balances.",
+      "limitations": "The smallest listed DigitalAhmed V3 quants are above 300 MB. It is not bundled because the user's hard limit is below 100 MB per model. The script tools/prepare_digitalahmed_trial.py is retained for separate evaluation only.",
       "source": "https://huggingface.co/mradermacher/DigitalAhmed-V3-qwen2.5-0.5B-GGUF",
       "repoId": "mradermacher/DigitalAhmed-V3-qwen2.5-0.5B-GGUF",
       "pinnedRevision": "f6e6ce1a69705db8a887e7faa7062b93af3273a4",
       "hashPolicy": "Verify downloaded raw file bytes against the SHA-256 displayed on the exact pinned Hugging Face file page. Validate its separate Xet object hash when supplied; never treat the Xet hash as the file SHA.",
-      "includedIn": [
-        "Windows 7 x86",
-        "Windows 7 x64",
-        "Windows 10/11 x86",
-        "Windows 10/11 x64"
-      ],
-      "licenseFile": "models/LICENSE-DigitalAhmed-Apache-2.0.txt",
       "pinnedFileSha256": "2a9a384c9e1fc2b60b551a469598b2bfc15eea62ca44c082986a04cd5d7a2312",
       "pinnedXetHash": "b9d5ca6b315a9953b2dd4f238c5318381a3f84469983a6cbb3639c79e09a4ce2"
     },
@@ -153,7 +146,9 @@
       "entrypoint": "runtimes/win-x64-win7/llama-cli.exe",
       "license": "MIT; source LICENSE copied into runtime folder",
       "staticLinking": true,
-      "openmp": false
+      "openmp": false,
+      "maxRuntimeSizeBytes": 100000000,
+      "sizePolicy": "CI rejects any llama-cli.exe at or above 100 MB."
     },
     {
       "id": "llama-cpp-static-runtime-win10-x64",
@@ -165,7 +160,9 @@
       "entrypoint": "runtimes/win-x64-cpu/llama-cli.exe",
       "license": "MIT; source LICENSE copied into runtime folder",
       "staticLinking": true,
-      "openmp": false
+      "openmp": false,
+      "maxRuntimeSizeBytes": 100000000,
+      "sizePolicy": "CI rejects any llama-cli.exe at or above 100 MB."
     },
     {
       "id": "llama-cpp-static-runtime-win-x86",
@@ -177,7 +174,9 @@
       "entrypoint": "runtimes/win-x86-cpu/llama-cli.exe",
       "license": "MIT; source LICENSE copied into runtime folder",
       "staticLinking": true,
-      "openmp": false
+      "openmp": false,
+      "maxRuntimeSizeBytes": 100000000,
+      "sizePolicy": "CI rejects any llama-cli.exe at or above 100 MB."
     },
     {
       "id": "bakry-erp-egyptian-user-guide",
@@ -193,13 +192,48 @@
       ],
       "license": "Project documentation",
       "limitations": "Explains documented workflows; operational balances and customer records are always read from local SQLite, never from this guide."
+    },
+    {
+      "id": "nawah-50m-rag-support-2k-q8-0",
+      "type": "language-model",
+      "status": "pinned-download; raw-file-SHA256-verified; bundled-in-all-Windows-x86-x64-installers",
+      "target": "Windows 7 SP1 through Windows 11; x86/x64 when paired with matching static llama.cpp runtime; minimum 2 GB RAM target, actual hardware smoke required",
+      "source": "https://huggingface.co/oddadmix/Nawah-50M-RAG-Support-2K",
+      "repoId": "oddadmix/Nawah-50M-RAG-Support-2K",
+      "pinnedRevision": "7cf707c",
+      "expectedFile": "nawah-rag-grpo-q8_0.gguf",
+      "remotePath": "gguf/nawah-rag-grpo-q8_0.gguf",
+      "approximateSize": "57 MB",
+      "parameterCount": "51.8M",
+      "quantization": "Q8_0",
+      "license": "Apache-2.0",
+      "licenseFile": "models/LICENSE-Nawah-Apache-2.0.txt",
+      "pinnedFileSha256": "96bcc83418bb0caf90658d9320ee744110e17c3c759668af1f333c250c75d214",
+      "pinnedXetHash": "1fb6e427141cce4a693ee9bc376614ec59523fe8e5949c8bcca103f385106c51",
+      "maxModelSizeBytes": 100000000,
+      "hashPolicy": "Download the fixed GGUF revision and verify raw file bytes against the SHA-256 shown on the exact Hugging Face file page. Validate its separate Xet pointer hash when provided.",
+      "includedIn": [
+        "Windows 7 x86",
+        "Windows 7 x64",
+        "Windows 10/11 x86",
+        "Windows 10/11 x64"
+      ],
+      "usage": "Single-turn Arabic grounded RAG. The assistant must pass a support preamble followed by numbered knowledge/data passages; answer only from them and refuse unsupported facts.",
+      "limitations": "The model is trained for Modern Standard Arabic (MSA), not Egyptian dialect, and is single-turn. Bakry AI adapts a few safe phrases after generation, but fluent Egyptian style is not guaranteed. It is a support answerer, not a general-knowledge or financial calculator. SQLite remains the sole source of financial records and balances."
     }
   ],
   "runtimePreparationScript": "tools/package_ai_runtime.py",
-  "runtimePreparationStatus": "HF40 builds static llama.cpp llama-cli engines for Windows 7 x64, Windows 10/11 x64, and Windows x86 from pinned compatibility-fork source; PE architecture and non-system DLL imports are checked. DigitalAhmed Q4_K_M is fetched only during build from a fixed Hugging Face revision, verified against immutable LFS SHA-256 metadata, and included in all four x86/x64 Windows installers. The installed ERP performs no model/runtime download or external connection.",
+  "runtimePreparationStatus": "HF40 builds static llama.cpp llama-cli engines for Windows 7 x64, Windows 10/11 x64, and Windows x86 from pinned compatibility-fork source; PE architecture and non-system DLL imports are checked. Runtime package step rejects binaries at or above 100 MB. The installed ERP performs no model/runtime download or external connection.",
   "modelPreparationScript": "tools/prepare_ai_model.py",
   "pinnedModelRevision": "f6e6ce1a69705db8a887e7faa7062b93af3273a4",
   "pinnedRuntimeSourceCommit": "f3e05920c2db79e72d0abf85788bc2ba9b551435",
   "hf40CompatibilityNote": "The runtime source is an unofficial Windows 7 compatibility fork. Build-time static linking and PE checks are automated; real hardware testing on physical Windows 7 devices remains required.",
-  "publishedStatus": "HF40 implementation branch; CI packaging verification pending"
+  "publishedStatus": "HF40 implementation branch; CI packaging verification pending",
+  "shippedModelId": "nawah-50m-rag-support-2k-q8-0",
+  "shippedModelSizeLimitBytes": 100000000,
+  "trialModelId": "digitalahmed-v3-egyptian-qwen2.5-0.5b-q4-k-m",
+  "digitalAhmedTrialScript": "tools/prepare_digitalahmed_trial.py",
+  "runtimeSizeLimitBytes": 100000000,
+  "modelPreparationStatus": "The default shipped model is Nawah-50M-RAG-Support-2K Q8_0 (about 57 MB), pinned and verified by raw SHA-256. DigitalAhmed V3 remains an optional trial script only because all available quantizations exceed the strict per-model 100 MB limit.",
+  "compatibilityNote": "The runtime source is an unofficial Windows 7 compatibility fork. Build-time static linking and PE checks are automated; real hardware testing on physical Windows 7 devices remains required."
 }
