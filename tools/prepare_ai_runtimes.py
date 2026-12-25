@@ -2,6 +2,7 @@
 """Prepare hash-pinned offline llama.cpp runtimes at build time only."""
 from __future__ import print_function
 
+import argparse
 import hashlib
 import shutil
 import tempfile
@@ -185,11 +186,27 @@ def _prepare_one(root, item):
         print("Downloaded and verified pinned AI runtime:", item["directory"])
 
 
-def ensure_ai_runtimes(root=ROOT):
+def ensure_ai_runtimes(root=ROOT, only=None):
     root = Path(root).resolve()
-    for item in RUNTIMES:
+    selected_names = set(only or [])
+    known_names = {item["directory"] for item in RUNTIMES}
+    unknown = selected_names - known_names
+    if unknown:
+        raise ValueError("Unknown AI runtime target(s): " + ", ".join(sorted(unknown)))
+    selected = [item for item in RUNTIMES if not selected_names or item["directory"] in selected_names]
+    if not selected:
+        raise ValueError("No AI runtime target selected.")
+    for item in selected:
         _prepare_one(root, item)
 
 
 if __name__ == "__main__":
-    ensure_ai_runtimes()
+    parser = argparse.ArgumentParser(description="Prepare only approved, hash-pinned offline llama.cpp runtimes.")
+    parser.add_argument(
+        "--only",
+        action="append",
+        choices=sorted(item["directory"] for item in RUNTIMES),
+        help="Prepare only this runtime directory. May be supplied more than once.",
+    )
+    args = parser.parse_args()
+    ensure_ai_runtimes(only=args.only)
