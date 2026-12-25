@@ -88,7 +88,7 @@
     }).join('');
   }
 
-  async function reverseExpense(transactionId) {
+  async function reverseExpense(transactionId, providedAdminPassword = null) {
     const role = String(window.currentRole || (typeof currentRole !== 'undefined' ? currentRole : '') || '');
     if (!['admin','accounting'].includes(role)) { await BakryDialogs.alert('إلغاء المصروفات متاح لمدير النظام أو موظف الحسابات فقط.'); return; }
     const original = await MotoDB.getById('transactions', transactionId);
@@ -106,20 +106,40 @@
     const reversalReason = window.prompt('اكتب سبب استرداد المبلغ الذي عاد فعليًا للخزينة:', defaultReason);
     if (reversalReason === null) return;
     if (!String(reversalReason).trim()) { await BakryDialogs.alert('يجب تسجيل سبب الاسترداد لحفظه في سجل التدقيق.'); return; }
-    const password = await BakryDialogs.password('تأكيد عكس المصروف: أدخل كلمة مرور المدير.');
+    const password = providedAdminPassword === null
+      ? await BakryDialogs.password('تأكيد عكس المصروف: أدخل كلمة مرور المدير.')
+      : String(providedAdminPassword);
     if (password === null) return;
-    if (password !== PWD_CONFIG.admin) { await BakryDialogs.alert('كلمة مرور المدير غير صحيحة؛ لم يتم تغيير أي بيانات.'); return; }
+    const passwordValid = typeof App.Auth?.checkPasswordMatch === 'function'
+      ? Boolean(App.Auth.checkPasswordMatch('admin', password))
+      : password === PWD_CONFIG.admin;
+    if (!passwordValid) { await BakryDialogs.alert('كلمة مرور المدير غير صحيحة؛ لم يتم تغيير أي بيانات.'); return false; }
     if (!await BakryDialogs.confirm(`سيتم تسجيل قبض عكسي بقيمة ${fmt(amount)} للخزينة، وربطه بالمصروف ${original.code || original.id}. سيبقى السند الأصلي محفوظًا. هل تؤكد؟`)) return;
 
     let result;
-    await MotoDB._withUserMutationLock(async () => {
+    try {
+      await MotoDB._withUserMutationLock(async () => {
       MotoDB._assertUserWriteAllowed();
       const current = await MotoDB.getById('transactions', transactionId);
       if (!current || !classifyExpense(current)) throw new Error('تغير السند أو لم يعد مصروفًا صالحًا.');
       const currentAmount = money(current.amount);
       const currentReversed = Math.max(0,money(current.reversedAmount));
       const available = Math.max(0,money(currentAmount-currentReversed));
-      if (Math.abs(currentAmount-originalAmount)>0.009 || amount>available+0.009) throw new Error('تغير مبلغ المصروف منذ فتح المراجعة؛ أعد التحميل قبل الإلغاء.');
+      if (Math.abs(currentAmount-originalAmount)>0.009 ||
+          Number(current._cloudRevision || 0) !== Number(original._cloudRevision || 0) ||
+          amount>available+0.009) {
+        throw new Error('تغير مبلغ المصروف أو نسخته منذ فتح المراجعة؛ أعد التحميل قبل الإلغاء.');
+      }
+      const settings = window.App?.Settings;
+      if (typeof settings?.createLocalBackupSnapshot !== 'function') {
+        throw new Error('محرك النسخ الاحتياطي المالي غير متاح؛ لم نعكس المصروف.');
+      }
+      const backup = await settings.createLocalBackupSnapshot(true, {
+        automatic: true, reason: 'pre-expense-reversal'
+      });
+      if (!backup?.sqlite_snapshot?.saved) {
+        throw new Error('لم يتم إنشاء نسخة SQLite احتياطية موثقة؛ لم نعكس المصروف أو نغير الخزنة.');
+      }
       const now = new Date();
       const timestamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
       const txId = MotoDB.makeCloudLocalId();
@@ -148,12 +168,19 @@
       MotoDB._rememberAutomaticAudit(audit);
       App.invalidateDataSnapshot?.('transactions'); App.invalidateDataSnapshot?.('audit_logs');
       result = { reversal, updatedOriginal };
-    });
+      });
+    } catch (error) {
+      await BakryDialogs.alert('تعذر عكس المصروف: ' + (error?.message || error) + '\nلم يتم اعتماد أي تغيير مالي.');
+      return false;
+    }
     if (window.CloudSync?.isActive?.()) Promise.resolve(MotoDB.getOutbox()).then(rows=>{window.__bakryPendingCount=rows.length;window.CloudSync?.updateBadge?.();window.CloudSync?.schedule?.(250);}).catch(()=>{});
+    try { await App.saveAutoBackup?.(); }
+    catch (error) { console.warn('تم عكس المصروف، لكن تعذر تحديث النسخة الاحتياطية اللاحقة:', error); }
     await App.Accounting.updateSafeMetrics();
     await renderExpenses.call(this);
     App.showDesktopToast?.('تمت إعادة المصروف للخزينة', `${fmt(amount)} — ${result.reversal.code}`, {kind:'success',category:'treasury'});
     await BakryDialogs.alert(`تم تسجيل عكس المصروف بنجاح.\nالمبلغ الذي عاد للخزينة: ${fmt(amount)}\nرقم سند القبض العكسي: ${result.reversal.code}\nالسند الأصلي محفوظ في سجل التدقيق.`);
+    return true;
   }
 
   const module = { _rows:[], classifyExpense, loadExpenses, renderExpenses, searchExpenses(value) { const input=document.getElementById('expense-ledger-search'); if(input) input.value=String(value||''); paintRows.call(this); }, reverseExpense };
