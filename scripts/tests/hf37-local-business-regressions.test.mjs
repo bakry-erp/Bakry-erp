@@ -811,13 +811,38 @@ test('Bakry AI subtracts new downpayment reversal receipts from invoice net coll
   assert.match(source, /type === 'صرف'[\s\S]*sale-initial-payment-reversal/);
 });
 
-test('accounting routes downpayment receipts to a safe reversal and blocks individual cash-sale deletion', () => {
+test('accounting routes downpayment receipts and cash sale receipts to safe invoice reversals', () => {
   const accounting = read('js/modules/accounting.js');
   assert.match(accounting, /App\.Sales\.reverseDownpaymentVoucher\(id, adminPassword\)/);
-  assert.match(accounting, /سند المبيعات النقدية جزء من فاتورة البيع نفسها/);
+  assert.match(accounting, /App\.Sales\.deleteInvoice\(saleId, \{/);
+  assert.match(accounting, /requiredTransactionId: Number\(id\)/);
   const sales = read('js/modules/sales.js');
+  assert.match(sales, /requiredTransactionId/);
+  assert.match(sales, /selectedVoucher/);
+  assert.match(sales, /selectedVoucher\.category \|\| ''\) !== 'مبيعات كاش'/);
   assert.match(sales, /_applyInstallmentScheduleChangeUnlocked/);
   assert.match(sales, /sale-initial-payment-reversal/);
+});
+
+test('cash invoice voucher return requires a unique cash sale and selected receipt match', () => {
+  const accounting = read('js/modules/accounting.js');
+  assert.match(accounting, /const uniqueSaleRefs = \[\.\.\.new Set\(saleRefs\)\]/);
+  assert.match(accounting, /String\(sale\.type \|\| ''\) !== 'cash'/);
+  assert.match(accounting, /requiredTransactionId: Number\(id\)/);
+  const sales = read('js/modules/sales.js');
+  assert.match(sales, /selectedVoucher\.id/);
+  assert.match(sales, /selectedVoucher\.invoiceNo/);
+  assert.match(sales, /selectedVoucher\.category/);
+});
+
+test('expense voucher deletion routes through partial treasury refund without a second password prompt', () => {
+  const accounting = read('js/modules/accounting.js');
+  const ledger = read('js/modules/financial-ledger-tools.js');
+  assert.match(accounting, /FinancialLedgerTools\.reverseExpense\(id, adminPassword\)/);
+  assert.match(ledger, /async function reverseExpense\(transactionId, providedAdminPassword = null\)/);
+  assert.match(ledger, /providedAdminPassword === null/);
+  assert.match(ledger, /المبلغ الذي عاد فعليًا إلى الخزينة/);
+  assert.match(ledger, /expense_reversal/);
 });
 
 test('manual standalone voucher deletion rechecks and backs up under one SQLite write lock', () => {
