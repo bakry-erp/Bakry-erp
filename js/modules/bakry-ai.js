@@ -200,7 +200,7 @@
       'الرقم القومي: '+reveal(customer.nid)+' | العنوان: '+reveal(customer.address),
       'عدد عقود البيع: '+customerSales.length+' | عقود التقسيط: '+customerSales.filter(s=>s.type==='installment').length
     ];
-    const extraFields = [['المهنة',customer.job||customer.occupation],['جهة العمل',customer.workplace||customer.workAddress],['هاتف إضافي',(adminView?decryptCustomerValue(customer.phone2||customer.alternativePhone):((customer.phone2||customer.alternativePhone)?'محجوب حسب الصلاحية':''))],['ملاحظات',customer.notes]];
+    const extraFields = [['المهنة',customer.job||customer.occupation],['جهة العمل',adminView?(customer.workplace||customer.workAddress):((customer.workplace||customer.workAddress)?'محجوبة حسب الصلاحية':'')],['هاتف إضافي',(adminView?decryptCustomerValue(customer.phone2||customer.alternativePhone):((customer.phone2||customer.alternativePhone)?'محجوب حسب الصلاحية':''))],['ملاحظات',adminView?customer.notes:(customer.notes?'محجوبة حسب الصلاحية':'')]];
     for (const [label,value] of extraFields) if (value) lines.push(label+': '+value);
     const totalDebt = customerSales.reduce((sum,sale)=>sum+Math.max(0,Number(sale.remainingAmount)||0),0);
     const totalContractValue = customerSales.reduce((sum,sale)=>sum+Math.max(0,Number(sale.salePrice??sale.totalAmount)||0),0);
@@ -354,7 +354,7 @@
       const selection=resolveEntityMatches(matches);
       if(selection.ambiguous.length){
         lines.push('وجدت أكثر من مورد مطابق بنفس درجة التشابه. حدّد المورد بكوده أو رقم هاتفه: '+
-          selection.ambiguous.slice(0,8).map(item=>(item.row.name||'بدون اسم')+' — '+(item.row.code||'بدون كود')+' — '+(admin?(decryptCustomerValue(item.row.phone)||'بدون هاتف'):(item.row.phone?'الهاتف محجوب حسب الصلاحية':'بدون هاتف'))).join(' | '));
+          selection.ambiguous.slice(0,8).map(item=>(item.row.name||'بدون اسم')+' — '+(item.row.code||'بدون كود')+' — '+(admin?(admin?(decryptCustomerValue(item.row.phone)||'بدون هاتف'):(item.row.phone?'الهاتف محجوب حسب الصلاحية':'بدون هاتف')):(item.row.phone?'الهاتف محجوب حسب الصلاحية':'بدون هاتف'))).join(' | '));
       }else if(selection.match){
         const row=selection.match.row;
         const supplierDues=(dues||[]).filter(d=>Number(d.supplierId)===Number(row.id));
