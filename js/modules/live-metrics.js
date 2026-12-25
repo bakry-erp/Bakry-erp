@@ -60,13 +60,14 @@
     const cashDebitTransactionIds = [];
     const bankDebitTransactionIds = [];
     const creditTransactions = [];
+    const movementTransactions = [];
     const undatedTransactionIds = [];
     const unsupportedTransactionIds = [];
     let settled = false;
 
     const rows = Array.isArray(transactions) ? transactions : [];
-    const reversedIds = new Set(rows.map(row => Number(row?.reversalOfTransactionId))
-      .filter(id => Number.isSafeInteger(id) && id > 0));
+    const rowsById = new Map(rows.map(row => [Number(row?.id), row])
+      .filter(([id]) => Number.isSafeInteger(id) && id > 0));
     const priorAdjustment = rows.some(row =>
       String(row?.sourceKind || row?.source_kind || '') === LEGACY_RETURN_CUTOVER_SOURCE);
     const priorAudit = (Array.isArray(audits) ? audits : []).some(row =>
@@ -84,7 +85,9 @@
       if (RETURN_RECEIPT_CATEGORIES.has(category) || sourceKind === 'purchase_return_cash_refund') {
         if (type !== 'قبض') continue;
         const dateKey = legacyTransactionDateKey(tx);
-        if (!dateKey || dateKey < REVERSAL_METRICS_CUTOVER_DATE) supplierCashReceipts += Math.max(0, number(rawAmount));
+        if (!dateKey || dateKey < REVERSAL_METRICS_CUTOVER_DATE) {
+          supplierCashReceipts += Math.max(0, number(rawAmount));
+        }
         continue;
       }
       if (!LEGACY_CUSTOMER_RETURN_CATEGORIES.has(category)) continue;
@@ -117,9 +120,63 @@
       }
       if (dateKey >= REVERSAL_METRICS_CUTOVER_DATE) continue;
 
-      // Ignore a movement that was itself reversed or voided.
-      if (tx?.reversedAt || tx?.reversedByTransactionId || reversedIds.has(id) ||
-          Number(tx?.reversalOfTransactionId) > 0) continue;
+      // Preserve partial/full reversals in the net calculation. Both the original
+      // return receipt and each matching pre-cutover payout remain real ledger rows.
+      // Broken or inconsistent links stop settlement instead of silently dropping
+      // either side and under/overstating the treasury adjustment.
+      const reversalOfId = Number(tx?.reversalOfTransactionId);
+      if (Number.isSafeInteger(reversalOfId) && reversalOfId > 0) {
+        const original = rowsById.get(reversalOfId);
+        if (!original) {
+          unsupportedTransactionIds.push(id);
+          continue;
+        }
+        const originalReversedBy = Number(original.reversedByTransactionId);
+        if (originalReversedBy > 0 && originalReversedBy !== id) {
+          unsupportedTransactionIds.push(id);
+          continue;
+        }
+      }
+      const reversedById = Number(tx?.reversedByTransactionId);
+      if (reversedById > 0) {
+        const counterpart = rowsById.get(reversedById);
+        if (!counterpart || Number(counterpart.reversalOfTransactionId) !== id) {
+          unsupportedTransactionIds.push(id);
+          continue;
+        }
+        const counterpartDate = legacyTransactionDateKey(counterpart);
+        if (!counterpartDate) {
+          undatedTransactionIds.push(reversedById);
+          continue;
+        }
+        // A later reversal after the cutover is a new-period movement and must
+        // remain separate from the historical adjustment.
+        if (counterpartDate < REVERSAL_METRICS_CUTOVER_DATE &&
+            (movementType(counterpart) !== 'صرف' ||
+             !LEGACY_CUSTOMER_RETURN_CATEGORIES.has(String(counterpart.category || '').trim()))) {
+          unsupportedTransactionIds.push(id);
+          continue;
+        }
+      } else if (tx?.reversedAt) {
+        unsupportedTransactionIds.push(id);
+        continue;
+      }
+
+      const movementRow = Object.freeze({
+        id,
+        code: String(tx?.code || ''),
+        date: String(tx?.date || tx?.occurredAt || ''),
+        dateKey,
+        type,
+        category,
+        amount: roundMoney(rawAmount),
+        paymentMethod: String(tx?.paymentMethod || ''),
+        invoiceNo: String(tx?.invoiceNo || tx?.invoice_no || ''),
+        customerName: String(tx?.customerName || tx?.customer_name || ''),
+        description: String(tx?.description || tx?.note || '')
+      });
+      movementTransactions.push(movementRow);
+
       if (type === 'صرف') {
         // Historical customer refunds already debited the ledger. Subtract them
         // from the proposed cutover adjustment so we never debit the same refund twice.
@@ -164,7 +221,7 @@
         dateKey,
         category,
         amount: roundMoney(rawAmount),
-        paymentMethod: method || 'نقدي (افتراضي قديم)',
+        paymentMethod: method,
         invoiceNo: String(tx?.invoiceNo || tx?.invoice_no || ''),
         customerName: String(tx?.customerName || tx?.customer_name || ''),
         description: String(tx?.description || tx?.note || '')
@@ -198,6 +255,7 @@
       cashDebitTransactionIds: Object.freeze(unique(cashDebitTransactionIds)),
       bankDebitTransactionIds: Object.freeze(unique(bankDebitTransactionIds)),
       creditTransactions: Object.freeze(creditTransactions.slice().sort((a,b)=>a.dateKey.localeCompare(b.dateKey)||a.id-b.id)),
+      movementTransactions: Object.freeze(movementTransactions.slice().sort((a,b)=>a.dateKey.localeCompare(b.dateKey)||a.id-b.id)),
       undatedTransactionIds: Object.freeze(unique(undatedTransactionIds)),
       unsupportedTransactionIds: Object.freeze(unique(unsupportedTransactionIds)),
       settled,
