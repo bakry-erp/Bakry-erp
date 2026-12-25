@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from desktop.backend import native_sqlite
 from desktop.backend.api import EXPECTED_ORIGIN, create_api_app
-from desktop.backend.device_identity import derive_device_fingerprint
+from desktop.backend.device_identity import derive_device_fingerprint, get_device_fingerprint
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -84,3 +84,11 @@ def test_authenticated_api_exposes_only_hashed_device_identity(monkeypatch, tmp_
         assert body["rawIdentifiersExposed"] is False
         denied = client.get("/device-identity", headers={"Origin": EXPECTED_ORIGIN, "Host": "127.0.0.1:18081"})
         assert denied.status_code == 403
+
+def test_windows_device_fingerprint_can_be_read_without_admin():
+    import os
+    if os.name != "nt":
+        pytest.skip("Windows registry and volume identity are unavailable on this test host.")
+    fingerprint = get_device_fingerprint()
+    assert len(fingerprint) == 64
+    assert all(char in "0123456789abcdef" for char in fingerprint)
