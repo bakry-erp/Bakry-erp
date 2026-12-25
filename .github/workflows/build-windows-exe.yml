@@ -238,7 +238,6 @@ jobs:
           name: BakryERP-Windows-${{ matrix.arch }}-V9.4.17-R6.1
           path: |
             BakryERP-Windows-${{ matrix.arch }}-V9.4.17-R6.1.zip
-          overwrite_files: true
             setup/output/BakryERP-Setup-${{ matrix.arch }}-V9.4.17-R6.1.exe
             setup/output/BakryERP-Setup-${{ matrix.arch }}-V9.4.17-R6.1.exe.sha256
           if-no-files-found: error
@@ -253,3 +252,4 @@ jobs:
             setup/output/BakryERP-Setup-${{ matrix.arch }}-V9.4.17-R6.1.exe
             setup/output/BakryERP-Setup-${{ matrix.arch }}-V9.4.17-R6.1.exe.sha256
             BakryERP-Windows-${{ matrix.arch }}-V9.4.17-R6.1.zip
+          overwrite_files: true
