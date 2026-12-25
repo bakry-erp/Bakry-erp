@@ -45,26 +45,45 @@ def pe_machine(path):
         return int.from_bytes(raw_machine, "little") if len(raw_machine) == 2 else None
 
 
-def inspect_imports(runner, objdump):
-    result = subprocess.run(
-        [objdump, "-p", str(runner)],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
-        encoding="utf-8",
-        errors="replace",
-        check=False,
-    )
-    if result.returncode:
-        raise RuntimeError("objdump could not inspect llama-cli.exe: " + result.stderr[-1000:])
+def inspect_imports(runner, objdump=None):
     imports = []
-    for line in result.stdout.splitlines():
-        marker = "DLL Name:"
-        marker_index = line.lower().find(marker.lower())
-        if marker_index >= 0:
-            name = line[marker_index + len(marker):].split(")", 1)[0].strip().lower()
-            if name:
-                imports.append(name)
+    if objdump:
+        result = subprocess.run(
+            [objdump, "-p", str(runner)],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+        if result.returncode:
+            raise RuntimeError("objdump could not inspect llama-cli.exe: " + result.stderr[-1000:])
+        for line in result.stdout.splitlines():
+            marker = "DLL Name:"
+            marker_index = line.lower().find(marker.lower())
+            if marker_index >= 0:
+                name = line[marker_index + len(marker):].split(")", 1)[0].strip().lower()
+                if name:
+                    imports.append(name)
+    else:
+        # PyInstaller already installs pefile in the existing Windows build
+        # environment. Prefer it over a hard-coded MSYS2 path so x86/x64 and
+        # Windows 7 builders inspect the same PE import table reliably.
+        try:
+            import pefile
+            image = pefile.PE(str(runner), fast_load=True)
+            image.parse_data_directories(
+                directories=[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_IMPORT"]]
+            )
+            for entry in getattr(image, "DIRECTORY_ENTRY_IMPORT", []):
+                name = getattr(entry, "dll", b"")
+                if isinstance(name, bytes):
+                    name = name.decode("ascii", "replace")
+                if name:
+                    imports.append(str(name).strip().lower())
+        except Exception as exc:
+            raise RuntimeError("Could not inspect PE imports with pefile: " + str(exc))
     if not imports:
         raise RuntimeError("No PE import table was found; static runtime verification is inconclusive.")
     forbidden = ("libstdc++", "libgcc", "libwinpthread", "libgomp", "libomp", "libatomic")
@@ -76,7 +95,7 @@ def inspect_imports(runner, objdump):
     return sorted(set(imports))
 
 
-def package_runtime(runner, target, root=ROOT, objdump="objdump"):
+def package_runtime(runner, target, root=ROOT, objdump=None):
     if target not in TARGETS:
         raise ValueError("Unsupported Windows AI runtime target: " + target)
     runner = Path(runner).resolve()
@@ -157,6 +176,6 @@ if __name__ == "__main__":
     )
     parser.add_argument("--runner", required=True, help="Path to the source-built llama-cli.exe.")
     parser.add_argument("--target", required=True, choices=sorted(TARGETS))
-    parser.add_argument("--objdump", default="objdump", help="MinGW objdump executable.")
+    parser.add_argument("--objdump", default="", help="Optional PE inspector executable; pefile is used when omitted.")
     args = parser.parse_args()
-    package_runtime(args.runner, args.target, objdump=args.objdump)
+    package_runtime(args.runner, args.target, objdump=args.objdump or None)
