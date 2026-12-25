@@ -126,3 +126,19 @@
   #treasury-audit-subtab .treasury-audit-filters input { flex: 1 1 100%; width: 100%; min-width: 0; }
   #treasury-audit-subtab .treasury-audit-pagination { align-items: stretch; flex-direction: column; }
 }
+
+
+/* HF43 — one-time historical return cutover panel */
+.treasury-return-cutover-panel{width:100%;margin-top:12px}
+.treasury-return-cutover{padding:12px 14px;border:1px solid var(--border-color,rgba(148,163,184,.32));border-radius:12px;background:var(--card-bg,rgba(148,163,184,.06));color:var(--text-color,inherit);line-height:1.7}
+.treasury-return-cutover strong{display:block;font-weight:800;margin-bottom:5px}
+.treasury-return-cutover p{margin:4px 0 8px}
+.treasury-return-cutover small{display:block;opacity:.82;font-size:12px;margin-top:7px}
+.treasury-return-cutover-values{display:flex;flex-wrap:wrap;gap:8px 18px;margin:8px 0}
+.treasury-return-cutover-values span{font-size:13px}
+.treasury-return-cutover-values b{font-variant-numeric:tabular-nums}
+.treasury-return-cutover-done{border-inline-start:4px solid #16a34a}
+.treasury-return-cutover-review{border-inline-start:4px solid #d97706}
+.treasury-return-cutover-action{border-inline-start:4px solid #ea580c}
+.treasury-return-cutover[aria-busy="true"],.treasury-return-cutover-panel[aria-busy="true"]{opacity:.65;pointer-events:none}
+[data-theme="dark"] .treasury-return-cutover{background:rgba(15,23,42,.62);border-color:rgba(148,163,184,.25)}
