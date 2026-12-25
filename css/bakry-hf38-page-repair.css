@@ -2,14 +2,6 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
 .app-container { width: 100%; max-width: 100%; min-width: 0; }
-@media (min-width: 801px) {
-  .sidebar { width: 270px; right: 0; left: auto; }
-  .main-content {
-    margin-right: 270px; margin-left: 0;
-    width: calc(100% - 270px); max-width: calc(100% - 270px);
-    min-width: 0; flex: 1 1 auto;
-  }
-}
 .main-content, .content-wrapper { min-width: 0; max-width: 100%; }
 .content-wrapper { width: 100%; overflow-x: hidden; }
 .page, .page.active {
@@ -38,9 +30,6 @@ html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
 .page .hf9-form-grid, .page .hf14-promise-fields-row,
 .page .hf14-promise-extra-row, .page .hf10-table-toolbar {
   min-width: 0; max-width: 100%;
-}
-.page .form-grid, .page .hf9-form-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
 }
 /* Keep the calculator's existing functions and visual language; fix width overflow only. */
 #calculator-page > div[style*="justify-content: center"] {
@@ -91,10 +80,7 @@ html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
 .hf10-table-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
 .hf10-table-toolbar label { min-width: min(100%, 230px); flex: 1 1 260px; }
 .hf10-table-toolbar input { width: 100%; min-width: 0; }
-.hf31-credit-metrics {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
-  min-width: 0; max-width: 100%;
-}
+.hf31-credit-metrics { min-width: 0; max-width: 100%; }
 .hf31-credit-header { flex-wrap: wrap; align-items: flex-start; }
 .hf31-credit-tabs, .hf31-purchase-tabs {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
@@ -202,10 +188,6 @@ body[data-theme="bluegold"] .hf31-supplier-sale-panel {
 }
 @media (max-width: 560px) {
   .content-wrapper { padding: 12px; }
-  #accounting-page .card-pnl-row, #reports-page .card-pnl-row {
-    grid-template-columns: minmax(0,1fr);
-  }
   .page .sub-tabs-container .sub-tab { flex: 1 1 135px; }
-  .hf31-credit-metrics { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .hf10-table-toolbar label { min-width: 100%; }
 }
