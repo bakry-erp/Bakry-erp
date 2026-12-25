@@ -1662,10 +1662,11 @@ test('local customer lookup matches multiple Arabic name tokens and natural paym
   assert.equal(contextDetector('محمود دفع كام؟'), true);
   assert.equal(contextDetector('محمود طارق عليه كام؟'), true);
   assert.equal(contextDetector('كم موديل متاح في المخزون؟'), true);
+  assert.equal(contextDetector('محمود اشترى امتى؟'), true);
   assert.equal(contextDetector('اشرح معنى المحاسبة بشكل عام'), false);
   assert.match(source, /إجمالي المدفوع حسب بيانات العقود/);
   assert.match(source, /إجمالي قيمة العقود المسجل/);
-  assert.match(source, /دفع\|سدد\|عليه\|عليها/);
+  assert.match(source, /دفع\|دفعته\|سدد\|سدّد\|عليه\|عليها/);
 });
 
 test('Bakry AI hides private contact numbers for non-admin users and keeps SQLite answers authoritative', () => {
