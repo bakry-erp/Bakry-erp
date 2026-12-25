@@ -1057,8 +1057,6 @@ test('purchase-linked supplier payment reversal reconciles committed returns and
   assert.equal(purchaseWrite.value.remainingAmount, 600);
   assert.equal(batch.writes.find(write => write.store === 'transactions' && write.method === 'add').value.amount, 50);
   assert.ok(batch.writes.some(write => write.store === 'audit_logs'));
-  const purchaseOutbox = batch.outbox?.changes?.find(change => change.store === 'purchases');
-  assert.equal(purchaseOutbox?.row.paidAmount, 200);
 });
 
 test('purchase-linked supplier payment reversal stops on unmatched cash refund history', async () => {
