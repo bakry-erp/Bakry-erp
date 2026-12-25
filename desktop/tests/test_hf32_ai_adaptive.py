@@ -204,12 +204,19 @@ def test_model_prompt_defaults_to_egyptian_and_protects_financial_truth(tmp_path
         result = engine.chat("إيه إجمالي المبيعات؟", {"salesTotal": 1200})
     assert result["available"] is True
     prompt = run.call_args[0][0][run.call_args[0][0].index("-p") + 1]
-    assert "العامية المصرية الطبيعية والبسيطة" in prompt
-    assert "لا تخترع أسماء عملاء أو أرقام هواتف" in prompt
-    assert "لا تستنتج رصيدًا أو إجماليًا من معلومات ناقصة" in prompt
-    assert "لا تطلب كلمات المرور داخل المحادثة" in prompt
-    assert "لست أحمد حسين ولا أي شخصية أخرى" in prompt
-    assert "لا تقل إنك أحمد أو تتقمص شخصية صاحب أي نموذج" in prompt
+    if device["is64Bit"]:
+        assert "العامية المصرية الطبيعية والبسيطة" in prompt
+        assert "لا تخترع أسماء عملاء أو أرقام هواتف" in prompt
+        assert "لا تستنتج رصيدًا أو إجماليًا من معلومات ناقصة" in prompt
+        assert "لا تطلب كلمات المرور داخل المحادثة" in prompt
+        assert "لست أحمد حسين ولا أي شخصية أخرى" in prompt
+        assert "لا تقل إنك أحمد أو تتقمص شخصية صاحب أي نموذج" in prompt
+    else:
+        assert "أجب بالمصرية البسيطة" in prompt
+        assert "لا تنتحل شخصية أحد" in prompt
+        assert "لا تخترع أسماء أو أرقامًا أو أرصدة أو تواريخ" in prompt
+        assert "ولا تستنتج من بيانات ناقصة" in prompt
+        assert "ولا تطلب كلمة مرور" in prompt
 
 
 def test_context_sanitization_never_exposes_provenance(tmp_path):

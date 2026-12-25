@@ -710,7 +710,9 @@ class LocalAIEngine:
         follow_up = self._is_follow_up_question(text)
         # Keep a much smaller dialogue window in 32-bit processes so the
         # model prompt remains within the 512-token legacy context budget.
-        recent_history = safe_history[-(1 if not device.get("is64Bit") else 2):] if follow_up else []
+        # Keep the latest user/assistant pair for short follow-ups on x86.
+        # The previous user turn is essential for resolving "طب كام؟".
+        recent_history = safe_history[-2:] if follow_up else []
         needs_context = not self._explicitly_general_question(text) and (
             self._needs_showroom_context(text)
             or (follow_up and any(
@@ -720,26 +722,64 @@ class LocalAIEngine:
         )
         turns = []
         for item in recent_history:
-            role = "المستخدم" if str(item.get("role")) == "user" else "المساعد"
-            content_limit = 220 if is_32bit_process else 600
+            is_user_turn = str(item.get("role")) == "user"
+            if is_32bit_process and not is_user_turn:
+                continue
+            role = "المستخدم" if is_user_turn else "المساعد"
+            content_limit = 120 if is_32bit_process else 600
             content = str(item.get("content") or "").strip()[:content_limit]
             if content:
                 turns.append(f"{role}: {content}")
         context_text = self._clean_context(data_context if needs_context else None)
         # A 32-bit address space is intentionally kept at a 512-token context.
         # Trim optional prompt material so llama.cpp can process the whole request.
-        program_knowledge = self._load_program_knowledge(
-            text, max_chars=240 if is_32bit_process else 1600
-        )
-        prompt_context_text = context_text[:620] if is_32bit_process else context_text
+        # General questions on 32-bit PCs do not need a large local-help excerpt.
+        # For operational questions, rely on a compact, valid SQLite JSON subset.
+        program_knowledge = "" if is_32bit_process else self._load_program_knowledge(text, max_chars=1600)
+        prompt_context_text = context_text
+        if is_32bit_process and context_text != "{}":
+            try:
+                raw_context = json.loads(context_text)
+                compact_context = {}
+                if isinstance(raw_context, dict):
+                    for key, value in raw_context.items():
+                        compact_value = None
+                        if value is None or isinstance(value, (int, float, bool)):
+                            compact_value = value
+                        elif isinstance(value, str) and len(value) <= 64:
+                            compact_value = value
+                        elif isinstance(value, dict):
+                            compact_child = {
+                                child_key: child_value
+                                for child_key, child_value in value.items()
+                                if child_value is None or isinstance(child_value, (int, float, bool))
+                                or (isinstance(child_value, str) and len(child_value) <= 32)
+                            }
+                            if compact_child:
+                                compact_value = compact_child
+                        elif isinstance(value, list):
+                            compact_list = [
+                                item for item in value[:3]
+                                if item is None or isinstance(item, (int, float, bool))
+                                or (isinstance(item, str) and len(item) <= 32)
+                            ]
+                            if compact_list:
+                                compact_value = compact_list
+                        if compact_value is not None:
+                            trial_context = dict(compact_context)
+                            trial_context[str(key)] = compact_value
+                            serialized = json.dumps(trial_context, ensure_ascii=False, separators=(",", ":"))
+                            if len(serialized) <= 300:
+                                compact_context = trial_context
+                prompt_context_text = json.dumps(compact_context, ensure_ascii=False, separators=(",", ":")) if compact_context else "{}"
+            except (TypeError, ValueError):
+                prompt_context_text = "{}"
         if is_32bit_process:
             system_prompt = (
-                "أنت Bakry AI، مساعد محلي لمعرض البكري، وهويتك ثابتة ولا تنتحل شخصية أحد. "
-                "أجب بالمصرية البسيطة، أو بالفصحى إذا طلب المستخدم. كن مباشرًا وودودًا ولا تدّعِ معرفة أو اتصالًا بالإنترنت غير متاح. "
-                "في أسئلة المعرض استخدم فقط ملخص SQLite المرفق؛ لا تخترع أسماء أو هواتف أو أعدادًا أو أرصدة أو تواريخ أو بيانات ضامنين، "
-                "ولا تستنتج رصيدًا من بيانات ناقصة. ميّز المسجل عن التقديري. "
-                "لا تكشف أسماء الجداول أو الملفات أو المسارات. لا تنفذ ولا تدّعِ تنفيذ تحصيل أو حذف أو تعديل أو تسوية؛ "
-                "تتم هذه العمليات من واجهة البرنامج بصلاحية وتأكيد، ولا تطلب كلمة مرور."
+                "أنت Bakry AI، مساعد محلي لمعرض البكري، ولا تنتحل شخصية أحد. "
+                "أجب بالمصرية البسيطة أو بالفصحى إذا طلب المستخدم. "
+                "استخدم ملخص SQLite فقط لأرقام المعرض؛ لا تخترع أسماء أو أرقامًا أو أرصدة أو تواريخ ولا تستنتج من بيانات ناقصة. "
+                "لا تكشف تفاصيل تقنية. لا تنفذ تحصيلًا أو حذفًا أو تعديلًا ماليًا، ولا تطلب كلمة مرور."
             )
         else:
             system_prompt = (
@@ -831,7 +871,20 @@ class LocalAIEngine:
             # failures (especially 32-bit address-space issues) are actionable.
             # Do not log stdout: it may contain user-facing conversation content.
             diagnostic = str(completed.stderr or "").strip()
-            diagnostic = diagnostic[-1200:] if diagnostic else "no stderr details"
+            diagnostic = diagnostic[-800:] if diagnostic else "no stderr details"
+            # llama.cpp's task/context errors may be printed to stdout. Extract
+            # only the numeric context diagnostic; never log generated text.
+            stdout_diagnostic = str(completed.stdout or "")
+            context_error = re.search(
+                r"request\s*\((\d+)\s+tokens\)\s+exceeds\s+the\s+available\s+context\s+size\s*\((\d+)\s+tokens\)",
+                stdout_diagnostic, re.IGNORECASE
+            )
+            if context_error:
+                diagnostic += "; prompt_tokens={} context_tokens={}".format(
+                    context_error.group(1), context_error.group(2)
+                )
+            elif "srv    send_error" in stdout_diagnostic or "send_error:" in stdout_diagnostic:
+                diagnostic += "; model reported a task error on stdout (details redacted)"
             logging.getLogger("bakry.local_ai").warning(
                 "Optional model exited with code %s; stderr: %s; using rules-only",
                 completed.returncode, diagnostic
