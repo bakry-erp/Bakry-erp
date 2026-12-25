@@ -605,3 +605,33 @@ def test_optional_runner_failure_falls_back_to_rules_only(tmp_path):
     assert result["engine"] == "rules-only"
     assert result["fallback"] is True
     assert "المبيعات" in result["answer"]
+
+def test_local_ai_routes_natural_egyptian_questions_to_showroom_data():
+    assert LocalAIEngine._needs_showroom_context("محمود دفع كام؟") is True
+    assert LocalAIEngine._needs_showroom_context("محمود طارق عليه كام؟") is True
+    assert LocalAIEngine._needs_showroom_context("كم موديل متاح في المخزون؟") is True
+    assert LocalAIEngine._needs_showroom_context("محمود اشترى امتى؟") is True
+    assert LocalAIEngine._needs_showroom_context("هل فيه قضية لمحمد؟") is True
+    assert LocalAIEngine._needs_showroom_context("اشرح معنى المحاسبة بشكل عام") is False
+    assert LocalAIEngine._needs_showroom_context("سؤال عام بدون بيانات المعرض: ما هي المحاسبة؟") is False
+
+
+def test_rules_only_ai_returns_verified_sqlite_answer_without_regenerating_figures():
+    verified = (
+        "ملف العميل: محمود طارق\\n"
+        "إجمالي قيمة العقود المسجل: 100,000 ج.م\\n"
+        "إجمالي المدفوع حسب بيانات العقود: 75,000 ج.م\\n"
+        "إجمالي المتبقي على العقود: 25,000 ج.م"
+    )
+    answer = LocalAIEngine._rules_only_answer(
+        "محمود طارق دفع كام؟",
+        {
+            "verifiedLocalAnswer": verified,
+            "salesTotal": 999999999,
+            "instruction": "استخدم الوقائع المرفقة فقط."
+        }
+    )
+    assert answer == verified
+    assert "999999999" not in answer
+    assert "SQLite" not in answer
+
