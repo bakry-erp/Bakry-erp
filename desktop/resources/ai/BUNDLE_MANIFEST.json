@@ -3,7 +3,7 @@
   "mode": "offline-only",
   "adaptiveSelection": true,
   "automaticNetworkDownloads": false,
-  "buildTimePinnedRuntimeDownloads": false,
+  "buildTimePinnedRuntimeDownloads": true,
   "operationalDatabaseMigration": false,
   "modelStorage": "models/",
   "runtimeStorage": "runtimes/",
@@ -24,19 +24,27 @@
     {
       "id": "llama-cpp-runtime-win-x64-cpu-b13641",
       "type": "runtime",
-      "status": "pinned-preparer-available; not-in-current-checkout; current-EXE-workflows-do-not-run-preparer",
+      "status": "build-time-pinned-download; SHA256-verified; bundled-in-Windows-10-11-x64-EXE-only",
       "target": "Windows 10/11 x64 CPU",
       "entrypoint": "runtimes/win-x64-cpu-b13641/llama-completion.exe",
       "version": "llama.cpp b13641",
       "archive": "llama-b13641-bin-win-cpu-x64.zip",
       "archiveSha256": "5c34bc1bc5c2fd1b2f4c592a6948df1d5d2bfae42ccf55b010b24eb3d8858caf",
       "license": "MIT",
-      "source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13641"
+      "source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13641",
+      "includedIn": [
+        "Windows 10/11 x64"
+      ],
+      "notIncludedIn": [
+        "Windows 10/11 x86",
+        "Windows 7 x64",
+        "Windows 7 x86"
+      ]
     },
     {
       "id": "llama-cpp-runtime-win-arm64-b13641",
       "type": "runtime",
-      "status": "pinned-preparer-available; not-in-current-checkout; current-EXE-workflows-do-not-run-preparer",
+      "status": "pinned-preparer-available; not-in-current-build-matrix; not-bundled",
       "target": "Windows ARM64 CPU",
       "entrypoint": "runtimes/win-arm64-cpu/llama-completion.exe",
       "version": "llama.cpp b13641",
@@ -48,7 +56,7 @@
     {
       "id": "llama-cpp-runtime-win7-community-x64",
       "type": "runtime",
-      "status": "pinned-preparer-available; not-in-current-checkout; current-EXE-workflows-do-not-run-preparer; community-patch-license-scope-not-cleared",
+      "status": "not-bundled; community-patch-license-scope-not-cleared",
       "target": "Windows 7 x64 SSE4.2; Windows 8/8.1 compatibility is unverified",
       "entrypoint": "runtimes/win-x64-win7/llama-completion.exe",
       "version": "llama.cpp community b10333 SSE4.2",
@@ -125,5 +133,5 @@
     }
   ],
   "runtimePreparationScript": "tools/prepare_ai_runtimes.py",
-  "runtimePreparationStatus": "script-exists-but-current-windows-release-workflows-do-not-invoke-it; runtime-binaries-are-not-present-in-published-EXEs"
+  "runtimePreparationStatus": "current Windows 10/11 x64 build verifies and packages the official llama.cpp b13641 CPU runtime; x86 and Windows 7 packages do not include an AI runtime; no GGUF model is bundled"
 }
