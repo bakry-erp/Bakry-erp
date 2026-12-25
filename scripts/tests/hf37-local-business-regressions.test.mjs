@@ -378,7 +378,8 @@ test('supplier payment reversal is atomic and refuses any due-to-ledger mismatch
   assert.ok(lockAt >= 0 && backupAt > lockAt && commitAt > backupAt);
   assert.match(method, /dueSupplierId/);
   assert.match(method, /txSupplierId !== dueSupplierId/);
-  assert.match(method, /activePaymentsCents !== paidCents/);
+  assert.match(method, /netPaymentLedgerCents !== paidCents/);
+  assert.match(method, /purchaseReturnCashCents/);
   assert.match(method, /reversalOfTransactionId/);
   assert.match(method, /category: 'عكس سداد مورد'/);
   assert.match(method, /commitBatch/);
@@ -995,4 +996,166 @@ test('confirmed Windows clock rollback and clock-ledger tampering block the whol
   assert.match(source, /لم يتم حذف الترخيص أو بيانات SQLite/);
   assert.match(source, /clock-rollback/);
   assert.match(source, /clock-tampered/);
+});
+
+test('purchase-linked supplier payment reversal reconciles committed returns and updates invoice, due and cash atomically', async () => {
+  const due = {
+    id: 17, supplierId: 9, invoiceNo: 'INV-12', purchaseId: 12,
+    totalAmount: 800, paidAmount: 250, remainingAmount: 550, status: 'partial'
+  };
+  const purchase = {
+    id: 12, supplierId: 9, invoiceNo: 'INV-12', purchaseNumber: 'INV-12',
+    totalAmount: 1000, netTotalAmount: 800, paidAmount: 250, remainingAmount: 550,
+    returnedAmount: 200, returnedPaidRefund: 50, returnedDueOffset: 150,
+    _cloudRevision: 3,
+    returnHistory: [{ id: 555, purchaseId: 12, returnStatus: 'committed', amount: 200, cashRefund: 50, dueOffset: 150 }]
+  };
+  const selected = {
+    id: 44, code: 'TX-44', category: 'شراء بضاعة', type: 'صرف', amount: 50,
+    description: 'سداد دفعة مالية للمورد (مورد تجريبي) - فاتورة رقم (INV-12)',
+    supplierDueId: 17, supplierId: 9, paymentMethod: 'نقدي'
+  };
+  const other = { ...selected, id: 45, code: 'TX-45', amount: 250 };
+  const refund = {
+    id: 90, category: 'مرتجع مشتريات', type: 'قبض', amount: 50,
+    purchaseId: 12, supplierDueId: 17,
+    sourceKind: 'purchase_return_cash_refund', sourceId: '555'
+  };
+  let batch = null;
+  let backupCount = 0;
+  let lockCalls = 0;
+  const sandbox = {
+    App: {
+      Auth: { checkPasswordMatch: (role, password) => role === 'admin' && password === '1234' },
+      TreasuryReconciliation: { _createVerifiedCleanupBackup: async () => { backupCount++; return true; } },
+      invalidateDataSnapshot: () => {},
+      logActivity: () => {},
+      saveAutoBackup: async () => {},
+      HF9Features: { renderPurchases: async () => {} }
+    },
+    window: { CloudSync: { isActive: () => false } },
+    MotoDB: {
+      _withUserMutationLock: async callback => { lockCalls++; return callback(); },
+      _assertUserWriteAllowed: () => {},
+      getById: async (store, id) => {
+        if (store === 'transactions' && Number(id) === 44) return { ...selected };
+        if (store === 'supplier_dues' && Number(id) === 17) return { ...due };
+        if (store === 'purchases' && Number(id) === 12) return { ...purchase };
+        return null;
+      },
+      getAll: async store => store === 'transactions' ? [{ ...selected }, { ...other }, { ...refund }] : [],
+      makeCloudLocalId: () => 99,
+      makeRecordUuid: () => 'purchase-linked-reversal-uuid',
+      generateNextTxCode: async () => 'TX-REV-99',
+      _createAutomaticAudit: (store, method, row, meta) => ({ id: 88, store, method, row, meta }),
+      _auditWrite: audit => ({ store: 'audit_logs', method: 'put', value: audit }),
+      getStorageDriver: () => ({ commitBatch: async input => { batch = input; } }),
+      _rememberAutomaticAudit: () => {}
+    },
+    BakryDialogs: { confirm: async () => true, alert: async () => {} },
+    currentRole: 'admin',
+    console
+  };
+  vm.runInNewContext(read('js/modules/accounting.js'), sandbox);
+  const api = sandbox.App.Accounting;
+  api.updateSafeMetrics = async () => {};
+  api.renderTransactions = async () => {};
+  assert.equal(await api.reverseSupplierPaymentVoucher(44, '1234'), true);
+  assert.equal(backupCount, 1);
+  assert.equal(lockCalls, 1);
+  assert.ok(batch);
+  const purchaseWrite = batch.writes.find(write => write.store === 'purchases');
+  const dueWrite = batch.writes.find(write => write.store === 'supplier_dues');
+  assert.equal(dueWrite.value.paidAmount, 200);
+  assert.equal(dueWrite.value.remainingAmount, 600);
+  assert.equal(purchaseWrite.value.paidAmount, 200);
+  assert.equal(purchaseWrite.value.remainingAmount, 600);
+  assert.equal(batch.writes.find(write => write.store === 'transactions' && write.method === 'add').value.amount, 50);
+  assert.ok(batch.writes.some(write => write.store === 'audit_logs'));
+});
+
+test('purchase-linked supplier payment reversal stops on unmatched cash refund history', async () => {
+  const due = { id: 17, supplierId: 9, invoiceNo: 'INV-12', purchaseId: 12, totalAmount: 800, paidAmount: 250 };
+  const purchase = {
+    id: 12, supplierId: 9, invoiceNo: 'INV-12', totalAmount: 1000,
+    returnHistory: [{ id: 555, returnStatus: 'committed', amount: 200, cashRefund: 50, dueOffset: 150 }]
+  };
+  const selected = {
+    id: 44, category: 'شراء بضاعة', type: 'صرف', amount: 50,
+    description: 'سداد دفعة مالية للمورد - فاتورة رقم (INV-12)', supplierDueId: 17, supplierId: 9
+  };
+  let committed = false;
+  const alerts = [];
+  const sandbox = {
+    App: {
+      Auth: { checkPasswordMatch: () => true },
+      TreasuryReconciliation: { _createVerifiedCleanupBackup: async () => true }
+    },
+    window: { CloudSync: { isActive: () => false } },
+    MotoDB: {
+      _withUserMutationLock: async callback => callback(),
+      _assertUserWriteAllowed: () => {},
+      getById: async (store, id) => store === 'transactions' ? { ...selected }
+        : store === 'supplier_dues' ? { ...due }
+        : store === 'purchases' ? { ...purchase } : null,
+      getAll: async store => store === 'transactions' ? [selected] : [],
+      makeCloudLocalId: () => 99,
+      generateNextTxCode: async () => 'TX-REV-99',
+      getStorageDriver: () => ({ commitBatch: async () => { committed = true; } })
+    },
+    BakryDialogs: { confirm: async () => true, alert: async message => alerts.push(message) },
+    currentRole: 'admin',
+    console
+  };
+  vm.runInNewContext(read('js/modules/accounting.js'), sandbox);
+  const api = sandbox.App.Accounting;
+  assert.equal(await api.reverseSupplierPaymentVoucher(44, '1234'), false);
+  assert.equal(committed, false);
+  assert.ok(alerts.some(message => /عدد سندات رد مرتجعات فاتورة الشراء/.test(message)));
+});
+
+test('purchase-linked supplier payment reversal stops on an unbalanced cash and payable return split', async () => {
+  const due = { id: 17, supplierId: 9, invoiceNo: 'INV-12', purchaseId: 12, totalAmount: 800, paidAmount: 250 };
+  const purchase = {
+    id: 12, supplierId: 9, invoiceNo: 'INV-12', totalAmount: 1000,
+    returnedAmount: 200, returnedPaidRefund: 50, returnedDueOffset: 150,
+    returnHistory: [{ id: 555, returnStatus: 'committed', amount: 200, cashRefund: 40, dueOffset: 150 }]
+  };
+  const selected = {
+    id: 44, category: 'شراء بضاعة', type: 'صرف', amount: 50,
+    description: 'سداد دفعة مالية للمورد - فاتورة رقم (INV-12)', supplierDueId: 17, supplierId: 9
+  };
+  const refund = {
+    id: 90, category: 'مرتجع مشتريات', type: 'قبض', amount: 40,
+    purchaseId: 12, supplierDueId: 17,
+    sourceKind: 'purchase_return_cash_refund', sourceId: '555'
+  };
+  let committed = false;
+  const alerts = [];
+  const sandbox = {
+    App: {
+      Auth: { checkPasswordMatch: () => true },
+      TreasuryReconciliation: { _createVerifiedCleanupBackup: async () => true }
+    },
+    window: { CloudSync: { isActive: () => false } },
+    MotoDB: {
+      _withUserMutationLock: async callback => callback(),
+      _assertUserWriteAllowed: () => {},
+      getById: async (store, id) => store === 'transactions' ? { ...selected }
+        : store === 'supplier_dues' ? { ...due }
+        : store === 'purchases' ? { ...purchase } : null,
+      getAll: async store => store === 'transactions' ? [selected, refund] : [],
+      makeCloudLocalId: () => 99,
+      generateNextTxCode: async () => 'TX-REV-99',
+      getStorageDriver: () => ({ commitBatch: async () => { committed = true; } })
+    },
+    BakryDialogs: { confirm: async () => true, alert: async message => alerts.push(message) },
+    currentRole: 'admin',
+    console
+  };
+  vm.runInNewContext(read('js/modules/accounting.js'), sandbox);
+  const api = sandbox.App.Accounting;
+  assert.equal(await api.reverseSupplierPaymentVoucher(44, '1234'), false);
+  assert.equal(committed, false);
+  assert.ok(alerts.some(message => /تقسيم أحد مرتجعات فاتورة الشراء/.test(message)));
 });
