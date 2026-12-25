@@ -112,6 +112,7 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmtqcYgRviY5AQDO32qshyoUVdjpD
       if (!overlay) { alert('صفحة تفعيل الاشتراك المحلي غير محملة. حدّث البرنامج ثم حاول مرة أخرى.'); return; }
       const id = document.getElementById('local-license-installation-id');
       if (id) id.value = getInstallationId();
+      refreshDeviceFingerprint();
       const error = document.getElementById('local-license-error');
       if (error) { error.textContent = ''; error.style.display = 'none'; }
       const code = document.getElementById('local-license-code');
@@ -132,11 +133,25 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmtqcYgRviY5AQDO32qshyoUVdjpD
       try {
         await navigator.clipboard.writeText(value);
         const status = document.getElementById('local-license-copy-status');
-        if (status) status.textContent = 'تم نسخ معرف هذا الجهاز.';
+        if (status) status.textContent = 'تم نسخ معرف التثبيت.';
       } catch (_) {
         const input = document.getElementById('local-license-installation-id');
         if (input) { input.value = value; input.select(); }
-        alert('تعذر النسخ التلقائي. تم تحديد معرف الجهاز؛ انسخه يدوياً.');
+        alert('تعذر النسخ التلقائي. تم تحديد معرف التثبيت؛ انسخه يدوياً.');
+      }
+    },
+    async copyDeviceFingerprint() {
+      let value = '';
+      try { value = await getCurrentDeviceFingerprint(); }
+      catch (error) { await BakryDialogs.alert(error?.message || 'تعذر قراءة بصمة الجهاز.'); return; }
+      try {
+        await navigator.clipboard.writeText(value);
+        const status = document.getElementById('local-license-device-status');
+        if (status) status.textContent = 'تم نسخ بصمة جهاز Windows. أرسلها مع معرف التثبيت لإصدار الترخيص.';
+      } catch (_) {
+        const input = document.getElementById('local-license-device-fingerprint');
+        if (input) { input.value = value; input.select(); }
+        await BakryDialogs.alert('تم تحديد بصمة الجهاز؛ انسخها يدوياً.');
       }
     },
 
@@ -151,7 +166,11 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmtqcYgRviY5AQDO32qshyoUVdjpD
         const verified = await verifyToken(code);
         const payload = verified.payload;
         const installationId = getInstallationId();
-        if (payload.installationId !== installationId) throw new Error('هذا الكود صادر لجهاز آخر. أرسل Installation ID الصحيح لإصدار كود مطابق.');
+        if (payload.installationId !== installationId) throw new Error('هذا الكود صادر لتثبيت آخر. أرسل معرف التثبيت الصحيح لإصدار كود مطابق.');
+        if (payload.deviceFingerprint) {
+          const actualFingerprint = await getCurrentDeviceFingerprint();
+          if (payload.deviceFingerprint.toLowerCase() !== actualFingerprint) throw new Error('هذا الترخيص مرتبط بجهاز Windows آخر. انسخ بصمة الجهاز الحالية واطلب كودًا جديدًا.');
+        }
         const now = Date.now();
         const issuedAt = Date.parse(payload.issuedAt || '');
         if (!Number.isFinite(issuedAt) || issuedAt > now + 24 * 60 * 60 * 1000) throw new Error('تاريخ إصدار الترخيص غير صالح.');
@@ -298,6 +317,33 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmtqcYgRviY5AQDO32qshyoUVdjpD
     return Uint8Array.from(binary, char => char.charCodeAt(0));
   }
   function toHex(bytes) { return Array.from(new Uint8Array(bytes), value => value.toString(16).padStart(2,'0')).join(''); }
+  async function getCurrentDeviceFingerprint() {
+    const bridge = window.BakrySQLiteBridge;
+    if (!bridge || typeof bridge.getDeviceIdentity !== 'function') {
+      throw new Error('ربط الترخيص ببصمة الجهاز متاح داخل نسخة Windows EXE فقط.');
+    }
+    await bridge.connect?.();
+    const identity = await bridge.getDeviceIdentity();
+    const fingerprint = String(identity?.fingerprint || '').toLowerCase();
+    if (!/^[a-f0-9]{64}$/.test(fingerprint)) throw new Error('بصمة جهاز Windows غير صالحة.');
+    return fingerprint;
+  }
+  async function refreshDeviceFingerprint() {
+    const input = document.getElementById('local-license-device-fingerprint');
+    const status = document.getElementById('local-license-device-status');
+    if (!input) return null;
+    input.value = 'جارٍ فحص جهاز Windows…';
+    try {
+      const fingerprint = await getCurrentDeviceFingerprint();
+      input.value = fingerprint;
+      if (status) status.textContent = 'هذا الترخيص سيعمل على نسخة Windows الحالية فقط عند إصدار كود مرتبط بهذه البصمة.';
+      return fingerprint;
+    } catch (error) {
+      input.value = '';
+      if (status) status.textContent = error?.message || 'تعذر قراءة بصمة الجهاز.';
+      return null;
+    }
+  }
   function getVerificationKey() {
     if (!verificationKeyPromise) {
       const base64 = PUBLIC_KEY_PEM.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
@@ -318,6 +364,7 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmtqcYgRviY5AQDO32qshyoUVdjpD
     const expiry = payload.expiresAt === null ? null : Date.parse(payload.expiresAt || '');
     if (payload.app !== 'bakry-erp-local' || payload.version !== 1 || !uuidPattern.test(String(payload.licenseId || ''))
       || !uuidPattern.test(String(payload.installationId || '')) || !allowedPlans.has(payload.plan)
+      || (payload.deviceFingerprint !== undefined && !/^[a-f0-9]{64}$/i.test(String(payload.deviceFingerprint || '')))
       || !Number.isFinite(issuedAt) || (payload.expiresAt !== null && (!Number.isFinite(expiry) || expiry <= issuedAt))
       || (payload.plan === 'permanent' && payload.expiresAt !== null) || (payload.plan !== 'permanent' && payload.expiresAt === null)) {
       throw new Error('بيانات الترخيص لا تخص إصدار Bakry المحلي أو تحتوي على تواريخ/حقول غير صالحة.');
@@ -432,7 +479,15 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmtqcYgRviY5AQDO32qshyoUVdjpD
     const stored = snapshot.current;
     const { payload } = await verifyToken(stored.token);
     if (payload.installationId !== installationId || stored.installationId !== installationId || snapshot.state.installationId !== installationId) {
-      return { state: 'device-mismatch', active: false, canWrite: false, reason: 'الترخيص أو قاعدة SQLite لا يطابق هوية هذا الجهاز.' };
+      return { state: 'device-mismatch', active: false, canWrite: false, reason: 'الترخيص أو قاعدة SQLite لا يطابق هوية هذا التثبيت.' };
+    }
+    if (payload.deviceFingerprint) {
+      let actualFingerprint = '';
+      try { actualFingerprint = await getCurrentDeviceFingerprint(); }
+      catch (error) { return { state: 'device-identity-unavailable', active: false, canWrite: false, reason: error?.message || 'تعذر قراءة بصمة جهاز Windows.' }; }
+      if (payload.deviceFingerprint.toLowerCase() !== actualFingerprint) {
+        return { state: 'device-mismatch', active: false, canWrite: false, reason: 'تم نقل الترخيص أو قاعدة البيانات إلى جهاز Windows مختلف؛ يلزم إصدار ترخيص لهذا الجهاز.' };
+      }
     }
     if (payload.licenseId !== stored.licenseId || payload.plan !== stored.plan || payload.issuedAt !== stored.issuedAt
       || (payload.expiresAt || null) !== (stored.expiresAt || null) || stored.tokenFingerprint !== toHex(await crypto.subtle.digest('SHA-256', encoder.encode(stored.token)))) {
