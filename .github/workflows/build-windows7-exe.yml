@@ -205,7 +205,10 @@ jobs:
           Set-Location $env:GITHUB_WORKSPACE
           python tools/build_frontend_bundle.py
 
-      - name: Run native SQLite desktop tests
+      - name: Run native SQLite desktop tests and embedded AI smoke
+        env:
+          BAKRY_HF40_AI_SMOKE: "1"
+          BAKRY_HF40_AI_RUNTIME_TARGET: ${{ matrix.runtime_target }}
         shell: pwsh
         run: python -m pytest desktop/tests -q
 
