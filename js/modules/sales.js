@@ -1606,7 +1606,8 @@ App.Sales = {
                     const oldDownpaymentCents = toCents(sale.downpayment || 0);
                     const recordedDepositCents = linkedDeposits.reduce((sum, row) => {
                         const amount = toCents(row.amount || 0);
-                        return sum + (row.type === 'قبض' ? amount : -amount);
+                        const type = String(row.type || row.transactionType || '');
+                        return sum + (type === 'قبض' ? amount : -amount);
                     }, 0);
                     if (recordedDepositCents !== oldDownpaymentCents) {
                         throw new Error('إجمالي إيصالات المقدم النشطة لا يطابق المقدم المسجل في الفاتورة؛ يلزم فحص يدوي قبل العكس.');
@@ -1642,21 +1643,38 @@ App.Sales = {
                         throw new Error('لا يمكن إعادة توزيع قيمة العقد على جدول الأقساط الحالي.');
                     }
 
-                    const allocations = scheduleCents.map((weight,index) => {
-                        const exact = newDebtCents * weight / oldScheduleTotal;
-                        const floor = Math.floor(exact);
-                        return { index, cents: floor, remainder: exact - floor };
+                    const savedSchedule = Array.isArray(sale.installmentSchedule) ? sale.installmentSchedule : [];
+                    const scheduleItems = installmentRows.map((row,index) => {
+                        const saved = savedSchedule.find(item =>
+                            Number(item.installmentNumber) === Number(row.installmentNumber)
+                        ) || {};
+                        return {
+                            installmentNumber: Number(row.installmentNumber),
+                            amount: engine.fromMinor(scheduleCents[index]),
+                            dueDate: String(row.dueDate || saved.dueDate || ''),
+                            locked: saved.locked === true || row.locked === true
+                        };
                     });
-                    let centsLeft = newDebtCents - allocations.reduce((sum,item) => sum + item.cents, 0);
-                    const distributionOrder = allocations.slice().sort((a,b) =>
-                        b.remainder - a.remainder ||
-                        Number(installmentRows[a.index].installmentNumber) - Number(installmentRows[b.index].installmentNumber)
+                    if (typeof engine.redistributeKeepingLocked !== 'function') {
+                        throw new Error('محرك الحفاظ على الأقساط المثبتة غير متاح؛ أوقفنا عكس المقدم لحماية التوزيع اليدوي.');
+                    }
+                    const firstDate = String(
+                        sale.firstInstallmentDate ||
+                        scheduleItems[0]?.dueDate ||
+                        new Date().toISOString().slice(0,10)
                     );
-                    for (let index = 0; index < centsLeft; index++) distributionOrder[index].cents += 1;
-
+                    const distribution = engine.redistributeKeepingLocked(
+                        engine.fromMinor(newDebtCents), scheduleItems, firstDate
+                    );
+                    if (!Array.isArray(distribution?.schedule) ||
+                        distribution.schedule.length !== installmentRows.length ||
+                        distribution.schedule.reduce((sum,item) => sum + toCents(item.amount), 0) !== newDebtCents) {
+                        throw new Error('توزيع الأقساط الناتج لا يطابق إجمالي المديونية الجديدة؛ لم يتم اعتماد أي تغيير.');
+                    }
                     const updatedInstallments = installmentRows.map((row,index) => ({
                         ...row,
-                        amount: engine.fromMinor(allocations[index].cents),
+                        amount: engine.fromMinor(toCents(distribution.schedule[index].amount)),
+                        dueDate: String(distribution.schedule[index].dueDate || row.dueDate || ''),
                         paidAmount: 0,
                         paidDate: null
                     }));
@@ -1667,8 +1685,9 @@ App.Sales = {
                         monthlyPayment: updatedInstallments[0].amount,
                         lastInstallment: updatedInstallments[updatedInstallments.length - 1].amount,
                         installmentSchedule: updatedInstallments.map(row => {
-                            const previous = (Array.isArray(sale.installmentSchedule) ? sale.installmentSchedule : [])
-                                .find(item => Number(item.installmentNumber) === Number(row.installmentNumber)) || {};
+                            const previous = savedSchedule.find(item =>
+                                Number(item.installmentNumber) === Number(row.installmentNumber)
+                            ) || {};
                             return {
                                 ...previous,
                                 installmentNumber: Number(row.installmentNumber),
