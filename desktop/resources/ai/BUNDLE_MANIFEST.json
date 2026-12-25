@@ -80,6 +80,18 @@
       "source": "https://huggingface.co/mradermacher/DigitalAhmed-V3-qwen2.5-0.5B-GGUF"
     },
     {
+      "id": "mini-nabd-egyptian-style-qwen2.5-1.5b-q4-k-m",
+      "type": "language-model",
+      "status": "secondary-candidate-not-bundled; unchanged-Qwen2.5-1.5B-weights-with-Egyptian-system-prompt-only; not-dialect-fine-tuned",
+      "expectedFile": "mini-nabd-q4_k_m.gguf",
+      "approximateSize": "1.12 GB (publisher listing)",
+      "recommendedMinimumRam": "4 GB",
+      "recommendedContext": 2048,
+      "license": "Apache-2.0 according to publisher model card; verify license and notices before redistribution",
+      "limitations": "Simple chat and short explanations; MSA may appear in technical topics; not suitable for hard reasoning or long code; no pinned SHA-256 verified for redistribution",
+      "source": "https://huggingface.co/abalayla/mini-nabd"
+    },
+    {
       "id": "rightnow-arabic-0.5b-turbo-q4-k-m",
       "type": "language-model",
       "status": "not-bundled; official-artifact-verified-and-inference-tested-previously; select-local-file-only",
