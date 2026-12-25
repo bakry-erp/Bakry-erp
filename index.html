@@ -1791,6 +1791,30 @@
                             </div>
                         </div>
                         <div class="treasury-audit-safety-note"><i class="fa-solid fa-circle-info"></i> التنظيف يدوي لكل حالة ويتطلب كلمة مرور المدير ونسخة SQLite احتياطية. السندات المستبعدة تُحفظ في سجل التدقيق، ويظهر أثرها على رصيد الخزينة. الفروق لا تثبت وحدها وجود عجز نقدي.</div>
+
+                        <section class="card glass-card mt-3" id="legacy-return-cutover-panel" data-permission="admin">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-scale-balanced"></i> مراجعة الرصيد التاريخي للمرتجعات — 25/12/2026</h3>
+                                <small>معاينة فقط أولًا. لا يتم خصم أي مبلغ إلا بعد مراجعة المدير وإدخال كلمة المرور وإنشاء نسخة SQLite احتياطية موثقة.</small>
+                            </div>
+                            <div class="card-body">
+                                <div id="legacy-return-cutover-state" class="treasury-audit-operation-status" role="status" aria-live="polite">جارٍ تحليل حركات المرتجعات التاريخية...</div>
+                                <div id="legacy-return-cutover-summary" class="accounting-grid mt-3">
+                                    <div><span>إجمالي قبض المرتجعات القديمة</span><strong>—</strong></div>
+                                </div>
+                                <p id="legacy-return-cutover-review" class="treasury-audit-safety-note mt-2">سيتم استبعاد مرتجعات الموردين، وعدم تكرار أي مبلغ سبق صرفه.</p>
+                                <div class="d-flex gap-2 mt-3" style="display:flex;gap:10px;flex-wrap:wrap;">
+                                    <button type="button" id="legacy-return-cutover-settle" class="btn btn-danger" data-permission="admin" onclick="App.TreasuryReconciliation.settleLegacyReturnCutover()" disabled>اعتماد خصم الرصيد التاريخي مرة واحدة</button>
+                                    <button type="button" class="btn btn-secondary" onclick="App.TreasuryReconciliation.exportLegacyReturnCutover()">تصدير كشف الحركات للمراجعة CSV</button>
+                                </div>
+                                <div class="table-responsive mt-3">
+                                    <table class="data-table">
+                                        <thead><tr><th>التاريخ</th><th>رقم السند</th><th>الفاتورة</th><th>العميل</th><th>التصنيف</th><th>وسيلة الدفع</th><th>المبلغ</th></tr></thead>
+                                        <tbody id="legacy-return-cutover-body"><tr><td colspan="7" class="text-center text-muted">جارٍ تحميل الحركات التاريخية...</td></tr></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </section>
                     </div>
                 </div>
 
