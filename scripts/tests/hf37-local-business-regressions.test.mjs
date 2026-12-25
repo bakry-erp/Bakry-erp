@@ -314,3 +314,26 @@ test('single installment voucher reversal updates only that receipt and commits 
   assert.match(records, /preparedUpdatedTransactions\.map/);
   assert.match(records, /preparedTransactions\.map/);
 });
+
+test('supplier return debt offsets enter the returns KPI without touching treasury cash', () => {
+  const sandbox = { window: {}, console };
+  vm.runInNewContext(read('js/modules/live-metrics.js'), sandbox);
+  const metrics = sandbox.window.BakryLiveMetrics.calculateTreasury([], [
+    { id: 1, returnHistory: [
+      { id: 11, returnStatus: 'committed', date: '2026-12-25T10:00:00Z', cashRefund: 0, dueOffset: 75 },
+      { id: 12, returnStatus: 'committed', date: '2026-12-24T10:00:00Z', cashRefund: 0, dueOffset: 25 },
+      { id: 13, returnStatus: 'draft', date: '2026-12-25T10:00:00Z', cashRefund: 0, dueOffset: 500 }
+    ] }
+  ]);
+  assert.equal(metrics.reversals, 75);
+  assert.equal(metrics.reversalCount, 1);
+  assert.equal(metrics.supplierReturnOffsets, 75);
+  assert.equal(metrics.historicalReversals, 25);
+  assert.equal(metrics.historicalSupplierReturnOffsets, 25);
+  assert.equal(metrics.safeBalance, 0);
+  assert.equal(metrics.cashBalance, 0);
+  assert.equal(metrics.cashOutflow, 0);
+  const accounting = read('js/modules/accounting.js');
+  assert.match(accounting, /calculateTreasury\(txs, purchases\)/);
+  assert.match(accounting, /get\('purchases'\)/);
+});
