@@ -1476,7 +1476,23 @@ async getById(name,id) { await this.ensureReady(); return (await this.getStorage
   },
 
   async returnLegacyOrphanInvoiceGroup(...args) {
-    return this._withUserMutationLock(() => this._returnLegacyOrphanInvoiceGroupUnlocked(...args));
+    return this._withUserMutationLock(async () => {
+      await this.ensureReady();
+      this._assertUserWriteAllowed();
+      // The backup must be captured while the same cross-tab mutation lock
+      // protects the financial records, immediately before the atomic batch.
+      const settings = window.App?.Settings;
+      if (typeof settings?.createLocalBackupSnapshot !== 'function') {
+        throw new Error('محرك النسخ الاحتياطي غير متاح؛ أوقفنا المرتجع التاريخي قبل تعديل الخزنة.');
+      }
+      const backup = await settings.createLocalBackupSnapshot(true, {
+        automatic: true, reason: 'pre-legacy-orphan-invoice-return'
+      });
+      if (!backup?.sqlite_snapshot?.saved) {
+        throw new Error('لم يتم إنشاء نسخة SQLite احتياطية موثقة؛ لم نعتمد المرتجع التاريخي أو نغيّر الخزنة.');
+      }
+      return this._returnLegacyOrphanInvoiceGroupUnlocked(...args);
+    });
   },
 
   async clearTenantReplicaForCloudRestore(tenantId, remoteGeneration = 1) {

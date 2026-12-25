@@ -818,7 +818,8 @@
       let result = null;
       const warnings = [];
       try {
-        await this._createVerifiedCleanupBackup();
+        // MotoDB creates and verifies the SQLite snapshot inside its cross-tab
+        // mutation lock, immediately before committing this financial reversal.
         result = await MotoDB.returnLegacyOrphanInvoiceGroup({ invoiceNo: invoice, customerName: customer, transactions: group.transactions });
         committed = true;
       } catch (error) {
