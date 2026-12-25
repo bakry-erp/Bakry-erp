@@ -107,6 +107,7 @@ def test_digitalahmed_egyptian_finetune_is_selected_on_a_4gb_device(tmp_path):
     assert status["selectedModelTier"] == "egyptian-small"
     assert status["modelName"] == model.name
     assert status["modelBytes"] == 398 * 1024 * 1024
+    assert engine._read_config()["contextSize"] == 1024
 
 
 def test_mini_nabd_egyptian_profile_is_detected_on_a_4gb_device(tmp_path):
