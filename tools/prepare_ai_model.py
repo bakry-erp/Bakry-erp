@@ -177,12 +177,12 @@ def prepare_model(force=False, root=ROOT):
             raise RuntimeError("The Apache-2.0 license text could not be verified.")
         license_path.write_text(license_text, encoding="utf-8")
     notice = (
-        "DigitalAhmed V3 Q4_K_M\\n"
-        "Source model: https://huggingface.co/" + MODEL_ID + "\\n"
-        "Pinned revision: " + REVISION + "\\n"
-        "File: " + FILENAME + "\\n"
-        "License metadata: Apache-2.0 (Hugging Face model card).\\n"
-        "Bakry AI maintains its own product identity and does not impersonate the model author.\\n"
+        "DigitalAhmed V3 Q4_K_M\n"
+        "Source model: https://huggingface.co/" + MODEL_ID + "\n"
+        "Pinned revision: " + REVISION + "\n"
+        "File: " + FILENAME + "\n"
+        "License metadata: Apache-2.0 (Hugging Face model card).\n"
+        "Bakry AI maintains its own product identity and does not impersonate the model author.\n"
     )
     (destination_root / NOTICE_NAME).write_text(notice, encoding="utf-8")
     return metadata
