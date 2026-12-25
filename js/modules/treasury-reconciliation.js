@@ -455,10 +455,11 @@
         if (sequence !== this._request) return;
         this._source = { transactions, sales, installments, customers, purchases, audits };
         this._report = Engine.analyze(this._source);
+        const adminAllowed = typeof currentRole !== 'undefined' && currentRole === 'admin';
         const cutoverAnalyzer = window.BakryLiveMetrics?.analyzeLegacyReturnCutover;
-        this._legacyReturnCutover = typeof cutoverAnalyzer === 'function'
+        this._legacyReturnCutover = adminAllowed && typeof cutoverAnalyzer === 'function'
           ? cutoverAnalyzer(transactions, purchases, audits) : null;
-        this._legacyReturnCutoverMetrics = window.BakryLiveMetrics?.calculateTreasury
+        this._legacyReturnCutoverMetrics = adminAllowed && window.BakryLiveMetrics?.calculateTreasury
           ? window.BakryLiveMetrics.calculateTreasury(transactions, purchases) : null;
         this._page = 1;
         this.renderSummary();
@@ -560,6 +561,10 @@
     },
 
     async settleLegacyReturnCutover() {
+      if (typeof currentRole === 'undefined' || currentRole !== 'admin') {
+        alert('تسوية الرصيد التاريخي متاحة لمدير النظام فقط.');
+        return;
+      }
       if (this._cutoverSettling) return;
       const analysis = this._legacyReturnCutover;
       if (!analysis || analysis.settled || !analysis.canSettle ||
@@ -616,6 +621,10 @@
     },
 
     exportLegacyReturnCutover() {
+      if (typeof currentRole === 'undefined' || currentRole !== 'admin') {
+        alert('كشف المرتجعات التاريخية متاح لمدير النظام فقط.');
+        return;
+      }
       const analysis = this._legacyReturnCutover;
       if (!analysis) { alert('أعد فحص الخزينة أولًا.'); return; }
       const rows = [
