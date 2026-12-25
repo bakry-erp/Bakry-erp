@@ -276,3 +276,20 @@ test('supplier cash purchase returns enter the reset return KPI as positive trea
   assert.equal(metrics.cashBalance, 600);
   assert.equal(metrics.safeBalance, 600);
 });
+
+test('new Windows licenses carry signed device binding through the native API and SQLite gate', () => {
+  const license = read('js/modules/local-license.js');
+  const bridge = read('js/data/sqlite-desktop-runtime-bridge.js');
+  const html = read('index.html');
+  const api = read('desktop/backend/api.py');
+  const native = read('desktop/backend/native_sqlite.py');
+  const issuer = read('tools/issue-local-license.mjs');
+  assert.match(license, /payload\.deviceFingerprint/);
+  assert.match(license, /getCurrentDeviceFingerprint/);
+  assert.match(bridge, /api\/local-sqlite\/device-identity/);
+  assert.match(html, /local-license-device-fingerprint/);
+  assert.match(api, /get_device_fingerprint/);
+  assert.match(native, /_assert_license_device_binding/);
+  assert.match(issuer, /device-fingerprint/);
+  assert.match(issuer, /deviceFingerprint/);
+});
