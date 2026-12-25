@@ -715,7 +715,7 @@ test('downpayment reversal refuses collected installments or mismatched deposit 
       ]
     };
     const selected = { id: 44, category: 'مقدم قسط', type: 'قبض', amount: 100, saleId: 17, refId: 17, _cloudRevision: 1 };
-    let committed = false, backupCount = 0;
+    let committed = false, backupCount = 0, transactionReads = 0, saleReads = 0;
     const rows = [
       { id: 71, saleId: 17, installmentNumber: 1, amount: 400, paidAmount: paid, status: paid > 0 ? 'partial' : 'pending', dueDate: '2027-01-01' },
       { id: 72, saleId: 17, installmentNumber: 2, amount: 400, paidAmount: 0, status: 'pending', dueDate: '2027-02-01' }
@@ -745,8 +745,14 @@ test('downpayment reversal refuses collected installments or mismatched deposit 
         _withUserMutationLock: async callback => callback(),
         _assertUserWriteAllowed: () => {},
         getById: async (store,id) => {
-          if (store === 'transactions') return changedTx ? { ...selected, amount: 101 } : { ...selected };
-          if (store === 'sales') return changedSale ? { ...sale, _cloudRevision: 3 } : { ...sale };
+          if (store === 'transactions') {
+            transactionReads++;
+            return changedTx && transactionReads > 1 ? { ...selected, amount: 101 } : { ...selected };
+          }
+          if (store === 'sales') {
+            saleReads++;
+            return changedSale && saleReads > 1 ? { ...sale, _cloudRevision: 3 } : { ...sale };
+          }
           return null;
         },
         getAll: async store => store === 'transactions'
