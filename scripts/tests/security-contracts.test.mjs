@@ -90,11 +90,13 @@ test('monthly collections are read-only, searchable and exportable', async () =>
 });
 
 test('AI model and source protection disclosures match the shipped package', async () => {
-  const [manifestText, aiReadme, licenses, security] = await Promise.all([
+  const [manifestText, aiReadme, licenses, security, localAi, modelReadme] = await Promise.all([
     read('desktop/resources/ai/BUNDLE_MANIFEST.json'),
     read('desktop/resources/ai/README_AR.md'),
     read('desktop/resources/ai/THIRD_PARTY_LICENSES_AR.md'),
-    read('docs/security/DEFENSE_IN_DEPTH_AR.md')
+    read('docs/security/DEFENSE_IN_DEPTH_AR.md'),
+    read('desktop/backend/local_ai.py'),
+    read('desktop/resources/ai/models/README.txt')
   ]);
   const manifest = JSON.parse(manifestText);
   const digitalAhmed = manifest.components.find(item => item.id === 'digitalahmed-v3-egyptian-qwen2.5-0.5b-q4-k-m');
@@ -107,6 +109,10 @@ test('AI model and source protection disclosures match the shipped package', asy
   assert.match(aiReadme, /لا تحتوي ملفات التشغيل التنفيذية أو DLLs/);
   assert.match(aiReadme, /DigitalAhmed V3 Q4_K_M/);
   assert.match(aiReadme, /لم نتحقق بعد من SHA-256/);
+  assert.match(localAi, /"tier": "egyptian-small"/);
+  assert.match(localAi, /لا تقل إنك أحمد أو تتقمص شخصية صاحب أي نموذج/);
+  assert.match(modelReadme, /DigitalAhmed-V3-qwen2\.5-0\.5B\.Q4_K_M\.gguf/);
+  assert.match(modelReadme, /لا توجد ملفات GGUF فعلية/);
   assert.match(licenses, /لم يُضمّن أي نموذج GGUF حتى الآن/);
   assert.match(security, /يمكن استخراج ZIP وقراءة الشيفرة/);
   assert.match(security, /لا نغيّر طريقة بناء EXE/);
