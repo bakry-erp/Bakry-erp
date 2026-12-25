@@ -30,6 +30,11 @@ on:
         description: "Published GitHub Release tag to upload this verified build into"
         required: false
         type: string
+      keep_artifact:
+        description: "Optional debug artifact upload; disabled by default"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -418,7 +423,7 @@ jobs:
       - name: Upload Windows 7 package
         # Release builds upload the installer directly to GitHub Releases.
         # Keep Actions artifacts disabled unless explicitly enabled for a debug run.
-        if: vars.BAKRY_KEEP_DEBUG_ARTIFACTS == 'true' && github.event_name == 'workflow_dispatch' && inputs.release_tag == ''
+        if: vars.BAKRY_KEEP_DEBUG_ARTIFACTS == 'true' && inputs.keep_artifact == true && inputs.release_tag == ''
         uses: actions/upload-artifact@v4
         with:
           name: BakryERP-Windows7-${{ matrix.arch }}-V9.4.17-R6.1
