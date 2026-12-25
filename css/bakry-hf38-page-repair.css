@@ -275,6 +275,52 @@ body[data-theme="bluegold"] .hf31-supplier-sale-panel .btn-secondary {
   border-color: #8d7545;
 }
 
+html[data-theme="dark"] .hf31-credit-dashboard .data-table th,
+body[data-theme="dark"] .hf31-credit-dashboard .data-table th {
+  color: #e7edf6;
+  background: #203650;
+  border-color: #3a526e;
+}
+html[data-theme="dark"] .hf31-credit-dashboard .data-table td,
+body[data-theme="dark"] .hf31-credit-dashboard .data-table td {
+  color: #e1eaf5;
+  border-color: #344b65;
+}
+html[data-theme="dark"] .hf31-credit-progress span,
+body[data-theme="dark"] .hf31-credit-progress span,
+html[data-theme="dark"] .hf31-credit-chart span,
+body[data-theme="dark"] .hf31-credit-chart span {
+  background: linear-gradient(90deg, #1784c6, #45b1a2);
+}
+html[data-theme="dark"] .hf31-supplier-sale-panel button:focus-visible,
+body[data-theme="dark"] .hf31-supplier-sale-panel button:focus-visible {
+  outline: 2px solid #3aa4e8;
+  outline-offset: 2px;
+}
+
+html[data-theme="bluegold"] .hf31-credit-dashboard .data-table th,
+body[data-theme="bluegold"] .hf31-credit-dashboard .data-table th {
+  color: #fff4d1;
+  background: #17456f;
+  border-color: #547a9f;
+}
+html[data-theme="bluegold"] .hf31-credit-dashboard .data-table td,
+body[data-theme="bluegold"] .hf31-credit-dashboard .data-table td {
+  color: #f2e7cb;
+  border-color: #416a92;
+}
+html[data-theme="bluegold"] .hf31-credit-progress span,
+body[data-theme="bluegold"] .hf31-credit-progress span,
+html[data-theme="bluegold"] .hf31-credit-chart span,
+body[data-theme="bluegold"] .hf31-credit-chart span {
+  background: linear-gradient(90deg, #d6ad58, #3b91c5);
+}
+html[data-theme="bluegold"] .hf31-supplier-sale-panel button:focus-visible,
+body[data-theme="bluegold"] .hf31-supplier-sale-panel button:focus-visible {
+  outline: 2px solid #d6ad58;
+  outline-offset: 2px;
+}
+
 /* Keep tab labels readable and prevent only their own content from overflowing. */
 @media (max-width: 700px) {
   .hf31-purchase-tabs button,
