@@ -946,3 +946,16 @@ test('full invoice return and cancellation require a verified SQLite snapshot in
     assert.ok(wrapper.includes(reason));
   }
 });
+
+test('confirmed Windows clock rollback and clock-ledger tampering block the whole local app', () => {
+  const source = read('js/modules/local-license.js');
+  assert.match(source, /\['clock-rollback', 'clock-tampered', 'clock-integrity-failed'\]/);
+  assert.match(source, /local-license-clock-lock/);
+  assert.match(source, /aria-modal', 'true'/);
+  assert.match(source, /position: 'fixed', inset: '0', zIndex: '2147483647'/);
+  assert.match(source, /إعادة التحقق بعد ضبط الساعة/);
+  assert.match(source, /await this\.initialize\(\)/);
+  assert.match(source, /لم يتم حذف الترخيص أو بيانات SQLite/);
+  assert.match(source, /clock-rollback/);
+  assert.match(source, /clock-tampered/);
+});
