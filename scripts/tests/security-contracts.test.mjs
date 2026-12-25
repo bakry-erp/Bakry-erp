@@ -123,7 +123,7 @@ test('AI model and source protection disclosures match the shipped package', asy
   assert.ok(aiReadme.includes('Windows 10/11 x64'));
   assert.match(aiReadme, /Nawah-50M-RAG-Support-2K Q8_0/);
   assert.match(aiReadme, /57 MB/);
-  assert.match(aiReadme, /أقل من 100 ميجابايت/);
+  assert.match(aiReadme, /حد كل نموذج لغوي أقل من 100 ميجابايت/);
   assert.match(aiReadme, /DigitalAhmed.*غير مضمّن/);
   assert.match(aiReadme, /fork مجتمعي غير رسمي/);
   assert.match(localAi, /"tier": "arabic-rag-small"/);
