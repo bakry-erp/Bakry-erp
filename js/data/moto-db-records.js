@@ -1476,8 +1476,11 @@ async getById(name,id) { await this.ensureReady(); return (await this.getStorage
   },
 
   async _settleLegacyReturnCutoverUnlocked({
-    expectedTransactionIds = [], expectedAmount = 0,
-    expectedCashAmount = 0, expectedBankAmount = 0, adminPassword = ''
+    expectedTransactionIds = [],
+    expectedCashDebitTransactionIds = [],
+    expectedBankDebitTransactionIds = [],
+    expectedAmount = 0, expectedCashAmount = 0,
+    expectedBankAmount = 0, adminPassword = ''
   } = {}) {
     await this.ensureReady();
     this._assertUserWriteAllowed();
@@ -1506,9 +1509,16 @@ async getById(name,id) { await this.ensureReady(); return (await this.getStorage
       .map(Number).filter(Number.isSafeInteger).sort((a,b) => a-b);
     const expectedIds = normalizeIds(expectedTransactionIds);
     const currentIds = normalizeIds(analysis.creditTransactionIds);
-    if (expectedIds.length !== currentIds.length ||
-        expectedIds.some((id,index) => id !== currentIds[index])) {
-      throw new Error('تغيرت مجموعة سندات المرتجعات التاريخية منذ المعاينة؛ أعد الفحص قبل التسوية.');
+    const expectedCashDebitIds = normalizeIds(expectedCashDebitTransactionIds);
+    const expectedBankDebitIds = normalizeIds(expectedBankDebitTransactionIds);
+    const currentCashDebitIds = normalizeIds(analysis.cashDebitTransactionIds);
+    const currentBankDebitIds = normalizeIds(analysis.bankDebitTransactionIds);
+    const sameIds = (left, right) => left.length === right.length &&
+      left.every((id,index) => id === right[index]);
+    if (!sameIds(expectedIds, currentIds) ||
+        !sameIds(expectedCashDebitIds, currentCashDebitIds) ||
+        !sameIds(expectedBankDebitIds, currentBankDebitIds)) {
+      throw new Error('تغيرت مجموعة سندات القبض أو الصرف التاريخية منذ المعاينة؛ أعد الفحص قبل التسوية.');
     }
     const toCents = value => {
       const parsed = Number(value);
@@ -1612,6 +1622,8 @@ async getById(name,id) { await this.ensureReady(); return (await this.getStorage
       alreadyDeductedHistoricalCustomerReturns: analysis.customerReturnDebitsAlreadyApplied,
       alreadyDeductedCashReturns: analysis.customerReturnCashDebitsAlreadyApplied,
       alreadyDeductedBankReturns: analysis.customerReturnBankDebitsAlreadyApplied,
+      alreadyDeductedCashTransactionIds: currentCashDebitIds,
+      alreadyDeductedBankTransactionIds: currentBankDebitIds,
       historicalSupplierCashReceiptsExcluded: analysis.supplierCashReceipts,
       historicalSupplierNonCashOffsetsExcluded: analysis.supplierNonCashOffsets,
       originalCreditTransactions: selectedRows.map(row => ({
