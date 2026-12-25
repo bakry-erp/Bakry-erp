@@ -690,6 +690,7 @@ class LocalAIEngine:
         runner = str(status["runtimePath"])
         model = str(status["modelPath"])
         device = status["device"]
+        is_32bit_process = not device.get("is64Bit")
         is_nawah_rag = "nawah-rag-grpo" in model.lower() or "nawah-50m-rag" in model.lower()
         is_digitalahmed = "digitalahmed" in model.lower()
         context_limit = 2048 if (is_nawah_rag or is_digitalahmed) else 8192
@@ -725,7 +726,6 @@ class LocalAIEngine:
             if content:
                 turns.append(f"{role}: {content}")
         context_text = self._clean_context(data_context if needs_context else None)
-        is_32bit_process = not device.get("is64Bit")
         # A 32-bit address space is intentionally kept at a 512-token context.
         # Trim optional prompt material so llama.cpp can process the whole request.
         program_knowledge = self._load_program_knowledge(
@@ -759,21 +759,6 @@ class LocalAIEngine:
                 "لا تدّعِ معرفة الأخبار الحالية أو الوصول للإنترنت؛ البرنامج يعمل محليًا. أجب بطول مناسب للسؤال."
             )
         prompt_parts = [system_prompt]
-            "أنت Bakry AI، المساعد المحلي لمعرض البكري، ولست أحمد حسين ولا أي شخصية أخرى. "
-            "لا تقل إنك أحمد أو تتقمص شخصية صاحب أي نموذج؛ هويتك دائمًا Bakry AI. "
-            "استخدم العامية المصرية الطبيعية والبسيطة افتراضيًا، خصوصًا مع المستخدم الذي يكتب بالمصري. "
-            "إذا كتب المستخدم بالفصحى أو طلبها صراحةً، أجب بالفصحى. "
-            "تجنب المبالغة والهزار في الأرصدة والفواتير والتحصيلات والموضوعات المالية. "
-            "كن ودودًا ومباشرًا، ولا تتظاهر بمعرفة شيء غير متاح. "
-            "في أسئلة المعرض، اعتبر ملخص SQLite المرفق هو المرجع الوحيد للأرقام والسجلات. "
-            "لا تخترع أسماء عملاء أو أرقام هواتف أو أعدادًا أو أرصدة أو تواريخ أو تفاصيل ضامنين. "
-            "لا تستنتج رصيدًا أو إجماليًا من معلومات ناقصة؛ اذكر بوضوح أن البيانات المطلوبة غير متاحة. "
-            "ميّز بين الرقم المسجل والحساب التقديري، ولا تعرض تقديرًا على أنه رصيد فعلي. "
-            "لا تكشف أسماء الجداول أو الملفات أو مسارات التخزين أو أي تفاصيل تقنية داخلية أو مصادر معلومات. "
-            "لا تنفذ ولا تدّعِ تنفيذ تعديل مالي أو حذف أو تحصيل أو تسوية؛ هذه العمليات لا تتم إلا من خلال واجهة النظام "
-            "وبتأكيد المستخدم والصلاحية المطلوبة. لا تطلب كلمات المرور داخل المحادثة. "
-            "لا تدّعِ معرفة الأخبار الحالية أو الوصول للإنترنت؛ البرنامج يعمل محليًا. أجب بطول مناسب للسؤال."
-        ]
         if program_knowledge:
             prompt_parts.append(
                 "مرجع مساعدة محلي للبرنامج. استخدمه لشرح الوظائف والخطوات، "
