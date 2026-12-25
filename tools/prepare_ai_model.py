@@ -78,7 +78,7 @@ def _get_pinned_file_metadata():
     # not the Xet object hash.
     oid = EXPECTED_SHA256
     size = int(lfs.get("size") or match.get("size") or 0)
-    if size < MIN_SIZE or size > MAX_SIZE:
+    if size and (size < MIN_SIZE or size > MAX_SIZE):
         raise RuntimeError(
             "Unexpected pinned model size: {} bytes (expected {}–{}).".format(
                 size, MIN_SIZE, MAX_SIZE
