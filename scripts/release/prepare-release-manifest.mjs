@@ -37,9 +37,9 @@ function resourceHashes(fileBytes, absolutePath) {
   let text;
   try { text = new TextDecoder('utf-8', { fatal: true }).decode(fileBytes); }
   catch (_) { fail(`Text resource is not valid UTF-8: ${absolutePath}`); }
-  const normalizedText = text.replace(/\\r\\n?/g, '\\n');
+  const normalizedText = text.replace(/\r\n?/g, '\n');
   const lfBytes = Buffer.from(normalizedText, 'utf8');
-  const crlfBytes = Buffer.from(normalizedText.replace(/\\n/g, '\\r\\n'), 'utf8');
+  const crlfBytes = Buffer.from(normalizedText.replace(/\n/g, '\r\n'), 'utf8');
   return {
     canonicalHash: sha256(lfBytes),
     acceptedHashes: new Set([rawHash, sha256(lfBytes), sha256(crlfBytes)]),

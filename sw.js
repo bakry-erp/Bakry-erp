@@ -70,14 +70,14 @@ async function verifiedResourceDigest(bytes, expected, resourcePath) {
   const rawHash = toHex(await crypto.subtle.digest('SHA-256', bytes));
   if (rawHash === expected) return true;
   const pathname = new URL(resourcePath, SCOPE_URL).pathname;
-  if (!/\\.(?:css|js|mjs|json|sql|html|svg|webmanifest)$/i.test(pathname)) return false;
+  if (!/\.(?:css|js|mjs|json|sql|html|svg|webmanifest)$/i.test(pathname)) return false;
   try {
     const decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-    const normalized = decoded.replace(/\\r\\n?/g, '\\n');
+    const normalized = decoded.replace(/\r\n?/g, '\n');
     const lfBytes = new TextEncoder().encode(normalized);
     const lfHash = toHex(await crypto.subtle.digest('SHA-256', lfBytes));
     if (lfHash === expected) return true;
-    const crlfBytes = new TextEncoder().encode(normalized.replace(/\\n/g, '\\r\\n'));
+    const crlfBytes = new TextEncoder().encode(normalized.replace(/\n/g, '\r\n'));
     const crlfHash = toHex(await crypto.subtle.digest('SHA-256', crlfBytes));
     return crlfHash === expected;
   } catch (_) {
