@@ -23,6 +23,150 @@
     }
     return '';
   }
+  // One-time pre-release customer-return balance review. Supplier returns are
+  // deliberately separated: their cash refunds are real receipts and their due
+  // offsets do not move cash.
+  const LEGACY_CUSTOMER_RETURN_CATEGORIES = new Set([
+    'عكس تحصيل قسط', 'عكس مقدم بيع', 'رد مقدم بيع',
+    'مرتجع تحصيل', 'استرداد عميل', 'مرتجع فاتورة'
+  ]);
+  const LEGACY_RETURN_CUTOVER_SOURCE = 'historical-return-cutover-settlement';
+
+  function legacyTransactionDateKey(tx) {
+    for (const rawValue of [tx?.date, tx?.occurredAt, tx?.timestamp, tx?.createdAt, tx?.created_at]) {
+      if (rawValue == null || rawValue === '') continue;
+      const raw = String(rawValue).trim();
+      const iso = raw.match(/^(\\d{4}-\\d{2}-\\d{2})/);
+      if (iso) return iso[1];
+      const dmy = raw.match(/^(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{4})$/);
+      if (dmy) return dmy[3] + '-' + dmy[2].padStart(2, '0') + '-' + dmy[1].padStart(2, '0');
+    }
+    return '';
+  }
+
+  function paymentMethodIsCash(method) {
+    return /نقد|كاش|cash/i.test(String(method || ''));
+  }
+
+  function analyzeLegacyReturnCutover(transactions = [], purchases = [], audits = []) {
+    let customerReturnCredits = 0;
+    let customerReturnCashCredits = 0;
+    let customerReturnBankCredits = 0;
+    let customerReturnDebitsAlreadyApplied = 0;
+    let supplierCashReceipts = 0;
+    let supplierNonCashOffsets = 0;
+    const creditTransactionIds = [];
+    const creditTransactions = [];
+    const undatedTransactionIds = [];
+    const unsupportedTransactionIds = [];
+    let settled = false;
+
+    const rows = Array.isArray(transactions) ? transactions : [];
+    const reversedIds = new Set(rows.map(row => Number(row?.reversalOfTransactionId))
+      .filter(id => Number.isSafeInteger(id) && id > 0));
+    const priorAdjustment = rows.some(row =>
+      String(row?.sourceKind || row?.source_kind || '') === LEGACY_RETURN_CUTOVER_SOURCE);
+    const priorAudit = (Array.isArray(audits) ? audits : []).some(row =>
+      String(row?.legacyReturnCutoverSnapshot?.cutoffDate || '') === REVERSAL_METRICS_CUTOVER_DATE ||
+      String(row?.action || '') === 'تسوية رصيد المرتجعات التاريخية — 25/12/2026');
+    settled = priorAdjustment || priorAudit;
+
+    for (const tx of rows) {
+      const sourceKind = String(tx?.sourceKind || tx?.source_kind || '').trim();
+      if (sourceKind === LEGACY_RETURN_CUTOVER_SOURCE) continue;
+      const category = String(tx?.category || '').trim();
+      const type = movementType(tx);
+      const rawAmount = Number(tx?.amount);
+
+      if (RETURN_RECEIPT_CATEGORIES.has(category) || sourceKind === 'purchase_return_cash_refund') {
+        if (type !== 'قبض') continue;
+        const dateKey = legacyTransactionDateKey(tx);
+        if (!dateKey || dateKey < REVERSAL_METRICS_CUTOVER_DATE) supplierCashReceipts += Math.max(0, number(rawAmount));
+        continue;
+      }
+      if (!LEGACY_CUSTOMER_RETURN_CATEGORIES.has(category)) continue;
+
+      const id = Number(tx?.id);
+      if (!Number.isSafeInteger(id) || id <= 0 || !Number.isFinite(rawAmount) || rawAmount <= 0) {
+        unsupportedTransactionIds.push(Number.isSafeInteger(id) && id > 0 ? id : String(tx?.code || 'معرف غير صالح'));
+        continue;
+      }
+      const dateKey = legacyTransactionDateKey(tx);
+      if (!dateKey) {
+        undatedTransactionIds.push(id);
+        continue;
+      }
+      if (dateKey >= REVERSAL_METRICS_CUTOVER_DATE) continue;
+
+      if (type === 'صرف') {
+        // Historical customer refunds already debited the ledger; never debit twice.
+        customerReturnDebitsAlreadyApplied += rawAmount;
+        continue;
+      }
+      if (type !== 'قبض') {
+        unsupportedTransactionIds.push(id);
+        continue;
+      }
+      if (tx?.reversedAt || tx?.reversedByTransactionId || reversedIds.has(id) ||
+          Number(tx?.reversalOfTransactionId) > 0) continue;
+
+      const method = String(tx?.paymentMethod || '').trim();
+      if (paymentMethodIsBank(method)) {
+        customerReturnBankCredits += rawAmount;
+      } else if (paymentMethodIsCash(method) || !method) {
+        customerReturnCashCredits += rawAmount;
+      } else {
+        // Unknown wallet/card/cheque categories must be identified, not guessed.
+        unsupportedTransactionIds.push(id);
+        continue;
+      }
+      customerReturnCredits += rawAmount;
+      creditTransactionIds.push(id);
+      creditTransactions.push(Object.freeze({
+        id,
+        code: String(tx?.code || ''),
+        date: String(tx?.date || tx?.occurredAt || ''),
+        dateKey,
+        category,
+        amount: roundMoney(rawAmount),
+        paymentMethod: method || 'نقدي (افتراضي قديم)',
+        invoiceNo: String(tx?.invoiceNo || tx?.invoice_no || ''),
+        customerName: String(tx?.customerName || tx?.customer_name || ''),
+        description: String(tx?.description || tx?.note || '')
+      }));
+    }
+
+    for (const purchase of Array.isArray(purchases) ? purchases : []) {
+      for (const item of Array.isArray(purchase?.returnHistory) ? purchase.returnHistory : []) {
+        if (String(item?.returnStatus || '') !== 'committed') continue;
+        const offset = Math.max(0, number(item?.dueOffset));
+        if (offset <= 0.009) continue;
+        const dateKey = legacyTransactionDateKey({ date: item?.date });
+        if (!dateKey || dateKey < REVERSAL_METRICS_CUTOVER_DATE) supplierNonCashOffsets += offset;
+      }
+    }
+
+    const unique = values => [...new Set(values)].sort((a,b) => Number(a)-Number(b));
+    return Object.freeze({
+      cutoffDate: REVERSAL_METRICS_CUTOVER_DATE,
+      customerReturnCredits: roundMoney(customerReturnCredits),
+      customerReturnCashCredits: roundMoney(customerReturnCashCredits),
+      customerReturnBankCredits: roundMoney(customerReturnBankCredits),
+      customerReturnDebitsAlreadyApplied: roundMoney(customerReturnDebitsAlreadyApplied),
+      supplierCashReceipts: roundMoney(supplierCashReceipts),
+      supplierNonCashOffsets: roundMoney(supplierNonCashOffsets),
+      creditTransactionIds: Object.freeze(unique(creditTransactionIds)),
+      creditTransactions: Object.freeze(creditTransactions.slice().sort((a,b)=>a.dateKey.localeCompare(b.dateKey)||a.id-b.id)),
+      undatedTransactionIds: Object.freeze(unique(undatedTransactionIds)),
+      unsupportedTransactionIds: Object.freeze(unsupportedTransactionIds),
+      settled,
+      requiresManualReview: undatedTransactionIds.length > 0 || unsupportedTransactionIds.length > 0,
+      cashAdjustmentDue: settled ? 0 : roundMoney(customerReturnCashCredits),
+      bankAdjustmentDue: settled ? 0 : roundMoney(customerReturnBankCredits),
+      adjustmentDue: settled ? 0 : roundMoney(customerReturnCredits)
+    });
+  }
+
   const EXPENSE_CATEGORIES = new Set([
     'مصاريف تشغيلية', 'رواتب وأجور', 'خدمات وصيانة', 'مصاريف أخرى'
   ]);
@@ -258,6 +402,7 @@
     formatMoney,
     formatCount,
     calculateTreasury,
+    analyzeLegacyReturnCutover,
     calculateInstallments,
     calculateSales,
     calculateSupplierDues,
