@@ -1576,11 +1576,18 @@ App.Sales = {
                     if (!tx || String(tx.category || '') !== 'مقدم قسط' ||
                         String(tx.type || tx.transactionType || '') !== 'قبض' ||
                         Number(tx.saleId || tx.refId) !== previewSaleId ||
+                        (tx.saleId != null && Number(tx.saleId) !== previewSaleId) ||
+                        (tx.refId != null && Number(tx.refId) !== previewSaleId) ||
+                        Number(tx._cloudRevision || 0) !== Number(previewTx._cloudRevision || 0) ||
+                        Math.round(Number(tx.amount || 0) * 100) !== Math.round(Number(previewTx.amount || 0) * 100) ||
                         (tx.reversedAt || tx.reversedByTransactionId)) {
                         throw new Error('إيصال المقدم تغير أو سبق عكسه؛ أعد فحص الفاتورة.');
                     }
                     const sale = await MotoDB.getById('sales', previewSaleId);
                     if (!sale || String(sale.type || '') !== 'installment') throw new Error('عقد التقسيط لم يعد متاحًا.');
+                    if (Number(sale._cloudRevision || 0) !== Number(previewSale._cloudRevision || 0)) {
+                        throw new Error('تغير عقد التقسيط بعد عرض تأكيد العملية؛ أعد فتح الفاتورة قبل العكس.');
+                    }
                     const [transactions, allInstallments] = await Promise.all([
                         MotoDB.getAll('transactions'),
                         MotoDB.getAll('installments')
@@ -1590,12 +1597,16 @@ App.Sales = {
                         .map(row => Number(row.reversalOfTransactionId)));
                     const linkedDeposits = transactions.filter(row =>
                         String(row.category || '') === 'مقدم قسط' &&
-                        (Number(row.saleId || row.refId) === previewSaleId) &&
+                        (Number(row.saleId) === previewSaleId || Number(row.refId) === previewSaleId) &&
                         !row.reversedAt && !row.reversedByTransactionId &&
                         !reversalIds.has(Number(row.id))
                     );
-                    if (linkedDeposits.some(row => !['قبض','صرف'].includes(String(row.type || row.transactionType || '')))) {
-                        throw new Error('توجد حركة مقدم غير مفهومة ضمن الفاتورة؛ لم نغيّر أي بيانات.');
+                    if (linkedDeposits.some(row =>
+                        (row.saleId != null && Number(row.saleId) !== previewSaleId) ||
+                        (row.refId != null && Number(row.refId) !== previewSaleId) ||
+                        !['قبض','صرف'].includes(String(row.type || row.transactionType || ''))
+                    )) {
+                        throw new Error('توجد حركة مقدم ذات مراجع متعارضة أو نوع غير مفهوم ضمن الفاتورة؛ لم نغيّر أي بيانات.');
                     }
                     const engine = window.BakryInstallmentEngine;
                     const toCents = value => {
