@@ -56,8 +56,10 @@ App.Accounting = {
                     txs.forEach(tx => {
                         const amount = Math.max(0, Number(tx.amount) || 0);
                         const type = String(tx.type || tx.transactionType || '');
-                        if (type === 'قبض') income += amount;
-                        else if (type === 'صرف') {
+                        if (type === 'قبض') {
+                            income += amount;
+                            if (String(tx.category || '') === 'عكس سداد مورد') { reversals += amount; reversalCount += 1; }
+                        } else if (type === 'صرف') {
                             outflow += amount;
                             if (reversalCategories.has(String(tx.category || ''))) { reversals += amount; reversalCount += 1; }
                             else operatingOutflow += Math.max(0, amount - Math.min(amount, Math.max(0, Number(tx.reversedAmount) || 0)));
