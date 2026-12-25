@@ -1644,3 +1644,13 @@ test('P&L customer-return adjustment excludes supplier returns and is date filte
   assert.equal(result.amount, 140);
   assert.equal(result.count, 2);
 });
+
+
+test('Bakry AI resolves a bare Arabic customer name only after asking the user to clarify a showroom customer lookup', () => {
+  const source = read('js/modules/bakry-ai.js');
+  assert.ok(source.includes('function isCustomerNameFollowUp'));
+  assert.ok(source.includes('clarificationAsked'));
+  assert.ok(source.includes('customerNameFollowUp ? await queryLocalCustomerAnswer(question, true)'));
+  assert.ok(source.includes('allowBareName ||'));
+  assert.ok(source.includes('return words.every(word => /^[\\u0600-\\u06FF]+$/.test(word))'));
+});

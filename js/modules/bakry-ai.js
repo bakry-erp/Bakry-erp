@@ -139,9 +139,9 @@
       ? { match: best[0], ambiguous: [] }
       : { match: null, ambiguous: best };
   }
-  async function queryLocalCustomerAnswer(question) {
+  async function queryLocalCustomerAnswer(question, allowBareName = false) {
     const rawQuestion = String(question || '');
-    if (!/(?:عميل|العميل|عملاء|اسم العميل|ملف العميل|بياناته|بياناتها|حسابه|حسابها|عقده|عقدها|اقساطه|أقساطه|مبيعاته|رصيده|دفع|سدد|سدّد|اشترى|اشتري)/i.test(rawQuestion)) return null;
+    if (!allowBareName && !/(?:عميل|العميل|عملاء|اسم العميل|ملف العميل|بياناته|بياناتها|حسابه|حسابها|عقده|عقدها|اقساطه|أقساطه|مبيعاته|رصيده|دفع|سدد|سدّد|اشترى|اشتري)/i.test(rawQuestion)) return null;
     await MotoDB.ensureReady();
     const [customers,sales,installments,transactions,units,products,guarantors,saleGuarantors] = await Promise.all([
       readLocalStore('customers'), readLocalStore('sales'), readLocalStore('installments'),
@@ -172,7 +172,7 @@
     }
     candidates.sort((a,b)=>b.score-a.score);
     if (!candidates.length) {
-      if (/(?:بيانات|تفاصيل|ملف العميل|بياناته|حسابه|عقده|أقساطه|دفع|سدد|عليه|عليها)/.test(rawQuestion)) {
+      if (allowBareName || /(?:بيانات|تفاصيل|ملف العميل|بياناته|حسابه|عقده|أقساطه|دفع|سدد|عليه|عليها)/.test(rawQuestion)) {
         const nameHint = rawQuestion.replace(/(?:عميل|العميل|بياناته|بيانات|تفاصيل|عاوز|عايز|محتاج|اعرض|هاتلي|هات|ملفه|حسابه|من فضلك)/g, ' ').trim();
         return nameHint
           ? `لم أجد سجل عميل مطابقًا لعبارة «${nameHint}» في البيانات المحلية. لم يتم تعديل أي بيانات.`
@@ -729,6 +729,21 @@
     return /^(?:طيب|طب|كمان|وماذا عن|وبالنسبة|وضح(?:لي)?|اشرح(?:لي)?|ليه|لماذا|اكمل|كمل|كمّل|هو ده|هي دي|ده|دي|ذلك)(?:\s|[؟?!.,]|$)/.test(q)
       || (/^(?:ممكن|يعني)\b/.test(q) && /(?:اكتر|اكثر|توضح|تكمل|تفصل|ليه)/.test(q));
   }
+  // A bare name is a customer lookup only after the assistant requested the
+  // name to resolve a prior showroom-data question.
+  function isCustomerNameFollowUp(question) {
+    const recent = messages.slice(-4);
+    const lastAssistant = [...recent].reverse().find(item => item.role === 'assistant');
+    const previousUser = [...recent].reverse().find(item => item.role === 'user');
+    if (!lastAssistant || !previousUser) return false;
+    const clarificationAsked = /(?:اكتب اسم العميل|اسم العميل أو كود العميل|حدّد العميل|حدد العميل|اكتب الاسم كما هو مسجل|رقم هاتفه)/.test(String(lastAssistant.text || ''));
+    if (!clarificationAsked || !needsShowroomContext(previousUser.text || '')) return false;
+    const words = normalizedArabicWords(question);
+    if (words.length < 2 || words.length > 5) return false;
+    return words.every(word => /^[\u0600-\u06FF]+$/.test(word))
+      && !words.some(word => /^(?:العميل|عميل|بيانات|بياناته|حسابه|عقده|عاوز|عايز|محتاج)$/.test(word));
+  }
+
   function shouldSendChatOnEnter(event) {
     return Boolean(event && event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229);
   }
@@ -804,15 +819,18 @@
     const question = String(input?.value || '').trim();
     if (!question || busy) return false;
     busy = true; input.value = ''; 
-    const followUp = isFollowUpQuestion(question);
+    const customerNameFollowUp = isCustomerNameFollowUp(question);
+    const followUp = isFollowUpQuestion(question) || customerNameFollowUp;
     const history = followUp ? messages.slice(-2).map(item => ({role:item.role,content:item.text})) : [];
-    const priorDataQuestion = followUp && history.some(item => item.role === 'user' && needsShowroomContext(item.content));
+    const priorDataQuestion = customerNameFollowUp || (followUp && history.some(item => item.role === 'user' && needsShowroomContext(item.content)));
     const needsData = !explicitlyGeneralQuestion(question) && (needsShowroomContext(question) || priorDataQuestion);
     messages.push({role:'user',text:question,at:new Date().toISOString()}); renderMessages();
     const send = $('bakry-ai-send'); if (send) send.disabled = true;
     const status = $('bakry-ai-status'); if (status) status.textContent = 'بفكر في سؤالك…';
     try {
-      const detailedCustomerAnswer = needsData ? await queryLocalProgramAnswer(question) : null;
+      const detailedCustomerAnswer = needsData
+        ? (customerNameFollowUp ? await queryLocalCustomerAnswer(question, true) : await queryLocalProgramAnswer(question))
+        : null;
       const summary = needsData && !detailedCustomerAnswer ? await loadDataSummary() : {};
       let answer = needsData
         ? (detailedCustomerAnswer || localAnswer(question, summary))
