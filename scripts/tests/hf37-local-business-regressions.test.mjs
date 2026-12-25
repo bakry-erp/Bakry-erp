@@ -1593,10 +1593,59 @@ test('historical cutover reports a committed settlement as successful even when 
 });
 
 
-test('completed-contract page follows dashboard customer-level classification', () => {
+test('completed-contract page uses the same SQLite snapshot and exact customer IDs as dashboard', () => {
   const source = read('js/modules/fully-paid-customers.js');
-  assert.match(source, /summarizeCustomers\?\.\(customers, sales, installments\)/);
-  assert.match(source, /dashboardFullyPaidIds\.has\(Number\(customerId\)\)/);
+  assert.match(source, /MotoDB\.getSnapshot\(\['sales','installments','customers','units','products','transactions'\]\)/);
+  assert.match(source, /summarizeCustomers\(customers, sales, installments\)/);
+  assert.match(source, /customerStats\.fullyPaidCustomerIds/);
+  assert.match(source, /for\(const customerId of dashboardFullyPaidIds\)/);
+  assert.match(source, /result\.length !== Number\(customerStats\.customersFullyPaid\)/);
+  assert.doesNotMatch(source, /Promise\.all\(\[\s*MotoDB\.getAll\('sales'\)/);
+});
+
+test('dashboard and completed-contract page share a disjoint customer-level classification', () => {
+  const sandbox = { window: {} };
+  vm.runInNewContext(read('js/data/customer-installment-status.js'), sandbox);
+  const api = sandbox.window.BakryCustomerInstallmentStatus;
+  const customers = [{id:1},{id:2},{id:3},{id:4}];
+  const sales = [
+    {id:10,customerId:1,type:'Installment',salePrice:100,downpayment:0,remainingAmount:0},
+    {id:20,customerId:2,type:'installment',salePrice:100,downpayment:0,remainingAmount:0},
+    {id:21,customerId:2,type:'installment',salePrice:100,downpayment:0,remainingAmount:50},
+    {id:30,customerId:3,type:'cash',salePrice:75,remainingAmount:0}
+  ];
+  const installments = [
+    {id:100,saleId:10,amount:100,paidAmount:100,status:'paid'},
+    {id:200,saleId:20,amount:100,paidAmount:100,status:'paid'},
+    {id:210,saleId:21,amount:100,paidAmount:50,status:'partial'}
+  ];
+  const stats = api.summarizeCustomers(customers,sales,installments);
+  assert.equal(stats.customersFullyPaid,1);
+  assert.deepEqual(JSON.parse(JSON.stringify(stats.fullyPaidCustomerIds)),[1]);
+  assert.deepEqual(JSON.parse(JSON.stringify(stats.remainingCustomerIds)),[2]);
+  assert.deepEqual(JSON.parse(JSON.stringify(stats.cashOnlyCustomerIds)),[3]);
+  assert.deepEqual(JSON.parse(JSON.stringify(stats.unclassifiedCustomerIds)),[4]);
+  assert.equal(stats.classificationIsDisjoint,true);
+  assert.equal(stats.classificationDifference,0);
+});
+
+test('HF39 page containment does not force calculator widths or redesign card grids', () => {
+  const css = read('css/bakry-hf38-page-repair.css');
+  assert.match(css, /\.main-content, \.content-wrapper, \.page, \.page\.active/);
+  assert.match(css, /overflow-x: auto/);
+  assert.doesNotMatch(css, /width:\s*580px|grid-template-columns:\s*repeat\(2|min-width:\s*130px/);
+  assert.doesNotMatch(css, /\.content-wrapper\s*\{[^}]*padding\s*:/s);
+  assert.doesNotMatch(css, /\.main-content\s*\{[^}]*margin-right\s*:/s);
+});
+
+test('dark and blue-gold themes style purchase tabs, credit profile and supplier sales controls', () => {
+  const css = read('css/bakry-hf38-page-repair.css');
+  for (const theme of ['dark','bluegold']) {
+    assert.ok(css.includes(`html[data-theme="${theme}"] .hf31-purchase-tabs button.active`));
+    assert.ok(css.includes(`html[data-theme="${theme}"] .hf31-credit-dashboard`));
+    assert.ok(css.includes(`html[data-theme="${theme}"] .hf31-supplier-sale-panel input`));
+    assert.ok(css.includes(`html[data-theme="${theme}"] .hf31-sale-history-card`));
+  }
 });
 
 test('local customer lookup matches multiple Arabic name tokens and natural payment questions', () => {
@@ -1617,6 +1666,14 @@ test('local customer lookup matches multiple Arabic name tokens and natural paym
   assert.match(source, /إجمالي المدفوع حسب بيانات العقود/);
   assert.match(source, /إجمالي قيمة العقود المسجل/);
   assert.match(source, /دفع\|سدد\|عليه\|عليها/);
+});
+
+test('Bakry AI hides private contact numbers for non-admin users and keeps SQLite answers authoritative', () => {
+  const source = read('js/modules/bakry-ai.js');
+  assert.match(source, /'كود العميل:'\+\(customer\.code\|\|'—'\)\+' \| الهاتف:'\+reveal\(customer\.phone\)/);
+  assert.match(source, /'الاسم:'\+\(match\.name\|\|'—'\)\+' \| الهاتف:'\+reveal\(match\.phone\)/);
+  assert.match(source, /if \(result\.available && result\.answer && !needsData\)/);
+  assert.doesNotMatch(source, /detailedCustomerAnswer \+ '\\\\n\\\\n'/);
 });
 
 test('duplicated HF10 page navigation is removed while central breadcrumbs remain', () => {
