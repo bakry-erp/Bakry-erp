@@ -1391,6 +1391,11 @@ test('historical return cutover nets old receipts against payouts per treasury a
   assert.deepEqual(JSON.parse(JSON.stringify(result.creditTransactionIds)), [101, 102]);
   assert.deepEqual(JSON.parse(JSON.stringify(result.cashDebitTransactionIds)), [103]);
   assert.deepEqual(JSON.parse(JSON.stringify(result.bankDebitTransactionIds)), [104]);
+  assert.equal(result.movementTransactions.length, 4);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(result.movementTransactions.map(row => [row.id, row.type]))),
+    [[104, 'صرف'], [103, 'صرف'], [102, 'قبض'], [101, 'قبض']]
+  );
 });
 
 
@@ -1527,6 +1532,17 @@ test('historical return cutover UI is admin-only, preview-first and requires a p
   assert.match(controller, /expectedBankDebitTransactionIds: analysis\.bankDebitTransactionIds/);
   assert.match(controller, /MotoDB\.settleLegacyReturnCutover/);
   assert.match(controller, /exportLegacyReturnCutover/);
+});
+
+test('historical returns review and CSV show both eligible receipts and already-applied payouts', () => {
+  const treasury = read('js/modules/treasury-reconciliation.js');
+  const html = read('index.html');
+  assert.match(treasury, /analysis\.movementTransactions/);
+  assert.match(treasury, /row\.type \|\| '—'/);
+  assert.match(treasury, /movements\.map\(row => \[/);
+  assert.match(treasury, /'نوع الحركة'/);
+  assert.match(html, /<th>نوع الحركة<\/th>/);
+  assert.match(html, /colspan="8"[^>]*>جارٍ تحميل حركات القبض والصرف التاريخية/);
 });
 
 test('historical cutover reports a committed settlement as successful even when display refresh fails', () => {
