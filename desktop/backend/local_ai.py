@@ -475,7 +475,7 @@ class LocalAIEngine:
         safe = {k: v for k, v in data_context.items() if k not in {"sources", "sourceNames", "tableNames", "files"}}
         return json.dumps(safe, ensure_ascii=False, separators=(",", ":"))[:12000]
 
-    def _load_program_knowledge(self, question: str, max_chars: int = 3400) -> str:
+    def _load_program_knowledge(self, question: str, max_chars: int = 1600) -> str:
         """Load concise, relevant user-facing help from the bundled local guide."""
         text = ""
         if self._knowledge_cache is None:
@@ -510,6 +510,8 @@ class LocalAIEngine:
         q_words = set(q.split())
         generic = {"مساعدة", "اشرح", "وضح", "طريقة", "ازاي", "كيف", "البرنامج", "النظام", "صفحة", "قسم"}
         q_words.difference_update(generic)
+        if not q_words:
+            return ""
         scored = []
         for title, body in sections:
             candidate = self._normalize_question(title + " " + body[:900])
@@ -517,10 +519,9 @@ class LocalAIEngine:
             if score:
                 scored.append((score, title, body))
         if not scored:
-            selected = sections[:2]
-        else:
-            scored.sort(key=lambda item: (-item[0], item[1]))
-            selected = [(title, body) for _, title, body in scored[:2]]
+            return ""
+        scored.sort(key=lambda item: (-item[0], item[1]))
+        selected = [(title, body) for _, title, body in scored[:2]]
         result = []
         remaining = max_chars
         for title, body in selected:
@@ -718,7 +719,9 @@ class LocalAIEngine:
             if content:
                 turns.append(f"{role}: {content}")
         context_text = self._clean_context(data_context if needs_context else None)
-        program_knowledge = self._load_program_knowledge(text)
+        program_knowledge = self._load_program_knowledge(
+            text, max_chars=800 if not device.get("is64Bit") else 1600
+        )
         prompt_parts = [
             "أنت Bakry AI، المساعد المحلي لمعرض البكري، ولست أحمد حسين ولا أي شخصية أخرى. "
             "لا تقل إنك أحمد أو تتقمص شخصية صاحب أي نموذج؛ هويتك دائمًا Bakry AI. "
