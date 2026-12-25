@@ -155,6 +155,7 @@ jobs:
       - name: Build statically linked Windows-compatible llama.cpp
         shell: msys2 {0}
         run: |
+          if [ "${{ matrix.arch }}" = "x86" ]; then export PATH="/mingw32/bin:$PATH"; fi
           cd "$GITHUB_WORKSPACE/third_party/llama.cpp-windows7"
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
@@ -186,6 +187,8 @@ jobs:
         run: |
           Set-Location $env:GITHUB_WORKSPACE
           $runner = (Resolve-Path -LiteralPath "third_party/llama.cpp-windows7/build/bin/llama-cli.exe").Path
+          $mingwBin = if ("${{ matrix.arch }}" -eq "x86") { "C:\msys64\mingw32\bin" } else { "C:\msys64\mingw64\bin" }
+          $env:PATH = "$mingwBin;$env:PATH"
           $objdump = Get-Command "${{ matrix.prefix }}objdump" -ErrorAction Stop
           python tools/package_ai_runtime.py --runner "$runner" --target "${{ matrix.runtime_target }}" --objdump "$($objdump.Source)"
 
