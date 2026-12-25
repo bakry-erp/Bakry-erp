@@ -23,13 +23,88 @@
     }
     return '';
   }
+  // Only legacy customer-return categories are eligible for a one-time treasury cutover.
+  // Supplier refunds are legitimate receipts; supplier due offsets never touch cash.
+  const LEGACY_CUSTOMER_RETURN_CATEGORIES = new Set([
+    'عكس تحصيل قسط', 'عكس مقدم بيع', 'رد مقدم بيع',
+    'مرتجع تحصيل', 'استرداد عميل', 'مرتجع فاتورة'
+  ]);
+  const LEGACY_RETURN_CUTOVER_SOURCE = 'historical-return-cutover-settlement';
+
+  function analyzeLegacyReturnCutover(transactions = [], purchases = []) {
+    let customerReturnCredits = 0;
+    let customerReturnDebitsAlreadyApplied = 0;
+    let supplierCashReceipts = 0;
+    let supplierNonCashOffsets = 0;
+    const creditTransactionIds = [];
+    const undatedTransactionIds = [];
+    const unsupportedTransactionIds = [];
+    let settled = false;
+    for (const tx of Array.isArray(transactions) ? transactions : []) {
+      const sourceKind = String(tx?.sourceKind || tx?.source_kind || '').trim();
+      if (sourceKind === LEGACY_RETURN_CUTOVER_SOURCE) {
+        settled = true;
+        continue;
+      }
+      const category = String(tx?.category || '').trim();
+      const type = movementType(tx);
+      const amount = Math.max(0, number(tx?.amount));
+      if (RETURN_RECEIPT_CATEGORIES.has(category) ||
+          sourceKind === 'purchase_return_cash_refund') {
+        if (type !== 'قبض') continue;
+        const dateKey = transactionDateKey(tx);
+        if (!dateKey || dateKey < REVERSAL_METRICS_CUTOVER_DATE) supplierCashReceipts += amount;
+        continue;
+      }
+      if (!LEGACY_CUSTOMER_RETURN_CATEGORIES.has(category)) continue;
+      const dateKey = transactionDateKey(tx);
+      if (!dateKey) {
+        undatedTransactionIds.push(Number(tx?.id) || String(tx?.code || ''));
+        continue;
+      }
+      if (dateKey >= REVERSAL_METRICS_CUTOVER_DATE) continue;
+      if (type === 'صرف') {
+        // This historical refund already reduced the ledger balance. Never debit it twice.
+        customerReturnDebitsAlreadyApplied += amount;
+      } else if (type === 'قبض') {
+        // These legacy reversal rows increased the treasury balance, contrary to a refund.
+        customerReturnCredits += amount;
+        creditTransactionIds.push(Number(tx?.id));
+      } else {
+        unsupportedTransactionIds.push(Number(tx?.id) || String(tx?.code || ''));
+      }
+    }
+    for (const purchase of Array.isArray(purchases) ? purchases : []) {
+      for (const item of Array.isArray(purchase?.returnHistory) ? purchase.returnHistory : []) {
+        if (String(item?.returnStatus || '') !== 'committed') continue;
+        const offset = Math.max(0, number(item?.dueOffset));
+        if (offset <= 0.009) continue;
+        const dateKey = transactionDateKey({ date: item?.date });
+        if (!dateKey || dateKey < REVERSAL_METRICS_CUTOVER_DATE) supplierNonCashOffsets += offset;
+      }
+    }
+    return Object.freeze({
+      cutoffDate: REVERSAL_METRICS_CUTOVER_DATE,
+      customerReturnCredits: roundMoney(customerReturnCredits),
+      customerReturnDebitsAlreadyApplied: roundMoney(customerReturnDebitsAlreadyApplied),
+      supplierCashReceipts: roundMoney(supplierCashReceipts),
+      supplierNonCashOffsets: roundMoney(supplierNonCashOffsets),
+      creditTransactionIds: Object.freeze(creditTransactionIds.filter(Number.isSafeInteger).sort((a,b)=>a-b)),
+      undatedTransactionIds: Object.freeze(undatedTransactionIds),
+      unsupportedTransactionIds: Object.freeze(unsupportedTransactionIds),
+      settled,
+      requiresManualReview: undatedTransactionIds.length > 0 || unsupportedTransactionIds.length > 0,
+      adjustmentDue: settled ? 0 : roundMoney(customerReturnCredits)
+    });
+  }
+
   const EXPENSE_CATEGORIES = new Set([
     'مصاريف تشغيلية', 'رواتب وأجور', 'خدمات وصيانة', 'مصاريف أخرى'
   ]);
   const NON_EXPENSE_CATEGORIES = new Set([
     'شراء بضاعة', 'سداد مشتريات', 'مرتجع مشتريات', 'مقدم قسط',
     'مبيعات كاش', 'قسط شهري', 'سداد مورد', 'دفعة مورد',
-    'سداد فاتورة مورد', 'عكس سداد مورد', 'تحويل بين الخزائن', 'تحويل خزينة'
+    'سداد فاتورة مورد', 'عكس سداد مورد', 'تسوية رصيد مرتجعات تاريخية', 'تحويل بين الخزائن', 'تحويل خزينة'
   ]);
   const hasPositiveId = value => value !== null && value !== undefined && value !== '' && Number(value) > 0;
   function isOperatingExpense(tx) {
@@ -258,6 +333,7 @@
     formatMoney,
     formatCount,
     calculateTreasury,
+    analyzeLegacyReturnCutover,
     calculateInstallments,
     calculateSales,
     calculateSupplierDues,
