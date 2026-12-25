@@ -189,3 +189,26 @@ test('monthly dues statement is available inside installment tracking', async ()
   assert.match(installments, /calculateMonthlyDuesReport/);
   assert.ok(reports.includes("Promise.resolve(App.switchTab('installments'))"));
 });
+
+
+test('manual update signal advances internal hotfix without changing public release identity', async () => {
+  const [rawManifest, identity, html] = await Promise.all([
+    read('release.json'),
+    read('js/core/app-release.js'),
+    read('index.html')
+  ]);
+  const manifest = JSON.parse(rawManifest);
+  assert.equal(manifest.version, '9.4.17');
+  assert.equal(manifest.displayVersion, 'V9.4.17');
+  assert.equal(manifest.release, 'R6.1');
+  assert.equal(manifest.hotfixRevision, 37);
+  assert.equal(manifest.cacheName, 'bakry-erp-local-v9417-r61-hf37');
+  assert.equal(manifest.assets.resourceSetVersion, '9.4.17-r61-hf37');
+  assert.ok(manifest.assets.resources.every(entry => {
+    const parsed = new URL(entry.url, 'https://bakry.invalid/');
+    const version = parsed.searchParams.get('v');
+    return version === null || version === '9.4.17-r61' || version === '9.4.17-r61-hf37';
+  }));
+  assert.ok(html.includes('9.4.17-r61-hf37'));
+  assert.match(identity, /version: RELEASE_VERSION, build: 'R6.1', hotfixRevision: 37/);
+});
