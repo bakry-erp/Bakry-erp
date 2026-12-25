@@ -191,7 +191,7 @@
     const customerTransactions = (transactions||[]).filter(row=>saleIds.has(Number(row.saleId??row.sale_id)) || installmentIds.has(Number(row.installmentId??row.installment_id)));
     const unitMap = new Map((units||[]).map(row=>[Number(row.id),row]));
     const productMap = new Map((products||[]).map(row=>[Number(row.id),row]));
-    const adminView = currentAiRole()==='admin';
+    const adminView = currentAiRole()==='admin';\n    const maskPlain = value => adminView ? (value||'—') : (value?'محجوب حسب صلاحية المستخدم':'—');
     const reveal = value => adminView ? (decryptCustomerValue(value)||'—') : (value?'محجوب حسب صلاحية المستخدم':'—');
     const lines = [
       'ملف العميل: '+(customer.name||'بدون اسم'),
@@ -229,7 +229,7 @@
         const address=guarantor.address||link.address||link.guarantorAddress||'';
         const key=normalizeCustomerLookup(nid||phone||name);
         if(key)printedGuarantors.add(key);
-        lines.push('الضامن '+(link.slot??link.guarantorSlot??'')+': '+(name||'—')+' | الهاتف: '+(phone||'—')+' | الرقم القومي: '+reveal(nid)+' | الصلة: '+(link.rel||link.relationship||guarantor.relationship||'—')+' | العنوان: '+(address||'—')+' | المهنة: '+(guarantor.job||guarantor.occupation||'—'));
+        lines.push('الضامن '+(link.slot??link.guarantorSlot??'')+': '+(name||'—')+' | الهاتف: '+maskPlain(phone)+' | الرقم القومي: '+maskPlain(nid)+' | الصلة: '+(link.rel||link.relationship||guarantor.relationship||'—')+' | العنوان: '+maskPlain(address)+' | المهنة: '+(guarantor.job||guarantor.occupation||'—'));
       }
       for (let n=1;n<=3;n++) {
         const name=sale['g'+n+'_name'], phone=decryptCustomerValue(sale['g'+n+'_phone']), nid=decryptCustomerValue(sale['g'+n+'_nid']);
@@ -237,7 +237,7 @@
         const key=normalizeCustomerLookup(nid||phone||name);
         if(key&&printedGuarantors.has(key))continue;
         if(key)printedGuarantors.add(key);
-        lines.push('الضامن '+n+': '+(name||'—')+' | الهاتف: '+(phone||'—')+' | الرقم القومي: '+reveal(nid)+' | الصلة: '+(sale['g'+n+'_rel']||'—')+' | العنوان: '+(sale['g'+n+'_address']||'—'));
+        lines.push('الضامن '+n+': '+(name||'—')+' | الهاتف: '+maskPlain(phone)+' | الرقم القومي: '+maskPlain(nid)+' | الصلة: '+(sale['g'+n+'_rel']||'—')+' | العنوان: '+maskPlain(sale['g'+n+'_address']));
       }
       for (const inst of schedule) {
         const paid=Math.max(0,Number(inst.paidAmount ?? (inst.status==='paid'?inst.amount:0))||0);
@@ -298,7 +298,7 @@
     const best=matches.filter(item=>item.score===matches[0].score);
     if(best.length>1){
       return 'وجدت أكثر من سجل مطابق للضامن. حدّد الضامن برقم الهاتف أو رقم الفاتورة:\n'+
-        best.slice(0,8).map(item=>'• '+(item.name||'بدون اسم')+' — '+(currentAiRole()==='admin'?(currentAiRole()==='admin'?(item.phone||'بدون هاتف'):(item.phone?'الهاتف محجوب حسب الصلاحية':'بدون هاتف')):(item.phone?'الهاتف محجوب حسب الصلاحية':'بدون هاتف'))+' — فاتورة '+(item.sale.invoiceNo||item.sale.id)).join('\n');
+        best.slice(0,8).map(item=>'• '+(item.name||'بدون اسم')+' — '+(currentAiRole()==='admin'?(item.phone||'بدون هاتف'):(item.phone?'الهاتف محجوب حسب الصلاحية':'بدون هاتف'))+' — فاتورة '+(item.sale.invoiceNo||item.sale.id)).join('\n');
     }
     const match=best[0], sale=match.sale;
     const customer=(customers||[]).find(row=>Number(row.id)===Number(sale.customerId));
@@ -353,14 +353,14 @@
       const selection=resolveEntityMatches(matches);
       if(selection.ambiguous.length){
         lines.push('وجدت أكثر من مورد مطابق بنفس درجة التشابه. حدّد المورد بكوده أو رقم هاتفه: '+
-          selection.ambiguous.slice(0,8).map(item=>(item.row.name||'بدون اسم')+' — '+(item.row.code||'بدون كود')+' — '+(decryptCustomerValue(item.row.phone)||'بدون هاتف')).join(' | '));
+          selection.ambiguous.slice(0,8).map(item=>(item.row.name||'بدون اسم')+' — '+(item.row.code||'بدون كود')+' — '+(admin?(decryptCustomerValue(item.row.phone)||'بدون هاتف'):(item.row.phone?'الهاتف محجوب حسب الصلاحية':'بدون هاتف'))).join(' | '));
       }else if(selection.match){
         const row=selection.match.row;
         const supplierDues=(dues||[]).filter(d=>Number(d.supplierId)===Number(row.id));
         const supplierPurchases=(purchases||[]).filter(p=>Number(p.supplierId)===Number(row.id));
         const remaining=supplierDues.reduce((sum,d)=>sum+Math.max(0,Number(d.totalAmount)-Number(d.paidAmount)),0);
         const paid=supplierDues.reduce((sum,d)=>sum+Math.max(0,Number(d.paidAmount)||0),0);
-        lines.push('ملف المورد: '+(row.name||'—'),'الكود: '+(row.code||'—')+' | الهاتف: '+(decryptCustomerValue(row.phone)||'—'),
+        lines.push('ملف المورد: '+(row.name||'—'),'الكود: '+(row.code||'—')+' | الهاتف: '+reveal(row.phone),
           'الرقم القومي: '+reveal(row.nid)+' | العنوان: '+(row.address||'—')+' | النوع: '+(row.type||'—'),
           'فواتير الشراء: '+supplierPurchases.length+' | مديونيات المورد: '+supplierDues.length,
           'المسدد للمورد: '+money(paid)+' | المتبقي المستحق: '+money(remaining));
