@@ -809,7 +809,15 @@ class LocalAIEngine:
             logging.getLogger("bakry.local_ai").exception("Optional model crashed; using rules-only assistant")
             return {"available": True, "answer": self._rules_only_answer(text, data_context, history), "engine": "rules-only", "modelName": "", "fallback": True}
         if completed.returncode != 0:
-            logging.getLogger("bakry.local_ai").warning("Optional model exited with code %s; using rules-only", completed.returncode)
+            # Keep the model's diagnostic tail so architecture-specific startup
+            # failures (especially 32-bit address-space issues) are actionable.
+            # Do not log stdout: it may contain user-facing conversation content.
+            diagnostic = str(completed.stderr or "").strip()
+            diagnostic = diagnostic[-1200:] if diagnostic else "no stderr details"
+            logging.getLogger("bakry.local_ai").warning(
+                "Optional model exited with code %s; stderr: %s; using rules-only",
+                completed.returncode, diagnostic
+            )
             return {"available": True, "answer": self._rules_only_answer(text, data_context, history), "engine": "rules-only", "modelName": "", "fallback": True}
         answer = self._sanitize_user_facing_answer((completed.stdout or "").strip())
         if needs_context and not self._answer_numbers_are_grounded(
