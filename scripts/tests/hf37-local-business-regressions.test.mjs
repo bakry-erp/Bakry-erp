@@ -833,6 +833,9 @@ test('cash invoice voucher return requires a unique cash sale and selected recei
   assert.match(sales, /find\(row => Number\(row\.id\) === requiredTransactionId\)/);
   assert.match(sales, /selectedVoucher\.invoiceNo/);
   assert.match(sales, /selectedVoucher\.category/);
+  assert.match(sales, /treasuryPasswordVerified/);
+  assert.match(sales, /options\.adminPassword !== undefined[\s\S]*passwordValid/);
+  assert.match(sales, /App\.Auth\.checkPasswordMatch\('admin', localPassword\)/);
 });
 
 test('expense voucher deletion routes through partial treasury refund without a second password prompt', () => {
@@ -849,6 +852,9 @@ test('expense voucher deletion routes through partial treasury refund without a 
   assert.ok(lockAt >= 0 && backupAt > lockAt && commitAt > backupAt);
   assert.match(ledger, /reason: 'pre-expense-reversal'/);
   assert.match(ledger, /if \(!backup\?\.sqlite_snapshot\?\.saved\)/);
+  assert.match(ledger, /catch \(error\)[\s\S]*لم يتم اعتماد أي تغيير مالي/);
+  assert.match(ledger, /await App\.saveAutoBackup\?\.\(\)/);
+  assert.match(ledger, /App\.Auth\.checkPasswordMatch\('admin', password\)/);
 });
 
 test('manual standalone voucher deletion rechecks and backs up under one SQLite write lock', () => {
