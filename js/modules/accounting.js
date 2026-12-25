@@ -498,12 +498,36 @@ App.Accounting = {
                     if (purchase) {
                         const committedReturns = (Array.isArray(purchase.returnHistory) ? purchase.returnHistory : [])
                             .filter(row => String(row.returnStatus || '') === 'committed');
-                        purchaseReturnTotalCents = committedReturns.reduce((sum, row) => sum + toMinor(row.amount || 0), 0);
+                        const returnIds = committedReturns.map(row => String(row.id ?? row.returnNumber ?? ''));
+                        if (returnIds.some(id => !id) || new Set(returnIds).size !== returnIds.length) {
+                            throw new Error('سجل مرتجعات فاتورة الشراء يحتوي معرفات ناقصة أو مكررة؛ أوقفنا العكس للمراجعة اليدوية.');
+                        }
+                        let purchaseReturnDueOffsetCents = 0;
+                        for (const returnRow of committedReturns) {
+                            const returnAmount = toMinor(returnRow.amount || 0);
+                            const cashRefund = toMinor(returnRow.cashRefund || 0);
+                            const dueOffset = toMinor(returnRow.dueOffset || 0);
+                            if (cashRefund + dueOffset !== returnAmount) {
+                                throw new Error('تقسيم أحد مرتجعات فاتورة الشراء بين النقدي وتخفيض المديونية غير متزن؛ أوقفنا العكس.');
+                            }
+                            purchaseReturnCashCents += cashRefund;
+                            purchaseReturnDueOffsetCents += dueOffset;
+                            purchaseReturnTotalCents += returnAmount;
+                        }
                         const expectedRefunds = committedReturns.filter(row => toMinor(row.cashRefund || 0) > 0);
                         const refundTransactions = allTransactions.filter(row =>
                             String(row.sourceKind || row.source_kind || '') === 'purchase_return_cash_refund' &&
                             Number(row.purchaseId || row.purchase_id) === purchaseId
                         );
+                        if (purchase.returnedAmount != null && toMinor(purchase.returnedAmount) !== purchaseReturnTotalCents) {
+                            throw new Error('إجمالي المرتجعات في فاتورة الشراء لا يطابق تفاصيل سجل المرتجعات.');
+                        }
+                        if (purchase.returnedPaidRefund != null && toMinor(purchase.returnedPaidRefund) !== purchaseReturnCashCents) {
+                            throw new Error('إجمالي الرد النقدي في فاتورة الشراء لا يطابق تفاصيل سجل المرتجعات.');
+                        }
+                        if (purchase.returnedDueOffset != null && toMinor(purchase.returnedDueOffset) !== purchaseReturnDueOffsetCents) {
+                            throw new Error('إجمالي تخفيض مديونية المورد لا يطابق تفاصيل سجل المرتجعات.');
+                        }
                         if (refundTransactions.length !== expectedRefunds.length) {
                             throw new Error('عدد سندات رد مرتجعات فاتورة الشراء لا يطابق سجل المرتجعات؛ أوقفنا العكس للمراجعة اليدوية.');
                         }
@@ -518,7 +542,6 @@ App.Accounting = {
                                 (Number(refundMatches[0].supplierDueId || refundMatches[0].supplier_due_id || dueId) !== dueId)) {
                                 throw new Error('سند الرد النقدي لمرتجع مشتريات لا يطابق سجل المرتجع؛ أوقفنا عكس دفعة المورد.');
                             }
-                            purchaseReturnCashCents += toMinor(returnRow.cashRefund || 0);
                         }
                         const expectedDueTotalCents = toMinor(purchase.totalAmount) - purchaseReturnTotalCents;
                         if (expectedDueTotalCents < 0 || dueTotalCents !== expectedDueTotalCents ||
