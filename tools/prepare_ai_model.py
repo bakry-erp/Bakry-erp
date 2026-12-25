@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MODEL_ID = "mradermacher/DigitalAhmed-V3-qwen2.5-0.5B-GGUF"
 REVISION = "f6e6ce1a69705db8a887e7faa7062b93af3273a4"
 EXPECTED_SHA256 = "2a9a384c9e1fc2b60b551a469598b2bfc15eea62ca44c082986a04cd5d7a2312"
-EXPECTED_SIZE = 398 * 1024 * 1024
+APPROXIMATE_SIZE_BYTES = 398_000_000
 FILENAME = "DigitalAhmed-V3-qwen2.5-0.5B.Q4_K_M.gguf"
 DESTINATION = ROOT / "desktop" / "resources" / "ai" / "models"
 MANIFEST_NAME = "digitalahmed-v3-q4_k_m.manifest.json"
@@ -77,9 +77,7 @@ def _get_pinned_file_metadata():
     # This digest was read from the exact pinned file page and identifies the raw file,
     # not the Xet object hash.
     oid = EXPECTED_SHA256
-    size = int(lfs.get("size") or match.get("size") or EXPECTED_SIZE)
-    if size != EXPECTED_SIZE:
-        raise RuntimeError("Pinned model file size changed: {} bytes.".format(size))
+    size = int(lfs.get("size") or match.get("size") or 0)
     if size < MIN_SIZE or size > MAX_SIZE:
         raise RuntimeError(
             "Unexpected pinned model size: {} bytes (expected {}–{}).".format(
@@ -90,7 +88,8 @@ def _get_pinned_file_metadata():
         "repo_id": MODEL_ID,
         "revision": REVISION,
         "filename": FILENAME,
-        "size_bytes": size,
+        "size_bytes": size or APPROXIMATE_SIZE_BYTES,
+        "size_metadata_available": bool(size),
         "sha256": oid.lower(),
         "license": "Apache-2.0",
         "download_url": "https://huggingface.co/{}/resolve/{}/{}".format(
@@ -126,7 +125,9 @@ def _download_verified(metadata, destination):
                         if received and received % (64 * 1024 * 1024) < BLOCK_SIZE:
                             print("DigitalAhmed download: {} MiB".format(received // (1024 * 1024)))
             actual_hash = digest.hexdigest()
-            if received != metadata["size_bytes"]:
+            if received < MIN_SIZE or received > MAX_SIZE:
+                raise RuntimeError("Unexpected downloaded model size: {} bytes.".format(received))
+            if metadata.get("size_metadata_available") and received != metadata["size_bytes"]:
                 raise RuntimeError(
                     "Model size mismatch: received {}, expected {}.".format(
                         received, metadata["size_bytes"]
