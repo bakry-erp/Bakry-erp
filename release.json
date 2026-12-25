@@ -569,12 +569,12 @@
       },
       {
         "url": "./js/modules/installments.js?v=9.4.17-r61-hf36",
-        "sha256": "9425ed21ddbe16d33111aac92971dcf917b12e94f1b418bb2e922835c05fbcb8",
+        "sha256": "e1e01613e3f54e1fa600f65946a7a1de4d771fce437b2b7f0ac63c2f97471234",
         "required": true
       },
       {
         "url": "./js/modules/accounting.js?v=9.4.17-r61-hf36",
-        "sha256": "77c1183ce680941fc3b882cd129e02b72543cbff248cdaa856b409aded40d53d",
+        "sha256": "8849a3709eb3451dde44810df4b99b2f468821bb8c6d0a886c504390759cd671",
         "required": true
       },
       {
@@ -1464,7 +1464,7 @@
       },
       {
         "url": "./index.html?v=9.4.17-r61-hf36",
-        "sha256": "2c30f037d94f47b50ed9cffaba0a3c2f996570bede3c7d9baa33ba1f42646072",
+        "sha256": "02e233234ecb99918b5f660438baf7fa6a0da14be58b4c6e50b299a07b72b1f7",
         "required": true
       },
       {
@@ -1579,7 +1579,7 @@
       },
       {
         "url": "./js/data/sqlite-desktop-runtime-bridge.js?v=9.4.17-r61",
-        "sha256": "33e64243fcab5213aa9776e65cca98f84350011b6a31b2cc05617d42109a9ba9",
+        "sha256": "a5c6fb9bb7748022c2656941140f0868be2675d2c94c299eb5e66ff30afe8752",
         "required": true
       },
       {
@@ -1734,7 +1734,7 @@
       },
       {
         "url": "./js/modules/live-metrics.js?v=9.4.17-r61-hf36",
-        "sha256": "e1f9b0c5468813d3f0ff39b7f41dd81b0ee67a5a8224803d1820a8b14b3b609b",
+        "sha256": "3452c413249021a36e639d35b43f4b61b650f8e976080440ea48d0891da5b4e9",
         "required": true
       },
       {
