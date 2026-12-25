@@ -230,6 +230,59 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmtqcYgRviY5AQDO32qshyoUVdjpD
       if (!document.documentElement) return;
       const local = this.shouldEnforceLocalMode();
       const allowed = !local || Boolean(lastStatus.active && lastStatus.canWrite);
+      const clockLocked = local && ['clock-rollback', 'clock-tampered', 'clock-integrity-failed'].includes(String(lastStatus.state || ''));
+      let clockOverlay = document.getElementById('local-license-clock-lock');
+      if (clockLocked) {
+        if (!clockOverlay) {
+          clockOverlay = document.createElement('section');
+          clockOverlay.id = 'local-license-clock-lock';
+          clockOverlay.setAttribute('role', 'alertdialog');
+          clockOverlay.setAttribute('aria-modal', 'true');
+          clockOverlay.setAttribute('aria-labelledby', 'local-license-clock-lock-title');
+          Object.assign(clockOverlay.style, {
+            position: 'fixed', inset: '0', zIndex: '2147483647',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            padding: '24px', background: '#10141b', color: '#ffffff',
+            direction: 'rtl', textAlign: 'center', fontFamily: 'Tahoma, Arial, sans-serif'
+          });
+          const panel = document.createElement('div');
+          Object.assign(panel.style, {
+            width: 'min(100%, 560px)', padding: '28px', borderRadius: '18px',
+            border: '1px solid rgba(255,255,255,.18)', background: '#1b2430',
+            boxShadow: '0 20px 70px rgba(0,0,0,.5)'
+          });
+          const title = document.createElement('h2');
+          title.id = 'local-license-clock-lock-title';
+          title.textContent = 'تم إيقاف البرنامج لحماية الترخيص';
+          Object.assign(title.style, { margin: '0 0 16px', fontSize: '22px', color: '#ffb36b' });
+          const message = document.createElement('p');
+          message.textContent = 'اكتشف البرنامج أن ساعة Windows أُرجعت إلى وقت أقدم أو أن سجل الوقت المحمي قد تم تعديله. اضبط التاريخ والوقت والمنطقة الزمنية إلى القيم الصحيحة، وفعّل المزامنة التلقائية للوقت، ثم أعد التحقق. لم يتم حذف الترخيص أو بيانات SQLite.';
+          Object.assign(message.style, { margin: '0 0 22px', lineHeight: '1.9', fontSize: '15px' });
+          const retry = document.createElement('button');
+          retry.type = 'button';
+          retry.textContent = 'إعادة التحقق بعد ضبط الساعة';
+          Object.assign(retry.style, {
+            border: '0', borderRadius: '10px', padding: '12px 22px',
+            background: '#f97316', color: '#111827', fontWeight: '700',
+            fontSize: '15px', cursor: 'pointer'
+          });
+          retry.addEventListener('click', async () => {
+            retry.disabled = true;
+            retry.textContent = 'جارٍ التحقق من الوقت والترخيص...';
+            try { await this.initialize(); } catch (_) {}
+            if (document.getElementById('local-license-clock-lock')) {
+              retry.disabled = false;
+              retry.textContent = 'إعادة التحقق بعد ضبط الساعة';
+            }
+          });
+          panel.append(title, message, retry);
+          clockOverlay.appendChild(panel);
+        }
+        const overlayHost = document.body || document.documentElement;
+        if (overlayHost && !clockOverlay.isConnected) overlayHost.appendChild(clockOverlay);
+      } else if (clockOverlay) {
+        clockOverlay.remove();
+      }
       document.documentElement.classList.toggle('bakry-local-unlicensed', local && !allowed);
       document.documentElement.classList.toggle('bakry-local-licensed', local && allowed);
       const trial = local && lastStatus.state === 'missing' && !lastStatus.active;
