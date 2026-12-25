@@ -181,10 +181,7 @@
     results.hidden = true;
     searchShell.append(search, results);
     searchLabel.appendChild(searchShell);
-    const searchHint = document.createElement('small');
-    searchHint.className = 'hf13-picker-search-hint';
-    searchHint.textContent = 'اكتب اسم العميل أو هاتفه أو رقمه القومي، ثم اضغط على النتيجة لاختياره مباشرة.';
-    picker.append(searchLabel, searchHint);
+    picker.appendChild(searchLabel);
     searchSlot.appendChild(picker);
 
     const selectLabel = oldLabel;
@@ -352,21 +349,7 @@
     syncSelected();
   }
 
-  function decorateBreadcrumbs(route) {
-    const page = document.getElementById(`${route}-page`);
-    if (!page || page.querySelector('.hf10-page-nav')) return;
-    const nav = document.createElement('nav'); nav.className = 'hf10-page-nav'; nav.setAttribute('aria-label', 'التنقل بين صفحات الإدارة');
-    nav.innerHTML = `<button type="button" data-hf10-route="dashboard"><i class="fa-solid fa-house"></i> لوحة التحكم</button><span class="hf10-nav-separator">›</span>${ROUTES.map(([key,title])=>`<button type="button" data-hf10-route="${key}" ${key===route?'aria-current="page"':''}>${esc(title)}</button>`).join('<span class="hf10-nav-separator">›</span>')}`;
-    page.insertBefore(nav, page.firstChild);
-    nav.addEventListener('click', event => {
-      const button = event.target.closest('[data-hf10-route]');
-      const next = button?.dataset.hf10Route;
-      if (next && window.App?.switchTab) window.App.switchTab(next);
-    });
-  }
-
   function enhance(route) {
-    decorateBreadcrumbs(route);
     if (route === 'customer-credit') decorateCustomerOptions();
     decorateTables(route);
   }
