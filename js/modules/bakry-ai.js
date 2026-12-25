@@ -782,7 +782,7 @@
     if (node) {
       if (!desktopAvailable()) node.textContent = 'المساعدة الأساسية تعمل محليًا؛ المحادثة التوليدية المدمجة متاحة في نسخة Windows EXE.';
       else if (engineStatus?.runtimeWarning) node.textContent = engineStatus.runtimeWarning;
-      else if (engineStatus?.ready && engineStatus?.selectedModelTier === 'egyptian-small') node.textContent = 'نموذج DigitalAhmed المصري والمحرك المحلي مدمجان داخل البرنامج وجاهزان دون إنترنت.';
+      else if (engineStatus?.ready && engineStatus?.selectedModelTier === 'arabic-rag-small') node.textContent = 'نموذج Nawah العربي ومحرك الاستدلال المحلي مدمجان داخل البرنامج ويعملان دون إنترنت.';
       else if (engineStatus?.ready) node.textContent = 'المحرك والنموذج المحليان جاهزان. المساعد يعمل دون إنترنت.';
       else if (engineStatus?.runnerAvailable && !engineStatus?.modelAvailable) node.textContent = 'تم العثور على المحرك المدمج، لكن النموذج غير متاح داخل موارد هذا التثبيت.';
       else if (engineStatus?.device?.recommendedTier === 'rules-only') node.textContent = 'ذاكرة الجهاز المتاحة لا تكفي للمحادثة التوليدية؛ ستظل المساعدة الأساسية وبيانات SQLite متاحة.';
