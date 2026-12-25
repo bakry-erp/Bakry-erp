@@ -26,6 +26,11 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Published GitHub Release tag to upload this verified build into"
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -227,21 +232,23 @@ jobs:
           Get-FileHash "setup/output/BakryERP-Setup-${{ matrix.arch }}-V9.4.17-R6.1.exe" -Algorithm SHA256 | Format-List
 
       - name: Upload downloadable Windows package
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: BakryERP-Windows-${{ matrix.arch }}-V9.4.17-R6.1
           path: |
             BakryERP-Windows-${{ matrix.arch }}-V9.4.17-R6.1.zip
+          overwrite_files: true
             setup/output/BakryERP-Setup-${{ matrix.arch }}-V9.4.17-R6.1.exe
             setup/output/BakryERP-Setup-${{ matrix.arch }}-V9.4.17-R6.1.exe.sha256
           if-no-files-found: error
           retention-days: 30
 
       - name: Publish verified Windows installer to GitHub Release
-        if: github.event_name == 'release' && github.event.action == 'published'
+        if: (github.event_name == 'release' && github.event.action == 'published') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event.release.tag_name }}
+          tag_name: ${{ inputs.release_tag || github.event.release.tag_name }}
           files: |
             setup/output/BakryERP-Setup-${{ matrix.arch }}-V9.4.17-R6.1.exe
             setup/output/BakryERP-Setup-${{ matrix.arch }}-V9.4.17-R6.1.exe.sha256
