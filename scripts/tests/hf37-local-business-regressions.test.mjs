@@ -1185,175 +1185,133 @@ test('purchase return cash receipt reverses the complete return atomically and r
   assert.match(metrics, /'عكس مرتجع مشتريات'/);
 });
 
-test('supplier purchase return reversal restores stock, invoice, due and cash in one verified transaction', async () => {
-  const purchaseReturnModule = read('js/modules/purchase-returns.js');
-  const returnId = 555;
-  const purchase = {
-    id: 12, supplierId: 9, purchaseNumber: 'PINV-12', invoiceNo: 'PINV-12',
-    totalAmount: 1000, netTotalAmount: 800, paidAmount: 200, remainingAmount: 600,
-    returnedAmount: 200, returnedPaidRefund: 50, returnedDueOffset: 150,
-    returnedUnitIds: [77], _cloudRevision: 3,
-    returnHistory: [{
-      id: returnId, returnNumber: 'PR-555', purchaseId: 12, supplierId: 9,
-      returnStatus: 'committed', amount: 200, cashRefund: 50, dueOffset: 150,
-      returnedItemIds: [33], returnedUnitIds: [77]
-    }]
-  };
-  const due = { id: 17, supplierId: 9, purchaseId: 12, totalAmount: 800, paidAmount: 200, remainingAmount: 600, status: 'partial' };
-  const item = { id: 33, purchaseId: 12, unitId: 77, lineTotal: 200, unitCost: 200, returnStatus: 'returned', purchaseReturnId: returnId, _cloudRevision: 1 };
-  const unit = { id: 77, status: 'مرتجع للمورد', purchaseReturnId: returnId, _cloudRevision: 1 };
-  const itemBefore = { id: 33, purchaseId: 12, unitId: 77, lineTotal: 200, unitCost: 200 };
-  const unitBefore = { id: 77, status: 'متاح' };
-  const receipt = {
-    id: 90, code: 'TX-90', category: 'مرتجع مشتريات', type: 'قبض', amount: 50,
-    purchaseId: 12, supplierDueId: 17, sourceKind: 'purchase_return_cash_refund', sourceId: String(returnId)
-  };
-  const originalPayment = {
-    id: 80, category: 'شراء بضاعة', type: 'صرف', amount: 250, supplierDueId: 17,
-    description: 'سداد دفعة مالية للمورد — فاتورة شراء PINV-12'
-  };
-  const auditSnapshot = {
-    id: 70,
-    purchaseReturnSnapshot: {
-      returnRecord: { ...purchase.returnHistory[0] },
-      itemsBefore: [itemBefore], unitsBefore: [unitBefore]
-    }
-  };
-  let committedBatch = null;
-  let backupCount = 0;
-  let lockDepth = 0;
-  let backupObservedInsideLock = false;
-  const alerts = [];
-  const app = {
-    Auth: { checkPasswordMatch: (role, password) => role === 'admin' && password === '1234' },
-    TreasuryReconciliation: {
-      _createVerifiedCleanupBackup: async () => {
-        backupCount++;
-        backupObservedInsideLock = lockDepth === 1;
-        return true;
-      }
-    },
-    Accounting: { updateSafeMetrics: async () => {} },
-    HF9Features: { renderPurchases: async () => {} },
-    saveAutoBackup: async () => {},
-    invalidateDataSnapshot: () => {},
-    showDesktopToast: () => {}
-  };
-  const db = {
-    _withUserMutationLock: async callback => {
-      lockDepth++;
-      try { return await callback(); } finally { lockDepth--; }
-    },
-    _assertUserWriteAllowed: () => {},
-    getById: async (store, id) => {
-      if (store === 'transactions' && Number(id) === 90) return { ...receipt };
-      if (store === 'purchases' && Number(id) === 12) return structuredClone(purchase);
-      return null;
-    },
-    getAll: async store => {
-      if (store === 'transactions') return [ { ...receipt }, { ...originalPayment } ];
-      if (store === 'purchase_items') return [ { ...item } ];
-      if (store === 'units') return [ { ...unit } ];
-      if (store === 'sales') return [];
-      if (store === 'supplier_dues') return [ { ...due } ];
-      if (store === 'audit_logs') return [ structuredClone(auditSnapshot) ];
-      return [];
-    },
-    makeCloudLocalId: () => 99,
-    makeRecordUuid: () => 'purchase-return-reversal-test-uuid',
-    generateNextTxCode: async () => 'TX-REV-99',
-    _createAutomaticAudit: (store, method, row, meta) => ({ id: 71, store, method, row, meta }),
-    _rememberAutomaticAudit: () => {},
-    getStorageDriver: () => ({
-      commitBatch: async batch => { committedBatch = batch; }
-    })
-  };
-  const sandbox = {
-    window: { App: app, MotoDB: db, currentRole: 'admin', CloudSync: { isActive: () => false } },
-    App: app, MotoDB: db, BakryDialogs: {
-      confirm: async () => true,
-      alert: async message => alerts.push(String(message))
-    },
-    currentRole: 'admin', console, structuredClone
-  };
-  vm.runInNewContext(purchaseReturnModule, sandbox);
-  assert.equal(await app.PurchaseReturns.reverseReturnVoucher(90, '1234'), true);
-  assert.equal(backupCount, 1);
-  assert.equal(backupObservedInsideLock, true);
-  assert.ok(committedBatch);
-  const writes = committedBatch.writes;
-  const purchaseWrite = writes.find(write => write.store === 'purchases').value;
-  const dueWrite = writes.find(write => write.store === 'supplier_dues').value;
-  const itemWrite = writes.find(write => write.store === 'purchase_items').value;
-  const unitWrite = writes.find(write => write.store === 'units').value;
-  const receiptWrite = writes.find(write => write.store === 'transactions' && write.method === 'put').value;
-  const reversalWrite = writes.find(write => write.store === 'transactions' && write.method === 'add').value;
-  assert.equal(purchaseWrite.returnedAmount, 0);
-  assert.equal(purchaseWrite.returnedPaidRefund, 0);
-  assert.equal(purchaseWrite.returnedDueOffset, 0);
-  assert.equal(purchaseWrite.netTotalAmount, 1000);
-  assert.equal(purchaseWrite.paidAmount, 250);
-  assert.equal(purchaseWrite.remainingAmount, 750);
-  assert.equal(purchaseWrite.returnHistory[0].returnStatus, 'reversed');
-  assert.equal(dueWrite.totalAmount, 1000);
-  assert.equal(dueWrite.paidAmount, 250);
-  assert.equal(dueWrite.remainingAmount, 750);
-  assert.equal(itemWrite.returnStatus, undefined);
-  assert.equal(itemWrite.purchaseReturnId, undefined);
-  assert.equal(unitWrite.status, 'متاح');
-  assert.equal(unitWrite.purchaseReturnId, undefined);
-  assert.ok(receiptWrite.reversedAt);
-  assert.equal(reversalWrite.amount, 50);
-  assert.equal(reversalWrite.type, 'صرف');
-  assert.equal(reversalWrite.category, 'عكس مرتجع مشتريات');
-  assert.equal(reversalWrite.reversalOfTransactionId, 90);
-  assert.ok(writes.some(write => write.store === 'audit_logs'));
-  assert.ok(alerts.some(message => /تم عكس مرتجع المشتريات بنجاح/.test(message)));
+test('historical return cutover nets old receipts against payouts per treasury account', () => {
+  const sandbox = { window: {}, console };
+  vm.runInNewContext(read('js/modules/live-metrics.js'), sandbox);
+  const analyze = sandbox.window.BakryLiveMetrics.analyzeLegacyReturnCutover;
+  assert.equal(typeof analyze, 'function');
+  const result = analyze([
+    { id: 101, type: 'قبض', category: 'عكس تحصيل قسط', amount: 100, paymentMethod: 'نقدي', date: '2026-12-24' },
+    { id: 102, type: 'قبض', category: 'استرداد عميل', amount: 60, paymentMethod: 'تحويل بنكي', date: '2026-12-23' },
+    { id: 103, type: 'صرف', category: 'عكس تحصيل قسط', amount: 20, paymentMethod: 'نقدي', date: '2026-12-22' },
+    { id: 104, type: 'صرف', category: 'استرداد عميل', amount: 10, paymentMethod: 'بنك', date: '2026-12-21' },
+    { id: 105, type: 'قبض', category: 'عكس تحصيل قسط', amount: 500, paymentMethod: 'نقدي', date: '2026-12-25' },
+    { id: 106, type: 'قبض', category: 'عكس تحصيل قسط', amount: 700, paymentMethod: 'نقدي', date: '2026-12-24', reversedByTransactionId: 999 },
+    { id: 107, type: 'قبض', category: 'مرتجع مشتريات', amount: 150, paymentMethod: 'نقدي', date: '2026-12-24' }
+  ], [
+    { id: 8, returnHistory: [
+      { id: 'ret-1', returnStatus: 'committed', date: '2026-12-24', dueOffset: 40, cashRefund: 20 }
+    ] }
+  ]);
+  assert.equal(result.customerReturnCredits, 160);
+  assert.equal(result.customerReturnCashCredits, 100);
+  assert.equal(result.customerReturnBankCredits, 60);
+  assert.equal(result.customerReturnDebitsAlreadyApplied, 30);
+  assert.equal(result.customerReturnCashDebitsAlreadyApplied, 20);
+  assert.equal(result.customerReturnBankDebitsAlreadyApplied, 10);
+  assert.equal(result.cashAdjustmentDue, 80);
+  assert.equal(result.bankAdjustmentDue, 50);
+  assert.equal(result.adjustmentDue, 130);
+  assert.equal(result.supplierCashReceipts, 150);
+  assert.equal(result.supplierNonCashOffsets, 40);
+  assert.equal(result.canSettle, true);
+  assert.equal(result.requiresManualReview, false);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.creditTransactionIds)), [101, 102]);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.cashDebitTransactionIds)), [103]);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.bankDebitTransactionIds)), [104]);
 });
 
-test('supplier purchase return reversal refuses missing audit snapshot before any backup or financial write', async () => {
-  const purchase = {
-    id: 12, supplierId: 9, totalAmount: 1000, returnedAmount: 200, returnedPaidRefund: 50,
-    returnedDueOffset: 150, returnedUnitIds: [77], _cloudRevision: 3,
-    returnHistory: [{
-      id: 555, returnNumber: 'PR-555', purchaseId: 12, supplierId: 9,
-      returnStatus: 'committed', amount: 200, cashRefund: 50, dueOffset: 150,
-      returnedItemIds: [33], returnedUnitIds: [77]
-    }]
-  };
-  const receipt = {
-    id: 90, category: 'مرتجع مشتريات', type: 'قبض', amount: 50,
-    purchaseId: 12, sourceKind: 'purchase_return_cash_refund', sourceId: '555'
-  };
-  let backupCount = 0;
-  let commitCount = 0;
-  const app = {
-    Auth: { checkPasswordMatch: () => true },
-    TreasuryReconciliation: { _createVerifiedCleanupBackup: async () => { backupCount++; return true; } }
-  };
-  const db = {
-    _withUserMutationLock: async callback => callback(),
-    _assertUserWriteAllowed: () => {},
-    getById: async (store, id) => store === 'transactions' ? { ...receipt } : store === 'purchases' ? structuredClone(purchase) : null,
-    getAll: async store => {
-      if (store === 'transactions') return [{ ...receipt }];
-      if (store === 'purchase_items') return [{ id: 33, purchaseId: 12, unitId: 77, lineTotal: 200, returnStatus: 'returned', purchaseReturnId: 555 }];
-      if (store === 'units') return [{ id: 77, status: 'مرتجع للمورد', purchaseReturnId: 555 }];
-      if (store === 'sales') return [];
-      if (store === 'supplier_dues') return [];
-      if (store === 'audit_logs') return [];
-      return [];
-    },
-    getStorageDriver: () => ({ commitBatch: async () => { commitCount++; } })
-  };
-  const sandbox = {
-    window: { App: app, MotoDB: db, currentRole: 'admin', CloudSync: { isActive: () => false } },
-    App: app, MotoDB: db,
-    BakryDialogs: { confirm: async () => true, alert: async () => {} },
-    currentRole: 'admin', console
-  };
-  vm.runInNewContext(read('js/modules/purchase-returns.js'), sandbox);
-  assert.equal(await app.PurchaseReturns.reverseReturnVoucher(90, '1234'), false);
-  assert.equal(backupCount, 0);
-  assert.equal(commitCount, 0);
+test('historical return cutover blocks unknown methods, missing dates and already over-debited accounts', () => {
+  const sandbox = { window: {}, console };
+  vm.runInNewContext(read('js/modules/live-metrics.js'), sandbox);
+  const analyze = sandbox.window.BakryLiveMetrics.analyzeLegacyReturnCutover;
+  const unknownMethod = analyze([
+    { id: 201, type: 'قبض', category: 'مرتجع تحصيل', amount: 100, paymentMethod: 'غير معروف', date: '2026-12-24' }
+  ]);
+  assert.equal(unknownMethod.adjustmentDue, 0);
+  assert.equal(unknownMethod.requiresManualReview, true);
+  assert.equal(unknownMethod.canSettle, false);
+  assert.deepEqual(JSON.parse(JSON.stringify(unknownMethod.unsupportedTransactionIds)), [201]);
+
+  const missingDate = analyze([
+    { id: 202, type: 'قبض', category: 'مرتجع تحصيل', amount: 100, paymentMethod: 'نقدي', date: '' }
+  ]);
+  assert.equal(missingDate.requiresManualReview, true);
+  assert.equal(missingDate.canSettle, false);
+  assert.deepEqual(JSON.parse(JSON.stringify(missingDate.undatedTransactionIds)), [202]);
+
+  const overDebited = analyze([
+    { id: 203, type: 'قبض', category: 'مرتجع تحصيل', amount: 50, paymentMethod: 'نقدي', date: '2026-12-24' },
+    { id: 204, type: 'صرف', category: 'استرداد عميل', amount: 80, paymentMethod: 'نقدي', date: '2026-12-23' }
+  ]);
+  assert.equal(overDebited.cashAdjustmentDue, -30);
+  assert.equal(overDebited.requiresManualReview, true);
+  assert.equal(overDebited.canSettle, false);
+});
+
+test('historical return cutover recognizes an existing settlement and never proposes it twice', () => {
+  const sandbox = { window: {}, console };
+  vm.runInNewContext(read('js/modules/live-metrics.js'), sandbox);
+  const analyze = sandbox.window.BakryLiveMetrics.analyzeLegacyReturnCutover;
+  const result = analyze([
+    { id: 301, type: 'قبض', category: 'عكس تحصيل قسط', amount: 300, paymentMethod: 'نقدي', date: '2026-12-24' },
+    { id: 302, type: 'صرف', category: 'تسوية مرتجعات تاريخية', amount: 300, sourceKind: 'historical-return-cutover-settlement', date: '2026-12-25' }
+  ]);
+  assert.equal(result.settled, true);
+  assert.equal(result.cashAdjustmentDue, 0);
+  assert.equal(result.bankAdjustmentDue, 0);
+  assert.equal(result.adjustmentDue, 0);
+  assert.equal(result.canSettle, false);
+  const auditMarked = analyze(
+    [{ id: 303, type: 'قبض', category: 'مرتجع تحصيل', amount: 90, paymentMethod: 'نقدي', date: '2026-12-24' }],
+    [],
+    [{ action: 'تسوية رصيد المرتجعات التاريخية — 25/12/2026',
+       legacyReturnCutoverSnapshot: { cutoffDate: '2026-12-25' } }]
+  );
+  assert.equal(auditMarked.settled, true);
+  assert.equal(auditMarked.cashAdjustmentDue, 0);
+});
+
+test('historical return cutover settlement is admin-only, idempotent and backed up before one atomic ledger commit', () => {
+  const records = read('js/data/moto-db-records.js');
+  const start = records.indexOf('async _settleLegacyReturnCutoverUnlocked({');
+  const wrapper = records.indexOf('async settleLegacyReturnCutover(...args)', start);
+  const end = records.indexOf('async returnLegacyOrphanInvoiceGroup(...args)', wrapper);
+  assert.ok(start >= 0 && wrapper > start && end > wrapper);
+  const method = records.slice(start, wrapper);
+  const publicWrapper = records.slice(wrapper, end);
+  assert.match(method, /checkPasswordMatch\?\.\('admin', adminPassword\)/);
+  assert.match(method, /analysis\.settled/);
+  assert.match(method, /analysis\.requiresManualReview \|\| !analysis\.canSettle/);
+  assert.match(method, /expectedCashDebitTransactionIds/);
+  assert.match(method, /expectedBankDebitTransactionIds/);
+  assert.match(method, /sameIds\(expectedCashDebitIds, currentCashDebitIds\)/);
+  assert.match(method, /sameIds\(expectedBankDebitIds, currentBankDebitIds\)/);
+  assert.match(method, /backupService\.call\(window\.App\.TreasuryReconciliation\)/);
+  assert.match(method, /sourceRowsEdited: false/);
+  assert.match(method, /alreadyDeductedCashTransactionIds/);
+  assert.match(method, /alreadyDeductedBankTransactionIds/);
+  const backupAt = method.indexOf('await backupService.call');
+  const commitAt = method.indexOf('getStorageDriver().commitBatch');
+  assert.ok(backupAt >= 0 && commitAt > backupAt);
+  assert.match(method, /method: 'add'/);
+  assert.doesNotMatch(method, /store: 'transactions', method: 'delete'/);
+  assert.match(method, /sourceKind: 'historical-return-cutover-settlement'/);
+  assert.match(publicWrapper, /this\._withUserMutationLock\(\(\) => this\._settleLegacyReturnCutoverUnlocked\(\.\.\.args\)\)/);
+});
+
+test('historical return cutover UI is admin-only, preview-first and requires a password and confirmation', () => {
+  const html = read('index.html');
+  const controller = read('js/modules/treasury-reconciliation.js');
+  assert.match(html, /id="legacy-return-cutover-panel" data-permission="admin"/);
+  assert.match(html, /legacy-return-cutover-settle/);
+  assert.match(html, /legacy-return-cutover-body/);
+  assert.match(controller, /const adminAllowed = typeof currentRole !== 'undefined' && currentRole === 'admin'/);
+  assert.match(controller, /analyzeLegacyReturnCutover\(transactions, purchases, audits\)/);
+  assert.match(controller, /window\.prompt\('أدخل كلمة مرور Admin/);
+  assert.match(controller, /BakryDialogs\.confirm/);
+  assert.match(controller, /expectedCashDebitTransactionIds: analysis\.cashDebitTransactionIds/);
+  assert.match(controller, /expectedBankDebitTransactionIds: analysis\.bankDebitTransactionIds/);
+  assert.match(controller, /MotoDB\.settleLegacyReturnCutover/);
+  assert.match(controller, /exportLegacyReturnCutover/);
 });
