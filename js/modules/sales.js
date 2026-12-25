@@ -1875,8 +1875,11 @@ App.Sales = {
         },
 
         deleteInvoice: async function(saleId, options = {}) {
-            if (currentRole !== 'admin') {
-                alert('مرتجع الفواتير وإلغاء العقود متاحان لمدير النظام (Admin) فقط.');
+            const accountingTreasuryAuthorized = options.fromTreasuryReview === true &&
+                currentRole === 'accounting' &&
+                Boolean(App.Auth?.checkPasswordMatch?.('admin', options.adminPassword));
+            if (currentRole !== 'admin' && !accountingTreasuryAuthorized) {
+                alert('مرتجع الفواتير وإلغاء العقود متاحان للمدير أو للمحاسب بعد التحقق من كلمة مرور المدير.');
                 return;
             }
             let normalizedSaleId = Number(saleId);
@@ -1950,6 +1953,19 @@ App.Sales = {
                 }
                 const legacyTransactions = legacyResolution.transactions.filter(tx => !saleTransactions.some(existing => Number(existing.id) === Number(tx.id)));
                 const allSaleTransactions = [...saleTransactions, ...legacyTransactions];
+                const requiredTransactionId = Number(options.requiredTransactionId || 0);
+                if (requiredTransactionId > 0) {
+                    const selectedVoucher = allSaleTransactions.find(row => Number(row.id) === requiredTransactionId);
+                    if (!selectedVoucher ||
+                        String(selectedVoucher.category || '') !== 'مبيعات كاش' ||
+                        String(selectedVoucher.type || selectedVoucher.transactionType || '') !== 'قبض' ||
+                        (selectedVoucher.saleId != null && Number(selectedVoucher.saleId) !== normalizedSaleId) ||
+                        (selectedVoucher.refId != null && Number(selectedVoucher.refId) !== normalizedSaleId) ||
+                        (selectedVoucher.invoiceNo && String(selectedVoucher.invoiceNo).trim().toUpperCase() !== String(sale.invoiceNo || '').trim().toUpperCase()) ||
+                        String(sale.type || '') !== 'cash') {
+                        throw new Error('إيصال المبيعات النقدية المحدد لا يطابق فاتورة كاش واحدة مؤكدة؛ لم يتم اعتماد المرتجع.');
+                    }
+                }
 
                 const receiptCategories = new Set(['مبيعات كاش', 'مقدم قسط', 'قسط شهري']);
                 const reversalCategories = new Set(['عكس تحصيل قسط', 'عكس مقدم بيع', 'رد مقدم بيع', 'مرتجع تحصيل', 'استرداد عميل', 'مرتجع فاتورة']);
