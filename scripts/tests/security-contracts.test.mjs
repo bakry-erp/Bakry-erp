@@ -239,3 +239,16 @@ test('manual update signal advances internal hotfix without changing public rele
   assert.ok(html.includes('9.4.17-r61-hf40'));
   assert.match(identity, /version: RELEASE_VERSION, build: 'R6.1', hotfixRevision: 40/);
 });
+
+
+test('release asset integrity accepts LF/CRLF text checkouts but keeps binary hashes exact', async () => {
+  const [releaseTool, serviceWorker] = await Promise.all([
+    read('scripts/release/prepare-release-manifest.mjs'),
+    read('sw.js')
+  ]);
+  assert.match(releaseTool, /TEXT_RESOURCE_EXTENSIONS/);
+  assert.match(releaseTool, /acceptedHashes/);
+  assert.match(serviceWorker, /verifiedResourceDigest/);
+  assert.match(serviceWorker, /new TextDecoder/);
+  assert.match(serviceWorker, /TextEncoder/);
+});

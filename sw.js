@@ -65,6 +65,25 @@ function expectedMime(path) {
   return null;
 }
 function toHex(buffer) { return Array.from(new Uint8Array(buffer), byte => byte.toString(16).padStart(2, '0')).join(''); }
+
+async function verifiedResourceDigest(bytes, expected, resourcePath) {
+  const rawHash = toHex(await crypto.subtle.digest('SHA-256', bytes));
+  if (rawHash === expected) return true;
+  const pathname = new URL(resourcePath, SCOPE_URL).pathname;
+  if (!/\\.(?:css|js|mjs|json|sql|html|svg|webmanifest)$/i.test(pathname)) return false;
+  try {
+    const decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    const normalized = decoded.replace(/\\r\\n?/g, '\\n');
+    const lfBytes = new TextEncoder().encode(normalized);
+    const lfHash = toHex(await crypto.subtle.digest('SHA-256', lfBytes));
+    if (lfHash === expected) return true;
+    const crlfBytes = new TextEncoder().encode(normalized.replace(/\\n/g, '\\r\\n'));
+    const crlfHash = toHex(await crypto.subtle.digest('SHA-256', crlfBytes));
+    return crlfHash === expected;
+  } catch (_) {
+    return false;
+  }
+}
 async function cacheVerifiedResource(cache, entry) {
   const path = String(entry.url || '');
   const url = cacheUrl(path);
@@ -78,8 +97,8 @@ async function cacheVerifiedResource(cache, entry) {
   const bytes = await response.arrayBuffer();
   const expected = String(entry.sha256 || '').toLowerCase();
   if (!/^[a-f0-9]{64}$/.test(expected)) throw new Error(`SHA-256 مفقود للملف: ${path}`);
-  const actual = toHex(await crypto.subtle.digest('SHA-256', bytes));
-  if (actual !== expected) throw new Error(`فشل التحقق من SHA-256: ${path}`);
+  const matches = await verifiedResourceDigest(bytes, expected, path);
+  if (!matches) throw new Error(`فشل التحقق من SHA-256: ${path}`);
   const headers = new Headers();
   for (const name of ['content-type', 'cache-control', 'etag', 'last-modified']) {
     const value = response.headers.get(name); if (value) headers.set(name, value);
