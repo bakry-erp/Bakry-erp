@@ -280,13 +280,15 @@
     const asksSupplier=/(?:مورد|المورد|الموردين|حساب المورد|بيانات المورد)/.test(raw);
     const asksProduct=/(?:مخزون|المخزون|منتج|موديل|دراجة|موتور|شاسيه|قطعة|الوحدات المتاحة)/.test(raw);
     const asksPurchase=/(?:مشتريات|شراء|فاتورة شراء|المشتريات)/.test(raw);
+    const asksSales=/(?:مبيعات|فاتورة بيع|فواتير البيع|رقم الفاتورة|تفاصيل الفاتورة|عقد بيع|عقد تقسيط|بيع نقدي|بيع كاش)/.test(raw);
+    const asksSupplierReturns=/(?:مرتجع مشتريات|مرتجع مورد|مرتجعات الموردين|مرتجع شراء|مرتجعات المشتريات)/.test(raw);
     const asksTreasury=/(?:خزينة|الخزينة|سند|حركة مالية|قبض|صرف|مرتجع|عكوسات)/.test(raw);
     const asksBranch=/(?:فرع|الفروع)/.test(raw);
     const asksCases=/(?:قضية|القضايا|قضايا|رقم القضية)/.test(raw);
     const asksOutgoing=/(?:رقم صادر|الصادر|الصادرات|الصادرين)/.test(raw);
     const asksPromises=/(?:وعد سداد|وعود السداد|ميعاد السداد|موعد السداد المتفق)/.test(raw);
     const asksAudit=/(?:سجل العمليات|سجل النشاط|حركة المستخدم|من عمل|من حذف|من عدل)/.test(raw);
-    if(!asksSupplier&&!asksProduct&&!asksPurchase&&!asksTreasury&&!asksBranch&&!asksCases&&!asksOutgoing&&!asksPromises&&!asksAudit) return null;
+    if(!asksSupplier&&!asksProduct&&!asksPurchase&&!asksSales&&!asksSupplierReturns&&!asksTreasury&&!asksBranch&&!asksCases&&!asksOutgoing&&!asksPromises&&!asksAudit) return null;
     const role=currentAiRole(),admin=role==='admin';
     const reveal=value=>admin?(decryptCustomerValue(value)||'—'):(value?'محجوب حسب صلاحية المستخدم':'—');
     const lines=[];
