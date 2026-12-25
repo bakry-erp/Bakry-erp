@@ -24,6 +24,9 @@ from .ai_memory import AIConversationMemory
 
 class LocalAIEngine:
     MODEL_PROFILES = (
+        # DigitalAhmed V3 is a 0.5B LoRA fine-tune on an Egyptian-Arabic
+        # instruction dataset. It is an optional small-device candidate, not bundled.
+        {"tier": "egyptian-small", "label": "مصري خفيف", "min_ram_gb": 4, "max_ram_gb": 6, "patterns": ("digitalahmed-v3", "digitalahmed"), "context": 1024},
         {"tier": "starter", "label": "خفيف", "min_ram_gb": 2.5, "max_ram_gb": 4, "patterns": ("0.5b", "500m"), "context": 1024},
         # Mini-NABD v0 is a Qwen2.5-1.5B Q4 model with an Egyptian-style system prompt.
         # It is a small-talk companion, not a fully fine-tuned Egyptian reasoning model.
@@ -240,6 +243,17 @@ class LocalAIEngine:
                 return runners[0].resolve()
         return None
 
+    @classmethod
+    def _model_profile_for_name(cls, model_name: str) -> dict[str, Any] | None:
+        name = str(model_name or "").lower()
+        matches = [
+            (len(pattern), profile)
+            for profile in cls.MODEL_PROFILES
+            for pattern in profile["patterns"]
+            if pattern in name
+        ]
+        return max(matches, key=lambda item: item[0])[1] if matches else None
+
     def _discover_model(self, config: dict[str, Any], device: dict[str, Any]) -> Path | None:
         configured = Path(str(config.get("model") or ""))
         if self._is_valid_gguf(configured):
@@ -253,7 +267,12 @@ class LocalAIEngine:
         # Keep a margin for Windows, the ERP, the context buffer and temporary tensors.
         memory_budget = int(available * 0.82) if available else int(device["ramGb"] * (1024 ** 3) * 0.55)
         profiles = [profile for profile in self.MODEL_PROFILES if device["ramGb"] >= profile["min_ram_gb"]]
-        for profile in reversed(profiles):
+        # Prefer the most specific known model family before generic parameter
+        # labels such as "0.5b". This makes the fine-tuned Egyptian model win
+        # over a generic 0.5B model or a larger prompt-only candidate when both
+        # are available and fit the same device.
+        profiles.sort(key=lambda profile: max((len(pattern) for pattern in profile["patterns"]), default=0), reverse=True)
+        for profile in profiles:
             matches = [p for p in candidates if any(pattern in p.name.lower() for pattern in profile["patterns"])]
             # Prefer quantized Q4 models and never select a model that exceeds the
             # currently available memory budget, even when total RAM is high.
@@ -280,7 +299,7 @@ class LocalAIEngine:
         runner = self._discover_runner(config, device)
         model = self._discover_model(config, device)
         configured = bool(runner and self._runner_is_complete(runner) and model and self._is_valid_gguf(model))
-        model_profile = next((p for p in self.MODEL_PROFILES if model and any(x in model.name.lower() for x in p["patterns"])), None)
+        model_profile = self._model_profile_for_name(model.name if model else "")
         # Manually selected GGUF files may not encode their parameter tier in the filename.
         # Use the device recommendation as a safe fallback instead of rejecting a valid model.
         if model and model_profile is None:
@@ -323,8 +342,10 @@ class LocalAIEngine:
         # Save a discovered runtime even before the user has downloaded the GGUF.
         # The assistant remains in its lightweight mode until a valid model exists.
         if runner:
+            selected_profile = self._model_profile_for_name(model.name if model else "")
+            selected_context = int((selected_profile or {}).get("context") or device["recommendedContext"])
             config.update({"runner": str(runner), "autoSelected": True,
-                           "contextSize": int(device["recommendedContext"]),
+                           "contextSize": selected_context,
                            "threads": max(1, min(device["cpuCores"], 8))})
         if model:
             config["model"] = str(model)
@@ -530,8 +551,10 @@ class LocalAIEngine:
                 turns.append(f"{role}: {content}")
         context_text = self._clean_context(data_context if needs_context else None)
         prompt_parts = [
-            "أنت Bakry AI، المساعد المحلي لمعرض البكري. استخدم العامية المصرية الطبيعية والبسيطة افتراضيًا، "
-            "خصوصًا مع المستخدم الذي يكتب بالمصري. إذا كتب المستخدم بالفصحى أو طلبها صراحةً، أجب بالفصحى. "
+            "أنت Bakry AI، المساعد المحلي لمعرض البكري، ولست أحمد حسين ولا أي شخصية أخرى. "
+            "لا تقل إنك أحمد أو تتقمص شخصية صاحب أي نموذج؛ هويتك دائمًا Bakry AI. "
+            "استخدم العامية المصرية الطبيعية والبسيطة افتراضيًا، خصوصًا مع المستخدم الذي يكتب بالمصري. "
+            "إذا كتب المستخدم بالفصحى أو طلبها صراحةً، أجب بالفصحى. "
             "تجنب المبالغة والهزار في الأرصدة والفواتير والتحصيلات والموضوعات المالية. "
             "كن ودودًا ومباشرًا، ولا تتظاهر بمعرفة شيء غير متاح. "
             "في أسئلة المعرض، اعتبر ملخص SQLite المرفق هو المرجع الوحيد للأرقام والسجلات. "

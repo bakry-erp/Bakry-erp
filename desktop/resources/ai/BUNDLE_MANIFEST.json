@@ -66,16 +66,30 @@
       "source": "https://github.com/ggml-org/llama.cpp"
     },
     {
-      "id": "mini-nabd-egyptian-v0-q4-k-m",
+      "id": "digitalahmed-v3-egyptian-qwen2.5-0.5b-q4-k-m",
       "type": "language-model",
-      "status": "candidate-not-bundled; file-hash-not-verified-for-redistribution; local-selection-only",
-      "target": "Windows x64 CPU with llama.cpp; recommended device memory 4GB or more; no Windows x86 runtime",
+      "status": "recommended-candidate-not-bundled; fine-tuned-egyptian-instruction-model; exact-file-sha256-not-yet-verified; local-selection-only",
+      "target": "Windows x64 with compatible llama.cpp runtime; 4GB RAM recommended for conservative context; not verified on Windows 7 or x86",
+      "expectedFile": "DigitalAhmed-V3-qwen2.5-0.5B.Q4_K_M.gguf",
+      "approximateSize": "398 MB (publisher quantization table)",
+      "parameterCount": "0.5B",
+      "baseModel": "Qwen2.5-0.5B-Instruct",
+      "fineTuning": "LoRA fine-tuning via Unsloth on a custom Egyptian Arabic instruction dataset (publisher model card)",
+      "license": "Apache-2.0 according to both the base model and GGUF quantization model cards; preserve notices and verify artifact hash before redistribution",
+      "limitations": "The publisher describes this as a digital persona of Ahmed Hussein. Bakry system prompt explicitly overrides identity; no independent Bakry ERP financial benchmark or real-device inference acceptance test has been completed.",
+      "source": "https://huggingface.co/mradermacher/DigitalAhmed-V3-qwen2.5-0.5B-GGUF"
+    },
+    {
+      "id": "mini-nabd-egyptian-style-qwen2.5-1.5b-q4-k-m",
+      "type": "language-model",
+      "status": "secondary-candidate-not-bundled; local-selection-only; exact-file-sha256-not-verified",
+      "target": "Windows x64 with compatible llama.cpp runtime; 4GB RAM publisher recommendation; no Windows x86 runtime",
       "expectedFile": "mini-nabd-q4_k_m.gguf",
       "approximateSize": "1.12 GB (publisher listing)",
       "baseModel": "Qwen2.5-1.5B-Instruct (unchanged weights in v0)",
-      "dialect": "Egyptian-Arabic system-prompt style; not dialect fine-tuned in v0",
-      "limitations": "small-talk and simple explanations; MSA may appear on technical topics; not suitable for hard reasoning or long code",
+      "dialect": "Egyptian-Arabic style through system prompt only; no Egyptian dialect fine-tuning",
       "license": "Apache-2.0 according to publisher model card; verify license and notices before redistribution",
+      "limitations": "small talk and short explanations; MSA may appear in technical topics; not a hard-reasoning model",
       "source": "https://huggingface.co/abalayla/mini-nabd"
     },
     {
@@ -87,18 +101,6 @@
       "officialFileSha256": "03a58f3cb23af68dbe4247ac2f3f67fdeb8bc3df8bb7e41e0ac0049f8b5211a1",
       "license": "Model repository lists Apache-2.0; retain the license and notices if redistributing the model.",
       "source": "https://huggingface.co/RightNowAI/RightNow-Arabic-0.5B-Turbo"
-    },
-    {
-      "id": "mini-nabd-egyptian-style-qwen2.5-1.5b-q4-k-m",
-      "type": "language-model",
-      "status": "not-bundled; candidate-reviewed; v0-uses-unchanged-Qwen2.5-1.5B-Instruct-weights-and-Egyptian-system-prompt-only",
-      "expectedFile": "mini-nabd-q4_k_m.gguf",
-      "approximateSize": "1.12 GB",
-      "recommendedMinimumRam": "4 GB",
-      "recommendedContext": 2048,
-      "license": "Model repository lists Apache-2.0; retain the license and notices if redistributing the model.",
-      "limitations": "Small talk and short explanations; MSA may appear in technical topics; not a fine-tuned Egyptian reasoning model. No pinned file SHA-256 verified for redistribution.",
-      "source": "https://huggingface.co/abalayla/mini-nabd"
     },
     {
       "id": "whisper-cpp-runtime",

@@ -90,19 +90,29 @@ test('monthly collections are read-only, searchable and exportable', async () =>
 });
 
 test('AI model and source protection disclosures match the shipped package', async () => {
-  const [manifestText, aiReadme, licenses, security] = await Promise.all([
+  const [manifestText, aiReadme, licenses, security, localAi, modelReadme] = await Promise.all([
     read('desktop/resources/ai/BUNDLE_MANIFEST.json'),
     read('desktop/resources/ai/README_AR.md'),
     read('desktop/resources/ai/THIRD_PARTY_LICENSES_AR.md'),
-    read('docs/security/DEFENSE_IN_DEPTH_AR.md')
+    read('docs/security/DEFENSE_IN_DEPTH_AR.md'),
+    read('desktop/backend/local_ai.py'),
+    read('desktop/resources/ai/models/README.txt')
   ]);
   const manifest = JSON.parse(manifestText);
-  const miniNabd = manifest.components.find(item => item.id === 'mini-nabd-egyptian-v0-q4-k-m');
-  assert.ok(miniNabd, 'Mini-NABD candidate must be documented');
+  const digitalAhmed = manifest.components.find(item => item.id === 'digitalahmed-v3-egyptian-qwen2.5-0.5b-q4-k-m');
+  const miniNabd = manifest.components.find(item => item.id === 'mini-nabd-egyptian-style-qwen2.5-1.5b-q4-k-m');
+  assert.ok(digitalAhmed, 'DigitalAhmed V3 candidate must be documented');
+  assert.match(digitalAhmed.status, /not-bundled/);
+  assert.match(digitalAhmed.expectedFile, /DigitalAhmed.*Q4_K_M.*gguf/i);
+  assert.match(digitalAhmed.fineTuning, /Egyptian Arabic instruction dataset/);
   assert.match(miniNabd.status, /not-bundled/);
-  assert.match(miniNabd.expectedFile, /mini-nabd.*gguf/i);
   assert.match(aiReadme, /لا تحتوي ملفات التشغيل التنفيذية أو DLLs/);
-  assert.match(aiReadme, /Mini-NABD أيضًا غير مضمّن/);
+  assert.match(aiReadme, /DigitalAhmed V3 Q4_K_M/);
+  assert.match(aiReadme, /لم نتحقق بعد من SHA-256/);
+  assert.match(localAi, /"tier": "egyptian-small"/);
+  assert.match(localAi, /لا تقل إنك أحمد أو تتقمص شخصية صاحب أي نموذج/);
+  assert.match(modelReadme, /DigitalAhmed-V3-qwen2\.5-0\.5B\.Q4_K_M\.gguf/);
+  assert.match(modelReadme, /لا توجد ملفات GGUF فعلية/);
   assert.match(licenses, /لم يُضمّن أي نموذج GGUF حتى الآن/);
   assert.match(security, /يمكن استخراج ZIP وقراءة الشيفرة/);
   assert.match(security, /لا نغيّر طريقة بناء EXE/);
