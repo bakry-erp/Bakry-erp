@@ -25,6 +25,7 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmtqcYgRviY5AQDO32qshyoUVdjpD
   let verificationKeyPromise = null;
   let lastStatus = Object.freeze({ state: 'uninitialized', active: false, canWrite: false, reason: 'لم يتم التحقق بعد.' });
   let refreshTimer = null;
+  let retryTimer = null;
   let refreshInFlight = null;
   const TRANSIENT_ERROR_NAMES = new Set(['LockNotGrantedError','OwnerLostError','OwnerUnavailableError','OwnerTimeoutError','TimeoutError','AbortError','VersionError','InvalidStateError','NotReadableError']);
 
@@ -86,6 +87,7 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmtqcYgRviY5AQDO32qshyoUVdjpD
       }
       if (refreshInFlight) return refreshInFlight;
       refreshInFlight = validateWithRecovery().then(status => {
+        if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
         lastStatus = Object.freeze({ ...status, verifiedAt: Date.now(), verificationPending: false });
         this.applyUi();
         this.renderManagementCard();
@@ -93,10 +95,26 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmtqcYgRviY5AQDO32qshyoUVdjpD
         return this.getStatus();
       }).catch(error => {
         const reason = String(error?.message || error || 'تعذر التحقق من الترخيص المحلي.');
-        if (isTransientStorageError(error) && hasRecentVerifiedLicense(lastStatus)) {
-          lastStatus = Object.freeze({ ...lastStatus, state: 'verification-unavailable', verificationPending: true, reason: `تعذر الوصول مؤقتًا إلى قاعدة التراخيص؛ نحتفظ بآخر تحقق صالح لفترة قصيرة ونعيد المحاولة. ${reason}` });
+        if (isTransientStorageError(error)) {
+          const recent = hasRecentVerifiedLicense(lastStatus);
+          lastStatus = Object.freeze({
+            ...lastStatus,
+            state: 'verification-unavailable',
+            active: recent,
+            canWrite: recent,
+            verificationPending: true,
+            reason: `قاعدة التراخيص لم تجهز بعد؛ ستتم إعادة المحاولة تلقائيًا. ${reason}`
+          });
+          // Startup/OPFS races are usually short. Retry in seconds rather than
+          // waiting for the normal one-minute foreground refresh interval.
+          if (!retryTimer) {
+            retryTimer = setTimeout(() => {
+              retryTimer = null;
+              api.initialize().catch(() => {});
+            }, 2500);
+          }
         } else {
-          lastStatus = Object.freeze({ state: 'storage-unavailable', active: false, canWrite: false, verificationPending: true, reason: `تعذر التحقق مؤقتًا من الترخيص داخل SQLite. لم يتم اعتبار الاشتراك منتهيًا أو غير مفعل، ولم يتم تعديل بيانات الترخيص. ${reason}` });
+          lastStatus = Object.freeze({ state: 'storage-unavailable', active: false, canWrite: false, verificationPending: false, reason: `تعذر التحقق من الترخيص داخل SQLite. لم يتم تعديل بيانات الترخيص. ${reason}` });
         }
         this.applyUi();
         this.renderManagementCard();
@@ -226,7 +244,7 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmtqcYgRviY5AQDO32qshyoUVdjpD
       if (banner) {
         // Only a genuinely missing local activation is a trial. Storage faults,
         // expired licenses and integrity failures retain their separate messages.
-        banner.style.display = local && !allowed && !trial ? 'block' : 'none';
+        banner.style.display = local && !allowed && !trial && lastStatus.state !== 'verification-unavailable' ? 'block' : 'none';
         if (local && lastStatus.state === 'storage-unavailable') {
           banner.textContent = 'تعذر التحقق مؤقتًا من قاعدة التراخيص SQLite. هذا لا يعني أن اشتراكك منتهي أو غير مفعل؛ أعد المحاولة بعد استعادة اتصال قاعدة البيانات. لم يتم تغيير الترخيص أو حذف أي بيانات.';
         } else if (local && lastStatus.state === 'missing') {
