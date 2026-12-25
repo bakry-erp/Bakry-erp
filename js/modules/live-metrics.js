@@ -33,8 +33,12 @@
   const LEGACY_RETURN_CUTOVER_SOURCE = 'historical-return-cutover-settlement';
 
   function legacyTransactionDateKey(tx) {
-    const rawValue = tx?.date ?? tx?.occurredAt ?? tx?.timestamp ?? tx?.createdAt ?? tx?.created_at;
-    return rawValue == null || rawValue === '' ? '' : transactionDateKey({ date: rawValue });
+    for (const rawValue of [tx?.date, tx?.occurredAt, tx?.timestamp, tx?.createdAt, tx?.created_at]) {
+      if (rawValue == null || rawValue === '') continue;
+      const key = transactionDateKey({ date: rawValue });
+      if (key) return key;
+    }
+    return '';
   }
 
   function paymentMethodIsCash(method) {
@@ -84,6 +88,22 @@
         continue;
       }
       if (!LEGACY_CUSTOMER_RETURN_CATEGORIES.has(category)) continue;
+      // Some historical records reused customer-facing return labels for supplier
+      // documents. Supplier/purchase-linked movements are never part of this cutover.
+      const supplierLinked = [
+        tx?.purchaseId, tx?.purchase_id, tx?.supplierDueId, tx?.supplier_due_id,
+        tx?.supplierId, tx?.supplier_id
+      ].some(value => Number.isSafeInteger(Number(value)) && Number(value) > 0);
+      const supplierSource = /^(?:purchase[_-]return|supplier[-_])/i.test(sourceKind);
+      if (supplierLinked || supplierSource) {
+        if (type === 'قبض') {
+          const dateKey = legacyTransactionDateKey(tx);
+          if (!dateKey || dateKey < REVERSAL_METRICS_CUTOVER_DATE) {
+            supplierCashReceipts += Math.max(0, number(rawAmount));
+          }
+        }
+        continue;
+      }
 
       const id = Number(tx?.id);
       if (!Number.isSafeInteger(id) || id <= 0 || !Number.isFinite(rawAmount) || rawAmount <= 0) {
