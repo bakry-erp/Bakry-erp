@@ -592,6 +592,18 @@ App.Accounting = {
                 await this.reverseSupplierPaymentVoucher(id, adminPassword);
                 return;
             }
+            if (String(tx.category || '') === 'مقدم قسط' && String(tx.type || tx.transactionType || '') === 'قبض') {
+                if (typeof App.Sales?.reverseDownpaymentVoucher !== 'function') {
+                    await BakryDialogs.alert('مسار عكس المقدم الآمن غير متاح؛ لم يتم حذف السند.');
+                    return;
+                }
+                await App.Sales.reverseDownpaymentVoucher(id, adminPassword);
+                return;
+            }
+            if (String(tx.category || '') === 'مبيعات كاش' && String(tx.type || tx.transactionType || '') === 'قبض') {
+                await BakryDialogs.alert('سند المبيعات النقدية جزء من فاتورة البيع نفسها؛ استخدم مرتجع الفاتورة أو الإلغاء الشامل للفاتورة بعد مراجعتها، ولا تعكسه منفردًا حتى لا تبقى فاتورة نقدية بلا تسوية.');
+                return;
+            }
             if (String(tx.category || '') === 'قسط شهري' && String(tx.type || tx.transactionType || '') === 'قبض') {
                 if (typeof App.Installments?.deletePaymentVoucher !== 'function') {
                     await BakryDialogs.alert('مسار عكس إيصال القسط المنفرد غير متاح؛ لم يتم حذف السند.');
@@ -630,22 +642,61 @@ App.Accounting = {
                 return;
             }
 
-            if (!await BakryDialogs.confirm(`هل أنت متأكد من حذف السند اليدوي المستقل (${tx.code}) من الخزينة؟\nسيتم إنشاء نسخة SQLite احتياطية والتحقق منها قبل الحذف، ثم تسجيل العملية في سجل التدقيق.`)) {
+            if (!await BakryDialogs.confirm(`هل أنت متأكد من حذف السند اليدوي المستقل (${tx.code}) من الخزينة؟\nسيتم إعادة التحقق منه، ثم إنشاء نسخة SQLite موثقة وحذف السند وتسجيل التدقيق داخل قفل كتابة واحد.`)) {
                 return;
             }
 
+            let committed = false;
             try {
-                if (typeof App.TreasuryReconciliation?._createVerifiedCleanupBackup !== 'function') {
-                    throw new Error('آلية النسخ الاحتياطي المالي الموثق غير متاحة؛ لم نحذف السند.');
-                }
-                await App.TreasuryReconciliation._createVerifiedCleanupBackup();
-                await MotoDB.delete('transactions', id);
-                App.logActivity("حذف حركة خزينة يدوية مستقلة", `حذف حركة خزينة مستقلة رقم (${tx.code}) بقيمة (${tx.amount.toLocaleString('ar-EG')} ج.م) بعد حفظ نسخة SQLite احتياطية موثقة.`);
-                await App.saveAutoBackup();
-                this.render();
+                await MotoDB._withUserMutationLock(async () => {
+                    MotoDB._assertUserWriteAllowed();
+                    const current = await MotoDB.getById('transactions', id);
+                    if (!current || Number(current.id) !== Number(tx.id) ||
+                        String(current.code || '') !== String(tx.code || '') ||
+                        String(current.type || current.transactionType || '') !== String(tx.type || tx.transactionType || '') ||
+                        String(current.category || '') !== String(tx.category || '') ||
+                        Math.round(Number(current.amount || 0) * 100) !== Math.round(Number(tx.amount || 0) * 100)) {
+                        throw new Error('تغير السند منذ فتح شاشة الحذف؛ أعد فحص الخزنة قبل المحاولة.');
+                    }
+                    const currentLinked = linkedFields.some(key =>
+                        current[key] !== undefined && current[key] !== null && current[key] !== '' && Number(current[key]) > 0
+                    ) || Boolean(String(current.invoiceNo || current.invoice_no || '').trim())
+                      || Boolean(String(current.sourceKind || current.source_kind || '').trim())
+                      || linkedCategories.has(String(current.category || '').trim());
+                    if (currentLinked) {
+                        throw new Error('أصبح السند مرتبطًا بحركة أو فاتورة؛ أوقفنا الحذف المنفرد لحماية الأرصدة.');
+                    }
+                    const verifiedBackup = App.TreasuryReconciliation?._createVerifiedCleanupBackup;
+                    if (typeof verifiedBackup !== 'function') {
+                        throw new Error('آلية النسخ الاحتياطي المالي الموثق غير متاحة؛ لم نحذف السند.');
+                    }
+                    const backup = await verifiedBackup.call(App.TreasuryReconciliation);
+                    if (!backup?.sqlite_snapshot?.saved) {
+                        throw new Error('لم يتم حفظ نسخة SQLite احتياطية موثقة؛ لم نحذف السند.');
+                    }
+                    await MotoDB._deleteUnlocked('transactions', id);
+                    committed = true;
+                });
             } catch (err) {
-                alert("فشل حذف السند أو إنشاء نسخته الاحتياطية: " + (err?.message || err) + "\nلم يتم تجاوز فشل النسخ الاحتياطي.");
+                await BakryDialogs.alert('تعذر حذف السند قبل اعتماد العملية: ' + (err?.message || err) + '\nلم يتم تغيير أي حركة مالية.');
+                return;
             }
+            if (!committed) return;
+            const warnings = [];
+            try { await App.saveAutoBackup(); }
+            catch (err) {
+                console.warn('تم حذف السند يدويًا وتسجيل التدقيق، لكن تعذر تحديث النسخة الاحتياطية اللاحقة:', err);
+                warnings.push('تعذر تحديث النسخة الاحتياطية اللاحقة؛ نسخة ما قبل الحذف الموثقة محفوظة.');
+            }
+            try {
+                this.render();
+                await this.updateSafeMetrics();
+            } catch (err) {
+                console.warn('تم حذف السند، لكن تعذر تحديث شاشة الخزنة فورًا:', err);
+                warnings.push('تعذر تحديث العرض فورًا؛ أعد فتح تبويب الخزنة.');
+            }
+            await BakryDialogs.alert('تم حذف السند اليدوي المستقل وتسجيل التدقيق بنجاح.' +
+                (warnings.length ? '\n\nتنبيه: ' + warnings.join(' ') : ''));
         },
 
         renderSupplierDues: async function() {

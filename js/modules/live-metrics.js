@@ -98,7 +98,7 @@
       } else if (type === 'صرف') {
         cashOutflow += amount;
         paymentCount += 1;
-        if (REVERSAL_CATEGORIES.has(String(tx?.category || '').trim()) || hasPositiveId(tx?.reversalOfTransactionId)) {
+        if (REVERSAL_CATEGORIES.has(String(tx?.category || '').trim()) || hasPositiveId(tx?.reversalOfTransactionId) || String(tx?.sourceKind || tx?.source_kind || '').trim() === 'sale-initial-payment-reversal') {
           // Reversal/refund amounts were already included in cashOutflow above.
           // Only new reversals appear in the reset KPI; historic rows remain part
           // of the ledger and therefore continue to affect cashBalance/netMovement.
