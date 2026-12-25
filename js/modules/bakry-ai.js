@@ -279,7 +279,7 @@
     const q=normalizeCustomerLookup(raw);
     const asksSupplier=/(?:مورد|المورد|الموردين|حساب المورد|بيانات المورد)/.test(raw);
     const asksProduct=/(?:مخزون|المخزون|منتج|موديل|دراجة|موتور|شاسيه|قطعة|الوحدات المتاحة)/.test(raw);
-    const asksPurchase=/(?:مشتريات|شراء|فاتورة شراء|المشتريات)/.test(raw);
+    const asksPurchase=/(?:مشتريات|شراء|فاتورة شراء|المشتريات)/.test(raw)&&!/(?:مرتجع)/.test(raw);
     const asksSales=/(?:مبيعات|فاتورة بيع|فواتير البيع|رقم الفاتورة|تفاصيل الفاتورة|عقد بيع|عقد تقسيط|بيع نقدي|بيع كاش)/.test(raw);
     const asksSupplierReturns=/(?:مرتجع مشتريات|مرتجع مورد|مرتجعات الموردين|مرتجع شراء|مرتجعات المشتريات)/.test(raw);
     const asksTreasury=/(?:خزينة|الخزينة|سند|حركة مالية|قبض|صرف|مرتجع|عكوسات)/.test(raw);
