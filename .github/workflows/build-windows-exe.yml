@@ -191,8 +191,9 @@ jobs:
           $runner = (Resolve-Path -LiteralPath "third_party/llama.cpp-windows7/build/bin/llama-cli.exe").Path
           $mingwBin = if ("${{ matrix.arch }}" -eq "x86") { "C:\msys64\mingw32\bin" } else { "C:\msys64\mingw64\bin" }
           $env:PATH = "$mingwBin;$env:PATH"
-          $objdump = Get-Command "${{ matrix.prefix }}objdump" -ErrorAction Stop
-          python tools/package_ai_runtime.py --runner "$runner" --target "${{ matrix.runtime_target }}" --objdump "$($objdump.Source)"
+          $objdump = Join-Path $mingwBin "objdump.exe"
+          if (-not (Test-Path -LiteralPath $objdump -PathType Leaf)) { throw "MinGW objdump.exe was not found: $objdump" }
+          python tools/package_ai_runtime.py --runner "$runner" --target "${{ matrix.runtime_target }}" --objdump "$objdump"
 
       - name: Build offline frontend resource bundle
         shell: pwsh
