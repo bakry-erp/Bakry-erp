@@ -428,26 +428,73 @@ class LocalAIEngine:
     def _normalize_question(value: str) -> str:
         text = str(value or "").lower()
         text = re.sub(r"[\u064b-\u065f\u0670\u0640]", "", text)
-        return text.translate(str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا"}))
+        return text.translate(str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي"}))
 
     @classmethod
     def _explicitly_general_question(cls, prompt: str) -> bool:
         text = cls._normalize_question(prompt)
-        return bool(re.search(
+        without_store_data = re.search(
             r"(?:بدون|من غير|دون)\s+(?:(?:استخدام|الاستناد\s+الى|الرجوع\s+الى|الاعتماد\s+على)\s+)?"
             r"(?:بيانات|معلومات|ارقام)(?:\s+(?:مبيعات\s+)?المعرض)?|سؤال عام|معلومات عامة",
             text,
-        ))
+        )
+        conceptual_difference = re.search(r"(?:ما|ايه)\s+الفرق\s+بين|الفرق\s+بين", text)
+        explicit_store_detail = re.search(
+            r"(?:في المعرض|عندنا|بيانات|ارقام|عدد|كم|كام|اسم العميل|اسم المورد|رصيد|متبقي|"
+            r"محمود|محمد|احمد|أحمد|عميل|فاتورة|رقم الفاتورة)",
+            text,
+        )
+        return bool(without_store_data or (conceptual_difference and not explicit_store_detail))
 
     @classmethod
     def _needs_showroom_context(cls, prompt: str) -> bool:
         text = cls._normalize_question(prompt)
         if cls._explicitly_general_question(text):
             return False
-        explicit_context = re.search(r"(?:المعرض|عندنا|عندي|في النظام|في البرنامج|مسجل(?:ة)?|بيانات العميل|بيانات المعرض)", text)
-        data_intent = re.search(r"(?:كم|كام|عدد|اجمالي|قيمة|رصيد|متبقي|مديون|مستحق|متاخر|مين|من هو|ما اسم|اسم العميل|رقم|هاتف|تليفون|موبايل|هات|اعرض|ابحث|كشف|احصاء|احصائيات)", text)
-        business_data = re.search(r"(?:عميل|عملاء|مبيعات|بيع|تقسيط|قسط|تحصيل|مورد|شراء|مشتريات|فاتورة|مخزون|قطعة|وحدة|خزينة|قبض|صرف)", text)
-        return bool(explicit_context or (data_intent and business_data))
+        section_help = re.search(r"(?:اشرح|وضح|كيف|ازاي|طريقة|وظيفة|قسم|صفحة|فين|اين|أين)", text)
+        section_data_detail = re.search(
+            r"(?:كم|كام|عدد|اجمالي|قيمة|رصيد|متبقي|مديون|مستحق|رقم|هاتف|اسم العميل|"
+            r"بيانات|تفاصيل|ملف|فاتورة|محمود|محمد|احمد|أحمد|دفع|سدد|اشترى|تحصيل)",
+            text,
+        )
+        if section_help and not section_data_detail:
+            return False
+        explicit_context = re.search(
+            r"(?:المعرض|عندنا|عندي|في النظام|في البرنامج|مسجل(?:ة)?|بيانات العميل|"
+            r"بيانات المعرض|بيانات الضامن|ملف العميل|ملف المورد|بياناته|بياناتها|"
+            r"حسابه|حسابها|ملفه|ملفها|عقده|عقدها|اقساطه|مبيعاته|رصيده|تاريخه)",
+            text,
+        )
+        data_intent = re.search(
+            r"(?:كم|كام|هل|فيه|موجود|موجوده|متوفر|متوفرة|متاح|متاحة|عندك|عندي|"
+            r"عايز اعرف|عاوز اعرف|عدد|اجمالي|قيمة|رصيد|متبقي|مديون|مستحق|متاخر|"
+            r"متعثر|تعثر|مين|من هو|ما اسم|اسم العميل|اسم المورد|اسم الضامن|اسم الفرع|"
+            r"رقم|هاتف|تليفون|موبايل|هات|هاتلي|جيبلي|اعرض|وريني|ابحث|دور على|"
+            r"كشف|تقرير|ملخص|حساب|احصاء|احصائيات|تفاصيل|بيانات|معلومات|ملف|"
+            r"حركة|الحركات|اخر|احدث|دفع|دفعته|سدد|سداد|اشترى|اشترت|بيع|تحصيل)",
+            text,
+        )
+        business_data = re.search(
+            r"(?:عميل|عملاء|مبيعات|بيع|اشترى|شراء|تقسيط|قسط|اقساط|سداد|تحصيل|"
+            r"مورد|مشتريات|فاتورة|مخزون|موديل|دراجة|قطع|قطعة|وحدة|خزينة|خزنة|"
+            r"البنك|بنك|نقدية|قبض|صرف|ضامن|كفيل|فرع|فروع|شاسيه|موتور|مرتجع|"
+            r"عكوسات|سند|قضية|قضايا|الصادر|صادر|وعد سداد|وعود السداد|مستحقات|"
+            r"متعثر|سجل العمليات|سجل النشاط|موتوسيكل|دراجة نارية)",
+            text,
+        )
+        named_record = re.search(
+            r"(?:العميل|عميل|الضامن|ضامن|المورد|مورد|القضية|قضية|الصادر|رقم صادر|"
+            r"كود|رقم|فاتورة|الشاسيه|شاسيه|الموتور|موتور)\s+[\u0621-\u064a\d]",
+            text,
+        )
+        named_person_data = re.search(
+            r"(?:^|\s)[\u0621-\u064a]{2,}(?:\s+[\u0621-\u064a]{2,}){0,3}"
+            r"\s+(?:دفع|دفعته|سدد|سداد|عليه|عليها|عنده|عندها|له|لها|معاه|معاها|اشترى|اشتري|اشترت|امتى|متى|"
+            r"بياناته|بياناتها|حسابه|حسابها|عقده|عقدها|اقساطه|اقساطها|مبيعاته|رصيده|"
+            r"اخر قسط)",
+            text,
+        )
+        return bool(explicit_context or named_record or named_person_data or (data_intent and business_data))
 
     @classmethod
     def _is_follow_up_question(cls, prompt: str) -> bool:
@@ -464,6 +511,8 @@ class LocalAIEngine:
         q = cls._normalize_question(text)
         if any(word in q for word in ("مرحبا", "اهلا", "السلام عليكم", "صباح الخير", "مساء الخير")):
             return "أهلًا بيك 👋 أنا مساعد المعرض المحلي. أقدر أشرح أقسام البرنامج وأساعدك تفهم الأرقام المتاحة، من غير اتصال بالإنترنت."
+        if re.search(r"(?:ما|ايه)\s+الفرق\s+بين\s+البيع\s+النقدي\s+والتقسيط", q):
+            return "البيع النقدي: العميل يدفع قيمة الفاتورة كاملة وقت الشراء، ولا يتبقى عليه قسط. البيع بالتقسيط: يدفع العميل مقدمًا حسب العقد، ويتبقى مبلغ موزع على أقساط بمواعيد استحقاق محددة. لو سؤالك عن فاتورة بعينها أراجع بياناتها المسجلة."
         operational_intent = any(word in q for word in (
             "كام", "كم", "عدد", "اجمالي", "مجموع", "رصيد", "مستحق", "متبقي",
             "مدفوع", "مبيعات", "مشتريات", "اقساط", "تحصيل", "خزينة", "مخزون"
@@ -471,6 +520,12 @@ class LocalAIEngine:
         if cls._needs_showroom_context(text) or (operational_intent and isinstance(data_context, dict) and bool(data_context)):
             if isinstance(data_context, dict) and data_context:
                 raw = data_context
+                # A verified answer comes directly from the read-only SQLite
+                # query layer. Return it verbatim instead of re-summarizing or
+                # generating replacement numbers in the fallback assistant.
+                verified_answer = raw.get("verifiedLocalAnswer")
+                if isinstance(verified_answer, str) and verified_answer.strip():
+                    return verified_answer.strip()[:16000]
                 counts = raw.get("counts") if isinstance(raw.get("counts"), dict) else {}
                 labels = {
                     "installments": "الأقساط", "customers": "العملاء", "sales": "فواتير البيع",

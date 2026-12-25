@@ -141,13 +141,10 @@
   }
   async function queryLocalCustomerAnswer(question, allowBareName = false) {
     const rawQuestion = String(question || '');
-    if (!allowBareName && !/(?:عميل|العميل|عملاء|اسم العميل|ملف العميل|بياناته|بياناتها|حسابه|حسابها|عقده|عقدها|اقساطه|أقساطه|مبيعاته|رصيده|دفع|سدد|سدّد|اشترى|اشتري)/i.test(rawQuestion)) return null;
+    if (!allowBareName && !/(?:عميل|العميل|عملاء|اسم العميل|ملف العميل|بياناته|بياناتها|حسابه|حسابها|عقده|عقدها|اقساطه|أقساطه|مبيعاته|رصيده|دفع|دفعته|سدد|سدّد|اشترى|اشتري|عليه|عليها|عنده|عندها|متبقي|مدفوع|قسط|أقساط)/i.test(rawQuestion)) return null;
     await MotoDB.ensureReady();
-    const [customers,sales,installments,transactions,units,products,guarantors,saleGuarantors] = await Promise.all([
-      readLocalStore('customers'), readLocalStore('sales'), readLocalStore('installments'),
-      readLocalStore('transactions'), readLocalStore('units'), readLocalStore('products'),
-      readLocalStore('guarantors'), readLocalStore('sale_guarantors')
-    ]);
+    const customerSnapshot = await MotoDB.getSnapshot(['customers','sales','installments','transactions','units','products','guarantors','sale_guarantors']);
+    const { customers, sales, installments, transactions, units, products, guarantors, sale_guarantors: saleGuarantors } = customerSnapshot;
     const guarantorsById = new Map((guarantors || []).map(row=>[Number(row.id),row]));
     const q = normalizeCustomerLookup(rawQuestion);
     const queryWords = new Set(normalizedArabicWords(rawQuestion).filter(word => word.length >= 2));
@@ -173,7 +170,7 @@
     candidates.sort((a,b)=>b.score-a.score);
     if (!candidates.length) {
       if (allowBareName || /(?:بيانات|تفاصيل|ملف العميل|بياناته|حسابه|عقده|أقساطه|دفع|سدد|عليه|عليها)/.test(rawQuestion)) {
-        const nameHint = rawQuestion.replace(/(?:عميل|العميل|بياناته|بيانات|تفاصيل|عاوز|عايز|محتاج|اعرض|هاتلي|هات|ملفه|حسابه|من فضلك)/g, ' ').trim();
+        const nameHint = rawQuestion.replace(/(?:عميل|العميل|بياناته|بيانات|تفاصيل|عاوز|عايز|محتاج|اعرض|هاتلي|هات|ملفه|حسابه|من فضلك|كام|كم|دفع|دفعته|سدد|عليه|عليها|عنده|عندها|متبقي|مدفوع|قسط|أقساط)/g, ' ').trim();
         return nameHint
           ? `لم أجد سجل عميل مطابقًا لعبارة «${nameHint}» في البيانات المحلية. لم يتم تعديل أي بيانات.`
           : 'لم أجد اسم عميل واضحًا في السؤال. جرّب كتابة الاسم كما هو مسجل في المعرض.';
@@ -183,7 +180,7 @@
     const best = candidates.filter(item=>item.score===candidates[0].score);
     if (best.length > 1) {
       return 'وجدت أكثر من عميل مطابق. حدّد العميل بكود العميل أو رقم الهاتف:\n' +
-        best.slice(0,6).map(item=>'• '+(item.customer.name||'بدون اسم')+' — '+(item.customer.code||'بدون كود')+' — '+(decryptCustomerValue(item.customer.phone)||'بدون هاتف')).join('\n');
+        best.slice(0,6).map(item=>'• '+(item.customer.name||'بدون اسم')+' — '+(item.customer.code||'بدون كود')+' — '+(currentAiRole()==='admin'?(decryptCustomerValue(item.customer.phone)||'بدون هاتف'):(item.customer.phone?'الهاتف محجوب حسب الصلاحية':'بدون هاتف'))).join('\n');
     }
     const customer = candidates[0].customer;
     const customerId = Number(customer.id);
@@ -195,14 +192,15 @@
     const unitMap = new Map((units||[]).map(row=>[Number(row.id),row]));
     const productMap = new Map((products||[]).map(row=>[Number(row.id),row]));
     const adminView = currentAiRole()==='admin';
+    const maskPlain = value => adminView ? (value||'—') : (value?'محجوب حسب صلاحية المستخدم':'—');
     const reveal = value => adminView ? (decryptCustomerValue(value)||'—') : (value?'محجوب حسب صلاحية المستخدم':'—');
     const lines = [
       'ملف العميل: '+(customer.name||'بدون اسم'),
-      'كود العميل: '+(customer.code||'—')+' | الهاتف: '+(decryptCustomerValue(customer.phone)||'—'),
-      'الرقم القومي: '+reveal(customer.nid)+' | العنوان: '+(customer.address||'—'),
+      'كود العميل: '+(customer.code||'—')+' | الهاتف: '+reveal(customer.phone),
+      'الرقم القومي: '+reveal(customer.nid)+' | العنوان: '+reveal(customer.address),
       'عدد عقود البيع: '+customerSales.length+' | عقود التقسيط: '+customerSales.filter(s=>s.type==='installment').length
     ];
-    const extraFields = [['المهنة',customer.job||customer.occupation],['جهة العمل',customer.workplace||customer.workAddress],['هاتف إضافي',customer.phone2||customer.alternativePhone],['ملاحظات',customer.notes]];
+    const extraFields = [['المهنة',customer.job||customer.occupation],['جهة العمل',adminView?(customer.workplace||customer.workAddress):((customer.workplace||customer.workAddress)?'محجوبة حسب الصلاحية':'')],['هاتف إضافي',(adminView?decryptCustomerValue(customer.phone2||customer.alternativePhone):((customer.phone2||customer.alternativePhone)?'محجوب حسب الصلاحية':''))],['ملاحظات',adminView?customer.notes:(customer.notes?'محجوبة حسب الصلاحية':'')]];
     for (const [label,value] of extraFields) if (value) lines.push(label+': '+value);
     const totalDebt = customerSales.reduce((sum,sale)=>sum+Math.max(0,Number(sale.remainingAmount)||0),0);
     const totalContractValue = customerSales.reduce((sum,sale)=>sum+Math.max(0,Number(sale.salePrice??sale.totalAmount)||0),0);
@@ -232,7 +230,7 @@
         const address=guarantor.address||link.address||link.guarantorAddress||'';
         const key=normalizeCustomerLookup(nid||phone||name);
         if(key)printedGuarantors.add(key);
-        lines.push('الضامن '+(link.slot??link.guarantorSlot??'')+': '+(name||'—')+' | الهاتف: '+(phone||'—')+' | الرقم القومي: '+reveal(nid)+' | الصلة: '+(link.rel||link.relationship||guarantor.relationship||'—')+' | العنوان: '+(address||'—')+' | المهنة: '+(guarantor.job||guarantor.occupation||'—'));
+        lines.push('الضامن '+(link.slot??link.guarantorSlot??'')+': '+(name||'—')+' | الهاتف: '+maskPlain(phone)+' | الرقم القومي: '+maskPlain(nid)+' | الصلة: '+(link.rel||link.relationship||guarantor.relationship||'—')+' | العنوان: '+maskPlain(address)+' | المهنة: '+(guarantor.job||guarantor.occupation||'—'));
       }
       for (let n=1;n<=3;n++) {
         const name=sale['g'+n+'_name'], phone=decryptCustomerValue(sale['g'+n+'_phone']), nid=decryptCustomerValue(sale['g'+n+'_nid']);
@@ -240,7 +238,7 @@
         const key=normalizeCustomerLookup(nid||phone||name);
         if(key&&printedGuarantors.has(key))continue;
         if(key)printedGuarantors.add(key);
-        lines.push('الضامن '+n+': '+(name||'—')+' | الهاتف: '+(phone||'—')+' | الرقم القومي: '+reveal(nid)+' | الصلة: '+(sale['g'+n+'_rel']||'—')+' | العنوان: '+(sale['g'+n+'_address']||'—'));
+        lines.push('الضامن '+n+': '+(name||'—')+' | الهاتف: '+maskPlain(phone)+' | الرقم القومي: '+maskPlain(nid)+' | الصلة: '+(sale['g'+n+'_rel']||'—')+' | العنوان: '+maskPlain(sale['g'+n+'_address']));
       }
       for (const inst of schedule) {
         const paid=Math.max(0,Number(inst.paidAmount ?? (inst.status==='paid'?inst.amount:0))||0);
@@ -259,12 +257,10 @@
   }
   async function queryLocalGuarantorAnswer(question) {
     if (!/(?:ضامن|الضامنين|الضامن|كفيل|الكفيل)/i.test(String(question || ''))) return null;
+    await MotoDB.ensureReady();
     const q = normalizeCustomerLookup(question);
-    const [sales,customers,installments,units,products,guarantors,saleGuarantors] = await Promise.all([
-      readLocalStore('sales'),readLocalStore('customers'),readLocalStore('installments'),
-      readLocalStore('units'),readLocalStore('products'),readLocalStore('guarantors'),
-      readLocalStore('sale_guarantors')
-    ]);
+    const guarantorSnapshot = await MotoDB.getSnapshot(['sales','customers','installments','units','products','guarantors','sale_guarantors']);
+    const { sales, customers, installments, units, products, guarantors, sale_guarantors: saleGuarantors } = guarantorSnapshot;
     const guarantorsById = new Map((guarantors || []).map(row=>[Number(row.id),row]));
     const matches = [];
     const addMatch = (candidate) => {
@@ -303,7 +299,7 @@
     const best=matches.filter(item=>item.score===matches[0].score);
     if(best.length>1){
       return 'وجدت أكثر من سجل مطابق للضامن. حدّد الضامن برقم الهاتف أو رقم الفاتورة:\n'+
-        best.slice(0,8).map(item=>'• '+(item.name||'بدون اسم')+' — '+(item.phone||'بدون هاتف')+' — فاتورة '+(item.sale.invoiceNo||item.sale.id)).join('\n');
+        best.slice(0,8).map(item=>'• '+(item.name||'بدون اسم')+' — '+(currentAiRole()==='admin'?(item.phone||'بدون هاتف'):(item.phone?'الهاتف محجوب حسب الصلاحية':'بدون هاتف'))+' — فاتورة '+(item.sale.invoiceNo||item.sale.id)).join('\n');
     }
     const match=best[0], sale=match.sale;
     const customer=(customers||[]).find(row=>Number(row.id)===Number(sale.customerId));
@@ -315,12 +311,12 @@
     const paid=schedule.filter(row=>String(row.status||'').toLowerCase()==='paid'||Number(row.paidAmount)>=Number(row.amount)).length;
     return [
       'ملف الضامن — معرض البكري',
-      'الاسم: '+(match.name||'—')+' | الهاتف: '+(match.phone||'—'),
+      'الاسم: '+(match.name||'—')+' | الهاتف: '+reveal(match.phone),
       'الرقم القومي: '+reveal(match.nid)+' | الصلة: '+(match.rel||'—'),
-      'العنوان: '+(match.address||'—'),
+      'العنوان: '+reveal(match.address),
       'العمل/المهنة: '+(match.guarantor?.job||match.guarantor?.occupation||match.guarantor?.workplace||'—')+' | كود الضامن: '+(match.guarantor?.code||match.guarantor?.id||'—'),
       'رقم الفاتورة: '+(sale.invoiceNo||sale.id)+' | العميل المرتبط: '+(customer?.name||'—'),
-      'هاتف العميل: '+(decryptCustomerValue(customer?.phone)||'—'),
+      'هاتف العميل: '+reveal(customer?.phone),
       'المنتج: '+([product?.brand,product?.year,product?.cc,unit?.model].filter(Boolean).join(' ')||'—'),
       'الشاسيه: '+(unit?.chassis||unit?.chassisNumber||'—')+' | الموتور: '+(unit?.motor||unit?.motorNumber||'—'),
       'قيمة العقد: '+money(sale.salePrice??sale.totalAmount)+' | المتبقي المسجل: '+money(sale.remainingAmount),
@@ -358,14 +354,14 @@
       const selection=resolveEntityMatches(matches);
       if(selection.ambiguous.length){
         lines.push('وجدت أكثر من مورد مطابق بنفس درجة التشابه. حدّد المورد بكوده أو رقم هاتفه: '+
-          selection.ambiguous.slice(0,8).map(item=>(item.row.name||'بدون اسم')+' — '+(item.row.code||'بدون كود')+' — '+(decryptCustomerValue(item.row.phone)||'بدون هاتف')).join(' | '));
+          selection.ambiguous.slice(0,8).map(item=>(item.row.name||'بدون اسم')+' — '+(item.row.code||'بدون كود')+' — '+(admin?(admin?(decryptCustomerValue(item.row.phone)||'بدون هاتف'):(item.row.phone?'الهاتف محجوب حسب الصلاحية':'بدون هاتف')):(item.row.phone?'الهاتف محجوب حسب الصلاحية':'بدون هاتف'))).join(' | '));
       }else if(selection.match){
         const row=selection.match.row;
         const supplierDues=(dues||[]).filter(d=>Number(d.supplierId)===Number(row.id));
         const supplierPurchases=(purchases||[]).filter(p=>Number(p.supplierId)===Number(row.id));
         const remaining=supplierDues.reduce((sum,d)=>sum+Math.max(0,Number(d.totalAmount)-Number(d.paidAmount)),0);
         const paid=supplierDues.reduce((sum,d)=>sum+Math.max(0,Number(d.paidAmount)||0),0);
-        lines.push('ملف المورد: '+(row.name||'—'),'الكود: '+(row.code||'—')+' | الهاتف: '+(decryptCustomerValue(row.phone)||'—'),
+        lines.push('ملف المورد: '+(row.name||'—'),'الكود: '+(row.code||'—')+' | الهاتف: '+reveal(row.phone),
           'الرقم القومي: '+reveal(row.nid)+' | العنوان: '+(row.address||'—')+' | النوع: '+(row.type||'—'),
           'فواتير الشراء: '+supplierPurchases.length+' | مديونيات المورد: '+supplierDues.length,
           'المسدد للمورد: '+money(paid)+' | المتبقي المستحق: '+money(remaining));
@@ -710,17 +706,23 @@
   function explicitlyGeneralQuestion(question) {
     let q = String(question || '').normalize('NFKC').toLocaleLowerCase('ar-EG');
     q = q.replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا');
-    return /(?:بدون|من غير|دون)\s+(?:(?:استخدام|الاستناد\s+الى|الرجوع\s+الى|الاعتماد\s+على)\s+)?(?:بيانات|معلومات|ارقام)(?:\s+(?:مبيعات\s+)?المعرض)?|سؤال عام|معلومات عامة/.test(q);
+    const withoutStoreData = /(?:بدون|من غير|دون)\s+(?:(?:استخدام|الاستناد\s+الى|الرجوع\s+الى|الاعتماد\s+على)\s+)?(?:بيانات|معلومات|ارقام)(?:\s+(?:مبيعات\s+)?المعرض)?|سؤال عام|معلومات عامة/.test(q);
+    const conceptualDifference = /(?:ما|ايه)\s+الفرق\s+بين|الفرق\s+بين/.test(q);
+    const explicitStoreDetail = /(?:في المعرض|عندنا|بيانات|ارقام|عدد|كم|كام|اسم العميل|اسم المورد|رصيد|متبقي|محمود|محمد|احمد|أحمد|عميل|فاتورة|رقم الفاتورة)/.test(q);
+    return withoutStoreData || (conceptualDifference && !explicitStoreDetail);
   }
   function needsShowroomContext(question) {
     let q = String(question || '').normalize('NFKC').toLocaleLowerCase('ar-EG');
     q = q.replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا');
     if (explicitlyGeneralQuestion(q)) return false;
+    const sectionHelp = /(?:اشرح|وضح|كيف|ازاي|طريقة|وظيفة|قسم|صفحة|فين|اين|أين)/.test(q);
+    const sectionDataDetail = /(?:كم|كام|عدد|اجمالي|قيمة|رصيد|متبقي|مديون|مستحق|رقم|هاتف|اسم العميل|بيانات|تفاصيل|ملف|فاتورة|محمود|محمد|احمد|أحمد|دفع|سدد|اشترى|تحصيل)/.test(q);
+    if (sectionHelp && !sectionDataDetail) return false;
     const explicitContext = /(?:المعرض|عندنا|عندي|في النظام|في البرنامج|مسجل(?:ة)?|بيانات العميل|بيانات المعرض|بيانات الضامن|ملف العميل|ملف المورد|بياناته|بياناتها|حسابه|حسابها|ملفه|ملفها|عقده|عقدها|أقساطه|اقساطه|مبيعاته|رصيده|تاريخه)/.test(q);
     const dataIntent = /(?:كم|كام|هل|فيه|موجود|موجوده|متوفر|متوفرة|متاح|متاحة|عندك|عندي|عايز اعرف|عاوز اعرف|عدد|اجمالي|إجمالي|قيمة|رصيد|متبقي|مديون|مستحق|متاخر|متأخر|متعثر|تعثر|مين|من هو|ما اسم|اسم العميل|اسم المورد|اسم الضامن|اسم الفرع|رقم|هاتف|تليفون|موبايل|هات|هاتلي|جيبلي|اعرض|وريني|ابحث|دور على|كشف|تقرير|ملخص|حساب|احصاء|احصائيات|تفاصيل|بيانات|معلومات|ملف|حركة|الحركات|اخر|آخر|احدث|أحدث|دفع|سدد|سدّد|اشترى|بيع|اشترى|سداد)/.test(q);
-    const businessData = /(?:عميل|عملاء|مبيعات|بيع|اشترى|شراء|تقسيط|قسط|اقساط|أقساط|سداد|تحصيل|مورد|مشتريات|فاتورة|مخزون|موديل|دراجة|قطع|قطعة|وحدة|خزينة|خزنة|البنك|بنك|نقدية|قبض|صرف|ضامن|كفيل|فرع|فروع|شاسيه|موتور|مرتجع|عكوسات|سند|قضية|قضايا|الصادر|رقم صادر|صادر|وعد سداد|وعود السداد|مستحقات|متعثر|تعثر|سجل العمليات|سجل النشاط)/.test(q);
+    const businessData = /(?:عميل|عملاء|مبيعات|بيع|اشترى|شراء|تقسيط|قسط|اقساط|أقساط|سداد|تحصيل|مورد|مشتريات|فاتورة|مخزون|موديل|دراجة|موتوسيكل|قطع|قطعة|وحدة|خزينة|خزنة|البنك|بنك|نقدية|قبض|صرف|ضامن|كفيل|فرع|فروع|شاسيه|موتور|مرتجع|عكوسات|سند|قضية|قضايا|الصادر|رقم صادر|صادر|وعد سداد|وعود السداد|مستحقات|متعثر|تعثر|سجل العمليات|سجل النشاط)/.test(q);
     const namedRecord = /(?:العميل|عميل|الضامن|ضامن|المورد|مورد|القضية|قضية|الصادر|رقم صادر|كود|رقم|فاتورة|الشاسيه|شاسيه|الموتور|موتور)\s+[\u0621-\u064A\d]/.test(q);
-    const namedPersonDataQuestion = /(?:^|\s)[\u0621-\u064A]{2,}(?:\s+[\u0621-\u064A]{2,}){0,3}\s+(?:دفع|دفعته|سدد|سدّد|سداد|عليه|عليها|له|لها|معاه|معاها|اشترى|اشترت|بياناته|بياناتها|حسابه|حسابها|عقده|عقدها|اقساطه|اقساطها|مبيعاته|رصيده|اخر قسط|آخر قسط)/.test(q);
+    const namedPersonDataQuestion = /(?:^|\s)[\u0621-\u064A]{2,}(?:\s+[\u0621-\u064A]{2,}){0,3}\s+(?:دفع|دفعته|سدد|سدّد|سداد|عليه|عليها|عنده|عندها|له|لها|معاه|معاها|اشترى|اشترت|امتى|متى|بياناته|بياناتها|حسابه|حسابها|عقده|عقدها|اقساطه|اقساطها|مبيعاته|رصيده|اخر قسط|آخر قسط)/.test(q);
     return explicitContext || namedRecord || namedPersonDataQuestion || (dataIntent && businessData);
   }
   function isFollowUpQuestion(question) {
@@ -850,12 +852,13 @@
           });
           // Every showroom-data answer is deterministic and sourced from SQLite. SQLite-backed facts remain authoritative. The model may explain a
           // grounded result, but never substitutes generated numbers for it.
-          if (result.available && result.answer) {
-            if (!needsData) answer = result.answer;
-            else if (detailedCustomerAnswer && result.answer.trim()) {
-              answer = detailedCustomerAnswer + '\\n\\n' + sanitizeChatText(result.answer);
-            }
-          } else if (status) status.textContent = 'وضع المساعدة المحلي بالقواعد والبيانات متاح على هذا الجهاز.';
+          if (result.available && result.answer && !needsData) {
+            answer = result.answer;
+          } else if (needsData && status) {
+            status.textContent = 'تمت الإجابة من بيانات SQLite المحلية مع احترام صلاحيات الحساب.';
+          } else if (status) {
+            status.textContent = 'وضع المساعدة المحلي بالقواعد والبيانات متاح على هذا الجهاز.';
+          }
         } catch (_) { if (status) status.textContent = 'حصلت مشكلة مؤقتة؛ جرّب سؤالًا أقصر.'; }
       }
       answer = sanitizeChatText(answer);
