@@ -886,8 +886,30 @@ class LocalAIEngine:
                 diagnostic += "; prompt_tokens={} context_tokens={}".format(
                     context_error.group(1), context_error.group(2)
                 )
-            elif "srv    send_error" in stdout_diagnostic or "send_error:" in stdout_diagnostic:
-                diagnostic += "; model reported a task error on stdout (details redacted)"
+            else:
+                # Capture only technical diagnostic lines from llama.cpp/ggml.
+                # Never log free-form stdout because it can contain model output.
+                technical_lines = []
+                for output_line in stdout_diagnostic.splitlines():
+                    candidate = output_line.strip()
+                    if not re.match(
+                        r"^(?:error:|fatal:|warning:|llama(?:_[A-Za-z0-9_]+)?|"
+                        r"ggml(?:_[A-Za-z0-9_]+)?|srv(?:\\s|:)|common(?:\\s|:)|main(?:\\s|:))",
+                        candidate,
+                        re.IGNORECASE,
+                    ):
+                        continue
+                    if re.search(
+                        r"error|failed|failure|abort|cannot|unable|out of memory|alloc|"
+                        r"context|prompt|token|signal|exception|invalid|decode|load_model",
+                        candidate,
+                        re.IGNORECASE,
+                    ):
+                        technical_lines.append(candidate[:240])
+                if technical_lines:
+                    diagnostic += "; stdout diagnostics: " + " | ".join(technical_lines[-3:])
+                elif "send_error:" in stdout_diagnostic:
+                    diagnostic += "; model reported a task error on stdout (details redacted)"
             logging.getLogger("bakry.local_ai").warning(
                 "Optional model exited with code %s; stderr: %s; using rules-only",
                 completed.returncode, diagnostic
