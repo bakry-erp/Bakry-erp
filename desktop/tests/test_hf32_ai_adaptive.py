@@ -634,23 +634,3 @@ def test_rules_only_ai_returns_verified_sqlite_answer_without_regenerating_figur
     assert answer == verified
     assert "999999999" not in answer
     assert "SQLite" not in answer
-
-def test_rules_only_ai_returns_verified_sqlite_answer_without_regenerating_figures():
-    verified = (
-        "ملف العميل: محمود طارق\n"
-        "إجمالي قيمة العقود المسجل: 100,000 ج.م\n"
-        "إجمالي المدفوع حسب بيانات العقود: 75,000 ج.م\n"
-        "إجمالي المتبقي على العقود: 25,000 ج.م"
-    )
-    answer = LocalAIEngine._rules_only_answer(
-        "محمود طارق دفع كام؟",
-        {
-            "verifiedLocalAnswer": verified,
-            "salesTotal": 999999999,
-            "instruction": "استخدم الوقائع المرفقة فقط."
-        }
-    )
-    assert answer == verified
-    assert "999999999" not in answer
-    assert "SQLite" not in answer
-
