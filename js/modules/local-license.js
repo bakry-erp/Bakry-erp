@@ -274,7 +274,7 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmtqcYgRviY5AQDO32qshyoUVdjpD
       if (stateEl) {
         if (!status || status.state === 'uninitialized') stateEl.textContent = 'جارٍ التحقق من الترخيص...';
         else if (status.state === 'storage-unavailable') stateEl.textContent = 'تعذر التحقق مؤقتًا — لم يتم الحكم على صلاحية الاشتراك';
-        else if (status.state === 'verification-unavailable') stateEl.textContent = 'آخر تحقق صالح — جارٍ إعادة الاتصال';
+        else if (status.state === 'verification-unavailable') stateEl.textContent = status.active ? 'آخر تحقق صالح — جارٍ إعادة الاتصال' : 'جارٍ استعادة اتصال قاعدة الترخيص تلقائيًا';
         else if (status.active) stateEl.textContent = `فعال — ${status.planLabel || 'اشتراك محلي'}`;
         else if (status.state === 'missing') stateEl.textContent = 'لا يوجد تفعيل محلي في مساحة هذا المتصفح';
         else stateEl.textContent = `غير فعال — ${status.reason}`;
