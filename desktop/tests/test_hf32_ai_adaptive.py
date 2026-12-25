@@ -75,6 +75,34 @@ def test_model_selector_uses_available_memory_not_only_total_ram(tmp_path):
     assert "0.5B" in selected.name
 
 
+def test_digitalahmed_egyptian_finetune_is_selected_on_a_4gb_device(tmp_path):
+    app_root = tmp_path / "app"
+    models = app_root / "desktop" / "resources" / "ai" / "models"
+    runtime = app_root / "desktop" / "resources" / "ai" / "runtimes" / "portable-test"
+    models.mkdir(parents=True)
+    runtime.mkdir(parents=True)
+    model = models / "DigitalAhmed-V3-qwen2.5-0.5B.Q4_K_M.gguf"
+    with model.open("wb") as stream:
+        stream.write(b"GGUF\\x03\\x00\\x00\\x00")
+        stream.truncate(398 * 1024 * 1024)
+    runner = _write_test_runner(runtime)
+    engine = LocalAIEngine(tmp_path / "data", app_root=app_root)
+    device = {"os":platform.system(), "osRelease":"test", "architecture":platform.machine(),
+              "is64Bit":ctypes.sizeof(ctypes.c_void_p) == 8, "isWindows7":False,
+              "ramBytes":4*1024**3, "ramGb":4.0,
+              "availableRamBytes":3*1024**3, "availableRamGb":3.0, "cpuCores":4,
+              "gpuAvailable":False, "recommendedTier":"mini-nabd", "recommendedLabel":"مصري صغير",
+              "recommendedContext":2048}
+    with patch.object(engine, "detect_device", return_value=device), \\
+         patch.object(engine, "_runtime_dirs", return_value=[runtime]), \\
+         patch.object(engine, "_model_dirs", return_value=[models]):
+        status = engine.configure(str(runner), str(model))
+    assert status["ready"] is True
+    assert status["selectedModelTier"] == "egyptian-small"
+    assert status["modelName"] == model.name
+    assert status["modelBytes"] == 398 * 1024 * 1024
+
+
 def test_mini_nabd_egyptian_profile_is_detected_on_a_4gb_device(tmp_path):
     app_root = tmp_path / "app"
     models = app_root / "desktop" / "resources" / "ai" / "models"
@@ -173,6 +201,8 @@ def test_model_prompt_defaults_to_egyptian_and_protects_financial_truth(tmp_path
     assert "لا تخترع أسماء عملاء أو أرقام هواتف" in prompt
     assert "لا تستنتج رصيدًا أو إجماليًا من معلومات ناقصة" in prompt
     assert "لا تطلب كلمات المرور داخل المحادثة" in prompt
+    assert "لست أحمد حسين ولا أي شخصية أخرى" in prompt
+    assert "لا تقل إنك أحمد أو تتقمص شخصية صاحب أي نموذج" in prompt
 
 
 def test_context_sanitization_never_exposes_provenance(tmp_path):
