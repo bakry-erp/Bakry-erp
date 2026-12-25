@@ -217,7 +217,8 @@
         }
         const allRefunds=allTransactions.filter(row=>
           String(row.sourceKind||row.source_kind||'')==='purchase_return_cash_refund' &&
-          Number(row.purchaseId||row.purchase_id)===previewPurchaseId);
+          Number(row.purchaseId||row.purchase_id)===previewPurchaseId &&
+          !row.reversedAt && !row.reversedByTransactionId);
         const expectedRefundReturns=committedReturns.filter(row=>money(row.cashRefund)>0.009);
         if(allRefunds.length!==expectedRefundReturns.length)throw new Error('عدد سندات رد المشتريات لا يطابق سجل المرتجعات المعتمدة.');
         for(const row of expectedRefundReturns){
