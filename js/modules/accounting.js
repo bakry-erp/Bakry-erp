@@ -56,8 +56,10 @@ App.Accounting = {
                     txs.forEach(tx => {
                         const amount = Math.max(0, Number(tx.amount) || 0);
                         const type = String(tx.type || tx.transactionType || '');
-                        if (type === 'قبض') income += amount;
-                        else if (type === 'صرف') {
+                        if (type === 'قبض') {
+                            income += amount;
+                            if (String(tx.category || '') === 'عكس سداد مورد') { reversals += amount; reversalCount += 1; }
+                        } else if (type === 'صرف') {
                             outflow += amount;
                             if (reversalCategories.has(String(tx.category || ''))) { reversals += amount; reversalCount += 1; }
                             else operatingOutflow += Math.max(0, amount - Math.min(amount, Math.max(0, Number(tx.reversedAmount) || 0)));
@@ -378,6 +380,197 @@ App.Accounting = {
             document.getElementById('transaction-modal').classList.remove('hidden');
         },
 
+        reverseSupplierPaymentVoucher: async function(transactionId, adminPassword) {
+            if (currentRole !== 'admin' && currentRole !== 'accounting') {
+                await BakryDialogs.alert('غير مسموح بعكس سند سداد المورد.');
+                return false;
+            }
+            if (!App.Auth?.checkPasswordMatch?.('admin', adminPassword)) {
+                await BakryDialogs.alert('كلمة مرور المدير غير صحيحة. لم يتم تغيير أي بيانات.');
+                return false;
+            }
+            let committed = false;
+            let result = null;
+            try {
+                const previewTx = await MotoDB.getById('transactions', transactionId);
+                if (!previewTx || String(previewTx.category || '') !== 'شراء بضاعة' ||
+                    String(previewTx.type || previewTx.transactionType || '') !== 'صرف' ||
+                    !/سداد دفعة مالية للمورد/.test(String(previewTx.description || ''))) {
+                    throw new Error('هذا السند ليس دفعة مورد موثقة من شاشة مستحقات الموردين.');
+                }
+                const previewDueId = Number(previewTx.supplierDueId || previewTx.supplier_due_id || previewTx.refId || previewTx.ref_id);
+                const previewDue = await MotoDB.getById('supplier_dues', previewDueId);
+                if (!previewDue || previewDue.purchaseId || previewDue.purchase_id) {
+                    throw new Error('تعذر مطابقة السند مع مديونية مورد مستقلة. فواتير الشراء لها مسار مراجعة منفصل.');
+                }
+                if (!await BakryDialogs.confirm(
+                    `عكس سند سداد مورد واحد: ${previewTx.code || previewTx.id}\nالمورد: ${previewDue.supplierName || 'مورد رقم ' + previewDue.supplierId}\nالفاتورة: ${previewDue.invoiceNo || previewDue.id}\nالمبلغ: ${Number(previewTx.amount || 0).toLocaleString('ar-EG')} ج.م\nسيُعاد المبلغ للخزنة وتُخفض دفعات المورد بنفس القيمة، مع الاحتفاظ بالسند الأصلي وتسجيل سند قبض عكسي.\nهل تريد المتابعة؟`
+                )) return false;
+                const verifiedBackup = App.TreasuryReconciliation?._createVerifiedCleanupBackup;
+                if (typeof verifiedBackup !== 'function') throw new Error('آلية النسخ الاحتياطي المالي الموثق غير متاحة؛ لم نعكس السند.');
+                await MotoDB._withUserMutationLock(async () => {
+                    MotoDB._assertUserWriteAllowed();
+                    const tx = await MotoDB.getById('transactions', transactionId);
+                    if (!tx || String(tx.category || '') !== 'شراء بضاعة' ||
+                        String(tx.type || tx.transactionType || '') !== 'صرف' ||
+                        !/سداد دفعة مالية للمورد/.test(String(tx.description || ''))) {
+                        throw new Error('هذا السند ليس دفعة مورد موثقة من شاشة مستحقات الموردين.');
+                    }
+                    const dueId = Number(tx.supplierDueId || tx.supplier_due_id || tx.refId || tx.ref_id);
+                    if (!Number.isSafeInteger(dueId) || dueId <= 0) {
+                        throw new Error('السند لا يحمل مرجع مديونية مورد صالحًا.');
+                    }
+                    const due = await MotoDB.getById('supplier_dues', dueId);
+                    if (!due || Number(due.id) !== dueId) throw new Error('مديونية المورد المرتبطة بالسند غير موجودة.');
+                    const dueSupplierId = Number(due.supplierId || due.supplier_id);
+                    const txSupplierId = Number(tx.supplierId || tx.supplier_id);
+                    if (!Number.isSafeInteger(dueSupplierId) || dueSupplierId <= 0 ||
+                        (txSupplierId > 0 && txSupplierId !== dueSupplierId)) {
+                        throw new Error('هوية المورد في السند لا تطابق سجل المديونية؛ أوقفنا العكس لحماية حساب مورد آخر.');
+                    }
+                    if (due.purchaseId || due.purchase_id) {
+                        throw new Error('هذه المديونية مرتبطة بفاتورة شراء ومرتجعات مخزون؛ استخدم مراجعة فاتورة الشراء حتى لا ينفصل رصيد الفاتورة عن المورد.');
+                    }
+                    const invoiceMatch = String(tx.description || '').match(/فاتورة رقم\s*\(([^)]*)\)/);
+                    if (invoiceMatch && String(invoiceMatch[1]).trim() !== String(due.invoiceNo || '').trim()) {
+                        throw new Error('رقم فاتورة المورد في السند لا يطابق سجل المديونية.');
+                    }
+                    if (tx.reversedAt || tx.reversedByTransactionId) throw new Error('تم عكس هذا السند بالفعل.');
+                    const allTransactions = await MotoDB.getAll('transactions');
+                    if (allTransactions.some(row => Number(row.reversalOfTransactionId) === Number(tx.id))) {
+                        throw new Error('يوجد سند عكسي سابق مرتبط بهذا السند؛ لا يمكن تكرار العكس.');
+                    }
+                    const payments = allTransactions.filter(row =>
+                        String(row.category || '') === 'شراء بضاعة' &&
+                        String(row.type || row.transactionType || '') === 'صرف' &&
+                        Number(row.supplierDueId || row.supplier_due_id || row.refId || row.ref_id) === dueId &&
+                        /سداد دفعة مالية للمورد/.test(String(row.description || ''))
+                    );
+                    const reversedIds = new Set(allTransactions
+                        .filter(row => Number(row.reversalOfTransactionId) > 0)
+                        .map(row => Number(row.reversalOfTransactionId)));
+                    const activePayments = payments.filter(row =>
+                        !row.reversedAt && !row.reversedByTransactionId && !reversedIds.has(Number(row.id))
+                    );
+                    if (!activePayments.some(row => Number(row.id) === Number(tx.id))) {
+                        throw new Error('السند غير موجود ضمن دفعات المورد النشطة.');
+                    }
+                    const toMinor = value => {
+                        const number = Number(value);
+                        if (!Number.isFinite(number) || number < 0) throw new Error('توجد قيمة مالية غير صالحة في سجل المورد.');
+                        return Math.round((number + Number.EPSILON) * 100);
+                    };
+                    const dueTotalCents = toMinor(due.totalAmount);
+                    const paidCents = toMinor(due.paidAmount);
+                    const activePaymentsCents = activePayments.reduce((sum, row) => sum + toMinor(row.amount), 0);
+                    if (paidCents > dueTotalCents || activePaymentsCents !== paidCents) {
+                        throw new Error('إجمالي دفعات الخزنة لا يطابق المدفوع المسجل على المورد؛ أوقفنا العملية لمراجعة الحساب يدويًا.');
+                    }
+                    // Snapshot while the shared mutation lock is held, so the verified
+                    // backup is the exact financial state immediately before this commit.
+                    await verifiedBackup.call(App.TreasuryReconciliation);
+                    const selectedAmountCents = toMinor(tx.amount);
+                    if (selectedAmountCents <= 0 || selectedAmountCents > paidCents) {
+                        throw new Error('قيمة السند المحدد غير صالحة للعكس.');
+                    }
+                    const remainingPaidCents = paidCents - selectedAmountCents;
+                    const remainingDueCents = dueTotalCents - remainingPaidCents;
+                    const updatedDue = {
+                        ...due,
+                        paidAmount: remainingPaidCents / 100,
+                        remainingAmount: remainingDueCents / 100,
+                        status: remainingDueCents <= 0 ? 'paid' : remainingPaidCents > 0 ? 'partial' : 'pending',
+                        dueStatus: remainingDueCents <= 0 ? 'paid' : remainingPaidCents > 0 ? 'partial' : 'unpaid',
+                        updatedAt: new Date().toISOString()
+                    };
+                    const reversalId = MotoDB.makeCloudLocalId();
+                    const now = new Date().toISOString();
+                    const updatedOriginal = {
+                        ...tx,
+                        reversedAt: now,
+                        reversedByTransactionId: Number(reversalId),
+                        reversalReason: 'عكس سند سداد مورد منفرد بكلمة مرور المدير',
+                        reversedByRole: currentRole || 'admin'
+                    };
+                    const reversal = {
+                        id: Number(reversalId),
+                        code: await MotoDB.generateNextTxCode(),
+                        date: now,
+                        type: 'قبض',
+                        category: 'عكس سداد مورد',
+                        amount: selectedAmountCents / 100,
+                        description: `عكس سند سداد المورد ${tx.code || tx.id} — فاتورة ${due.invoiceNo || due.id}`,
+                        refId: dueId,
+                        supplierDueId: dueId,
+                        supplierId: Number(due.supplierId),
+                        reversalOfTransactionId: Number(tx.id),
+                        sourceKind: 'supplier-payment-reversal',
+                        sourceId: String(tx.id),
+                        user: currentRole || 'admin',
+                        paymentMethod: tx.paymentMethod || 'نقدي',
+                        _cloudUuid: MotoDB.makeRecordUuid(),
+                        _cloudRevision: 0
+                    };
+                    const audit = MotoDB._createAutomaticAudit('supplier_dues', 'put', updatedDue, {
+                        action: 'عكس سند سداد مورد منفرد',
+                        details: `عكس السند ${tx.code || tx.id} بمبلغ ${selectedAmountCents / 100} ج.م للفاتورة ${due.invoiceNo || due.id}. تم الاحتفاظ بالسند الأصلي وربط حركة قبض عكسية به.`
+                    });
+                    if (!audit) throw new Error('تعذر إنشاء سجل التدقيق؛ لم نعكس السند.');
+                    audit.supplierPaymentReversalSnapshot = {
+                        originalTransaction: tx, updatedOriginal, reversal,
+                        dueBefore: due, dueAfter: updatedDue, changedAt: now
+                    };
+                    const writes = [
+                        { store: 'supplier_dues', method: 'put', value: updatedDue },
+                        { store: 'transactions', method: 'put', value: updatedOriginal },
+                        { store: 'transactions', method: 'add', value: reversal },
+                        MotoDB._auditWrite(audit)
+                    ];
+                    const cloud = Boolean(window.CloudSync?.isActive?.());
+                    const changes = [
+                        { store: 'supplier_dues', row: updatedDue, action: 'put' },
+                        { store: 'transactions', row: updatedOriginal, action: 'put' },
+                        { store: 'transactions', row: reversal, action: 'put' },
+                        { store: 'audit_logs', row: audit, action: 'put' }
+                    ];
+                    await MotoDB.getStorageDriver().commitBatch({
+                        writes,
+                        ...(cloud ? {
+                            outbox: {
+                                changes: changes.map(change => ({ ...change, operationUuid: MotoDB.makeRecordUuid() })),
+                                owner: await MotoDB._cloudOperationDeviceMeta(),
+                                inFlightOperationUuids: [...(window.CloudSync?.inFlight || [])],
+                                now
+                            }
+                        } : {})
+                    });
+                    MotoDB._rememberAutomaticAudit?.(audit);
+                    for (const store of ['supplier_dues', 'transactions', 'audit_logs']) App.invalidateDataSnapshot?.(store);
+                    if (cloud) Promise.resolve(MotoDB.getOutbox()).then(rows => {
+                        window.__bakryPendingCount = rows.length;
+                        window.CloudSync?.updateBadge?.();
+                        window.CloudSync?.schedule?.(250);
+                    }).catch(() => {});
+                    result = { due: updatedDue, original: updatedOriginal, reversal };
+                    committed = true;
+                });
+            } catch (error) {
+                await BakryDialogs.alert(committed
+                    ? 'تم عكس سند المورد، لكن حدث خطأ بعد الحفظ: ' + (error?.message || error)
+                    : 'تعذر عكس سند المورد: ' + (error?.message || error) + '\nلم يتم اعتماد أي تغيير مالي.');
+                return committed;
+            }
+            if (!committed || !result) return false;
+            try { App.logActivity('عكس سند سداد مورد', `تم عكس السند ${result.original.code || result.original.id} وتسجيل قبض عكسي للخزنة بقيمة ${result.reversal.amount} ج.م.`); }
+            catch (error) { console.warn('تعذر تسجيل ملخص نشاط عكس سند المورد بعد الحفظ:', error); }
+            try { await App.saveAutoBackup(); }
+            catch (error) { console.warn('تم عكس سند المورد، لكن تعذر تحديث النسخة الاحتياطية اللاحقة:', error); }
+            try { await this.updateSafeMetrics(); await this.renderTransactions(true); }
+            catch (error) { console.warn('تم عكس سند المورد، لكن تعذر تحديث العرض فورًا:', error); }
+            await BakryDialogs.alert('تم عكس سند المورد المحدد بنجاح. تم تحديث مديونية المورد ورصيد الخزنة مع الاحتفاظ بالسند الأصلي.');
+            return true;
+        },
+
         deleteTransaction: async function(id) {
             const tx = await MotoDB.getById('transactions', id);
             if (!tx) return;
@@ -391,6 +584,12 @@ App.Accounting = {
             const adminPasswordValid = Boolean(App.Auth?.checkPasswordMatch?.('admin', adminPassword));
             if (!adminPasswordValid) {
                 await BakryDialogs.alert('كلمة مرور المدير غير صحيحة. لم يتم حذف السند أو تغيير أي رصيد.');
+                return;
+            }
+            if (String(tx.category || '') === 'شراء بضاعة' &&
+                String(tx.type || tx.transactionType || '') === 'صرف' &&
+                /سداد دفعة مالية للمورد/.test(String(tx.description || ''))) {
+                await this.reverseSupplierPaymentVoucher(id, adminPassword);
                 return;
             }
             if (String(tx.category || '') === 'قسط شهري' && String(tx.type || tx.transactionType || '') === 'قبض') {
@@ -635,57 +834,119 @@ App.Accounting = {
 
         submitSupplierPayment: async function(e) {
             e.preventDefault();
-
             const dueId = Number(document.getElementById('pay-sup-due-id').value);
             const amountToPay = Number(document.getElementById('pay-sup-actual-amount').value);
             const payNotes = document.getElementById('pay-sup-notes').value.trim();
-
-            const d = await MotoDB.getById('supplier_dues', dueId);
-            if (!d) return;
-
-            const remaining = d.totalAmount - d.paidAmount;
-            if (amountToPay <= 0 || amountToPay > remaining) {
-                alert("يرجى إدخال مبلغ سداد صحيح لا يتجاوز القيمة المتبقية للمورد.");
+            const paymentMethod = document.getElementById('pay-sup-payment-method').value || 'نقدي';
+            if (!Number.isSafeInteger(dueId) || dueId <= 0 || !Number.isFinite(amountToPay) || amountToPay <= 0) {
+                await BakryDialogs.alert('أدخل مديونية ومبلغ سداد صحيحين.');
                 return;
             }
-
+            const amountCents = Math.round((amountToPay + Number.EPSILON) * 100);
+            let committed = false;
+            let result = null;
             try {
-                d.paidAmount += amountToPay;
-                if (d.paidAmount >= d.totalAmount) {
-                    d.status = 'paid';
-                }
-                await MotoDB.update('supplier_dues', d);
-
-                const suppliers = await MotoDB.getAll('suppliers');
-                const sup = suppliers.find(s => s.id === d.supplierId);
-                const supName = sup ? sup.name : 'مورد';
-
-                const txCode = await MotoDB.generateNextTxCode();
-                const now = new Date();
-                const dateStr = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0') + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
-
-                const txObj = {
-                    code: txCode,
-                    date: dateStr,
-                    type: 'صرف',
-                    category: 'شراء بضاعة',
-                    amount: amountToPay,
-                    description: `سداد دفعة مالية للمورد (${supName}) - فاتورة رقم (${d.invoiceNo}) - ملاحظات: ${payNotes}`,
-                    refId: dueId,
-                    user: currentRole === 'admin' ? 'Admin' : 'موظف حسابات',
-                    paymentMethod: document.getElementById('pay-sup-payment-method').value || 'نقدي'
-                };
-                await MotoDB.add('transactions', txObj);
-
-                App.logActivity("تسديد قسط مورد", `سداد دفعة مالية للمورد (${supName}) بقيمة (${amountToPay.toLocaleString('ar-EG')} ج.م) للفاتورة (${d.invoiceNo})`);
-                App.showDesktopToast?.('تم سداد مستحقات المورد', `${supName} — ${amountToPay.toLocaleString('ar-EG')} ج.م`, { kind: 'success', category: 'supplier' });
-                await App.saveAutoBackup();
-                
-                this.closePaySupplierModal();
-                this.render();
-            } catch (err) {
-                alert("فشل عملية الدفع: " + err);
+                await MotoDB._withUserMutationLock(async () => {
+                    MotoDB._assertUserWriteAllowed();
+                    const due = await MotoDB.getById('supplier_dues', dueId);
+                    if (!due) throw new Error('مديونية المورد غير موجودة؛ لم يتم تسجيل السداد.');
+                    const totalCents = Math.round((Number(due.totalAmount) + Number.EPSILON) * 100);
+                    const paidCents = Math.round((Number(due.paidAmount || 0) + Number.EPSILON) * 100);
+                    if (!Number.isSafeInteger(totalCents) || !Number.isSafeInteger(paidCents) ||
+                        totalCents < 0 || paidCents < 0 || paidCents > totalCents ||
+                        amountCents <= 0 || amountCents > totalCents - paidCents) {
+                        throw new Error('مبلغ السداد يتجاوز المتبقي أو أن رصيد المورد غير متزن.');
+                    }
+                    const suppliers = await MotoDB.getAll('suppliers');
+                    const supplier = suppliers.find(row => Number(row.id) === Number(due.supplierId));
+                    const supplierName = supplier?.name || 'مورد';
+                    const nextPaid = paidCents + amountCents;
+                    const nextRemaining = totalCents - nextPaid;
+                    const updatedDue = {
+                        ...due,
+                        paidAmount: nextPaid / 100,
+                        remainingAmount: nextRemaining / 100,
+                        status: nextRemaining <= 0 ? 'paid' : 'partial',
+                        dueStatus: nextRemaining <= 0 ? 'paid' : 'partial',
+                        updatedAt: new Date().toISOString()
+                    };
+                    const now = new Date();
+                    const dateStr = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' +
+                        String(now.getDate()).padStart(2,'0') + ' ' + String(now.getHours()).padStart(2,'0') + ':' +
+                        String(now.getMinutes()).padStart(2,'0');
+                    const txObj = {
+                        id: Number(MotoDB.makeCloudLocalId()),
+                        code: await MotoDB.generateNextTxCode(),
+                        date: dateStr,
+                        type: 'صرف',
+                        category: 'شراء بضاعة',
+                        amount: amountCents / 100,
+                        description: `سداد دفعة مالية للمورد (${supplierName}) - فاتورة رقم (${due.invoiceNo}) - ملاحظات: ${payNotes}`,
+                        refId: dueId,
+                        supplierDueId: dueId,
+                        supplierId: Number(due.supplierId),
+                        sourceKind: 'supplier-due-payment',
+                        sourceId: String(dueId),
+                        user: currentRole === 'admin' ? 'Admin' : 'موظف حسابات',
+                        paymentMethod,
+                        _cloudUuid: MotoDB.makeRecordUuid(),
+                        _cloudRevision: 0
+                    };
+                    const audit = MotoDB._createAutomaticAudit('supplier_dues', 'put', updatedDue, {
+                        action: 'سداد دفعة مورد',
+                        details: `سداد ${amountCents / 100} ج.م للمورد ${supplierName} عن الفاتورة ${due.invoiceNo || dueId}. تم حفظ المديونية وحركة الخزنة ذريًا.`
+                    });
+                    if (!audit) throw new Error('تعذر إنشاء سجل التدقيق؛ لم يتم تسجيل السداد.');
+                    audit.supplierPaymentSnapshot = { dueBefore: due, dueAfter: updatedDue, transaction: txObj };
+                    const writes = [
+                        { store: 'supplier_dues', method: 'put', value: updatedDue },
+                        { store: 'transactions', method: 'add', value: txObj },
+                        MotoDB._auditWrite(audit)
+                    ];
+                    const cloud = Boolean(window.CloudSync?.isActive?.());
+                    const changes = [
+                        { store: 'supplier_dues', row: updatedDue, action: 'put' },
+                        { store: 'transactions', row: txObj, action: 'put' },
+                        { store: 'audit_logs', row: audit, action: 'put' }
+                    ];
+                    await MotoDB.getStorageDriver().commitBatch({
+                        writes,
+                        ...(cloud ? {
+                            outbox: {
+                                changes: changes.map(change => ({ ...change, operationUuid: MotoDB.makeRecordUuid() })),
+                                owner: await MotoDB._cloudOperationDeviceMeta(),
+                                inFlightOperationUuids: [...(window.CloudSync?.inFlight || [])],
+                                now: new Date().toISOString()
+                            }
+                        } : {})
+                    });
+                    MotoDB._rememberAutomaticAudit?.(audit);
+                    for (const store of ['supplier_dues', 'transactions', 'audit_logs']) App.invalidateDataSnapshot?.(store);
+                    if (cloud) Promise.resolve(MotoDB.getOutbox()).then(rows => {
+                        window.__bakryPendingCount = rows.length;
+                        window.CloudSync?.updateBadge?.();
+                        window.CloudSync?.schedule?.(250);
+                    }).catch(() => {});
+                    result = { due: updatedDue, transaction: txObj, supplierName };
+                    committed = true;
+                });
+            } catch (error) {
+                await BakryDialogs.alert(committed
+                    ? 'تم تسجيل سداد المورد، لكن حدث خطأ بعد الحفظ: ' + (error?.message || error)
+                    : 'فشل تسجيل دفعة المورد: ' + (error?.message || error) + '\nلم يتم اعتماد أي تغيير مالي.');
+                return;
             }
+            if (!committed || !result) return;
+            try { App.logActivity('تسديد قسط مورد', `سداد ${amountCents / 100} ج.م للمورد ${result.supplierName} عن الفاتورة ${result.due.invoiceNo}.`); }
+            catch (error) { console.warn('تعذر تسجيل ملخص نشاط سداد المورد بعد الحفظ:', error); }
+            App.showDesktopToast?.('تم سداد مستحقات مورد', `${result.supplierName} — ${(amountCents / 100).toLocaleString('ar-EG')} ج.م`, { kind: 'success', category: 'supplier' });
+            try { await App.saveAutoBackup(); }
+            catch (error) { console.warn('تم تسجيل دفعة المورد ذريًا، لكن تعذر تحديث النسخة الاحتياطية اللاحقة:', error); }
+            try {
+                this.closePaySupplierModal();
+                await this.render();
+            } catch (error) { console.warn('تم تسجيل دفعة المورد، لكن تعذر تحديث الشاشة فورًا:', error); }
+            await BakryDialogs.alert('تم تسجيل دفعة المورد وتحديث حركة الخزنة والمديونية في عملية واحدة.');
         },
 
         deleteSupplierDue: async function(dueId) {
