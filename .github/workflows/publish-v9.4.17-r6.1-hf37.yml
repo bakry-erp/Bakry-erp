@@ -41,10 +41,10 @@ jobs:
           gh api "repos/${GITHUB_REPOSITORY}/commits/${TARGET_SHA}" --jq '.sha' | grep -Fx "$TARGET_SHA" >/dev/null
 
           for run_id in "$WINDOWS_RUN_ID" "$WINDOWS7_RUN_ID" "$SOURCE_RUN_ID"; do
-            gh api "repos/${GITHUB_REPOSITORY}/actions/runs/$run_id" \
-              --jq --arg sha "$TARGET_SHA" \
-              'select(.status == "completed" and .conclusion == "success" and .head_sha == $sha) | .id' \
-              | grep -Fx "$run_id" >/dev/null
+            run_json="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/$run_id")"
+            jq -e --arg sha "$TARGET_SHA" --arg id "$run_id" \
+              '.status == "completed" and .conclusion == "success" and .head_sha == $sha and (.id | tostring) == $id' \
+              <<< "$run_json" >/dev/null
           done
 
           manifest="$(gh api "repos/${GITHUB_REPOSITORY}/contents/release.json?ref=${TARGET_SHA}" --jq '.content' | base64 -d)"
