@@ -191,3 +191,14 @@ def test_hf40_nawah_output_uses_safe_egyptian_wording():
     )
     assert "تقدر" in answer
     assert "المعلومة دي مش متاحة" in answer
+
+
+def test_hf40_package_runtime_rejects_runner_at_or_above_100mb(tmp_path, monkeypatch):
+    from tools import package_ai_runtime
+    runner = _write_pe(tmp_path / "llama-cli.exe", 0x8664)
+    monkeypatch.setattr(package_ai_runtime, "MAX_RUNTIME_SIZE_BYTES", 500_000)
+    import pytest
+    with pytest.raises(RuntimeError, match="below 100 MB"):
+        package_ai_runtime.package_runtime(
+            runner, "win-x64-cpu", root=tmp_path, objdump=None
+        )
