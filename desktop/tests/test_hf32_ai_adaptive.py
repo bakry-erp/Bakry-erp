@@ -614,6 +614,10 @@ def test_local_ai_routes_natural_egyptian_questions_to_showroom_data():
     assert LocalAIEngine._needs_showroom_context("هل فيه قضية لمحمد؟") is True
     assert LocalAIEngine._needs_showroom_context("اشرح معنى المحاسبة بشكل عام") is False
     assert LocalAIEngine._needs_showroom_context("سؤال عام بدون بيانات المعرض: ما هي المحاسبة؟") is False
+    assert LocalAIEngine._needs_showroom_context("ما الفرق بين البيع النقدي والتقسيط؟") is False
+    assert LocalAIEngine._needs_showroom_context("اشرح قسم المبيعات") is False
+    assert "قسم المبيعات" in LocalAIEngine._rules_only_answer("اشرح قسم المبيعات")
+    assert "البيع النقدي" in LocalAIEngine._rules_only_answer("ما الفرق بين البيع النقدي والتقسيط؟")
 
 
 def test_rules_only_ai_returns_verified_sqlite_answer_without_regenerating_figures():
