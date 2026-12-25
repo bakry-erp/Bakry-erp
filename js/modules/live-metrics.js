@@ -52,7 +52,14 @@
       }
       const category = String(tx?.category || '').trim();
       const type = movementType(tx);
-      const amount = Math.max(0, number(tx?.amount));
+      const rawAmount = Number(tx?.amount);
+      if (!Number.isFinite(rawAmount) || rawAmount < 0) {
+        if (LEGACY_CUSTOMER_RETURN_CATEGORIES.has(category)) {
+          unsupportedTransactionIds.push(Number(tx?.id) || String(tx?.code || ''));
+        }
+        continue;
+      }
+      const amount = rawAmount;
       if (RETURN_RECEIPT_CATEGORIES.has(category) ||
           sourceKind === 'purchase_return_cash_refund') {
         if (type !== 'قبض') continue;
@@ -61,7 +68,7 @@
         continue;
       }
       if (!LEGACY_CUSTOMER_RETURN_CATEGORIES.has(category)) continue;
-      const dateKey = transactionDateKey(tx);
+      const dateKey = transactionDateKey({ date: tx?.date ?? tx?.occurredAt ?? tx?.timestamp });
       if (!dateKey) {
         undatedTransactionIds.push(Number(tx?.id) || String(tx?.code || ''));
         continue;
