@@ -486,3 +486,94 @@ test('supplier payment overpayment is rejected before any SQLite commit', async 
   assert.equal(committed, false);
   assert.ok(alerts.some(message => /يتجاوز المتبقي/.test(message)));
 });
+
+test('single supplier payment reversal updates due, original voucher and treasury receipt atomically', async () => {
+  const due = { id: 17, supplierId: 9, supplierName: 'مورد تجريبي', invoiceNo: 'INV-9', totalAmount: 500, paidAmount: 150.55, remainingAmount: 349.45, status: 'partial' };
+  const selected = {
+    id: 44, code: 'TX-44', category: 'شراء بضاعة', type: 'صرف', amount: 50.55,
+    description: 'سداد دفعة مالية للمورد (مورد تجريبي) - فاتورة رقم (INV-9)',
+    supplierDueId: 17, supplierId: 9, paymentMethod: 'نقدي'
+  };
+  const other = { id: 45, code: 'TX-45', category: 'شراء بضاعة', type: 'صرف', amount: 100,
+    description: 'سداد دفعة مالية للمورد (مورد تجريبي) - فاتورة رقم (INV-9)', supplierDueId: 17, supplierId: 9 };
+  const writes = [];
+  let batch = null, backupCount = 0, lockCalls = 0;
+  const sandbox = {
+    App: {
+      Auth: { checkPasswordMatch: (role,password) => role === 'admin' && password === '1234' },
+      TreasuryReconciliation: { _createVerifiedCleanupBackup: async () => { backupCount++; return true; } },
+      invalidateDataSnapshot: () => {},
+      logActivity: () => {},
+      saveAutoBackup: async () => {}
+    },
+    window: { CloudSync: { isActive: () => false } },
+    MotoDB: {
+      _withUserMutationLock: async callback => { lockCalls++; return callback(); },
+      _assertUserWriteAllowed: () => {},
+      getById: async (store,id) => store === 'transactions' && Number(id) === 44 ? { ...selected }
+        : store === 'supplier_dues' && Number(id) === 17 ? { ...due } : null,
+      getAll: async store => store === 'transactions' ? [{ ...selected }, { ...other }] : [],
+      makeCloudLocalId: () => 99,
+      makeRecordUuid: () => 'supplier-reversal-uuid',
+      generateNextTxCode: async () => 'TX-REV-99',
+      _createAutomaticAudit: (store,method,row,meta) => ({ id: 88, store, method, row, meta }),
+      _auditWrite: audit => ({ store: 'audit_logs', method: 'put', value: audit }),
+      getStorageDriver: () => ({ commitBatch: async input => { batch = input; writes.push(...input.writes); } }),
+      _rememberAutomaticAudit: () => {}
+    },
+    BakryDialogs: { confirm: async () => true, alert: async () => {} },
+    currentRole: 'admin',
+    console
+  };
+  vm.runInNewContext(read('js/modules/accounting.js'), sandbox);
+  const api = sandbox.App.Accounting;
+  api.updateSafeMetrics = async () => {};
+  api.renderTransactions = async () => {};
+  assert.equal(await api.reverseSupplierPaymentVoucher(44, '1234'), true);
+  assert.equal(backupCount, 1);
+  assert.equal(lockCalls, 1);
+  assert.ok(batch);
+  assert.deepEqual(writes.map(x => [x.store,x.method]), [
+    ['supplier_dues','put'], ['transactions','put'], ['transactions','add'], ['audit_logs','put']
+  ]);
+  assert.equal(writes[0].value.paidAmount, 100);
+  assert.equal(writes[0].value.remainingAmount, 400);
+  assert.equal(writes[1].value.reversedByTransactionId, 99);
+  assert.equal(writes[2].value.type, 'قبض');
+  assert.equal(writes[2].value.category, 'عكس سداد مورد');
+  assert.equal(writes[2].value.amount, 50.55);
+  assert.equal(writes[2].value.reversalOfTransactionId, 44);
+  assert.equal(writes[3].value.supplierPaymentReversalSnapshot.originalTransaction.id, 44);
+});
+
+test('supplier payment reversal rejects ledger mismatches before SQLite commit', async () => {
+  const due = { id: 17, supplierId: 9, invoiceNo: 'INV-9', totalAmount: 500, paidAmount: 200 };
+  const selected = { id: 44, code: 'TX-44', category: 'شراء بضاعة', type: 'صرف', amount: 50,
+    description: 'سداد دفعة مالية للمورد - فاتورة رقم (INV-9)', supplierDueId: 17, supplierId: 9 };
+  let committed = false;
+  const alerts = [];
+  const sandbox = {
+    App: {
+      Auth: { checkPasswordMatch: () => true },
+      TreasuryReconciliation: { _createVerifiedCleanupBackup: async () => true }
+    },
+    window: { CloudSync: { isActive: () => false } },
+    MotoDB: {
+      _withUserMutationLock: async callback => callback(),
+      _assertUserWriteAllowed: () => {},
+      getById: async (store,id) => store === 'transactions' ? { ...selected } : { ...due },
+      getAll: async store => store === 'transactions' ? [{ ...selected }] : [],
+      makeCloudLocalId: () => 99,
+      generateNextTxCode: async () => 'TX-REV-99',
+      getStorageDriver: () => ({ commitBatch: async () => { committed = true; } })
+    },
+    BakryDialogs: { confirm: async () => true, alert: async message => alerts.push(message) },
+    currentRole: 'admin',
+    console
+  };
+  vm.runInNewContext(read('js/modules/accounting.js'), sandbox);
+  const api = sandbox.App.Accounting;
+  assert.equal(await api.reverseSupplierPaymentVoucher(44, '1234'), false);
+  assert.equal(committed, false);
+  assert.ok(alerts.some(message => /لا يطابق المدفوع المسجل/.test(message)));
+});
