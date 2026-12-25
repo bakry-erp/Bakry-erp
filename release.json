@@ -576,7 +576,7 @@
       },
       {
         "url": "./js/modules/accounting.js?v=9.4.17-r61-hf36",
-        "sha256": "7e572effa8196bfd050be5564a3cd48d38e73e3b8619d17e2ea7384f50e6835c",
+        "sha256": "d7affcc90b023ed98af9fb9973dd8141aa9ae171d350751b241023b7a26c5e3a",
         "required": true
       },
       {
