@@ -280,7 +280,7 @@
     const asksSupplier=/(?:مورد|المورد|الموردين|حساب المورد|بيانات المورد)/.test(raw);
     const asksProduct=/(?:مخزون|المخزون|منتج|موديل|دراجة|موتور|شاسيه|قطعة|الوحدات المتاحة)/.test(raw);
     const asksPurchase=/(?:مشتريات|شراء|فاتورة شراء|المشتريات)/.test(raw)&&!/(?:مرتجع)/.test(raw);
-    const asksSales=/(?:مبيعات|فاتورة بيع|فواتير البيع|رقم الفاتورة|تفاصيل الفاتورة|عقد بيع|عقد تقسيط|بيع نقدي|بيع كاش)/.test(raw);
+    const asksSales=/(?:مبيعات|فاتورة بيع|فواتير البيع|رقم الفاتورة|تفاصيل الفاتورة|بيانات الفاتورة|عقد بيع|عقد تقسيط|بيع نقدي|بيع كاش|فاتورة\\s*(?:رقم\\s*)?(?:INV[-/]|[0-9]))/i.test(raw);
     const asksSupplierReturns=/(?:مرتجع مشتريات|مرتجع مورد|مرتجعات الموردين|مرتجع شراء|مرتجعات المشتريات)/.test(raw);
     const asksTreasury=/(?:خزينة|الخزينة|سند|حركة مالية|قبض|صرف|مرتجع|عكوسات)/.test(raw);
     const asksBranch=/(?:فرع|الفروع)/.test(raw);
@@ -386,7 +386,8 @@
         const customer = customerMap.get(Number(sale.customerId || sale.customer_id)) || {};
         const unit = unitMap.get(Number(sale.unitId || sale.unit_id));
         const product = unit ? productMap.get(Number(unit.productId || unit.product_id)) || {} : {};
-        const values = [sale.invoiceNo, sale.code, sale.id, customer.name, customer.code,
+        const invoiceDigits = String(sale.invoiceNo || '').replace(/\\D/g, '');
+        const values = [sale.invoiceNo, invoiceDigits, sale.code, sale.id, customer.name, customer.code,
           unit && (unit.chassis || unit.chassisNumber), unit && (unit.motor || unit.motorNumber),
           product.brand, product.model].map(normalizeCustomerLookup).filter(value => value.length >= 3);
         return { sale, customer, unit, product, score: values.reduce((best, value) =>
