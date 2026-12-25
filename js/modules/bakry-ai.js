@@ -417,7 +417,7 @@
           const category = String(tx.category || '');
           const amount = Math.max(0, Number(tx.amount) || 0);
           if (type === 'قبض' && ['مبيعات كاش', 'مقدم قسط', 'قسط شهري'].includes(category)) return sum + amount;
-          if (type === 'صرف' && ['عكس تحصيل قسط', 'عكس مقدم بيع', 'رد مقدم بيع', 'مرتجع تحصيل', 'استرداد عميل'].includes(category)) return sum - amount;
+          if (type === 'صرف' && (['عكس تحصيل قسط', 'عكس مقدم بيع', 'رد مقدم بيع', 'مرتجع تحصيل', 'استرداد عميل'].includes(category) || String(tx.sourceKind || tx.source_kind || '') === 'sale-initial-payment-reversal')) return sum - amount;
           return sum;
         }, 0);
         const linesForSale = [
