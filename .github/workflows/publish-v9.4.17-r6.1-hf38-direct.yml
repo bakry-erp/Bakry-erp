@@ -185,8 +185,7 @@ jobs:
             --repo "$REPO" --clobber
           echo "Published source package and notes to $TAG"
 
-      - name: Dispatch modern Windows installer builds for an existing release
-        if: steps.release.outputs.created != 'true'
+      - name: Dispatch modern Windows installer builds
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -201,8 +200,7 @@ jobs:
           gh workflow run .github/workflows/build-windows-exe.yml --repo "$GITHUB_REPOSITORY" --ref main -f release_tag="$RELEASE_TAG"
           echo "Modern Windows build workflow dispatched for the existing release."
 
-      - name: Dispatch Windows 7 installer builds for an existing release
-        if: steps.release.outputs.created != 'true'
+      - name: Dispatch Windows 7 installer builds
         shell: bash
         run: |
           set -euo pipefail
@@ -214,7 +212,7 @@ jobs:
         shell: bash
         env:
           TARGET_SHA: ${{ steps.preflight.outputs.target_sha }}
-          EXPECTED_EVENT: ${{ steps.release.outputs.created == 'true' && 'release' || 'workflow_dispatch' }}
+          EXPECTED_EVENT: workflow_dispatch
         run: |
           set -euo pipefail
           find_run_id() {
