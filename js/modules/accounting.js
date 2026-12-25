@@ -400,11 +400,27 @@ App.Accounting = {
                 }
                 const previewDueId = Number(previewTx.supplierDueId || previewTx.supplier_due_id || previewTx.refId || previewTx.ref_id);
                 const previewDue = await MotoDB.getById('supplier_dues', previewDueId);
-                if (!previewDue || previewDue.purchaseId || previewDue.purchase_id) {
-                    throw new Error('تعذر مطابقة السند مع مديونية مورد مستقلة. فواتير الشراء لها مسار مراجعة منفصل.');
+                if (!previewDue || Number(previewDue.id) !== previewDueId) {
+                    throw new Error('تعذر مطابقة السند مع سجل مديونية المورد.');
+                }
+                const previewPurchaseId = Number(previewDue.purchaseId || previewDue.purchase_id || 0);
+                const previewPurchase = previewPurchaseId > 0
+                    ? await MotoDB.getById('purchases', previewPurchaseId)
+                    : null;
+                if (previewPurchaseId > 0 && !previewPurchase) {
+                    throw new Error('مديونية المورد مرتبطة بفاتورة شراء غير موجودة؛ أوقفنا العكس لحماية المخزون والحسابات.');
+                }
+                if (previewPurchase) {
+                    const purchaseSupplierId = Number(previewPurchase.supplierId || previewPurchase.supplier_id);
+                    const invoiceCandidates = [previewPurchase.invoiceNo, previewPurchase.purchaseNumber, previewPurchase.code]
+                        .map(value => String(value || '').trim()).filter(Boolean);
+                    if (purchaseSupplierId !== Number(previewDue.supplierId || previewDue.supplier_id) ||
+                        (previewDue.invoiceNo && invoiceCandidates.length && !invoiceCandidates.includes(String(previewDue.invoiceNo).trim()))) {
+                        throw new Error('بيانات المورد أو رقم فاتورة الشراء لا تطابق سجل المديونية؛ لم نغيّر أي بيانات.');
+                    }
                 }
                 if (!await BakryDialogs.confirm(
-                    `عكس سند سداد مورد واحد: ${previewTx.code || previewTx.id}\nالمورد: ${previewDue.supplierName || 'مورد رقم ' + previewDue.supplierId}\nالفاتورة: ${previewDue.invoiceNo || previewDue.id}\nالمبلغ: ${Number(previewTx.amount || 0).toLocaleString('ar-EG')} ج.م\nسيُعاد المبلغ للخزنة وتُخفض دفعات المورد بنفس القيمة، مع الاحتفاظ بالسند الأصلي وتسجيل سند قبض عكسي.\nهل تريد المتابعة؟`
+                    `عكس سند سداد مورد واحد: ${previewTx.code || previewTx.id}\nالمورد: ${previewDue.supplierName || 'مورد رقم ' + previewDue.supplierId}\nالفاتورة: ${previewDue.invoiceNo || previewDue.id}${previewPurchase ? ' — فاتورة شراء مرتبطة' : ' — مديونية مستقلة'}\nالمبلغ: ${Number(previewTx.amount || 0).toLocaleString('ar-EG')} ج.م\nسيُعاد المبلغ للخزنة وتُخفض دفعات المورد بنفس القيمة، مع الاحتفاظ بالسند الأصلي. إذا كانت هناك مرتجعات مشتريات، ستتم مطابقة ردودها النقدية وتخفيضاتها قبل العكس.\nهل تريد المتابعة؟`
                 )) return false;
                 const verifiedBackup = App.TreasuryReconciliation?._createVerifiedCleanupBackup;
                 if (typeof verifiedBackup !== 'function') throw new Error('آلية النسخ الاحتياطي المالي الموثق غير متاحة؛ لم نعكس السند.');
@@ -428,8 +444,22 @@ App.Accounting = {
                         (txSupplierId > 0 && txSupplierId !== dueSupplierId)) {
                         throw new Error('هوية المورد في السند لا تطابق سجل المديونية؛ أوقفنا العكس لحماية حساب مورد آخر.');
                     }
-                    if (due.purchaseId || due.purchase_id) {
-                        throw new Error('هذه المديونية مرتبطة بفاتورة شراء ومرتجعات مخزون؛ استخدم مراجعة فاتورة الشراء حتى لا ينفصل رصيد الفاتورة عن المورد.');
+                    const purchaseId = Number(due.purchaseId || due.purchase_id || 0);
+                    const purchase = purchaseId > 0 ? await MotoDB.getById('purchases', purchaseId) : null;
+                    if (purchaseId > 0 && !purchase) {
+                        throw new Error('فاتورة الشراء المرتبطة بالمديونية غير موجودة؛ أوقفنا العكس دون تغيير المخزون أو الخزنة.');
+                    }
+                    if (purchase) {
+                        const purchaseSupplierId = Number(purchase.supplierId || purchase.supplier_id);
+                        const invoiceCandidates = [purchase.invoiceNo, purchase.purchaseNumber, purchase.code]
+                            .map(value => String(value || '').trim()).filter(Boolean);
+                        if (purchaseSupplierId !== dueSupplierId ||
+                            (due.invoiceNo && invoiceCandidates.length && !invoiceCandidates.includes(String(due.invoiceNo).trim())) ||
+                            Number(purchase._cloudRevision || 0) !== Number(previewPurchase?._cloudRevision || 0)) {
+                            throw new Error('تغيرت هوية المورد أو فاتورة الشراء منذ المعاينة؛ أعد فتح السند قبل العكس.');
+                        }
+                    } else if (previewPurchaseId > 0) {
+                        throw new Error('تغير ارتباط المديونية بفاتورة الشراء منذ المعاينة؛ أوقفنا العكس.');
                     }
                     const invoiceMatch = String(tx.description || '').match(/فاتورة رقم\s*\(([^)]*)\)/);
                     if (invoiceMatch && String(invoiceMatch[1]).trim() !== String(due.invoiceNo || '').trim()) {
@@ -463,8 +493,42 @@ App.Accounting = {
                     const dueTotalCents = toMinor(due.totalAmount);
                     const paidCents = toMinor(due.paidAmount);
                     const activePaymentsCents = activePayments.reduce((sum, row) => sum + toMinor(row.amount), 0);
-                    if (paidCents > dueTotalCents || activePaymentsCents !== paidCents) {
-                        throw new Error('إجمالي دفعات الخزنة لا يطابق المدفوع المسجل على المورد؛ أوقفنا العملية لمراجعة الحساب يدويًا.');
+                    let purchaseReturnCashCents = 0;
+                    let purchaseReturnTotalCents = 0;
+                    if (purchase) {
+                        const committedReturns = (Array.isArray(purchase.returnHistory) ? purchase.returnHistory : [])
+                            .filter(row => String(row.returnStatus || '') === 'committed');
+                        purchaseReturnTotalCents = committedReturns.reduce((sum, row) => sum + toMinor(row.amount || 0), 0);
+                        const expectedRefunds = committedReturns.filter(row => toMinor(row.cashRefund || 0) > 0);
+                        const refundTransactions = allTransactions.filter(row =>
+                            String(row.sourceKind || row.source_kind || '') === 'purchase_return_cash_refund' &&
+                            Number(row.purchaseId || row.purchase_id) === purchaseId
+                        );
+                        if (refundTransactions.length !== expectedRefunds.length) {
+                            throw new Error('عدد سندات رد مرتجعات فاتورة الشراء لا يطابق سجل المرتجعات؛ أوقفنا العكس للمراجعة اليدوية.');
+                        }
+                        for (const returnRow of expectedRefunds) {
+                            const refundMatches = refundTransactions.filter(row =>
+                                String(row.sourceId || row.source_id || '') === String(returnRow.id)
+                            );
+                            if (refundMatches.length !== 1 ||
+                                String(refundMatches[0].category || '') !== 'مرتجع مشتريات' ||
+                                String(refundMatches[0].type || refundMatches[0].transactionType || '') !== 'قبض' ||
+                                toMinor(refundMatches[0].amount || 0) !== toMinor(returnRow.cashRefund || 0) ||
+                                (Number(refundMatches[0].supplierDueId || refundMatches[0].supplier_due_id || dueId) !== dueId)) {
+                                throw new Error('سند الرد النقدي لمرتجع مشتريات لا يطابق سجل المرتجع؛ أوقفنا عكس دفعة المورد.');
+                            }
+                            purchaseReturnCashCents += toMinor(returnRow.cashRefund || 0);
+                        }
+                        const expectedDueTotalCents = toMinor(purchase.totalAmount) - purchaseReturnTotalCents;
+                        if (expectedDueTotalCents < 0 || dueTotalCents !== expectedDueTotalCents ||
+                            (purchase.netTotalAmount != null && toMinor(purchase.netTotalAmount) !== dueTotalCents)) {
+                            throw new Error('إجمالي مديونية فاتورة الشراء لا يطابق صافي الفاتورة بعد المرتجعات؛ أوقفنا العكس.');
+                        }
+                    }
+                    const netPaymentLedgerCents = activePaymentsCents - purchaseReturnCashCents;
+                    if (paidCents > dueTotalCents || netPaymentLedgerCents !== paidCents) {
+                        throw new Error('صافي دفعات الخزنة بعد خصم ردود مرتجعات الشراء لا يطابق المدفوع المسجل على المورد؛ أوقفنا العملية للمراجعة اليدوية.');
                     }
                     // Snapshot while the shared mutation lock is held, so the verified
                     // backup is the exact financial state immediately before this commit.
@@ -483,6 +547,12 @@ App.Accounting = {
                         dueStatus: remainingDueCents <= 0 ? 'paid' : remainingPaidCents > 0 ? 'partial' : 'unpaid',
                         updatedAt: new Date().toISOString()
                     };
+                    const updatedPurchase = purchase ? {
+                        ...purchase,
+                        paidAmount: remainingPaidCents / 100,
+                        remainingAmount: remainingDueCents / 100,
+                        updatedAt: new Date().toISOString()
+                    } : null;
                     const reversalId = MotoDB.makeCloudLocalId();
                     const now = new Date().toISOString();
                     const updatedOriginal = {
@@ -518,10 +588,13 @@ App.Accounting = {
                     if (!audit) throw new Error('تعذر إنشاء سجل التدقيق؛ لم نعكس السند.');
                     audit.supplierPaymentReversalSnapshot = {
                         originalTransaction: tx, updatedOriginal, reversal,
-                        dueBefore: due, dueAfter: updatedDue, changedAt: now
+                        dueBefore: due, dueAfter: updatedDue,
+                        purchaseBefore: purchase, purchaseAfter: updatedPurchase,
+                        purchaseReturnCashCents, purchaseReturnTotalCents, changedAt: now
                     };
                     const writes = [
                         { store: 'supplier_dues', method: 'put', value: updatedDue },
+                        ...(updatedPurchase ? [{ store: 'purchases', method: 'put', value: updatedPurchase }] : []),
                         { store: 'transactions', method: 'put', value: updatedOriginal },
                         { store: 'transactions', method: 'add', value: reversal },
                         MotoDB._auditWrite(audit)
@@ -529,6 +602,7 @@ App.Accounting = {
                     const cloud = Boolean(window.CloudSync?.isActive?.());
                     const changes = [
                         { store: 'supplier_dues', row: updatedDue, action: 'put' },
+                        ...(updatedPurchase ? [{ store: 'purchases', row: updatedPurchase, action: 'put' }] : []),
                         { store: 'transactions', row: updatedOriginal, action: 'put' },
                         { store: 'transactions', row: reversal, action: 'put' },
                         { store: 'audit_logs', row: audit, action: 'put' }
@@ -545,13 +619,13 @@ App.Accounting = {
                         } : {})
                     });
                     MotoDB._rememberAutomaticAudit?.(audit);
-                    for (const store of ['supplier_dues', 'transactions', 'audit_logs']) App.invalidateDataSnapshot?.(store);
+                    for (const store of ['supplier_dues', ...(updatedPurchase ? ['purchases'] : []), 'transactions', 'audit_logs']) App.invalidateDataSnapshot?.(store);
                     if (cloud) Promise.resolve(MotoDB.getOutbox()).then(rows => {
                         window.__bakryPendingCount = rows.length;
                         window.CloudSync?.updateBadge?.();
                         window.CloudSync?.schedule?.(250);
                     }).catch(() => {});
-                    result = { due: updatedDue, original: updatedOriginal, reversal };
+                    result = { due: updatedDue, purchase: updatedPurchase, original: updatedOriginal, reversal };
                     committed = true;
                 });
             } catch (error) {
@@ -565,9 +639,14 @@ App.Accounting = {
             catch (error) { console.warn('تعذر تسجيل ملخص نشاط عكس سند المورد بعد الحفظ:', error); }
             try { await App.saveAutoBackup(); }
             catch (error) { console.warn('تم عكس سند المورد، لكن تعذر تحديث النسخة الاحتياطية اللاحقة:', error); }
-            try { await this.updateSafeMetrics(); await this.renderTransactions(true); }
-            catch (error) { console.warn('تم عكس سند المورد، لكن تعذر تحديث العرض فورًا:', error); }
-            await BakryDialogs.alert('تم عكس سند المورد المحدد بنجاح. تم تحديث مديونية المورد ورصيد الخزنة مع الاحتفاظ بالسند الأصلي.');
+            try {
+                await this.updateSafeMetrics();
+                await this.renderTransactions(true);
+                if (result.purchase) await App.HF9Features?.renderPurchases?.();
+            } catch (error) { console.warn('تم عكس سند المورد، لكن تعذر تحديث العرض فورًا:', error); }
+            await BakryDialogs.alert('تم عكس سند المورد المحدد بنجاح. تم تحديث مديونية المورد' +
+                (result.purchase ? ' وفاتورة الشراء' : '') +
+                ' ورصيد الخزنة مع الاحتفاظ بالسند الأصلي.');
             return true;
         },
 
