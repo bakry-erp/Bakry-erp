@@ -122,6 +122,16 @@
       const currentReversed = Math.max(0,money(current.reversedAmount));
       const available = Math.max(0,money(currentAmount-currentReversed));
       if (Math.abs(currentAmount-originalAmount)>0.009 || amount>available+0.009) throw new Error('تغير مبلغ المصروف منذ فتح المراجعة؛ أعد التحميل قبل الإلغاء.');
+      const settings = window.App?.Settings;
+      if (typeof settings?.createLocalBackupSnapshot !== 'function') {
+        throw new Error('محرك النسخ الاحتياطي المالي غير متاح؛ لم نعكس المصروف.');
+      }
+      const backup = await settings.createLocalBackupSnapshot(true, {
+        automatic: true, reason: 'pre-expense-reversal'
+      });
+      if (!backup?.sqlite_snapshot?.saved) {
+        throw new Error('لم يتم إنشاء نسخة SQLite احتياطية موثقة؛ لم نعكس المصروف أو نغير الخزنة.');
+      }
       const now = new Date();
       const timestamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
       const txId = MotoDB.makeCloudLocalId();
