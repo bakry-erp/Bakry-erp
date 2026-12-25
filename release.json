@@ -573,12 +573,12 @@
       },
       {
         "url": "./js/modules/installments.js?v=9.4.17-r61-hf36",
-        "sha256": "e1e01613e3f54e1fa600f65946a7a1de4d771fce437b2b7f0ac63c2f97471234",
+        "sha256": "ea9fb938cf19763e72128cf5e564165c131f4cafa955bb35058aad77ce85a077",
         "required": true
       },
       {
         "url": "./js/modules/accounting.js?v=9.4.17-r61-hf36",
-        "sha256": "2f91fed2b7307f6fa1a653acf850b8f24434f32eee9e4eea0fc775609907ffab",
+        "sha256": "00137afbc7b744032b3dea50f4daf0dc4f574833d88ba59278715ae0a0e9de68",
         "required": true
       },
       {
@@ -593,7 +593,7 @@
       },
       {
         "url": "./js/modules/reports.js?v=9.4.17-r61-hf36",
-        "sha256": "6655338d66d43a637d5bc0eb0586cbe42d62f96bb30c0a32a56128336be07dc0",
+        "sha256": "de2a3798b3082309fde3f91e69e0376c25249706eb37b250b0a099afd74f7ea9",
         "required": true
       },
       {
@@ -1468,7 +1468,7 @@
       },
       {
         "url": "./index.html?v=9.4.17-r61-hf36",
-        "sha256": "ac7904c5c375c648c14d2dbf11c0a5401af22dafa1ab33d60ed1d8bce0b42bdb",
+        "sha256": "69c719b2184319f125ead0a677b838473baf5913f5c9f199ca9160ef859b5fb6",
         "required": true
       },
       {

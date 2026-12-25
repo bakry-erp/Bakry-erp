@@ -172,3 +172,19 @@ test('application navigation exposes a role-aware clickable breadcrumb trail', a
   assert.match(navigation, /data-breadcrumb-route/);
   assert.match(navigation, /this\.updateBreadcrumbs\(tabId, allowedList\)/);
 });
+
+
+test('monthly dues statement is available inside installment tracking', async () => {
+  const [html, installments, reports] = await Promise.all([
+    read('index.html'),
+    read('js/modules/installments.js'),
+    read('js/modules/reports.js')
+  ]);
+  assert.match(html, /data-subtab="monthly-dues"[^>]*onclick="App\\.Installments\\.switchSubTab\\('monthly-dues'\\)"/);
+  assert.match(html, /id="monthly-dues-subtab" class="subtab-content"/);
+  assert.match(html, /id="rep-monthly-dues-content"/);
+  assert.equal((html.match(/id="rep-monthly-dues-content"/g) || []).length, 1);
+  assert.match(installments, /subTabId === 'monthly-dues'/);
+  assert.match(installments, /calculateMonthlyDuesReport/);
+  assert.match(reports, /Promise\\.resolve\\(App\\.switchTab\\('installments'\\)\\)/);
+});
