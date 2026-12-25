@@ -1567,7 +1567,7 @@ async getById(name,id) { await this.ensureReady(); return (await this.getStorage
 
     const now = new Date().toISOString();
     const firstCode = await this.generateNextTxCode();
-    const codeMatch = String(firstCode).match(/^(.*?)(\\d+)$/);
+    const codeMatch = String(firstCode).match(/^(.*?)(\d+)$/);
     const codeFor = offset => codeMatch
       ? codeMatch[1] + String(Number(codeMatch[2]) + offset).padStart(codeMatch[2].length, '0')
       : String(firstCode) + (offset ? '-' + (offset + 1) : '');
