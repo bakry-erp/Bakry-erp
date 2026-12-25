@@ -813,10 +813,51 @@ class LocalAIEngine:
             logging.getLogger("bakry.local_ai").warning("Optional model exited with code %s; using rules-only", completed.returncode)
             return {"available": True, "answer": self._rules_only_answer(text, data_context, history), "engine": "rules-only", "modelName": "", "fallback": True}
         answer = self._sanitize_user_facing_answer((completed.stdout or "").strip())
+        if is_nawah_rag and not self._answer_numbers_are_grounded(
+            answer, (text + " " + context_text) if needs_context else text
+        ):
+            logging.getLogger("bakry.local_ai").warning("Nawah produced an ungrounded numeric value; using verified local fallback")
+            return {"available": True, "answer": self._rules_only_answer(text, data_context, history),
+                    "engine": "rules-only", "modelName": "", "fallback": True}
+        if is_nawah_rag:
+            answer = self._egyptianize_grounded_answer(answer)
         if not answer:
             logging.getLogger("bakry.local_ai").warning("Optional model returned empty response; using rules-only")
             return {"available": True, "answer": self._rules_only_answer(text, data_context, history), "engine": "rules-only", "modelName": "", "fallback": True}
         return {"available": True, "answer": answer[-16000:], "engine": "local", "modelName": status["modelName"]}
+
+    @staticmethod
+    def _answer_numbers_are_grounded(answer: str, evidence: str) -> bool:
+        """Reject generated numeric claims that do not occur in the user/evidence text."""
+        def numbers(value: str) -> set[str]:
+            found = re.findall(r"[0-9٠-٩]+(?:[.,٬٫][0-9٠-٩]+)*", str(value or ""))
+            translation = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+            normalized = []
+            for item in found:
+                item = item.translate(translation).replace(",", "").replace("٬", "").replace("٫", ".")
+                normalized.append(item)
+            return set(normalized)
+        return numbers(answer).issubset(numbers(evidence))
+
+    @staticmethod
+    def _egyptianize_grounded_answer(answer: str) -> str:
+        """Apply meaning-preserving Egyptian phrasing to the compact MSA RAG output."""
+        text = str(answer or "")
+        replacements = (
+            ("لا تتوفر هذه المعلومات", "المعلومة دي مش متاحة"),
+            ("لا توجد هذه المعلومات", "المعلومة دي مش موجودة"),
+            ("غير متوفرة في المعلومات", "مش موجودة في البيانات"),
+            ("يمكنك", "تقدر"),
+            ("يرجى", "من فضلك"),
+            ("في حال", "لو"),
+            ("وفقاً للمعلومات", "حسب البيانات"),
+            ("بناءً على المعلومات", "بناءً على البيانات"),
+            ("سؤال العميل", "سؤالك"),
+            ("الموظف المختص", "الموظف المسؤول"),
+        )
+        for source, target in replacements:
+            text = text.replace(source, target)
+        return text.strip()
 
     @staticmethod
     def _sanitize_user_facing_answer(answer: str) -> str:
