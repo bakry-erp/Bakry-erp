@@ -114,8 +114,8 @@ test('AI model and source protection disclosures match the shipped package', asy
   assert.match(miniNabd.status, /not-bundled/);
   assert.match(aiReadme, /Windows 7 x86/);
   assert.match(aiReadme, /Windows 7 x64/);
-  assert.match(aiReadme, /Windows 10\\/11 x86/);
-  assert.match(aiReadme, /Windows 10\\/11 x64/);
+  assert.ok(aiReadme.includes('Windows 10/11 x86'));
+  assert.ok(aiReadme.includes('Windows 10/11 x64'));
   assert.match(aiReadme, /DigitalAhmed V3 Q4_K_M/);
   assert.match(aiReadme, /لا يوجد تنزيل عند أول تشغيل/);
   assert.match(aiReadme, /fork مجتمعي غير رسمي/);
