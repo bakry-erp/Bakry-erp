@@ -33,15 +33,8 @@
   const LEGACY_RETURN_CUTOVER_SOURCE = 'historical-return-cutover-settlement';
 
   function legacyTransactionDateKey(tx) {
-    for (const rawValue of [tx?.date, tx?.occurredAt, tx?.timestamp, tx?.createdAt, tx?.created_at]) {
-      if (rawValue == null || rawValue === '') continue;
-      const raw = String(rawValue).trim();
-      const iso = raw.match(/^(\\d{4}-\\d{2}-\\d{2})/);
-      if (iso) return iso[1];
-      const dmy = raw.match(/^(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{4})$/);
-      if (dmy) return dmy[3] + '-' + dmy[2].padStart(2, '0') + '-' + dmy[1].padStart(2, '0');
-    }
-    return '';
+    const rawValue = tx?.date ?? tx?.occurredAt ?? tx?.timestamp ?? tx?.createdAt ?? tx?.created_at;
+    return rawValue == null || rawValue === '' ? '' : transactionDateKey({ date: rawValue });
   }
 
   function paymentMethodIsCash(method) {
@@ -56,6 +49,8 @@
     let supplierCashReceipts = 0;
     let supplierNonCashOffsets = 0;
     const creditTransactionIds = [];
+    const cashCreditTransactionIds = [];
+    const bankCreditTransactionIds = [];
     const creditTransactions = [];
     const undatedTransactionIds = [];
     const unsupportedTransactionIds = [];
@@ -98,6 +93,9 @@
       }
       if (dateKey >= REVERSAL_METRICS_CUTOVER_DATE) continue;
 
+      // Ignore a movement that was itself reversed or voided.
+      if (tx?.reversedAt || tx?.reversedByTransactionId || reversedIds.has(id) ||
+          Number(tx?.reversalOfTransactionId) > 0) continue;
       if (type === 'صرف') {
         // Historical customer refunds already debited the ledger; never debit twice.
         customerReturnDebitsAlreadyApplied += rawAmount;
@@ -107,16 +105,16 @@
         unsupportedTransactionIds.push(id);
         continue;
       }
-      if (tx?.reversedAt || tx?.reversedByTransactionId || reversedIds.has(id) ||
-          Number(tx?.reversalOfTransactionId) > 0) continue;
 
       const method = String(tx?.paymentMethod || '').trim();
       if (paymentMethodIsBank(method)) {
         customerReturnBankCredits += rawAmount;
-      } else if (paymentMethodIsCash(method) || !method) {
+        bankCreditTransactionIds.push(id);
+      } else if (paymentMethodIsCash(method)) {
         customerReturnCashCredits += rawAmount;
+        cashCreditTransactionIds.push(id);
       } else {
-        // Unknown wallet/card/cheque categories must be identified, not guessed.
+        // Missing or unknown methods must be reviewed; never guess cash vs bank.
         unsupportedTransactionIds.push(id);
         continue;
       }
@@ -156,6 +154,8 @@
       supplierCashReceipts: roundMoney(supplierCashReceipts),
       supplierNonCashOffsets: roundMoney(supplierNonCashOffsets),
       creditTransactionIds: Object.freeze(unique(creditTransactionIds)),
+      cashCreditTransactionIds: Object.freeze(unique(cashCreditTransactionIds)),
+      bankCreditTransactionIds: Object.freeze(unique(bankCreditTransactionIds)),
       creditTransactions: Object.freeze(creditTransactions.slice().sort((a,b)=>a.dateKey.localeCompare(b.dateKey)||a.id-b.id)),
       undatedTransactionIds: Object.freeze(unique(undatedTransactionIds)),
       unsupportedTransactionIds: Object.freeze(unsupportedTransactionIds),
