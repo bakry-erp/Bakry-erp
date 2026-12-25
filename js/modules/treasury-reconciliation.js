@@ -471,6 +471,20 @@
     },
 
     renderLegacyReturnCutover() {
+      const adminAllowed = typeof currentRole !== 'undefined' && currentRole === 'admin';
+      const stateNode = document.getElementById('legacy-return-cutover-state');
+      const summaryNode = document.getElementById('legacy-return-cutover-summary');
+      const reviewNode = document.getElementById('legacy-return-cutover-review');
+      const bodyNode = document.getElementById('legacy-return-cutover-body');
+      const buttonNode = document.getElementById('legacy-return-cutover-settle');
+      if (!adminAllowed) {
+        if (stateNode) stateNode.textContent = 'هذا الكشف المالي التاريخي متاح لمدير النظام فقط.';
+        if (summaryNode) summaryNode.textContent = 'يلزم تسجيل الدخول بصلاحية المدير لعرض تفاصيل الحركات.';
+        if (reviewNode) reviewNode.textContent = 'لم يتم عرض بيانات العملاء أو مبالغ التسوية لهذه الصلاحية.';
+        if (bodyNode) bodyNode.innerHTML = '<tr><td colspan="7" class="text-center text-muted">التفاصيل محجوبة حسب الصلاحية.</td></tr>';
+        if (buttonNode) buttonNode.disabled = true;
+        return;
+      }
       const analysis = this._legacyReturnCutover;
       const metrics = this._legacyReturnCutoverMetrics || {};
       const state = document.getElementById('legacy-return-cutover-state');
