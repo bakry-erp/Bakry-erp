@@ -81,7 +81,7 @@ def test_mini_nabd_egyptian_profile_is_detected_on_a_4gb_device(tmp_path):
     models.mkdir(parents=True)
     model = models / "mini-nabd-q4_k_m.gguf"
     with model.open("wb") as stream:
-        stream.write(b"GGUF\\x03\\x00\\x00\\x00")
+        stream.write(b"GGUF\x03\x00\x00\x00")
         stream.truncate(1_120_000_000)
     engine = LocalAIEngine(tmp_path / "data", app_root=app_root)
     device = {"ramGb": 4.0, "availableRamBytes": 3 * 1024**3, "availableRamGb": 3.0}
@@ -92,8 +92,8 @@ def test_mini_nabd_egyptian_profile_is_detected_on_a_4gb_device(tmp_path):
 
 def test_mini_nabd_profile_uses_a_2k_context_on_a_4gb_device(tmp_path):
     engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
-    with patch.object(engine, "_total_memory_bytes", return_value=4 * 1024**3), \\
-         patch.object(engine, "_available_memory_bytes", return_value=3 * 1024**3), \\
+    with patch.object(engine, "_total_memory_bytes", return_value=4 * 1024**3), \
+         patch.object(engine, "_available_memory_bytes", return_value=3 * 1024**3), \
          patch.object(engine, "_gpu_available", return_value=False):
         device = engine.detect_device()
     assert device["recommendedTier"] == "mini-nabd"
@@ -153,7 +153,7 @@ def test_model_prompt_defaults_to_egyptian_and_protects_financial_truth(tmp_path
     models.mkdir(parents=True)
     runtime.mkdir(parents=True)
     model = models / "mini-nabd-q4_k_m.gguf"
-    model.write_bytes(b"GGUF\\x03\\x00\\x00\\x00test-model-placeholder")
+    model.write_bytes(b"GGUF\x03\x00\x00\x00test-model-placeholder")
     runner = _write_test_runner(runtime)
     engine = LocalAIEngine(tmp_path / "data", app_root=app_root)
     device = {"os":platform.system(), "osRelease":"test", "architecture":platform.machine(),
@@ -162,9 +162,9 @@ def test_model_prompt_defaults_to_egyptian_and_protects_financial_truth(tmp_path
               "availableRamGb":6, "cpuCores":4, "gpuAvailable":False,
               "recommendedTier":"balanced", "recommendedLabel":"متوازن", "recommendedContext":2048}
     completed = subprocess.CompletedProcess([], 0, stdout="أيوه، أقدر أساعدك.", stderr="")
-    with patch.object(engine, "detect_device", return_value=device), \\
-         patch.object(engine, "_runtime_dirs", return_value=[runtime]), \\
-         patch.object(engine, "_model_dirs", return_value=[models]), \\
+    with patch.object(engine, "detect_device", return_value=device), \
+         patch.object(engine, "_runtime_dirs", return_value=[runtime]), \
+         patch.object(engine, "_model_dirs", return_value=[models]), \
          patch("desktop.backend.local_ai.subprocess.run", return_value=completed) as run:
         result = engine.chat("إيه إجمالي المبيعات؟", {"salesTotal": 1200})
     assert result["available"] is True
@@ -537,7 +537,7 @@ def test_optional_runner_failure_falls_back_to_rules_only(tmp_path):
     runtime.mkdir()
     runner = _write_test_runner(runtime)
     model = tmp_path / "chosen.gguf"
-    model.write_bytes(b"GGUF\\x03\\x00\\x00\\x00test-model-placeholder")
+    model.write_bytes(b"GGUF\x03\x00\x00\x00test-model-placeholder")
     engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
     device = {"os": platform.system(), "osRelease": "test", "architecture": platform.machine(),
               "is64Bit": ctypes.sizeof(ctypes.c_void_p) == 8, "isWindows7": False,
