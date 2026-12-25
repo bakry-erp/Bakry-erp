@@ -157,13 +157,14 @@ class LocalAIEngine:
             if device["is64Bit"] and architecture in {"arm64", "aarch64", "arm64ec"}:
                 names = ["win-arm64-cpu"]
             elif not device["is64Bit"]:
-                names = ["win-x86-legacy"]
+                # A generic static 32-bit build is used on Windows 7 through 11.
+                names = ["win-x86-cpu", "win-x86-legacy"]
             elif device.get("isLegacyWindows", device["isWindows7"]):
                 names = ["win-x64-win7", "win-x64-legacy"]
             elif device.get("gpuAvailable"):
-                names = ["win-x64-cuda", "win-x64-vulkan", "win-x64-cpu-b13641", "win-x64", "win-x64-cpu"]
+                names = ["win-x64-cuda", "win-x64-vulkan", "win-x64-cpu", "win-x64-cpu-b13641", "win-x64"]
             else:
-                names = ["win-x64-cpu-b13641", "win-x64-cpu", "win-x64"]
+                names = ["win-x64-cpu", "win-x64-cpu-b13641", "win-x64"]
         else:
             names = [f"{platform.system().lower()}-{platform.machine().lower()}", "portable"]
         roots = [self.app_root / "desktop" / "resources" / "ai" / "runtimes",
@@ -194,19 +195,64 @@ class LocalAIEngine:
         return found
 
     @staticmethod
+    def _pe_machine(path: Path) -> int | None:
+        """Read the PE COFF machine without launching the binary."""
+        try:
+            with path.open("rb") as stream:
+                if stream.read(2) != b"MZ":
+                    return None
+                stream.seek(0x3C)
+                raw_offset = stream.read(4)
+                if len(raw_offset) != 4:
+                    return None
+                offset = int.from_bytes(raw_offset, "little")
+                stream.seek(offset)
+                if stream.read(4) != b"PE\\0\\0":
+                    return None
+                raw_machine = stream.read(2)
+                return int.from_bytes(raw_machine, "little") if len(raw_machine) == 2 else None
+        except OSError:
+            return None
+
+    @staticmethod
     def _runner_is_complete(path: Path) -> bool:
         try:
             if not path.is_file():
                 return False
-            if os.name == "nt":
-                required = {
-                    "llama-cli.exe": "llama-cli-impl.dll",
-                    "llama-completion.exe": "llama-completion-impl.dll",
-                }.get(path.name.lower())
-                if required and not any((path.parent / name).is_file() for name in (required, "lib" + required)):
+            if os.name != "nt":
+                return True
+            name = path.name.lower()
+            required = {
+                "llama-cli.exe": "llama-cli-impl.dll",
+                "llama-completion.exe": "llama-completion-impl.dll",
+            }.get(name)
+            if required and any((path.parent / sidecar).is_file() for sidecar in (required, "lib" + required)):
+                return True
+            # HF40 packages a statically linked llama-cli.exe. Accept it only
+            # when the adjacent build manifest, PE architecture and SHA-256 agree.
+            if name == "llama-cli.exe":
+                manifest_path = path.parent / "bakry-runtime.json"
+                if not manifest_path.is_file() or path.stat().st_size < 500_000:
                     return False
-            return True
-        except OSError:
+                import hashlib
+                import json
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                if manifest.get("static_linking") is not True or manifest.get("runner") != path.name:
+                    return False
+                machine = LocalAIEngine._pe_machine(path)
+                expected_machine = {
+                    "0x8664": 0x8664,
+                    "0x014c": 0x014c,
+                }.get(str(manifest.get("pe_machine") or "").lower())
+                if machine is None or machine != expected_machine:
+                    return False
+                digest = hashlib.sha256()
+                with path.open("rb") as stream:
+                    for block in iter(lambda: stream.read(1024 * 1024), b""):
+                        digest.update(block)
+                return digest.hexdigest().lower() == str(manifest.get("runner_sha256") or "").lower()
+            return False
+        except (OSError, ValueError, TypeError, KeyError):
             return False
 
     @staticmethod
@@ -582,7 +628,10 @@ class LocalAIEngine:
         device = status["device"]
         context = max(1024, min(8192, int(config.get("contextSize") or device["recommendedContext"])))
         available_ram = int(device.get("availableRamBytes") or 0)
-        if available_ram and available_ram < 2 * 1024 ** 3:
+        if not device.get("is64Bit"):
+            # Keep the 32-bit process below its practical address-space ceiling.
+            context = min(context, 512)
+        elif available_ram and available_ram < 2 * 1024 ** 3:
             context = min(context, 1024)
         elif available_ram and available_ram < 3 * 1024 ** 3:
             context = min(context, 2048)
