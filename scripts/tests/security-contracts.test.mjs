@@ -50,7 +50,14 @@ test('treasury voucher deletion protects linked records and requires a verified 
   assert.match(accounting, /const linkedCategories = new Set/);
   assert.match(accounting, /hasLinkedRecord/);
   assert.match(accounting, /_createVerifiedCleanupBackup/);
-  assert.match(accounting, /حفظ نسخة SQLite احتياطية موثقة/);
+  const deleteStart = accounting.indexOf('deleteTransaction: async function(id)');
+  const deleteEnd = accounting.indexOf('renderSupplierDues: async function()', deleteStart);
+  const deleteMethod = accounting.slice(deleteStart, deleteEnd);
+  const lockAt = deleteMethod.indexOf('MotoDB._withUserMutationLock(async () =>');
+  const backupAt = deleteMethod.indexOf('verifiedBackup.call(App.TreasuryReconciliation)');
+  const deleteAt = deleteMethod.indexOf("MotoDB._deleteUnlocked('transactions', id)");
+  assert.ok(deleteStart >= 0 && deleteEnd > deleteStart);
+  assert.ok(lockAt >= 0 && backupAt > lockAt && deleteAt > backupAt);
   assert.ok(reconciliation.includes('backup?.sqlite_snapshot?.saved'), 'treasury cleanup must verify its pre-operation SQLite snapshot');
 });
 
