@@ -7,13 +7,14 @@
   "workerProtocol": 13,
   "sqliteRuntime": "3.55.0",
   "sqliteRuntimeCache": "bakry-sqlite-runtime-3.55.0-r61",
-  "cacheName": "bakry-erp-local-v9417-r61-hf38",
+  "cacheName": "bakry-erp-local-v9417-r61-hf39",
   "publishedAt": "2026-12-20T22:38:08-08:00",
   "updatePolicy": "manual-explicit-check-download-approval",
   "schemaVersion": 8,
   "databaseName": "bakry_erp_clean_local_v1.sqlite",
   "invoiceVersion": "V9.4.17",
   "notes": [
+    "HF39: توحيد صفحة العملاء مكتملة السداد مع تصنيف لوحة التحكم من لقطة SQLite واحدة، وإظهار خطأ واضح عند أي اختلاف بدل عرض عدد غير مطابق. تقليل تنسيقات إصلاح الصفحات إلى احتواء أفقي فقط دون فرض عروض أو شبكات جديدة. تحسين تبويبات الثيمين الداكن والأزرق/الذهبي للملف الائتماني ومبيعات المورد. توسيع فهم الأسئلة المصرية في Bakry AI، وجعل إجابات السجلات والأرقام مستندة حصريًا إلى نتائج SQLite الموثقة مع إخفاء بيانات الاتصال والعناوين حسب الصلاحية. لا تغيير في V9.4.17 R6.1 أو SQLite schema 8 أو Worker protocol 13 أو نظام EXE.",
     "HF38: إصلاح محاذاة الصفحات على مرجع HF31 يمينًا ويسارًا دون نقل تصميمه، وإزالة شريط التنقل المكرر، وإزالة الجملة الإرشادية في وعود السداد. توحيد صفحة العملاء المنتهية أقساطهم مع تصنيف لوحة التحكم. خصم مردودات وعكوسات العملاء المؤكدة من صافي إيرادات تقرير الأرباح والخسائر مع استبعاد مرتجعات الموردين. تحسين بحث Bakry AI عن أسماء العملاء العربية. لا تغيير في V9.4.17 R6.1 أو SQLite schema 8 أو Worker protocol 13 أو نظام EXE.",
     "HF51/HF37: نقل كشف التحصيل الشهري والمستحقات إلى صفحة الأقساط ومتابعة التحصيل، وإضافة مسار تنقل متسلسل قابل للضغط مع احترام الصلاحيات، وتحسين رسالة تأكيد حذف السند لتوضيح أثره على رصيد الخزينة والنسخة الاحتياطية والتدقيق. تجهيز runtime رسمي مثبت البصمة لـllama.cpp داخل حزمة Windows 10/11 x64 فقط؛ ملف GGUF غير مضمّن، لذلك لم تكتمل المحادثة التوليدية الحرة بعد. لا تغيير في V9.4.17 R6.1 أو SQLite schema 8 أو Worker protocol 13، ويظل التحديث يدويًا والمشروع Offline.",
     "HF46: السماح بعكس سند سداد مورد مرتبط بفاتورة شراء بعد مطابقة المورد والفاتورة وصافي إجمالي الفاتورة بعد المرتجعات وسندات الرد النقدي مع سجل المرتجعات. تحديث المديونية وفاتورة الشراء والسند الأصلي والقبض العكسي والتدقيق في معاملة SQLite واحدة، مع نسخة احتياطية موثقة داخل قفل الكتابة. أي عدم تطابق يوقف العملية دون تغيير المخزون أو الخزنة. الحفاظ على V9.4.17 R6.1 وschema 8 وWorker protocol 13 ونظام EXE كما هو.",
@@ -80,7 +81,7 @@
     "معالجة اختلاف ألوان جدول فاتورة المشتريات في الثيم الأسود والأزرق، وضمان طباعة فاتورة المشتريات على صفحة A4 بيضاء كاملة مع وضوح الحدود والخطوط، دون تعديل إيصال تحصيل القسط."
   ],
   "assets": {
-    "resourceSetVersion": "9.4.17-r61-hf38",
+    "resourceSetVersion": "9.4.17-r61-hf39",
     "resourceCount": 353,
     "resources": [
       {
@@ -674,8 +675,8 @@
         "required": true
       },
       {
-        "url": "./js/core/app-release.js?v=9.4.17-r61-hf38",
-        "sha256": "deccf8acb159de71175a7c2ef868f5365de361d1e50d714e8d7089e97d36f4b9",
+        "url": "./js/core/app-release.js?v=9.4.17-r61-hf39",
+        "sha256": "a6f3896bbd23304828287c4b26ee647f23fd8a33f79d2242d0e96d93b83efde1",
         "required": true
       },
       {
@@ -1464,8 +1465,8 @@
         "required": true
       },
       {
-        "url": "./index.html?v=9.4.17-r61-hf38",
-        "sha256": "6625caffdea8e5a76f276b78375b533af1372b8729e43ff6c6cb67731699321f",
+        "url": "./index.html?v=9.4.17-r61-hf39",
+        "sha256": "e928a0830c3fc8e13a2f4a32e052a784c39923aff24f4a3a661d796cce4fd287",
         "required": true
       },
       {
@@ -1634,8 +1635,8 @@
         "required": true
       },
       {
-        "url": "./js/modules/fully-paid-customers.js?v=9.4.17-r61-hf38",
-        "sha256": "4ae8a8265c95907a372a95c28f02ba24090ccb76732e93a7c97c1cc8cc0f483f",
+        "url": "./js/modules/fully-paid-customers.js?v=9.4.17-r61-hf39",
+        "sha256": "836e3c50c727119602bc3f33531ac910ea2a19a62923fcd7721e3b0a1eea162e",
         "required": true
       },
       {
@@ -1834,8 +1835,8 @@
         "required": true
       },
       {
-        "url": "./js/modules/bakry-ai.js?v=9.4.17-r61-hf38",
-        "sha256": "f10bbd1aba2f0895637013d1de048b6c0bf226b949fa90a11d1a4db3f264d31c",
+        "url": "./js/modules/bakry-ai.js?v=9.4.17-r61-hf39",
+        "sha256": "b90c60ab2c4d0e59759eed939ae50e8a65bc074492ae61fece1659c351f9ea17",
         "required": true
       },
       {
@@ -1844,8 +1845,8 @@
         "required": true
       },
       {
-        "url": "./css/bakry-hf38-page-repair.css?v=9.4.17-r61-hf38",
-        "sha256": "296a45ed4e1573b6ee2195930d7807a937efe41d8286aed39ed11f6c35380274",
+        "url": "./css/bakry-hf38-page-repair.css?v=9.4.17-r61-hf39",
+        "sha256": "cf139609e13833e2f4eea153fe9d9dd8a5728cbd02fa5f341b830f1bb70fc2be",
         "required": true
       }
     ]
@@ -1872,5 +1873,5 @@
       "assetName": "BakryERP-Setup-Windows7-x86-V9.4.17-R6.1.exe"
     }
   },
-  "hotfixRevision": 38
+  "hotfixRevision": 39
 }
