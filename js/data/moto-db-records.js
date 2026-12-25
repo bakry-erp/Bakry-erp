@@ -1629,6 +1629,7 @@ async getById(name,id) { await this.ensureReady(); return (await this.getStorage
         now
       } } : {})
     });
+    this._rememberAutomaticAudit(audit);
 
     window.App?.invalidateDataSnapshot?.('transactions');
     window.App?.invalidateDataSnapshot?.('audit_logs');
