@@ -535,6 +535,32 @@
     return engine.summarizeCustomers(customers, sales, installments);
   }
 
+  // This adjustment is used by the profit-and-loss report only. Treasury cash
+  // movements remain untouched and supplier purchase returns are not sales returns.
+  function calculateCustomerReturnAdjustments(transactions = [], fromDate = '', toDate = '') {
+    const entries = [];
+    let amount = 0;
+    for (const tx of Array.isArray(transactions) ? transactions : []) {
+      if (movementType(tx) !== 'صرف') continue;
+      const category = String(tx?.category || '').trim();
+      const sourceKind = String(tx?.sourceKind || tx?.source_kind || '').trim();
+      const isCustomerReturn = LEGACY_CUSTOMER_RETURN_CATEGORIES.has(category)
+        || sourceKind === 'sale-initial-payment-reversal';
+      if (!isCustomerReturn) continue;
+      if (hasPositiveId(tx?.purchaseId) || hasPositiveId(tx?.supplierId)
+          || hasPositiveId(tx?.supplierDueId) || /purchase|supplier/i.test(sourceKind)) continue;
+      const dateKey = transactionDateKey(tx);
+      if (!dateKey || (fromDate && dateKey < fromDate) || (toDate && dateKey > toDate)) continue;
+      const gross = Math.max(0, number(tx?.amount));
+      const alreadyReversed = Math.min(gross, Math.max(0, number(tx?.reversedAmount)));
+      const net = Math.max(0, gross - alreadyReversed);
+      if (!net) continue;
+      amount += net;
+      entries.push({ id: tx?.id ?? null, date: dateKey, category, amount: roundMoney(net) });
+    }
+    return Object.freeze({ amount: roundMoney(amount), count: entries.length, entries: Object.freeze(entries) });
+  }
+
   global.BakryLiveMetrics = Object.freeze({
     REVERSAL_CATEGORIES,
     EXPENSE_CATEGORIES,
@@ -544,6 +570,7 @@
     formatMoney,
     formatCount,
     calculateTreasury,
+    calculateCustomerReturnAdjustments,
     analyzeLegacyReturnCutover,
     calculateInstallments,
     calculateSales,
