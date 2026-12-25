@@ -92,13 +92,14 @@ test('monthly collections are read-only, searchable and exportable', async () =>
 });
 
 test('AI model and source protection disclosures match the shipped package', async () => {
-  const [manifestText, aiReadme, licenses, security, localAi, modelReadme] = await Promise.all([
+  const [manifestText, aiReadme, licenses, security, localAi, modelReadme, guide] = await Promise.all([
     read('desktop/resources/ai/BUNDLE_MANIFEST.json'),
     read('desktop/resources/ai/README_AR.md'),
     read('desktop/resources/ai/THIRD_PARTY_LICENSES_AR.md'),
     read('docs/security/DEFENSE_IN_DEPTH_AR.md'),
     read('desktop/backend/local_ai.py'),
-    read('desktop/resources/ai/models/README.txt')
+    read('desktop/resources/ai/models/README.txt'),
+    read('desktop/resources/ai/knowledge/BAKRY_ERP_GUIDE_AR.md')
   ]);
   const manifest = JSON.parse(manifestText);
   const digitalAhmed = manifest.components.find(item => item.id === 'digitalahmed-v3-egyptian-qwen2.5-0.5b-q4-k-m');
@@ -124,6 +125,13 @@ test('AI model and source protection disclosures match the shipped package', asy
   assert.match(localAi, /static_linking/);
   assert.match(modelReadme, /DigitalAhmed-V3-qwen2\\.5-0\\.5B\\.Q4_K_M\\.gguf/);
   assert.match(modelReadme, /لا يلزم تنزيل ملف النموذج على جهاز المستخدم/);
+  const localGuide = manifest.components.find(item => item.id === 'bakry-erp-egyptian-user-guide');
+  assert.ok(localGuide, 'the Arabic program knowledge guide must be packaged');
+  assert.equal(localGuide.includedIn.length, 4);
+  assert.match(localAi, /_load_program_knowledge/);
+  assert.match(guide, /الأقساط والتحصيل/);
+  assert.match(guide, /الخزينة والمحاسبة/);
+  assert.match(guide, /لا تخمّن أرقامًا أو أسماء/);
   assert.match(licenses, /Apache-2\\.0/);
   assert.match(licenses, /MIT/);
   assert.match(security, /يمكن استخراج ZIP وقراءة الشيفرة/);
