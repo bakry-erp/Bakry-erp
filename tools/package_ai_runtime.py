@@ -19,6 +19,7 @@ TARGETS = {
     "win-x86-cpu": {"machine": 0x014c, "architecture": "x86", "min_windows": "Windows 7 SP1"},
 }
 RUNTIME_ROOT = Path("desktop") / "resources" / "ai" / "runtimes"
+MAX_RUNTIME_SIZE_BYTES = 100_000_000
 
 
 def sha256(path):
@@ -111,6 +112,12 @@ def package_runtime(runner, target, root=ROOT, objdump=None):
         )
     if runner.stat().st_size < 500_000:
         raise RuntimeError("llama-cli.exe is unexpectedly small; refusing to package it.")
+    if runner.stat().st_size >= MAX_RUNTIME_SIZE_BYTES:
+        raise RuntimeError(
+            "The embedded llama.cpp runtime must remain below 100 MB; got {} bytes.".format(
+                runner.stat().st_size
+            )
+        )
     imports = inspect_imports(runner, objdump)
     root = Path(root).resolve()
     destination = root / RUNTIME_ROOT / target
@@ -136,6 +143,8 @@ def package_runtime(runner, target, root=ROOT, objdump=None):
         "openmp": False,
         "runner": "llama-cli.exe",
         "runner_size_bytes": packaged_runner.stat().st_size,
+        "max_runtime_size_bytes": MAX_RUNTIME_SIZE_BYTES,
+        "under_100mb": packaged_runner.stat().st_size < MAX_RUNTIME_SIZE_BYTES,
         "runner_sha256": digest,
         "pe_imports": imports,
         "license": "MIT",
