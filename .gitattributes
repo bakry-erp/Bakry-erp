@@ -1,2 +1,9 @@
-# Keep the release-manifest source bytes identical across Windows and Linux checkouts.
+# Keep release-manifest resource bytes identical across Windows and Linux checkouts.
+index.html text eol=lf
+css/bakry-hf38-page-repair.css text eol=lf
+js/core/app-release.js text eol=lf
+js/modules/hf9-followup-ux.js text eol=lf
+js/modules/fully-paid-customers.js text eol=lf
+js/modules/bakry-ai.js text eol=lf
+js/modules/live-metrics.js text eol=lf
 js/modules/reports.js text eol=lf
