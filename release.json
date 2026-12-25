@@ -7,13 +7,14 @@
   "workerProtocol": 13,
   "sqliteRuntime": "3.55.0",
   "sqliteRuntimeCache": "bakry-sqlite-runtime-3.55.0-r61",
-  "cacheName": "bakry-erp-local-v9417-r61-hf39",
+  "cacheName": "bakry-erp-local-v9417-r61-hf40",
   "publishedAt": "2026-12-20T22:38:08-08:00",
   "updatePolicy": "manual-explicit-check-download-approval",
   "schemaVersion": 8,
   "databaseName": "bakry_erp_clean_local_v1.sqlite",
   "invoiceVersion": "V9.4.17",
   "notes": [
+    "HF40: استعادة محاذاة RTL المشتركة بالرجوع إلى HF31 دون تغيير أحجام البطاقات أو وظائف الصفحات، وتجهيز نموذج DigitalAhmed ومحرك محلي مدمج داخل حزم Windows x86/x64، مع دليل معرفة محلي لشرح وظائف البرنامج. تبقى إجابات الأرصدة وسجلات العملاء والفواتير من SQLite الموثقة فقط؛ التحديث يدوي والمشروع Offline. التوافق الفعلي مع أجهزة Windows 7 يحتاج اختبار جهاز فعلي بعد اجتياز CI. لا تغيير في V9.4.17 R6.1 أو SQLite schema 8 أو Worker protocol 13.",
     "HF39: توحيد صفحة العملاء مكتملة السداد مع تصنيف لوحة التحكم من لقطة SQLite واحدة، وإظهار خطأ واضح عند أي اختلاف بدل عرض عدد غير مطابق. تقليل تنسيقات إصلاح الصفحات إلى احتواء أفقي فقط دون فرض عروض أو شبكات جديدة. تحسين تبويبات الثيمين الداكن والأزرق/الذهبي للملف الائتماني ومبيعات المورد. توسيع فهم الأسئلة المصرية في Bakry AI، وجعل إجابات السجلات والأرقام مستندة حصريًا إلى نتائج SQLite الموثقة مع إخفاء بيانات الاتصال والعناوين حسب الصلاحية. لا تغيير في V9.4.17 R6.1 أو SQLite schema 8 أو Worker protocol 13 أو نظام EXE.",
     "HF38: إصلاح محاذاة الصفحات على مرجع HF31 يمينًا ويسارًا دون نقل تصميمه، وإزالة شريط التنقل المكرر، وإزالة الجملة الإرشادية في وعود السداد. توحيد صفحة العملاء المنتهية أقساطهم مع تصنيف لوحة التحكم. خصم مردودات وعكوسات العملاء المؤكدة من صافي إيرادات تقرير الأرباح والخسائر مع استبعاد مرتجعات الموردين. تحسين بحث Bakry AI عن أسماء العملاء العربية. لا تغيير في V9.4.17 R6.1 أو SQLite schema 8 أو Worker protocol 13 أو نظام EXE.",
     "HF51/HF37: نقل كشف التحصيل الشهري والمستحقات إلى صفحة الأقساط ومتابعة التحصيل، وإضافة مسار تنقل متسلسل قابل للضغط مع احترام الصلاحيات، وتحسين رسالة تأكيد حذف السند لتوضيح أثره على رصيد الخزينة والنسخة الاحتياطية والتدقيق. تجهيز runtime رسمي مثبت البصمة لـllama.cpp داخل حزمة Windows 10/11 x64 فقط؛ ملف GGUF غير مضمّن، لذلك لم تكتمل المحادثة التوليدية الحرة بعد. لا تغيير في V9.4.17 R6.1 أو SQLite schema 8 أو Worker protocol 13، ويظل التحديث يدويًا والمشروع Offline.",
@@ -81,8 +82,8 @@
     "معالجة اختلاف ألوان جدول فاتورة المشتريات في الثيم الأسود والأزرق، وضمان طباعة فاتورة المشتريات على صفحة A4 بيضاء كاملة مع وضوح الحدود والخطوط، دون تعديل إيصال تحصيل القسط."
   ],
   "assets": {
-    "resourceSetVersion": "9.4.17-r61-hf39",
-    "resourceCount": 353,
+    "resourceSetVersion": "9.4.17-r61-hf40",
+    "resourceCount": 354,
     "resources": [
       {
         "url": "./js/platform/local-runtime-policy.js?v=9.4.17-r61-hf39",
@@ -675,8 +676,8 @@
         "required": true
       },
       {
-        "url": "./js/core/app-release.js?v=9.4.17-r61-hf39",
-        "sha256": "a6f3896bbd23304828287c4b26ee647f23fd8a33f79d2242d0e96d93b83efde1",
+        "url": "./js/core/app-release.js?v=9.4.17-r61-hf40",
+        "sha256": "05cfb07294235eb487a1cbc9a6723dbfba34d7e3fb84bd8c30dc64f69462eb6e",
         "required": true
       },
       {
@@ -1465,8 +1466,8 @@
         "required": true
       },
       {
-        "url": "./index.html?v=9.4.17-r61-hf39",
-        "sha256": "6f36edb0ed18f4c1564ab47df8f4021d662793c975db99370b8a62117a61cc60",
+        "url": "./index.html?v=9.4.17-r61-hf40",
+        "sha256": "2b4356c690b7c6788c8f561dca70509e12b786bd488a01b92031243aa86fed61",
         "required": true
       },
       {
@@ -1835,8 +1836,8 @@
         "required": true
       },
       {
-        "url": "./js/modules/bakry-ai.js?v=9.4.17-r61-hf39",
-        "sha256": "4aa6b06e5f941ff6eafdb4e2510bdfd087e4db6002a8536ef3880b52315ae33f",
+        "url": "./js/modules/bakry-ai.js?v=9.4.17-r61-hf40",
+        "sha256": "d8d40ca03a16e9ffdb0c35c6f9e632fc94d5f52cfda2948b89d75513d1a3c227",
         "required": true
       },
       {
@@ -1847,6 +1848,11 @@
       {
         "url": "./css/bakry-hf38-page-repair.css?v=9.4.17-r61-hf39",
         "sha256": "b007889ec50b6a8371b6fe63a32a5df0fcf36ee05aa89e8ebe649bc62185b259",
+        "required": true
+      },
+      {
+        "url": "./css/hf31-layout-alignment.css?v=9.4.17-r61-hf40",
+        "sha256": "ec554b385dc94935f81214668bb298d083aac8a4cdfd9257afa0b9c3a81a2842",
         "required": true
       }
     ]
@@ -1873,5 +1879,5 @@
       "assetName": "BakryERP-Setup-Windows7-x86-V9.4.17-R6.1.exe"
     }
   },
-  "hotfixRevision": 39
+  "hotfixRevision": 40
 }
