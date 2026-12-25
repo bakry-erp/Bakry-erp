@@ -76,7 +76,7 @@
     {
       "id": "digitalahmed-v3-egyptian-qwen2.5-0.5b-q4-k-m",
       "type": "language-model",
-      "status": "build-time-pinned-download; SHA256-verified-against-Hugging-Face-LFS-metadata-at-fixed-revision; bundled-in-all-Windows-x86-x64-installers",
+      "status": "build-time-pinned-download; SHA256-verified-against-the-Hugging-Face-raw-file-page-at-fixed-revision; bundled-in-all-Windows-x86-x64-installers",
       "target": "Windows x64 with compatible llama.cpp runtime; 4GB RAM recommended for conservative context; not verified on Windows 7 or x86",
       "expectedFile": "DigitalAhmed-V3-qwen2.5-0.5B.Q4_K_M.gguf",
       "approximateSize": "398 MB (publisher quantization table)",
@@ -88,14 +88,15 @@
       "source": "https://huggingface.co/mradermacher/DigitalAhmed-V3-qwen2.5-0.5B-GGUF",
       "repoId": "mradermacher/DigitalAhmed-V3-qwen2.5-0.5B-GGUF",
       "pinnedRevision": "f6e6ce1a69705db8a887e7faa7062b93af3273a4",
-      "hashPolicy": "Resolve immutable Hugging Face LFS SHA-256 metadata at the pinned revision and verify downloaded bytes before packaging.",
+      "hashPolicy": "Verify downloaded raw file bytes against the SHA-256 displayed on the exact pinned Hugging Face file page. Do not use the Xet object hash as a file SHA.",
       "includedIn": [
         "Windows 7 x86",
         "Windows 7 x64",
         "Windows 10/11 x86",
         "Windows 10/11 x64"
       ],
-      "licenseFile": "models/LICENSE-DigitalAhmed-Apache-2.0.txt"
+      "licenseFile": "models/LICENSE-DigitalAhmed-Apache-2.0.txt",
+      "pinnedFileSha256": "2a9a384c9e1fc2b60b551a469598b2bfc15eea62ca44c082986a04cd5d7a2312"
     },
     {
       "id": "mini-nabd-egyptian-style-qwen2.5-1.5b-q4-k-m",
