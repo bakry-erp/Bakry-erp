@@ -378,7 +378,8 @@ test('supplier payment reversal is atomic and refuses any due-to-ledger mismatch
   assert.ok(lockAt >= 0 && backupAt > lockAt && commitAt > backupAt);
   assert.match(method, /dueSupplierId/);
   assert.match(method, /txSupplierId !== dueSupplierId/);
-  assert.match(method, /activePaymentsCents !== paidCents/);
+  assert.match(method, /netPaymentLedgerCents !== paidCents/);
+  assert.match(method, /purchaseReturnCashCents/);
   assert.match(method, /reversalOfTransactionId/);
   assert.match(method, /category: 'عكس سداد مورد'/);
   assert.match(method, /commitBatch/);
