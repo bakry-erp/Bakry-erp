@@ -592,6 +592,18 @@ App.Accounting = {
                 await this.reverseSupplierPaymentVoucher(id, adminPassword);
                 return;
             }
+            if (String(tx.category || '') === 'مقدم قسط' && String(tx.type || tx.transactionType || '') === 'قبض') {
+                if (typeof App.Sales?.reverseDownpaymentVoucher !== 'function') {
+                    await BakryDialogs.alert('مسار عكس المقدم الآمن غير متاح؛ لم يتم حذف السند.');
+                    return;
+                }
+                await App.Sales.reverseDownpaymentVoucher(id, adminPassword);
+                return;
+            }
+            if (String(tx.category || '') === 'مبيعات كاش' && String(tx.type || tx.transactionType || '') === 'قبض') {
+                await BakryDialogs.alert('سند المبيعات النقدية جزء من فاتورة البيع نفسها؛ استخدم مرتجع الفاتورة أو الإلغاء الشامل للفاتورة بعد مراجعتها، ولا تعكسه منفردًا حتى لا تبقى فاتورة نقدية بلا تسوية.');
+                return;
+            }
             if (String(tx.category || '') === 'قسط شهري' && String(tx.type || tx.transactionType || '') === 'قبض') {
                 if (typeof App.Installments?.deletePaymentVoucher !== 'function') {
                     await BakryDialogs.alert('مسار عكس إيصال القسط المنفرد غير متاح؛ لم يتم حذف السند.');
