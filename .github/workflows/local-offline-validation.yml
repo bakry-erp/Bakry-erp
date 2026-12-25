@@ -57,6 +57,12 @@ on:
       - "frontend_bundle.zip"
       - ".github/workflows/**"
   workflow_dispatch:
+    inputs:
+      keep_artifact:
+        description: "Optional debug ZIP upload; disabled by default"
+        required: false
+        type: boolean
+        default: false
 permissions:
   contents: read
 
@@ -174,7 +180,7 @@ jobs:
         run: python tools/build_project_archive.py --output BakryERP-V9.4.17-R6.1-Full-Project.zip
       - name: Upload complete project ZIP
         # The release workflow publishes the source ZIP directly; debug artifacts are opt-in only.
-        if: vars.BAKRY_KEEP_DEBUG_ARTIFACTS == 'true' && github.event_name == 'workflow_dispatch'
+        if: vars.BAKRY_KEEP_DEBUG_ARTIFACTS == 'true' && inputs.keep_artifact == true
         uses: actions/upload-artifact@v4
         with:
           name: BakryERP-V9.4.17-R6.1-Full-Project
