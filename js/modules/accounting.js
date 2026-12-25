@@ -815,57 +815,119 @@ App.Accounting = {
 
         submitSupplierPayment: async function(e) {
             e.preventDefault();
-
             const dueId = Number(document.getElementById('pay-sup-due-id').value);
             const amountToPay = Number(document.getElementById('pay-sup-actual-amount').value);
             const payNotes = document.getElementById('pay-sup-notes').value.trim();
-
-            const d = await MotoDB.getById('supplier_dues', dueId);
-            if (!d) return;
-
-            const remaining = d.totalAmount - d.paidAmount;
-            if (amountToPay <= 0 || amountToPay > remaining) {
-                alert("يرجى إدخال مبلغ سداد صحيح لا يتجاوز القيمة المتبقية للمورد.");
+            const paymentMethod = document.getElementById('pay-sup-payment-method').value || 'نقدي';
+            if (!Number.isSafeInteger(dueId) || dueId <= 0 || !Number.isFinite(amountToPay) || amountToPay <= 0) {
+                await BakryDialogs.alert('أدخل مديونية ومبلغ سداد صحيحين.');
                 return;
             }
-
+            const amountCents = Math.round((amountToPay + Number.EPSILON) * 100);
+            let committed = false;
+            let result = null;
             try {
-                d.paidAmount += amountToPay;
-                if (d.paidAmount >= d.totalAmount) {
-                    d.status = 'paid';
-                }
-                await MotoDB.update('supplier_dues', d);
-
-                const suppliers = await MotoDB.getAll('suppliers');
-                const sup = suppliers.find(s => s.id === d.supplierId);
-                const supName = sup ? sup.name : 'مورد';
-
-                const txCode = await MotoDB.generateNextTxCode();
-                const now = new Date();
-                const dateStr = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0') + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
-
-                const txObj = {
-                    code: txCode,
-                    date: dateStr,
-                    type: 'صرف',
-                    category: 'شراء بضاعة',
-                    amount: amountToPay,
-                    description: `سداد دفعة مالية للمورد (${supName}) - فاتورة رقم (${d.invoiceNo}) - ملاحظات: ${payNotes}`,
-                    refId: dueId,
-                    user: currentRole === 'admin' ? 'Admin' : 'موظف حسابات',
-                    paymentMethod: document.getElementById('pay-sup-payment-method').value || 'نقدي'
-                };
-                await MotoDB.add('transactions', txObj);
-
-                App.logActivity("تسديد قسط مورد", `سداد دفعة مالية للمورد (${supName}) بقيمة (${amountToPay.toLocaleString('ar-EG')} ج.م) للفاتورة (${d.invoiceNo})`);
-                App.showDesktopToast?.('تم سداد مستحقات المورد', `${supName} — ${amountToPay.toLocaleString('ar-EG')} ج.م`, { kind: 'success', category: 'supplier' });
-                await App.saveAutoBackup();
-                
-                this.closePaySupplierModal();
-                this.render();
-            } catch (err) {
-                alert("فشل عملية الدفع: " + err);
+                await MotoDB._withUserMutationLock(async () => {
+                    MotoDB._assertUserWriteAllowed();
+                    const due = await MotoDB.getById('supplier_dues', dueId);
+                    if (!due) throw new Error('مديونية المورد غير موجودة؛ لم يتم تسجيل السداد.');
+                    const totalCents = Math.round((Number(due.totalAmount) + Number.EPSILON) * 100);
+                    const paidCents = Math.round((Number(due.paidAmount || 0) + Number.EPSILON) * 100);
+                    if (!Number.isSafeInteger(totalCents) || !Number.isSafeInteger(paidCents) ||
+                        totalCents < 0 || paidCents < 0 || paidCents > totalCents ||
+                        amountCents <= 0 || amountCents > totalCents - paidCents) {
+                        throw new Error('مبلغ السداد يتجاوز المتبقي أو أن رصيد المورد غير متزن.');
+                    }
+                    const suppliers = await MotoDB.getAll('suppliers');
+                    const supplier = suppliers.find(row => Number(row.id) === Number(due.supplierId));
+                    const supplierName = supplier?.name || 'مورد';
+                    const nextPaid = paidCents + amountCents;
+                    const nextRemaining = totalCents - nextPaid;
+                    const updatedDue = {
+                        ...due,
+                        paidAmount: nextPaid / 100,
+                        remainingAmount: nextRemaining / 100,
+                        status: nextRemaining <= 0 ? 'paid' : 'partial',
+                        dueStatus: nextRemaining <= 0 ? 'paid' : 'partial',
+                        updatedAt: new Date().toISOString()
+                    };
+                    const now = new Date();
+                    const dateStr = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' +
+                        String(now.getDate()).padStart(2,'0') + ' ' + String(now.getHours()).padStart(2,'0') + ':' +
+                        String(now.getMinutes()).padStart(2,'0');
+                    const txObj = {
+                        id: Number(MotoDB.makeCloudLocalId()),
+                        code: await MotoDB.generateNextTxCode(),
+                        date: dateStr,
+                        type: 'صرف',
+                        category: 'شراء بضاعة',
+                        amount: amountCents / 100,
+                        description: `سداد دفعة مالية للمورد (${supplierName}) - فاتورة رقم (${due.invoiceNo}) - ملاحظات: ${payNotes}`,
+                        refId: dueId,
+                        supplierDueId: dueId,
+                        supplierId: Number(due.supplierId),
+                        sourceKind: 'supplier-due-payment',
+                        sourceId: String(dueId),
+                        user: currentRole === 'admin' ? 'Admin' : 'موظف حسابات',
+                        paymentMethod,
+                        _cloudUuid: MotoDB.makeRecordUuid(),
+                        _cloudRevision: 0
+                    };
+                    const audit = MotoDB._createAutomaticAudit('supplier_dues', 'put', updatedDue, {
+                        action: 'سداد دفعة مورد',
+                        details: `سداد ${amountCents / 100} ج.م للمورد ${supplierName} عن الفاتورة ${due.invoiceNo || dueId}. تم حفظ المديونية وحركة الخزنة ذريًا.`
+                    });
+                    if (!audit) throw new Error('تعذر إنشاء سجل التدقيق؛ لم يتم تسجيل السداد.');
+                    audit.supplierPaymentSnapshot = { dueBefore: due, dueAfter: updatedDue, transaction: txObj };
+                    const writes = [
+                        { store: 'supplier_dues', method: 'put', value: updatedDue },
+                        { store: 'transactions', method: 'add', value: txObj },
+                        MotoDB._auditWrite(audit)
+                    ];
+                    const cloud = Boolean(window.CloudSync?.isActive?.());
+                    const changes = [
+                        { store: 'supplier_dues', row: updatedDue, action: 'put' },
+                        { store: 'transactions', row: txObj, action: 'put' },
+                        { store: 'audit_logs', row: audit, action: 'put' }
+                    ];
+                    await MotoDB.getStorageDriver().commitBatch({
+                        writes,
+                        ...(cloud ? {
+                            outbox: {
+                                changes: changes.map(change => ({ ...change, operationUuid: MotoDB.makeRecordUuid() })),
+                                owner: await MotoDB._cloudOperationDeviceMeta(),
+                                inFlightOperationUuids: [...(window.CloudSync?.inFlight || [])],
+                                now: new Date().toISOString()
+                            }
+                        } : {})
+                    });
+                    MotoDB._rememberAutomaticAudit?.(audit);
+                    for (const store of ['supplier_dues', 'transactions', 'audit_logs']) App.invalidateDataSnapshot?.(store);
+                    if (cloud) Promise.resolve(MotoDB.getOutbox()).then(rows => {
+                        window.__bakryPendingCount = rows.length;
+                        window.CloudSync?.updateBadge?.();
+                        window.CloudSync?.schedule?.(250);
+                    }).catch(() => {});
+                    result = { due: updatedDue, transaction: txObj, supplierName };
+                    committed = true;
+                });
+            } catch (error) {
+                await BakryDialogs.alert(committed
+                    ? 'تم تسجيل سداد المورد، لكن حدث خطأ بعد الحفظ: ' + (error?.message || error)
+                    : 'فشل تسجيل دفعة المورد: ' + (error?.message || error) + '\nلم يتم اعتماد أي تغيير مالي.');
+                return;
             }
+            if (!committed || !result) return;
+            try { App.logActivity('تسديد قسط مورد', `سداد ${amountCents / 100} ج.م للمورد ${result.supplierName} عن الفاتورة ${result.due.invoiceNo}.`); }
+            catch (error) { console.warn('تعذر تسجيل ملخص نشاط سداد المورد بعد الحفظ:', error); }
+            App.showDesktopToast?.('تم سداد مستحقات مورد', `${result.supplierName} — ${(amountCents / 100).toLocaleString('ar-EG')} ج.م`, { kind: 'success', category: 'supplier' });
+            try { await App.saveAutoBackup(); }
+            catch (error) { console.warn('تم تسجيل دفعة المورد ذريًا، لكن تعذر تحديث النسخة الاحتياطية اللاحقة:', error); }
+            try {
+                this.closePaySupplierModal();
+                await this.render();
+            } catch (error) { console.warn('تم تسجيل دفعة المورد، لكن تعذر تحديث الشاشة فورًا:', error); }
+            await BakryDialogs.alert('تم تسجيل دفعة المورد وتحديث حركة الخزنة والمديونية في عملية واحدة.');
         },
 
         deleteSupplierDue: async function(dueId) {
