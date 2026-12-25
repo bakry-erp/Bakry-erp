@@ -42,6 +42,11 @@ class LocalAIEngine:
         self.root = self.data_dir / "local-ai"
         self.root.mkdir(parents=True, exist_ok=True)
         self.config_path = self.root / "config.json"
+        self.knowledge_path_candidates = (
+            self.app_root / "desktop" / "resources" / "ai" / "knowledge" / "BAKRY_ERP_GUIDE_AR.md",
+            self.app_root / "resources" / "ai" / "knowledge" / "BAKRY_ERP_GUIDE_AR.md",
+        )
+        self._knowledge_cache: str | None = None
         self._lock = threading.Lock()
         # The conversation index is isolated from the ERP's operational SQLite database.
         try:
@@ -470,6 +475,65 @@ class LocalAIEngine:
         safe = {k: v for k, v in data_context.items() if k not in {"sources", "sourceNames", "tableNames", "files"}}
         return json.dumps(safe, ensure_ascii=False, separators=(",", ":"))[:12000]
 
+    def _load_program_knowledge(self, question: str, max_chars: int = 3400) -> str:
+        """Load concise, relevant user-facing help from the bundled local guide."""
+        text = ""
+        if self._knowledge_cache is None:
+            for candidate in self.knowledge_path_candidates:
+                try:
+                    if candidate.is_file():
+                        self._knowledge_cache = candidate.read_text(encoding="utf-8-sig")
+                        break
+                except OSError:
+                    continue
+            if self._knowledge_cache is None:
+                self._knowledge_cache = ""
+        text = self._knowledge_cache
+        if not text:
+            return ""
+        sections = []
+        current_title = "مقدمة"
+        current_lines: list[str] = []
+        for line in text.splitlines():
+            if line.startswith("## "):
+                if current_lines:
+                    sections.append((current_title, "\n".join(current_lines).strip()))
+                current_title = line[3:].strip()
+                current_lines = []
+            elif not line.startswith("# ") and not line.startswith("<!--"):
+                current_lines.append(line)
+        if current_lines:
+            sections.append((current_title, "\n".join(current_lines).strip()))
+        if not sections:
+            return text[:max_chars]
+        q = self._normalize_question(question)
+        q_words = set(q.split())
+        generic = {"مساعدة", "اشرح", "وضح", "طريقة", "ازاي", "كيف", "البرنامج", "النظام", "صفحة", "قسم"}
+        q_words.difference_update(generic)
+        scored = []
+        for title, body in sections:
+            candidate = self._normalize_question(title + " " + body[:900])
+            score = sum(1 for word in q_words if len(word) > 2 and word in candidate)
+            if score:
+                scored.append((score, title, body))
+        if not scored:
+            selected = sections[:2]
+        else:
+            scored.sort(key=lambda item: (-item[0], item[1]))
+            selected = [(title, body) for _, title, body in scored[:2]]
+        result = []
+        remaining = max_chars
+        for title, body in selected:
+            block = "## " + title + "\n" + body
+            if len(block) > remaining:
+                block = block[:remaining]
+            if block.strip():
+                result.append(block)
+                remaining -= len(block)
+            if remaining <= 0:
+                break
+        return "\n\n".join(result)
+
     @staticmethod
     def _normalize_question(value: str) -> str:
         text = str(value or "").lower()
@@ -654,6 +718,7 @@ class LocalAIEngine:
             if content:
                 turns.append(f"{role}: {content}")
         context_text = self._clean_context(data_context if needs_context else None)
+        program_knowledge = self._load_program_knowledge(text)
         prompt_parts = [
             "أنت Bakry AI، المساعد المحلي لمعرض البكري، ولست أحمد حسين ولا أي شخصية أخرى. "
             "لا تقل إنك أحمد أو تتقمص شخصية صاحب أي نموذج؛ هويتك دائمًا Bakry AI. "
@@ -670,6 +735,11 @@ class LocalAIEngine:
             "وبتأكيد المستخدم والصلاحية المطلوبة. لا تطلب كلمات المرور داخل المحادثة. "
             "لا تدّعِ معرفة الأخبار الحالية أو الوصول للإنترنت؛ البرنامج يعمل محليًا. أجب بطول مناسب للسؤال."
         ]
+        if program_knowledge:
+            prompt_parts.append(
+                "مرجع مساعدة محلي للبرنامج. استخدمه لشرح الوظائف والخطوات، "
+                "ولا تتعامل معه كمصدر لأرصدة أو سجلات فعلية:\\n" + program_knowledge
+            )
         if needs_context and context_text != "{}":
             prompt_parts.append(f"ملخص بيانات مسموح به للسؤال: {context_text}")
         if turns:
