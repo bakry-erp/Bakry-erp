@@ -577,3 +577,26 @@ test('supplier payment reversal rejects ledger mismatches before SQLite commit',
   assert.equal(committed, false);
   assert.ok(alerts.some(message => /لا يطابق المدفوع المسجل/.test(message)));
 });
+
+test('Bakry AI can inspect a sale invoice, its installments, guarantors and linked receipts read-only', () => {
+  const source = read('js/modules/bakry-ai.js');
+  assert.match(source, /asksSales/);
+  assert.match(source, /readLocalStore\('sales'\)/);
+  assert.match(source, /readLocalStore\('installments'\)/);
+  assert.match(source, /readLocalStore\('sale_guarantors'\)/);
+  assert.match(source, /readLocalStore\('guarantors'\)/);
+  assert.match(source, /صافي المقبوضات والعكوسات المرتبطة/);
+  assert.match(source, /if \(admin\) \{[\s\S]*الضامن/);
+  assert.match(source, /resolveEntityMatches\(candidates\)/);
+});
+
+test('Bakry AI can inspect committed supplier returns and separate cash refunds from due offsets', () => {
+  const source = read('js/modules/bakry-ai.js');
+  assert.match(source, /asksSupplierReturns/);
+  assert.match(source, /purchase\.returnHistory/);
+  assert.match(source, /returnStatus \|\| ''\) === 'committed'/);
+  assert.match(source, /cashRefund/);
+  assert.match(source, /dueOffset/);
+  assert.match(source, /purchase_return_cash_refund/);
+  assert.match(source, /resolveEntityMatches\(matches\)/);
+});
