@@ -16,6 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_ID = "mradermacher/DigitalAhmed-V3-qwen2.5-0.5B-GGUF"
 REVISION = "f6e6ce1a69705db8a887e7faa7062b93af3273a4"
+EXPECTED_SHA256 = "2a9a384c9e1fc2b60b551a469598b2bfc15eea62ca44c082986a04cd5d7a2312"
+EXPECTED_SIZE = 398 * 1024 * 1024
 FILENAME = "DigitalAhmed-V3-qwen2.5-0.5B.Q4_K_M.gguf"
 DESTINATION = ROOT / "desktop" / "resources" / "ai" / "models"
 MANIFEST_NAME = "digitalahmed-v3-q4_k_m.manifest.json"
@@ -66,11 +68,18 @@ def _get_pinned_file_metadata():
     oid = str(lfs.get("oid") or match.get("oid") or "").strip()
     if oid.startswith("sha256:"):
         oid = oid.split(":", 1)[1]
-    if len(oid) != 64 or any(ch not in "0123456789abcdefABCDEF" for ch in oid):
-        raise RuntimeError(
-            "Hugging Face did not provide a valid immutable SHA-256 for the model file."
-        )
-    size = int(lfs.get("size") or match.get("size") or 0)
+    if oid:
+        if len(oid) != 64 or any(ch not in "0123456789abcdefABCDEF" for ch in oid):
+            raise RuntimeError("Hugging Face returned an invalid SHA-256 for the model file.")
+        if oid.lower() != EXPECTED_SHA256:
+            raise RuntimeError("Pinned Hugging Face model SHA-256 changed; refusing to package.")
+    # Xet-backed files can omit sibling.lfs.oid from the model-info endpoint.
+    # This digest was read from the exact pinned file page and identifies the raw file,
+    # not the Xet object hash.
+    oid = EXPECTED_SHA256
+    size = int(lfs.get("size") or match.get("size") or EXPECTED_SIZE)
+    if size != EXPECTED_SIZE:
+        raise RuntimeError("Pinned model file size changed: {} bytes.".format(size))
     if size < MIN_SIZE or size > MAX_SIZE:
         raise RuntimeError(
             "Unexpected pinned model size: {} bytes (expected {}–{}).".format(
