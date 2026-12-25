@@ -858,8 +858,9 @@
           if (status) status.textContent = 'حصلت مشكلة مؤقتة؛ جرّب سؤالًا أقصر.';
         }
       } else if (needsData && status) {
-        // Operational showroom answers are returned directly by the permission-aware
-        // SQLite query path. Do not spend CPU on a generative model for financial facts.
+        // Every showroom-data answer is deterministic and sourced from SQLite.
+        // Operational answers come directly from the permission-aware query path;
+        // never ask a small language model to regenerate financial facts.
         status.textContent = 'تمت الإجابة من بيانات SQLite المحلية مع احترام صلاحيات الحساب.';
       }
       answer = sanitizeChatText(answer);
