@@ -1269,7 +1269,7 @@ test('supplier purchase return reversal restores stock, invoice, due and cash in
     })
   };
   const sandbox = {
-    window: { App: app, currentRole: 'admin', CloudSync: { isActive: () => false } },
+    window: { App: app, MotoDB: db, currentRole: 'admin', CloudSync: { isActive: () => false } },
     App: app, MotoDB: db, BakryDialogs: {
       confirm: async () => true,
       alert: async message => alerts.push(String(message))
@@ -1347,7 +1347,7 @@ test('supplier purchase return reversal refuses missing audit snapshot before an
     getStorageDriver: () => ({ commitBatch: async () => { commitCount++; } })
   };
   const sandbox = {
-    window: { App: app, currentRole: 'admin', CloudSync: { isActive: () => false } },
+    window: { App: app, MotoDB: db, currentRole: 'admin', CloudSync: { isActive: () => false } },
     App: app, MotoDB: db,
     BakryDialogs: { confirm: async () => true, alert: async () => {} },
     currentRole: 'admin', console
