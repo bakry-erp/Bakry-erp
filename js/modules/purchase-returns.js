@@ -151,28 +151,35 @@
     await BakryDialogs.alert(`تم اعتماد المرتجع بنجاح.\nرقم المرتجع: ${result.returnRecord.returnNumber}\nقيمة البضاعة المرتجعة: ${fmt(result.returnRecord.amount)}\nعاد للخزينة نقدًا: ${fmt(result.returnRecord.cashRefund)}\nخُصم من مستحقات المورد: ${fmt(result.returnRecord.dueOffset)}\nتم استبعاد القطع من المخزون والاحتفاظ بسجل الفاتورة والمرتجع.`);
   }
 
-  async function reverseReturnVoucher(transactionId, adminPassword) {
+  async function reverseReturnVoucher(transactionId, adminPassword, returnContext = {}) {
     const role=String(window.currentRole || (typeof currentRole!=='undefined'?currentRole:'') || '');
     if(!['admin','accounting'].includes(role)){await BakryDialogs.alert('عكس مرتجع المورد متاح للمدير أو موظف الحسابات فقط.');return false;}
     if(!App.Auth?.checkPasswordMatch?.('admin',adminPassword)){await BakryDialogs.alert('كلمة مرور المدير غير صحيحة؛ لم يتم تغيير أي بيانات.');return false;}
     let committed=false,result=null;
     try{
-      const previewTx=await MotoDB.getById('transactions',transactionId);
-      if(!previewTx || String(previewTx.category||'')!=='مرتجع مشتريات' ||
+      const previewTx=transactionId?await MotoDB.getById('transactions',transactionId):null;
+      if(transactionId && (!previewTx || String(previewTx.category||'')!=='مرتجع مشتريات' ||
          String(previewTx.type||previewTx.transactionType||'')!=='قبض' ||
-         String(previewTx.sourceKind||previewTx.source_kind||'')!=='purchase_return_cash_refund'){
+         String(previewTx.sourceKind||previewTx.source_kind||'')!=='purchase_return_cash_refund')){
         throw new Error('السند المحدد ليس ردًا نقديًا موثقًا لمرتجع مشتريات.');
       }
-      const previewPurchaseId=Number(previewTx.purchaseId||previewTx.purchase_id);
+      const previewPurchaseId=Number(returnContext.purchaseId||previewTx?.purchaseId||previewTx?.purchase_id);
+      if(!Number.isSafeInteger(previewPurchaseId)||previewPurchaseId<=0)throw new Error('معرف فاتورة الشراء غير صالح.');
       const previewPurchase=await MotoDB.getById('purchases',previewPurchaseId);
-      if(!previewPurchase || Number(previewPurchase.id)!==previewPurchaseId)throw new Error('فاتورة الشراء المرتبطة بسند الرد غير موجودة.');
-      const previewReturnId=String(previewTx.sourceId||previewTx.source_id||'');
+      if(!previewPurchase || Number(previewPurchase.id)!==previewPurchaseId)throw new Error('فاتورة الشراء المرتبطة بالمرتجع غير موجودة.');
+      const previewReturnId=String(returnContext.returnId||previewTx?.sourceId||previewTx?.source_id||'');
+      if(!previewReturnId)throw new Error('معرف المرتجع غير موجود.');
       const previewReturn=(Array.isArray(previewPurchase.returnHistory)?previewPurchase.returnHistory:[])
         .find(row=>String(row.id??row.returnNumber??'')===previewReturnId);
-      if(!previewReturn || String(previewReturn.returnStatus||'')!=='committed')throw new Error('المرتجع المرتبط بالسند غير معتمد أو سبق عكسه.');
-      if(Math.abs(money(previewTx.amount)-money(previewReturn.cashRefund))>0.009)throw new Error('قيمة سند القبض لا تطابق الرد النقدي المسجل في المرتجع.');
+      if(!previewReturn || String(previewReturn.returnStatus||'')!=='committed')throw new Error('المرتجع غير معتمد أو سبق عكسه.');
+      const previewCash=money(previewReturn.cashRefund);
+      if(previewCash>0.009 && !previewTx)throw new Error('هذا المرتجع يتضمن ردًا نقديًا؛ افتح سند القبض المرتبط به لعكسه.');
+      if(previewCash<=0.009 && previewTx)throw new Error('المرتجع غير النقدي لا يجب أن يرتبط بسند قبض.');
+      if(previewTx && (String(previewTx.sourceId||previewTx.source_id||'')!==previewReturnId ||
+         Number(previewTx.purchaseId||previewTx.purchase_id)!==previewPurchaseId ||
+         Math.abs(money(previewTx.amount)-previewCash)>0.009))throw new Error('سند القبض لا يطابق المرتجع المحدد.');
       if(!await BakryDialogs.confirm(
-        `عكس مرتجع مشتريات ${previewReturn.returnNumber||previewReturn.id} — فاتورة ${previewPurchase.purchaseNumber||previewPurchase.id}\nقيمة المرتجع: ${fmt(previewReturn.amount)}\nالذي سيُعاد صرفه من الخزنة: ${fmt(previewReturn.cashRefund)}\nتخفيض المديونية الذي سيُعاد: ${fmt(previewReturn.dueOffset)}\nسيتم إعادة القطع المرتجعة للمخزون وإعادة قيمة الفاتورة ومديونية المورد مع الاحتفاظ بسند القبض الأصلي وسجل المرتجع.\nهل تؤكد؟`
+        `عكس مرتجع مشتريات ${previewReturn.returnNumber||previewReturn.id} — فاتورة ${previewPurchase.purchaseNumber||previewPurchase.id}\nقيمة المرتجع: ${fmt(previewReturn.amount)}\nالذي سيُصرف من الخزنة: ${fmt(previewCash)}\nتخفيض المديونية الذي سيُعاد: ${fmt(previewReturn.dueOffset)}\nسيتم إعادة القطع المرتجعة للمخزون وإعادة قيمة الفاتورة ومديونية المورد مع الاحتفاظ بسجل المرتجع.\nهل تؤكد؟`
       ))return false;
       const verifiedBackup=App.TreasuryReconciliation?._createVerifiedCleanupBackup;
       if(typeof verifiedBackup!=='function')throw new Error('النسخ الاحتياطي المالي الموثق غير متاح؛ لم نعكس المرتجع.');
