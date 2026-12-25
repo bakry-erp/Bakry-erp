@@ -191,7 +191,8 @@
     const customerTransactions = (transactions||[]).filter(row=>saleIds.has(Number(row.saleId??row.sale_id)) || installmentIds.has(Number(row.installmentId??row.installment_id)));
     const unitMap = new Map((units||[]).map(row=>[Number(row.id),row]));
     const productMap = new Map((products||[]).map(row=>[Number(row.id),row]));
-    const adminView = currentAiRole()==='admin';\n    const maskPlain = value => adminView ? (value||'—') : (value?'محجوب حسب صلاحية المستخدم':'—');
+    const adminView = currentAiRole()==='admin';
+    const maskPlain = value => adminView ? (value||'—') : (value?'محجوب حسب صلاحية المستخدم':'—');
     const reveal = value => adminView ? (decryptCustomerValue(value)||'—') : (value?'محجوب حسب صلاحية المستخدم':'—');
     const lines = [
       'ملف العميل: '+(customer.name||'بدون اسم'),
