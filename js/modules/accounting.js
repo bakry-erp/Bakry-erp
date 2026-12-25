@@ -612,7 +612,7 @@ App.Accounting = {
                 let saleId = uniqueSaleRefs[0] || 0;
                 let invoiceNo = String(tx.invoiceNo || tx.invoice_no || '').trim().toUpperCase();
                 if (!invoiceNo) {
-                    const invoiceMatch = String(tx.description || '').match(/\\b(INV-[A-Z0-9-]+)\\b/i);
+                    const invoiceMatch = String(tx.description || '').match(/\b(INV-[A-Z0-9-]+)\b/i);
                     invoiceNo = invoiceMatch ? invoiceMatch[1].toUpperCase() : '';
                 }
                 let sale = saleId ? await MotoDB.getById('sales', saleId) : null;
