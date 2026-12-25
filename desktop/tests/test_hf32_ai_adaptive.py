@@ -85,6 +85,12 @@ def test_digitalahmed_egyptian_finetune_is_selected_on_a_4gb_device(tmp_path):
     with model.open("wb") as stream:
         stream.write(b"GGUF\x03\x00\x00\x00")
         stream.truncate(398 * 1024 * 1024)
+    # A larger prompt-only candidate is also present. The fine-tuned Egyptian
+    # 0.5B model should win on a 4GB device when both fit.
+    secondary = models / "mini-nabd-q4_k_m.gguf"
+    with secondary.open("wb") as stream:
+        stream.write(b"GGUF\x03\x00\x00\x00")
+        stream.truncate(1_120 * 1024 * 1024)
     runner = _write_test_runner(runtime)
     engine = LocalAIEngine(tmp_path / "data", app_root=app_root)
     device = {"os":platform.system(), "osRelease":"test", "architecture":platform.machine(),
@@ -96,7 +102,7 @@ def test_digitalahmed_egyptian_finetune_is_selected_on_a_4gb_device(tmp_path):
     with patch.object(engine, "detect_device", return_value=device), \
          patch.object(engine, "_runtime_dirs", return_value=[runtime]), \
          patch.object(engine, "_model_dirs", return_value=[models]):
-        status = engine.configure(str(runner), str(model))
+        status = engine.auto_configure()
     assert status["ready"] is True
     assert status["selectedModelTier"] == "egyptian-small"
     assert status["modelName"] == model.name
