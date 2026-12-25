@@ -31,6 +31,14 @@ test('HF40 restores consistent RTL alignment across all pages using the HF31 bas
   assert.match(css, /input\[type="number"\]/);
   assert.match(css, /input\[type="date"\]/);
   assert.match(css, /input\[type="tel"\]/);
+  assert.match(css, /input\[id\*="phone" i\]/);
+  assert.match(css, /input\[id\*="date" i\]/);
+  assert.match(css, /input\[id\*="chassis" i\]/);
+  assert.match(css, /input\[id\*="motor" i\]/);
+  assert.match(css, /input\[id\*="code" i\]/);
+  assert.match(css, /td\[data-field\*="phone" i\]/);
+  assert.match(css, /td\[data-field\*="invoice" i\]/);
+  assert.match(css, /\.identifier-value/);
   assert.match(css, /\[dir="ltr"\]/);
   assert.match(css, /\.text-center[\s\S]*?text-align:\s*center\s*!important/);
 });
