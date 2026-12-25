@@ -199,10 +199,10 @@
     const lines = [
       'ملف العميل: '+(customer.name||'بدون اسم'),
       'كود العميل: '+(customer.code||'—')+' | الهاتف: '+reveal(customer.phone),
-      'الرقم القومي: '+reveal(customer.nid)+' | العنوان: '+(customer.address||'—'),
+      'الرقم القومي: '+reveal(customer.nid)+' | العنوان: '+reveal(customer.address),
       'عدد عقود البيع: '+customerSales.length+' | عقود التقسيط: '+customerSales.filter(s=>s.type==='installment').length
     ];
-    const extraFields = [['المهنة',customer.job||customer.occupation],['جهة العمل',customer.workplace||customer.workAddress],['هاتف إضافي',customer.phone2||customer.alternativePhone],['ملاحظات',customer.notes]];
+    const extraFields = [['المهنة',customer.job||customer.occupation],['جهة العمل',customer.workplace||customer.workAddress],['هاتف إضافي',(adminView?decryptCustomerValue(customer.phone2||customer.alternativePhone):((customer.phone2||customer.alternativePhone)?'محجوب حسب الصلاحية':''))],['ملاحظات',customer.notes]];
     for (const [label,value] of extraFields) if (value) lines.push(label+': '+value);
     const totalDebt = customerSales.reduce((sum,sale)=>sum+Math.max(0,Number(sale.remainingAmount)||0),0);
     const totalContractValue = customerSales.reduce((sum,sale)=>sum+Math.max(0,Number(sale.salePrice??sale.totalAmount)||0),0);
@@ -303,7 +303,7 @@
     const best=matches.filter(item=>item.score===matches[0].score);
     if(best.length>1){
       return 'وجدت أكثر من سجل مطابق للضامن. حدّد الضامن برقم الهاتف أو رقم الفاتورة:\n'+
-        best.slice(0,8).map(item=>'• '+(item.name||'بدون اسم')+' — '+(item.phone||'بدون هاتف')+' — فاتورة '+(item.sale.invoiceNo||item.sale.id)).join('\n');
+        best.slice(0,8).map(item=>'• '+(item.name||'بدون اسم')+' — '+(currentAiRole()==='admin'?(item.phone||'بدون هاتف'):(item.phone?'الهاتف محجوب حسب الصلاحية':'بدون هاتف'))+' — فاتورة '+(item.sale.invoiceNo||item.sale.id)).join('\n');
     }
     const match=best[0], sale=match.sale;
     const customer=(customers||[]).find(row=>Number(row.id)===Number(sale.customerId));
@@ -317,7 +317,7 @@
       'ملف الضامن — معرض البكري',
       'الاسم: '+(match.name||'—')+' | الهاتف: '+reveal(match.phone),
       'الرقم القومي: '+reveal(match.nid)+' | الصلة: '+(match.rel||'—'),
-      'العنوان: '+(match.address||'—'),
+      'العنوان: '+reveal(match.address),
       'العمل/المهنة: '+(match.guarantor?.job||match.guarantor?.occupation||match.guarantor?.workplace||'—')+' | كود الضامن: '+(match.guarantor?.code||match.guarantor?.id||'—'),
       'رقم الفاتورة: '+(sale.invoiceNo||sale.id)+' | العميل المرتبط: '+(customer?.name||'—'),
       'هاتف العميل: '+reveal(customer?.phone),
