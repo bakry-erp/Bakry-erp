@@ -105,6 +105,22 @@ html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
   line-height: 1.45; font-family: inherit; font-weight: 700;
 }
 .hf31-purchase-tabs button { padding: 10px 14px; border-radius: 10px; }
+.hf31-credit-tabs a.active {
+  font-weight: 800; border: 1px solid currentColor; box-shadow: inset 0 -2px 0 currentColor;
+}
+.page .search-filter-card, .page .search-inputs, .page .cases-toolbar,
+.page .filter-row, .page .audit-filter-row {
+  min-width: 0; max-width: 100%; flex-wrap: wrap;
+}
+.page .search-inputs > *, .page .cases-toolbar > *, .page .filter-row > * {
+  min-width: 0; max-width: 100%;
+}
+.page .search-inputs .form-group, .page .cases-toolbar input,
+.page .filter-row input, .page .filter-row select {
+  min-width: 0; max-width: 100%;
+}
+.page .inventory-audit-stat, .page .health-card, .page .stat-card,
+.page .kpi-card { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .sub-tabs-container, .page .sub-tabs-container {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
   width: 100%; max-width: 100%; min-width: 0;
@@ -125,6 +141,10 @@ html[data-theme="dark"] .hf31-credit-tabs a,
 body[data-theme="dark"] .hf31-credit-tabs a {
   color: #e5edf7; background: #17283d; border: 1px solid #38516d;
 }
+html[data-theme="dark"] .hf31-credit-tabs a.active,
+body[data-theme="dark"] .hf31-credit-tabs a.active {
+  color: #fff; background: #145b91; border-color: #3aa4e8;
+}
 html[data-theme="dark"] .sub-tabs-container .sub-tab.active,
 body[data-theme="dark"] .sub-tabs-container .sub-tab.active,
 html[data-theme="dark"] .hf31-purchase-tabs button.active,
@@ -138,6 +158,10 @@ body[data-theme="bluegold"] .hf31-purchase-tabs button,
 html[data-theme="bluegold"] .hf31-credit-tabs a,
 body[data-theme="bluegold"] .hf31-credit-tabs a {
   color: #f0e2bd; background: #0c3159; border: 1px solid #37618b;
+}
+html[data-theme="bluegold"] .hf31-credit-tabs a.active,
+body[data-theme="bluegold"] .hf31-credit-tabs a.active {
+  color: #fff4d1; background: #245c8d; border-color: #d6ad58;
 }
 html[data-theme="bluegold"] .sub-tabs-container .sub-tab.active,
 body[data-theme="bluegold"] .sub-tabs-container .sub-tab.active,
