@@ -87,7 +87,7 @@
     "resources": [
       {
         "url": "./js/platform/local-runtime-policy.js?v=9.4.17-r61-hf40",
-        "sha256": "4d9f694ec57309c27119ed206ad45fd7317d6458aa3a798a01dfc4ec32db6a12",
+        "sha256": "76960b5a3d7e68b955ee6112688983625623d4b0e687d7d616f5ab08c1fc0327",
         "required": true
       },
       {
