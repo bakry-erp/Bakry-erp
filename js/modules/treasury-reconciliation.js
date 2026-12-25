@@ -431,6 +431,9 @@
     _report: null,
     _source: null,
     _cleaning: false,
+    _cutoverSettling: false,
+    _legacyReturnCutover: null,
+    _legacyReturnCutoverMetrics: null,
     _request: 0,
     _page: 1,
     _pageSize: 10,
@@ -445,19 +448,210 @@
         const read = store => App.PageData?.get
           ? App.PageData.get(store, forceRefresh === true ? { force: true } : {})
           : MotoDB.getAll(store);
-        const [transactions, sales, installments, customers] = await Promise.all([
-          read('transactions'), read('sales'), read('installments'), read('customers')
+        const adminAllowed = typeof currentRole !== 'undefined' && currentRole === 'admin';
+        const [transactions, sales, installments, customers, purchases, audits] = await Promise.all([
+          read('transactions'), read('sales'), read('installments'), read('customers'),
+          adminAllowed ? read('purchases') : Promise.resolve([]),
+          adminAllowed ? read('audit_logs') : Promise.resolve([])
         ]);
         if (sequence !== this._request) return;
-        this._source = { transactions, sales, installments, customers };
+        this._source = { transactions, sales, installments, customers, purchases, audits };
         this._report = Engine.analyze(this._source);
+        const cutoverAnalyzer = window.BakryLiveMetrics?.analyzeLegacyReturnCutover;
+        this._legacyReturnCutover = adminAllowed && typeof cutoverAnalyzer === 'function'
+          ? cutoverAnalyzer(transactions, purchases, audits) : null;
+        this._legacyReturnCutoverMetrics = adminAllowed && window.BakryLiveMetrics?.calculateTreasury
+          ? window.BakryLiveMetrics.calculateTreasury(transactions, purchases) : null;
         this._page = 1;
         this.renderSummary();
         this.renderRows();
+        this.renderLegacyReturnCutover();
       } catch (error) {
         console.error('Treasury reconciliation scan failed:', error);
         if (body) body.innerHTML = `<tr><td colspan="9" class="text-center text-danger">تعذر فحص البيانات: ${this.escape(error?.message || error)}</td></tr>`;
       }
+    },
+
+    renderLegacyReturnCutover() {
+      const adminAllowed = typeof currentRole !== 'undefined' && currentRole === 'admin';
+      const stateNode = document.getElementById('legacy-return-cutover-state');
+      const summaryNode = document.getElementById('legacy-return-cutover-summary');
+      const reviewNode = document.getElementById('legacy-return-cutover-review');
+      const bodyNode = document.getElementById('legacy-return-cutover-body');
+      const buttonNode = document.getElementById('legacy-return-cutover-settle');
+      if (!adminAllowed) {
+        if (stateNode) stateNode.textContent = 'هذا الكشف المالي التاريخي متاح لمدير النظام فقط.';
+        if (summaryNode) summaryNode.textContent = 'يلزم تسجيل الدخول بصلاحية المدير لعرض تفاصيل الحركات.';
+        if (reviewNode) reviewNode.textContent = 'لم يتم عرض بيانات العملاء أو مبالغ التسوية لهذه الصلاحية.';
+        if (bodyNode) bodyNode.innerHTML = '<tr><td colspan="7" class="text-center text-muted">التفاصيل محجوبة حسب الصلاحية.</td></tr>';
+        if (buttonNode) buttonNode.disabled = true;
+        return;
+      }
+      const analysis = this._legacyReturnCutover;
+      const metrics = this._legacyReturnCutoverMetrics || {};
+      const state = document.getElementById('legacy-return-cutover-state');
+      const summary = document.getElementById('legacy-return-cutover-summary');
+      const review = document.getElementById('legacy-return-cutover-review');
+      const body = document.getElementById('legacy-return-cutover-body');
+      const button = document.getElementById('legacy-return-cutover-settle');
+      const moneyText = value => this.formatMoney(Number(value) || 0);
+      if (!analysis) {
+        if (state) state.textContent = 'محرك تحليل الرصيد التاريخي غير متاح في هذه النسخة.';
+        if (summary) summary.textContent = 'لم يتم تحميل بيانات التسوية.';
+        if (body) body.innerHTML = '<tr><td colspan="7" class="text-center text-muted">تعذر تحميل تحليل المرتجعات التاريخية.</td></tr>';
+        if (button) button.disabled = true;
+        return;
+      }
+
+      let stateText = 'المعاينة جاهزة؛ لا تغيير على البيانات قبل تأكيد المدير.';
+      if (analysis.settled) stateText = 'تم تنفيذ التسوية التاريخية من قبل — لا يمكن تكرار الخصم.';
+      else if (analysis.requiresManualReview || !analysis.canSettle) stateText = 'موقوفة للمراجعة اليدوية — توجد حركات غير مؤكدة أو صافي غير صالح.';
+      else if (Number(analysis.adjustmentDue) <= 0.009) stateText = 'لا يوجد خصم إضافي مطلوب؛ المبالغ المصروفة سابقًا غطّت الرصيد أو لا توجد قيود تاريخية مستحقة.';
+      if (state) state.textContent = stateText;
+
+      if (summary) summary.innerHTML = [
+        '<div><span>إجمالي قبض المرتجعات القديمة</span><strong>' + moneyText(analysis.customerReturnCredits) + '</strong></div>',
+        '<div><span>مرتجعات صُرفت بالفعل</span><strong>' + moneyText(analysis.customerReturnDebitsAlreadyApplied) + '</strong></div>',
+        '<div><span>الخصم الصافي المقترح من النقدية</span><strong>' + moneyText(analysis.cashAdjustmentDue) + '</strong></div>',
+        '<div><span>الخصم الصافي المقترح من البنك</span><strong>' + moneyText(analysis.bankAdjustmentDue) + '</strong></div>',
+        '<div><span>إجمالي الخصم الصافي المقترح</span><strong>' + moneyText(analysis.adjustmentDue) + '</strong></div>',
+        '<div><span>رصيد النقدية الحالي في الدفتر</span><strong>' + moneyText(metrics.cashBalance) + '</strong></div>',
+        '<div><span>رصيد البنك الحالي في الدفتر</span><strong>' + moneyText(metrics.bankBalance) + '</strong></div>',
+        '<div><span>مرتجعات موردين مستبعدة — رد نقدي</span><strong>' + moneyText(analysis.supplierCashReceipts) + '</strong></div>',
+        '<div><span>تخفيض مديونية موردين مستبعد</span><strong>' + moneyText(analysis.supplierNonCashOffsets) + '</strong></div>'
+      ].join('');
+
+      const reviewItems = [];
+      if (analysis.undatedTransactionIds?.length) reviewItems.push('حركات بلا تاريخ: ' + analysis.undatedTransactionIds.join('، '));
+      if (analysis.unsupportedTransactionIds?.length) reviewItems.push('حركات بوسيلة دفع/بيانات غير مؤكدة: ' + analysis.unsupportedTransactionIds.join('، '));
+      if (Number(analysis.cashAdjustmentDue) < -0.009 || Number(analysis.bankAdjustmentDue) < -0.009) {
+        reviewItems.push('يوجد حساب نقدية أو بنك صافي عكوساته أكبر من المقبوضات.');
+      }
+      if (review) review.textContent = reviewItems.length
+        ? 'يلزم فحص يدوي قبل التسوية: ' + reviewItems.join(' | ')
+        : 'السندات التاريخية الأصلية ستظل محفوظة كما هي. التسوية — عند اعتمادها — ستضيف سند صرف واحدًا لكل حساب (نقدية/بنك) وسجل تدقيق في معاملة SQLite واحدة، مع نسخة احتياطية موثقة قبل الحفظ. مرتجعات الموردين لا تدخل في الخصم.';
+
+      const canSettle = !this._cutoverSettling && !analysis.settled &&
+        !analysis.requiresManualReview && analysis.canSettle && Number(analysis.adjustmentDue) > 0.009;
+      if (button) {
+        button.disabled = !canSettle;
+        button.textContent = analysis.settled ? 'تمت التسوية بالفعل'
+          : analysis.requiresManualReview || !analysis.canSettle ? 'التسوية موقوفة — راجع البيانات'
+          : Number(analysis.adjustmentDue) <= 0.009 ? 'لا يوجد خصم إضافي'
+          : this._cutoverSettling ? 'جارٍ تنفيذ التسوية…' : 'اعتماد خصم الرصيد التاريخي مرة واحدة';
+      }
+
+      const rows = Array.isArray(analysis.creditTransactions) ? analysis.creditTransactions : [];
+      if (body) {
+        const shown = rows.slice(0, 100);
+        body.innerHTML = shown.length ? shown.map(row => '<tr>' +
+          '<td>' + this.escape(row.date || row.dateKey) + '</td>' +
+          '<td>' + this.escape(row.code || row.id) + '</td>' +
+          '<td>' + this.escape(row.invoiceNo || '—') + '</td>' +
+          '<td>' + this.escape(row.customerName || '—') + '</td>' +
+          '<td>' + this.escape(row.category) + '</td>' +
+          '<td>' + this.escape(row.paymentMethod) + '</td>' +
+          '<td>' + moneyText(row.amount) + '</td></tr>').join('')
+          : '<tr><td colspan="7" class="text-center text-muted">لا توجد إيصالات مرتجعات عملاء قديمة مؤهلة للخصم.</td></tr>';
+        if (rows.length > shown.length) {
+          body.innerHTML += '<tr><td colspan="7" class="text-center text-muted">يتم عرض أول ' +
+            shown.length.toLocaleString('ar-EG') + ' من أصل ' + rows.length.toLocaleString('ar-EG') +
+            ' حركة. صدّر التقرير الكامل للمراجعة.</td></tr>';
+        }
+      }
+    },
+
+    async settleLegacyReturnCutover() {
+      if (typeof currentRole === 'undefined' || currentRole !== 'admin') {
+        alert('تسوية الرصيد التاريخي متاحة لمدير النظام فقط.');
+        return;
+      }
+      if (this._cutoverSettling) return;
+      const analysis = this._legacyReturnCutover;
+      if (!analysis || analysis.settled || !analysis.canSettle ||
+          analysis.requiresManualReview || Number(analysis.adjustmentDue) <= 0.009) {
+        alert('لا يمكن اعتماد التسوية قبل اكتمال المعاينة وخلوها من الحالات المطلوب فحصها يدويًا.');
+        return;
+      }
+      const adminPassword = window.prompt('أدخل كلمة مرور Admin لاعتماد خصم الرصيد التاريخي مرة واحدة:');
+      if (adminPassword === null) return;
+      const confirmed = await BakryDialogs.confirm(
+        'تسوية الرصيد التاريخي قبل ' + analysis.cutoffDate + '\\n' +
+        'خصم نقدية: ' + this.formatMoney(analysis.cashAdjustmentDue) + '\\n' +
+        'خصم بنك: ' + this.formatMoney(analysis.bankAdjustmentDue) + '\\n' +
+        'الإجمالي: ' + this.formatMoney(analysis.adjustmentDue) + '\\n' +
+        'المبالغ التي صُرفت سابقًا وخصمت من الدفتر: ' + this.formatMoney(analysis.customerReturnDebitsAlreadyApplied) + '\\n' +
+        'مرتجعات الموردين المستبعدة: ' + this.formatMoney(analysis.supplierCashReceipts + analysis.supplierNonCashOffsets) + '\\n\\n' +
+        'سيتم الاحتفاظ بكل السندات القديمة دون تعديل، وإضافة سند صرف منفصل للنقدية والبنك عند الحاجة، مع نسخة SQLite احتياطية موثقة وسجل تدقيق ذري. لن يتم ترحيل الخصم مرة أخرى. هل تؤكد؟'
+      );
+      if (!confirmed) return;
+      this._cutoverSettling = true;
+      this.renderLegacyReturnCutover();
+      let committed = false;
+      let result = null;
+      try {
+        result = await MotoDB.settleLegacyReturnCutover({
+          expectedTransactionIds: analysis.creditTransactionIds,
+          expectedCashDebitTransactionIds: analysis.cashDebitTransactionIds,
+          expectedBankDebitTransactionIds: analysis.bankDebitTransactionIds,
+          expectedAmount: analysis.adjustmentDue,
+          expectedCashAmount: analysis.cashAdjustmentDue,
+          expectedBankAmount: analysis.bankAdjustmentDue,
+          adminPassword
+        });
+        committed = Boolean(result && (result.settled || result.noAdjustmentRequired || result.alreadySettled));
+        try { await this.render(true); }
+        catch (refreshError) { console.warn('Historical return cutover committed; display refresh failed:', refreshError); }
+        try { await App.Accounting.updateSafeMetrics(); }
+        catch (metricsError) { console.warn('Historical return cutover committed; accounting metrics refresh failed:', metricsError); }
+        if (result?.alreadySettled) {
+          await BakryDialogs.alert('تم تنفيذ التسوية التاريخية من قبل؛ لم يتم خصم أي مبلغ جديد.');
+        } else if (result?.noAdjustmentRequired) {
+          await BakryDialogs.alert('لا يوجد خصم إضافي مطلوب. لم يتم إنشاء سند أو تغيير أي رصيد.');
+        } else {
+          await BakryDialogs.alert(
+            'تمت التسوية مرة واحدة بنجاح.\\nالنقدية: ' + this.formatMoney(result.cashAdjustmentAmount) +
+            '\\nالبنك: ' + this.formatMoney(result.bankAdjustmentAmount) +
+            '\\nالإجمالي: ' + this.formatMoney(result.adjustmentAmount) +
+            '\\nعدد سندات الخصم الجديدة: ' + (result.transactionIds || []).length +
+            '\\nتم الاحتفاظ بالسندات التاريخية الأصلية.'
+          );
+        }
+      } catch (error) {
+        const message = committed
+          ? 'تم حفظ التسوية التاريخية بنجاح، لكن حدث خطأ بعد الحفظ أثناء تحديث العرض: ' + (error?.message || error)
+          : 'تعذر اعتماد التسوية التاريخية قبل الحفظ: ' + (error?.message || error) +
+            '\\nلم يتم إنشاء سند خصم أو تعديل أي رصيد.';
+        await BakryDialogs.alert(message);
+      } finally {
+        this._cutoverSettling = false;
+        this.renderLegacyReturnCutover();
+      }
+    },
+
+    exportLegacyReturnCutover() {
+      if (typeof currentRole === 'undefined' || currentRole !== 'admin') {
+        alert('كشف المرتجعات التاريخية متاح لمدير النظام فقط.');
+        return;
+      }
+      const analysis = this._legacyReturnCutover;
+      if (!analysis) { alert('أعد فحص الخزينة أولًا.'); return; }
+      const rows = [
+        ['التاريخ','رقم السند','رقم الفاتورة','اسم العميل','التصنيف','وسيلة الدفع','المبلغ'],
+        ...(analysis.creditTransactions || []).map(row => [
+          row.date || row.dateKey, row.code || row.id, row.invoiceNo, row.customerName,
+          row.category, row.paymentMethod, row.amount
+        ])
+      ];
+      const quote = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
+      const csv = '\\uFEFF' + rows.map(row => row.map(quote).join(',')).join('\\r\\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'Bakry-Historical-Returns-Cutover-2026-12-25.csv';
+      link.click();
+      URL.revokeObjectURL(url);
     },
 
     escape(value) {
