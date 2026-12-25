@@ -74,6 +74,28 @@ jobs:
           fi
           echo "Deleted $deleted temporary Actions artifacts. GitHub Release assets are not affected."
 
+      - name: Remove obsolete GitHub Actions artifacts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "Listing temporary Actions artifacts only; GitHub Release assets are not affected."
+          mapfile -t ARTIFACT_IDS < <(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '.artifacts[].id')
+          echo "Found ${#ARTIFACT_IDS[@]} Actions artifacts."
+          deleted=0
+          for artifact_id in "${ARTIFACT_IDS[@]}"; do
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id" >/dev/null
+            deleted=$((deleted + 1))
+          done
+          remaining="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=1" --jq '.total_count')"
+          echo "Deleted $deleted temporary artifacts; remaining Actions artifacts: $remaining"
+          if [[ "$remaining" != "0" ]]; then
+            echo "Some Actions artifacts remain; storage cleanup is incomplete." >&2
+            exit 1
+          fi
+          echo "GitHub Releases, source code and release assets were not modified."
+
       - name: Build and verify the complete offline frontend bundle
         run: python tools/build_frontend_bundle.py
 
