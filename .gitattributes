@@ -1,0 +1,2 @@
+# Keep the release-manifest source bytes identical across Windows and Linux checkouts.
+js/modules/reports.js text eol=lf
