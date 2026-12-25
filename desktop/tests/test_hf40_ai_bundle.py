@@ -88,3 +88,35 @@ def test_hf40_model_profile_and_context_keep_digitalahmed_small(tmp_path):
     assert profile["tier"] == "egyptian-small"
     assert profile["context"] == 1024
     assert profile["min_ram_gb"] == 4
+
+
+def test_hf40_bundled_digitalahmed_runs_an_offline_inference_smoke(tmp_path):
+    if os.environ.get("BAKRY_HF40_AI_SMOKE") != "1":
+        import pytest
+        pytest.skip("set BAKRY_HF40_AI_SMOKE=1 in the packaged Windows CI matrix")
+    root = Path(__file__).resolve().parents[2]
+    target = os.environ.get("BAKRY_HF40_AI_RUNTIME_TARGET", "").strip()
+    assert target in {"win-x64-win7", "win-x64-cpu", "win-x86-cpu"}
+    runtime_dir = root / "desktop" / "resources" / "ai" / "runtimes" / target
+    model_file = root / "desktop" / "resources" / "ai" / "models" / "DigitalAhmed-V3-qwen2.5-0.5B.Q4_K_M.gguf"
+    assert runtime_dir.is_dir(), "the target-specific local llama.cpp runtime must be packaged"
+    assert model_file.is_file(), "DigitalAhmed must be included before the EXE is built"
+    engine = LocalAIEngine(tmp_path / "bakry-ai-smoke", app_root=root)
+    engine._runtime_dirs = lambda _device: [runtime_dir]
+    original_detect = engine.detect_device
+
+    def detect_target_device():
+        device = original_detect()
+        if target == "win-x64-win7":
+            device["isLegacyWindows"] = True
+            device["isWindows7"] = True
+        return device
+
+    engine.detect_device = detect_target_device
+    status = engine.auto_configure()
+    assert status["ready"] is True, status
+    assert status["selectedModelTier"] == "egyptian-small"
+    answer = engine.chat("إزيك؟ رد عليا بالمصري في جملة قصيرة.", {}, [])
+    assert answer["available"] is True
+    assert answer["engine"] == "local", answer
+    assert answer["answer"].strip(), answer
