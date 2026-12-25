@@ -609,7 +609,7 @@ test('Windows GUI and CLI license issuers require a signed device fingerprint fo
   const docs = read('docs/LOCAL_LICENSE_C1_SECURITY_AND_USAGE_AR.md');
   assert.ok(gui.includes('$deviceFingerprint ='));
   assert.ok(gui.includes('"deviceFingerprint":"'));
-  assert.ok(gui.includes('64}$'));
+  assert.ok(gui.includes('$deviceFingerprint.Length -ne 64'));
   assert.match(cli, /args\['device-fingerprint'\]/);
   assert.match(cli, /deviceFingerprint,/);
   assert.match(docs, /الأكواد القديمة التي لا تحتوي deviceFingerprint/);
