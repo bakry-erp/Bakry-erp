@@ -766,8 +766,11 @@
       if (desktopAvailable()) {
         try {
           const result = await desktopRequest('chat',{prompt:question,dataContext:needsData ? summary : {},history});
-          // Do not let a general LLM reply overwrite verified record data from SQLite.
-          if (result.available && result.answer && !detailedCustomerAnswer) answer = result.answer;
+          // Every showroom-data answer is deterministic and sourced from SQLite
+          // plus the program's finance calculators. A small local model may phrase
+          // general chat, but it must never replace a verified balance, count or
+          // record lookup with generated text.
+          if (result.available && result.answer && !needsData) answer = result.answer;
           else if (status) status.textContent = 'وضع المساعدة الخفيف متاح على هذا الجهاز.';
         } catch (_) { if (status) status.textContent = 'حصلت مشكلة مؤقتة؛ جرّب سؤالًا أقصر.'; }
       }
