@@ -831,3 +831,68 @@ test('manual standalone voucher deletion rechecks and backs up under one SQLite 
   assert.match(method, /تعذر تحديث النسخة الاحتياطية اللاحقة/);
   assert.match(method, /تعذر تحديث شاشة الخزنة فورًا/);
 });
+
+test('a later downpayment reversal excludes earlier reversal vouchers from the active receipt total', async () => {
+  const sale = {
+    id: 17, type: 'installment', salePrice: 1000, downpayment: 100, remainingAmount: 900,
+    _cloudRevision: 4,
+    installmentSchedule: [
+      { installmentNumber: 1, amount: 400, dueDate: '2027-01-01', locked: true },
+      { installmentNumber: 2, amount: 500, dueDate: '2027-02-01', locked: false }
+    ]
+  };
+  const oldReceipt = {
+    id: 44, category: 'مقدم قسط', type: 'قبض', amount: 100, saleId: 17, refId: 17,
+    reversedAt: '2026-12-24T10:00:00Z', reversedByTransactionId: 99
+  };
+  const currentReceipt = {
+    id: 45, category: 'مقدم قسط', type: 'قبض', amount: 100, saleId: 17, refId: 17, _cloudRevision: 2
+  };
+  const previousReversal = {
+    id: 99, category: 'مقدم قسط', type: 'صرف', amount: 100, saleId: 17, refId: 17,
+    reversalOfTransactionId: 44, sourceKind: 'sale-initial-payment-reversal'
+  };
+  const rows = [
+    { id: 71, saleId: 17, installmentNumber: 1, amount: 400, paidAmount: 0, status: 'pending', dueDate: '2027-01-01', _cloudRevision: 3 },
+    { id: 72, saleId: 17, installmentNumber: 2, amount: 500, paidAmount: 0, status: 'pending', dueDate: '2027-02-01', _cloudRevision: 4 }
+  ];
+  let captured = null, backupCount = 0;
+  const sandbox = {
+    App: {
+      Auth: { checkPasswordMatch: () => true },
+      TreasuryReconciliation: { _createVerifiedCleanupBackup: async () => ({ sqlite_snapshot: { saved: true } }) },
+      invalidateDataSnapshot: () => {},
+      Accounting: { updateSafeMetrics: async () => {}, renderTransactions: async () => {} },
+      logActivity: () => {},
+      saveAutoBackup: async () => {}
+    },
+    window: {},
+    MotoDB: {
+      _withUserMutationLock: async callback => callback(),
+      _assertUserWriteAllowed: () => {},
+      getById: async (store,id) => store === 'transactions' && Number(id) === 45 ? { ...currentReceipt }
+        : store === 'sales' && Number(id) === 17 ? { ...sale } : null,
+      getAll: async store => store === 'transactions'
+        ? [{ ...oldReceipt }, { ...currentReceipt }, { ...previousReversal }]
+        : store === 'installments' ? rows.map(row => ({ ...row })) : [],
+      makeCloudLocalId: () => 100,
+      makeRecordUuid: () => 'downpayment-reversal-uuid-2',
+      generateNextTxCode: async () => 'TX-REV-100',
+      _applyInstallmentScheduleChangeUnlocked: async payload => { captured = payload; }
+    },
+    BakryDialogs: { confirm: async () => true, alert: async () => {} },
+    currentRole: 'admin',
+    console
+  };
+  vm.runInNewContext(read('js/core/installment-engine.js'), sandbox);
+  vm.runInNewContext(read('js/modules/sales.js'), sandbox);
+  assert.equal(await sandbox.App.Sales.reverseDownpaymentVoucher(45, '1234'), true);
+  assert.ok(captured);
+  assert.equal(captured.sale.downpayment, 0);
+  assert.equal(captured.sale.remainingAmount, 1000);
+  const updatedRows = captured.additionalUpdates.filter(row => row.store === 'installments');
+  assert.deepEqual(JSON.parse(JSON.stringify(updatedRows.map(row => row.row.amount))), [400, 600]);
+  assert.equal(captured.sale.installmentSchedule[0].locked, true);
+  assert.equal(captured.sale.installmentSchedule[0].amount, 400);
+  assert.equal(captured.additionalTransactions[0].row.reversalOfTransactionId, 45);
+});
