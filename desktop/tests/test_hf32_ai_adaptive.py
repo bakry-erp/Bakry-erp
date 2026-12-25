@@ -410,18 +410,37 @@ def test_windows_x86_does_not_select_x64_or_arm64_runtime(tmp_path):
     assert engine._runtime_dirs(device) == []
 
 
-def test_windows_x64_build_packages_only_the_hash_pinned_modern_ai_runtime():
+def test_windows_matrix_builds_pinned_digitalahmed_and_static_runtime():
     root = Path(__file__).resolve().parents[2]
-    workflow = (root / ".github/workflows/build-windows-exe.yml").read_text(encoding="utf-8")
-    preparer = (root / "tools/prepare_ai_runtimes.py").read_text(encoding="utf-8")
+    modern_workflow = (root / ".github/workflows/build-windows-exe.yml").read_text(encoding="utf-8")
+    legacy_workflow = (root / ".github/workflows/build-windows7-exe.yml").read_text(encoding="utf-8")
+    model_preparer = (root / "tools/prepare_ai_model.py").read_text(encoding="utf-8")
+    runtime_packager = (root / "tools/package_ai_runtime.py").read_text(encoding="utf-8")
     modern_spec = (root / "desktop/BakryERP.spec").read_text(encoding="utf-8")
-    assert "if: matrix.arch == 'x64'" in workflow
-    assert "python tools/prepare_ai_runtimes.py --only win-x64-cpu-b13641" in workflow
-    assert "5c34bc1bc5c2fd1b2f4c592a6948df1d5d2bfae42ccf55b010b24eb3d8858caf" in preparer
-    assert "SHA-256 mismatch" in preparer
-    assert "--only" in preparer and "Unknown AI runtime target" in preparer
+    legacy_spec = (root / "desktop/BakryERP-Windows7.spec").read_text(encoding="utf-8")
+
+    for workflow in (modern_workflow, legacy_workflow):
+        assert "python tools/prepare_ai_model.py" in workflow
+        assert "python tools/package_ai_runtime.py" in workflow
+        assert "llama-cli.exe" in workflow
+        assert "LLAMA_BUILD_SERVER=ON" in workflow
+        assert "GGML_OPENMP=OFF" in workflow
+        assert "LLAMA_WIN7_COMPAT=ON" in workflow
+        assert "i686-w64-mingw32-" in workflow
+        assert "x86_64-w64-mingw32-" in workflow
+        assert "DigitalAhmed" in workflow or "prepare_ai_model.py" in workflow
+
+    assert "runtime_target: win-x64-cpu" in modern_workflow
+    assert "runtime_target: win-x64-win7" in legacy_workflow
+    assert "runtime_target: win-x86-cpu" in modern_workflow
+    assert "runtime_target: win-x86-cpu" in legacy_workflow
+    assert "EXPECTED_SHA256" in model_preparer
+    assert "EXPECTED_XET_HASH" in model_preparer
+    assert "static_linking" in runtime_packager
+    assert "PE architecture mismatch" in runtime_packager
+    assert "DLL Name:" in runtime_packager
     assert 'ai_resources = ROOT / "desktop" / "resources" / "ai"' in modern_spec
-    assert "ai_file.relative_to(ai_resources)" in modern_spec
+    assert 'ai_resources = ROOT / "desktop" / "resources" / "ai"' in legacy_spec
 
 
 def test_pinned_ai_runtimes_are_prepared_before_frontend_packaging():
