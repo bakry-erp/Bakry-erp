@@ -232,7 +232,9 @@ jobs:
           Get-FileHash "setup/output/BakryERP-Setup-${{ matrix.arch }}-V9.4.17-R6.1.exe" -Algorithm SHA256 | Format-List
 
       - name: Upload downloadable Windows package
-        continue-on-error: true
+        # Release builds upload the installer directly to GitHub Releases.
+        # Keep Actions artifacts disabled unless explicitly enabled for a debug run.
+        if: vars.BAKRY_KEEP_DEBUG_ARTIFACTS == 'true' && github.event_name == 'workflow_dispatch' && inputs.release_tag == ''
         uses: actions/upload-artifact@v4
         with:
           name: BakryERP-Windows-${{ matrix.arch }}-V9.4.17-R6.1
