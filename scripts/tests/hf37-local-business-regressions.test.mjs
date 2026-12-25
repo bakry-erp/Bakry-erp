@@ -133,7 +133,11 @@ test('treasury voucher deletion requires administrator password before any delet
   const method = source.slice(start, end);
   assert.match(method, /window\.prompt\('تأكيد أمني: أدخل كلمة مرور المدير/);
   assert.match(method, /App\.Auth\?\.checkPasswordMatch\?\.\('admin', adminPassword\)/);
-  assert.ok(method.indexOf('adminPasswordValid') < method.indexOf('MotoDB.delete'));
+  const passwordAt = method.indexOf('adminPasswordValid');
+  const lockAt = method.indexOf('MotoDB._withUserMutationLock(async () =>');
+  const backupAt = method.indexOf('verifiedBackup.call(App.TreasuryReconciliation)');
+  const deleteAt = method.indexOf("MotoDB._deleteUnlocked('transactions', id)");
+  assert.ok(passwordAt >= 0 && lockAt > passwordAt && backupAt > lockAt && deleteAt > backupAt);
   assert.match(method, /_createVerifiedCleanupBackup/);
   assert.match(method, /hasLinkedRecord/);
 });
