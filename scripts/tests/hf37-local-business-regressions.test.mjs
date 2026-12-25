@@ -808,3 +808,22 @@ test('accounting routes downpayment receipts to a safe reversal and blocks indiv
   assert.match(sales, /_applyInstallmentScheduleChangeUnlocked/);
   assert.match(sales, /sale-initial-payment-reversal/);
 });
+
+test('manual standalone voucher deletion rechecks and backs up under one SQLite write lock', () => {
+  const source = read('js/modules/accounting.js');
+  const start = source.indexOf('deleteTransaction: async function(id)');
+  const end = source.indexOf('renderSupplierDues: async function()', start);
+  assert.ok(start >= 0 && end > start);
+  const method = source.slice(start, end);
+  const lockAt = method.indexOf('MotoDB._withUserMutationLock(async () =>');
+  const backupAt = method.indexOf('verifiedBackup.call(App.TreasuryReconciliation)');
+  const deleteAt = method.indexOf("MotoDB._deleteUnlocked('transactions', id)");
+  const committedAt = method.indexOf('committed = true', deleteAt);
+  assert.ok(lockAt >= 0 && backupAt > lockAt && deleteAt > backupAt && committedAt > deleteAt);
+  assert.match(method, /const current = await MotoDB\.getById\('transactions', id\)/);
+  assert.match(method, /currentLinked/);
+  assert.match(method, /if \(!committed\) return/);
+  assert.match(method, /تم حذف السند اليدوي المستقل وتسجيل التدقيق بنجاح/);
+  assert.match(method, /تعذر تحديث النسخة الاحتياطية اللاحقة/);
+  assert.match(method, /تعذر تحديث شاشة الخزنة فورًا/);
+});
