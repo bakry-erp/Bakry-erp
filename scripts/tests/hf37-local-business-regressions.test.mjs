@@ -896,3 +896,25 @@ test('a later downpayment reversal excludes earlier reversal vouchers from the a
   assert.equal(captured.sale.installmentSchedule[0].amount, 400);
   assert.equal(captured.additionalTransactions[0].row.reversalOfTransactionId, 45);
 });
+
+test('full invoice return and cancellation require a verified SQLite snapshot inside the mutation lock', () => {
+  const records = read('js/data/moto-db-records.js');
+  const returnStart = records.indexOf('async returnSaleInvoice(...args)');
+  const cancelStart = records.indexOf('async cancelSaleInvoiceCompletely(...args)', returnStart);
+  const cleanupStart = records.indexOf('async deleteLegacyOrphanTransactions(...args)', cancelStart);
+  assert.ok(returnStart >= 0 && cancelStart > returnStart && cleanupStart > cancelStart);
+  const returnWrapper = records.slice(returnStart, cancelStart);
+  const cancelWrapper = records.slice(cancelStart, cleanupStart);
+  for (const [wrapper, reason, target] of [
+    [returnWrapper, 'pre-sale-invoice-return', '_returnSaleInvoiceUnlocked(...args)'],
+    [cancelWrapper, 'pre-sale-invoice-full-cancel', '_cancelSaleInvoiceCompletelyUnlocked(...args)']
+  ]) {
+    const lockAt = wrapper.indexOf('this._withUserMutationLock(async () =>');
+    const readyAt = wrapper.indexOf('await this.ensureReady()');
+    const backupAt = wrapper.indexOf('await settings.createLocalBackupSnapshot(true');
+    const verifiedAt = wrapper.indexOf('if (!backup?.sqlite_snapshot?.saved)');
+    const commitAt = wrapper.indexOf(target);
+    assert.ok(lockAt >= 0 && readyAt > lockAt && backupAt > readyAt && verifiedAt > backupAt && commitAt > verifiedAt);
+    assert.ok(wrapper.includes(reason));
+  }
+});
