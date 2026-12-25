@@ -1781,7 +1781,7 @@
       },
       {
         "url": "./js/modules/financial-ledger-tools.js?v=9.4.17-r61-hf36",
-        "sha256": "33f05c4d223dbd693f2f203e65a093dbe50aef54f75ce886b95633eddbe8fc4c",
+        "sha256": "1e1cebdb64fe979e249ef08922f995cf2416f9a010209a7cb0dcf833ad01d5c4",
         "required": true
       },
       {
