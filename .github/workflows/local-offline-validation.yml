@@ -186,4 +186,4 @@ jobs:
           name: BakryERP-V9.4.17-R6.1-Full-Project
           path: BakryERP-V9.4.17-R6.1-Full-Project.zip
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 1
