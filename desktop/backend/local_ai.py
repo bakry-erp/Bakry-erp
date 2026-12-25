@@ -243,6 +243,17 @@ class LocalAIEngine:
                 return runners[0].resolve()
         return None
 
+    @classmethod
+    def _model_profile_for_name(cls, model_name: str) -> dict[str, Any] | None:
+        name = str(model_name or "").lower()
+        matches = [
+            (len(pattern), profile)
+            for profile in cls.MODEL_PROFILES
+            for pattern in profile["patterns"]
+            if pattern in name
+        ]
+        return max(matches, key=lambda item: item[0])[1] if matches else None
+
     def _discover_model(self, config: dict[str, Any], device: dict[str, Any]) -> Path | None:
         configured = Path(str(config.get("model") or ""))
         if self._is_valid_gguf(configured):
@@ -256,7 +267,12 @@ class LocalAIEngine:
         # Keep a margin for Windows, the ERP, the context buffer and temporary tensors.
         memory_budget = int(available * 0.82) if available else int(device["ramGb"] * (1024 ** 3) * 0.55)
         profiles = [profile for profile in self.MODEL_PROFILES if device["ramGb"] >= profile["min_ram_gb"]]
-        for profile in reversed(profiles):
+        # Prefer the most specific known model family before generic parameter
+        # labels such as "0.5b". This makes the fine-tuned Egyptian model win
+        # over a generic 0.5B model or a larger prompt-only candidate when both
+        # are available and fit the same device.
+        profiles.sort(key=lambda profile: max((len(pattern) for pattern in profile["patterns"]), default=0), reverse=True)
+        for profile in profiles:
             matches = [p for p in candidates if any(pattern in p.name.lower() for pattern in profile["patterns"])]
             # Prefer quantized Q4 models and never select a model that exceeds the
             # currently available memory budget, even when total RAM is high.
@@ -283,7 +299,7 @@ class LocalAIEngine:
         runner = self._discover_runner(config, device)
         model = self._discover_model(config, device)
         configured = bool(runner and self._runner_is_complete(runner) and model and self._is_valid_gguf(model))
-        model_profile = next((p for p in self.MODEL_PROFILES if model and any(x in model.name.lower() for x in p["patterns"])), None)
+        model_profile = self._model_profile_for_name(model.name if model else "")
         # Manually selected GGUF files may not encode their parameter tier in the filename.
         # Use the device recommendation as a safe fallback instead of rejecting a valid model.
         if model and model_profile is None:
