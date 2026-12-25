@@ -318,7 +318,7 @@ public static class BakryCngSigner
             $parsedId = New-Object System.Guid -ArgumentList $rawId
             $installId = $parsedId.ToString('D').ToLowerInvariant()
             $deviceFingerprint = ([string]$fingerprintInput.Text).Trim().ToLowerInvariant()
-            if ($deviceFingerprint -notmatch '^[0-9a-f]{64}
+            if ($deviceFingerprint.Length -ne 64 -or $deviceFingerprint -notmatch '^[0-9a-f]{64}') { throw 'بصمة Windows يجب أن تكون 64 خانة SHA-256. انسخ البصمة من شاشة تفعيل نسخة EXE.' }
             if ([string]::IsNullOrEmpty($customer)) { throw 'اكتب اسم العميل قبل إصدار الكود حتى يسجل في سجل التراخيص.' }
             if ($customer.Length -gt 160) { throw 'اسم العميل يجب ألا يتجاوز 160 حرفاً.' }
             $now = [DateTime]::UtcNow
