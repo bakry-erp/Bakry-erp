@@ -88,7 +88,7 @@
       "source": "https://huggingface.co/mradermacher/DigitalAhmed-V3-qwen2.5-0.5B-GGUF",
       "repoId": "mradermacher/DigitalAhmed-V3-qwen2.5-0.5B-GGUF",
       "pinnedRevision": "f6e6ce1a69705db8a887e7faa7062b93af3273a4",
-      "hashPolicy": "Verify downloaded raw file bytes against the SHA-256 displayed on the exact pinned Hugging Face file page. Do not use the Xet object hash as a file SHA.",
+      "hashPolicy": "Verify downloaded raw file bytes against the SHA-256 displayed on the exact pinned Hugging Face file page. Validate its separate Xet object hash when supplied; never treat the Xet hash as the file SHA.",
       "includedIn": [
         "Windows 7 x86",
         "Windows 7 x64",
@@ -96,7 +96,8 @@
         "Windows 10/11 x64"
       ],
       "licenseFile": "models/LICENSE-DigitalAhmed-Apache-2.0.txt",
-      "pinnedFileSha256": "2a9a384c9e1fc2b60b551a469598b2bfc15eea62ca44c082986a04cd5d7a2312"
+      "pinnedFileSha256": "2a9a384c9e1fc2b60b551a469598b2bfc15eea62ca44c082986a04cd5d7a2312",
+      "pinnedXetHash": "b9d5ca6b315a9953b2dd4f238c5318381a3f84469983a6cbb3639c79e09a4ce2"
     },
     {
       "id": "mini-nabd-egyptian-style-qwen2.5-1.5b-q4-k-m",
