@@ -1,0 +1,3 @@
+HF39 direct release trigger.
+This marker publishes the verified V9.4.17 R6.1 HF39 source ZIP and then builds the four Windows installers directly into the HF39 GitHub Release without relying on Actions artifact storage.
+Public app version stays V9.4.17 R6.1; SQLite schema 8 and Worker protocol 13 remain unchanged.
