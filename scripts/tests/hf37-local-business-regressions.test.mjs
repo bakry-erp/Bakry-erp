@@ -1369,7 +1369,6 @@ test('historical return cutover nets old receipts against payouts per treasury a
     { id: 103, type: 'صرف', category: 'عكس تحصيل قسط', amount: 20, paymentMethod: 'نقدي', date: '2026-12-22' },
     { id: 104, type: 'صرف', category: 'استرداد عميل', amount: 10, paymentMethod: 'بنك', date: '2026-12-21' },
     { id: 105, type: 'قبض', category: 'عكس تحصيل قسط', amount: 500, paymentMethod: 'نقدي', date: '2026-12-25' },
-    { id: 106, type: 'قبض', category: 'عكس تحصيل قسط', amount: 700, paymentMethod: 'نقدي', date: '2026-12-24', reversedByTransactionId: 999 },
     { id: 107, type: 'قبض', category: 'مرتجع مشتريات', amount: 150, paymentMethod: 'نقدي', date: '2026-12-24' }
   ], [
     { id: 8, returnHistory: [
@@ -1392,6 +1391,47 @@ test('historical return cutover nets old receipts against payouts per treasury a
   assert.deepEqual(JSON.parse(JSON.stringify(result.creditTransactionIds)), [101, 102]);
   assert.deepEqual(JSON.parse(JSON.stringify(result.cashDebitTransactionIds)), [103]);
   assert.deepEqual(JSON.parse(JSON.stringify(result.bankDebitTransactionIds)), [104]);
+});
+
+
+
+test('historical return cutover nets partial and full pre-cutover reversals instead of ignoring both sides', () => {
+  const sandbox = { window: {}, console };
+  vm.runInNewContext(read('js/modules/live-metrics.js'), sandbox);
+  const analyze = sandbox.window.BakryLiveMetrics.analyzeLegacyReturnCutover;
+  const partial = analyze([
+    { id: 501, type: 'قبض', category: 'عكس تحصيل قسط', amount: 100, paymentMethod: 'نقدي', date: '2026-12-24', reversedByTransactionId: 502 },
+    { id: 502, type: 'صرف', category: 'عكس تحصيل قسط', amount: 30, paymentMethod: 'نقدي', date: '2026-12-24', reversalOfTransactionId: 501 }
+  ]);
+  assert.equal(partial.customerReturnCredits, 100);
+  assert.equal(partial.customerReturnDebitsAlreadyApplied, 30);
+  assert.equal(partial.cashAdjustmentDue, 70);
+  assert.equal(partial.adjustmentDue, 70);
+  assert.equal(partial.canSettle, true);
+  assert.deepEqual(JSON.parse(JSON.stringify(partial.creditTransactionIds)), [501]);
+  assert.deepEqual(JSON.parse(JSON.stringify(partial.cashDebitTransactionIds)), [502]);
+
+  const full = analyze([
+    { id: 511, type: 'قبض', category: 'مرتجع تحصيل', amount: 80, paymentMethod: 'تحويل بنكي', date: '2026-12-24', reversedByTransactionId: 512 },
+    { id: 512, type: 'صرف', category: 'مرتجع تحصيل', amount: 80, paymentMethod: 'تحويل بنكي', date: '2026-12-24', reversalOfTransactionId: 511 }
+  ]);
+  assert.equal(full.bankAdjustmentDue, 0);
+  assert.equal(full.adjustmentDue, 0);
+  assert.equal(full.requiresManualReview, false);
+  assert.equal(full.canSettle, true);
+});
+
+test('historical return cutover stops on broken reversal references instead of excluding linked movements silently', () => {
+  const sandbox = { window: {}, console };
+  vm.runInNewContext(read('js/modules/live-metrics.js'), sandbox);
+  const analyze = sandbox.window.BakryLiveMetrics.analyzeLegacyReturnCutover;
+  const result = analyze([
+    { id: 601, type: 'قبض', category: 'عكس تحصيل قسط', amount: 100, paymentMethod: 'نقدي', date: '2026-12-24', reversedByTransactionId: 699 }
+  ]);
+  assert.equal(result.cashAdjustmentDue, 100);
+  assert.equal(result.requiresManualReview, true);
+  assert.equal(result.canSettle, false);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.unsupportedTransactionIds)), [601]);
 });
 
 test('historical return cutover blocks unknown methods, missing dates and already over-debited accounts', () => {
