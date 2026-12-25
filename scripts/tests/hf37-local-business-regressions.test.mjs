@@ -337,3 +337,19 @@ test('supplier return debt offsets enter the returns KPI without touching treasu
   assert.match(accounting, /calculateTreasury\(txs, purchases\)/);
   assert.match(accounting, /get\('purchases'\)/);
 });
+
+test('historical orphan invoice return requires a verified pre-commit SQLite backup', () => {
+  const source = read('js/modules/treasury-reconciliation.js');
+  const start = source.indexOf('async returnOrphanInvoiceGroup(groupKey)');
+  const end = source.indexOf('async deleteInvoiceFromReview(saleId)', start);
+  assert.ok(start >= 0 && end > start);
+  const method = source.slice(start, end);
+  const backupAt = method.indexOf('await this._createVerifiedCleanupBackup()');
+  const commitAt = method.indexOf('MotoDB.returnLegacyOrphanInvoiceGroup(');
+  assert.ok(backupAt >= 0 && commitAt > backupAt);
+  assert.match(method, /invalidMovement/);
+  assert.match(method, /if \(!committed \|\| !result\) return/);
+  assert.match(method, /تم اعتماد المرتجع التاريخي، لكن تعذر إنشاء نسخة ما بعد العملية/);
+  assert.match(method, /تعذر تحديث التقرير أو المؤشرات فورًا/);
+  assert.doesNotMatch(method, /لم يتم اعتماد حذف أو صرف جزئي/);
+});
