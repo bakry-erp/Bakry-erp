@@ -11,10 +11,10 @@
 ## دورة إصدار الترخيص
 
 1. من شاشة التفعيل في نسخة Windows EXE انسخ Installation ID وبصمة Windows المعروضة.
-2. احتفظ بالمفتاح الخاص خارج مجلد البرنامج وعلى جهاز إصدار موثوق؛ لا تضعه داخل EXE أو المستودع.
-3. أصدِر الكود بالأداة tools/issue-local-license.mjs مع --key و--installation-id و--device-fingerprint و--plan.
-4. تدعم الخطط permanent وannual وsemiannual وquarterly وcustom؛ والخطة المخصصة تقبل --months أو --days.
-5. يوقّع السكربت ادعاءات الترخيص بـECDSA P-256 / SHA-256 ويصدر صيغة BKRY1.
+2. على كمبيوتر المالك شغّل أداة Bakry ERP License Issuer الرسومية من tools/license-issuer-update، وبحساب Windows نفسه الذي يحمي مفتاح الإصدار.
+3. أدخل اسم العميل وInstallation ID وبصمة Windows ذات 64 خانة، ثم اختر المدة.
+4. تضيف الواجهة deviceFingerprint إلى حمولة الترخيص وتوقّعها بـECDSA P-256 / SHA-256 عبر Windows CNG، ثم تتحقق محليًا من التوقيع بالمفتاح العام قبل عرض الكود.
+5. يتوفر أيضًا tools/issue-local-license.mjs كمسار CLI عند وجود ملف PEM مطابق للمفتاح العام محفوظ خارج المشروع وفي مخزن آمن؛ ويتطلب --key و--installation-id و--device-fingerprint و--plan.
 6. ألصق الكود في شاشة تفعيل نسخة Windows. تتحقق الواجهة ثم خدمة SQLite الأصلية من التوقيع ومعرف التثبيت وبصمة الجهاز قبل اعتماد الترخيص.
 
 ## حماية مفتاح الإصدار على Windows
