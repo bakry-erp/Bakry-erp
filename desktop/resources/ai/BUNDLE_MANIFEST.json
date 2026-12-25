@@ -66,6 +66,19 @@
       "source": "https://github.com/ggml-org/llama.cpp"
     },
     {
+      "id": "mini-nabd-egyptian-v0-q4-k-m",
+      "type": "language-model",
+      "status": "candidate-not-bundled; file-hash-not-verified-for-redistribution; local-selection-only",
+      "target": "Windows x64 CPU with llama.cpp; recommended device memory 4GB or more; no Windows x86 runtime",
+      "expectedFile": "mini-nabd-q4_k_m.gguf",
+      "approximateSize": "1.12 GB (publisher listing)",
+      "baseModel": "Qwen2.5-1.5B-Instruct (unchanged weights in v0)",
+      "dialect": "Egyptian-Arabic system-prompt style; not dialect fine-tuned in v0",
+      "limitations": "small-talk and simple explanations; MSA may appear on technical topics; not suitable for hard reasoning or long code",
+      "license": "Apache-2.0 according to publisher model card; verify license and notices before redistribution",
+      "source": "https://huggingface.co/abalayla/mini-nabd"
+    },
+    {
       "id": "rightnow-arabic-0.5b-turbo-q4-k-m",
       "type": "language-model",
       "status": "not-bundled; metadata-and-official-hash-recorded; model-is-MSA-first-not-Egyptian-dialect",
