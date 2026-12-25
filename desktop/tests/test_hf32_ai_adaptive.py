@@ -83,7 +83,7 @@ def test_digitalahmed_egyptian_finetune_is_selected_on_a_4gb_device(tmp_path):
     runtime.mkdir(parents=True)
     model = models / "DigitalAhmed-V3-qwen2.5-0.5B.Q4_K_M.gguf"
     with model.open("wb") as stream:
-        stream.write(b"GGUF\\x03\\x00\\x00\\x00")
+        stream.write(b"GGUF\x03\x00\x00\x00")
         stream.truncate(398 * 1024 * 1024)
     runner = _write_test_runner(runtime)
     engine = LocalAIEngine(tmp_path / "data", app_root=app_root)
@@ -93,8 +93,8 @@ def test_digitalahmed_egyptian_finetune_is_selected_on_a_4gb_device(tmp_path):
               "availableRamBytes":3*1024**3, "availableRamGb":3.0, "cpuCores":4,
               "gpuAvailable":False, "recommendedTier":"mini-nabd", "recommendedLabel":"مصري صغير",
               "recommendedContext":2048}
-    with patch.object(engine, "detect_device", return_value=device), \\
-         patch.object(engine, "_runtime_dirs", return_value=[runtime]), \\
+    with patch.object(engine, "detect_device", return_value=device), \
+         patch.object(engine, "_runtime_dirs", return_value=[runtime]), \
          patch.object(engine, "_model_dirs", return_value=[models]):
         status = engine.configure(str(runner), str(model))
     assert status["ready"] is True
