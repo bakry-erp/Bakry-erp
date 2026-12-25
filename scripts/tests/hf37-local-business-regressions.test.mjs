@@ -734,7 +734,7 @@ test('downpayment reversal refuses collected installments or mismatched deposit 
 test('Bakry AI subtracts new downpayment reversal receipts from invoice net collections', () => {
   const source = read('js/modules/bakry-ai.js');
   assert.match(source, /sale-initial-payment-reversal/);
-  assert.match(source, /type === 'صرف'[\\s\\S]*sale-initial-payment-reversal/);
+  assert.match(source, /type === 'صرف'[\s\S]*sale-initial-payment-reversal/);
 });
 
 test('accounting routes downpayment receipts to a safe reversal and blocks individual cash-sale deletion', () => {
