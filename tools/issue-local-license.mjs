@@ -35,11 +35,13 @@ try {
   const args = parseArgs(process.argv.slice(2));
   const keyPath = args.key && resolve(args.key);
   const installationId = String(args['installation-id'] || '').trim();
+  const deviceFingerprint = String(args['device-fingerprint'] || '').trim().toLowerCase();
   const plan = String(args.plan || '').trim().toLowerCase();
-  if (!keyPath || !installationId || !plan) {
-    throw new Error('Usage: node tools/issue-local-license.mjs --key /secure/private.pem --installation-id <UUID> --plan permanent|annual|semiannual|quarterly|custom [--months N | --days N]');
+  if (!keyPath || !installationId || !deviceFingerprint || !plan) {
+    throw new Error('Usage: node tools/issue-local-license.mjs --key /secure/private.pem --installation-id <UUID> --device-fingerprint <SHA256> --plan permanent|annual|semiannual|quarterly|custom [--months N | --days N]');
   }
   if (!/^[0-9a-f-]{36}$/i.test(installationId)) throw new Error('Installation ID must be a UUID copied from the local activation screen.');
+  if (!/^[a-f0-9]{64}$/.test(deviceFingerprint)) throw new Error('Device fingerprint must be a 64-character SHA-256 digest copied from the Windows activation screen.');
   const privateKey = await readFile(keyPath, 'utf8');
   const now = new Date();
   let expiresAt = null;
@@ -61,7 +63,7 @@ try {
   } else throw new Error('Unsupported plan.');
 
   const payload = {
-    app: 'bakry-erp-local', version: 1, licenseId: randomUUID(), installationId,
+    app: 'bakry-erp-local', version: 1, licenseId: randomUUID(), installationId, deviceFingerprint,
     plan, planLabel, issuedAt: now.toISOString(), expiresAt: expiresAt ? expiresAt.toISOString() : null,
     nonce: randomUUID(), features: ['local-business-write', 'local-password-management']
   };
