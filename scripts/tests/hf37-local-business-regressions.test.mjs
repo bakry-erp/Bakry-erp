@@ -293,3 +293,24 @@ test('new Windows licenses carry signed device binding through the native API an
   assert.match(issuer, /device-fingerprint/);
   assert.match(issuer, /deviceFingerprint/);
 });
+
+test('single installment voucher reversal updates only that receipt and commits the ledger atomically', () => {
+  const installments = read('js/modules/installments.js');
+  const accounting = read('js/modules/accounting.js');
+  const records = read('js/data/moto-db-records.js');
+  const start = installments.indexOf('deletePaymentVoucher: async function(transactionId, adminPassword)');
+  assert.ok(start >= 0);
+  const end = installments.indexOf('openEditPayment: async function(instId)', start);
+  assert.ok(end > start);
+  const method = installments.slice(start, end);
+  assert.match(method, /reversalOfTransactionId/);
+  assert.match(method, /reversedByTransactionId/);
+  assert.match(method, /updatedTransactions:\s*\[updatedReceipt\]/);
+  assert.match(method, /transactions:\s*\[reversal\]/);
+  assert.match(method, /applyInstallmentPaymentBatch/);
+  assert.match(method, /_assertStoredBalanceMatchesSchedule/);
+  assert.match(method, /checkPasswordMatch\?\.\('admin', adminPassword\)/);
+  assert.match(accounting, /App\.Installments\.deletePaymentVoucher\(id, adminPassword\)/);
+  assert.match(records, /preparedUpdatedTransactions\.map/);
+  assert.match(records, /preparedTransactions\.map/);
+});
