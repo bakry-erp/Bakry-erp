@@ -4,7 +4,7 @@
 
   const REVERSAL_CATEGORIES = new Set([
     'عكس تحصيل قسط', 'عكس مقدم بيع', 'رد مقدم بيع',
-    'مرتجع تحصيل', 'استرداد عميل', 'مرتجع فاتورة', 'عكس مصروف'
+    'مرتجع تحصيل', 'استرداد عميل', 'مرتجع فاتورة', 'عكس مصروف', 'عكس مرتجع مشتريات'
   ]);
   // Supplier cash refunds are receipts, so count them as returns without
   // treating them as cash outflow or reducing the treasury balance.

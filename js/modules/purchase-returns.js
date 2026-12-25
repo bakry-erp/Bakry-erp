@@ -151,6 +151,222 @@
     await BakryDialogs.alert(`تم اعتماد المرتجع بنجاح.\nرقم المرتجع: ${result.returnRecord.returnNumber}\nقيمة البضاعة المرتجعة: ${fmt(result.returnRecord.amount)}\nعاد للخزينة نقدًا: ${fmt(result.returnRecord.cashRefund)}\nخُصم من مستحقات المورد: ${fmt(result.returnRecord.dueOffset)}\nتم استبعاد القطع من المخزون والاحتفاظ بسجل الفاتورة والمرتجع.`);
   }
 
+  async function reverseReturnVoucher(transactionId, adminPassword) {
+    const role=String(window.currentRole || (typeof currentRole!=='undefined'?currentRole:'') || '');
+    if(!['admin','accounting'].includes(role)){await BakryDialogs.alert('عكس مرتجع المورد متاح للمدير أو موظف الحسابات فقط.');return false;}
+    if(!App.Auth?.checkPasswordMatch?.('admin',adminPassword)){await BakryDialogs.alert('كلمة مرور المدير غير صحيحة؛ لم يتم تغيير أي بيانات.');return false;}
+    let committed=false,result=null;
+    try{
+      const previewTx=await MotoDB.getById('transactions',transactionId);
+      if(!previewTx || String(previewTx.category||'')!=='مرتجع مشتريات' ||
+         String(previewTx.type||previewTx.transactionType||'')!=='قبض' ||
+         String(previewTx.sourceKind||previewTx.source_kind||'')!=='purchase_return_cash_refund'){
+        throw new Error('السند المحدد ليس ردًا نقديًا موثقًا لمرتجع مشتريات.');
+      }
+      const previewPurchaseId=Number(previewTx.purchaseId||previewTx.purchase_id);
+      const previewPurchase=await MotoDB.getById('purchases',previewPurchaseId);
+      if(!previewPurchase || Number(previewPurchase.id)!==previewPurchaseId)throw new Error('فاتورة الشراء المرتبطة بسند الرد غير موجودة.');
+      const previewReturnId=String(previewTx.sourceId||previewTx.source_id||'');
+      const previewReturn=(Array.isArray(previewPurchase.returnHistory)?previewPurchase.returnHistory:[])
+        .find(row=>String(row.id??row.returnNumber??'')===previewReturnId);
+      if(!previewReturn || String(previewReturn.returnStatus||'')!=='committed')throw new Error('المرتجع المرتبط بالسند غير معتمد أو سبق عكسه.');
+      if(Math.abs(money(previewTx.amount)-money(previewReturn.cashRefund))>0.009)throw new Error('قيمة سند القبض لا تطابق الرد النقدي المسجل في المرتجع.');
+      if(!await BakryDialogs.confirm(
+        `عكس مرتجع مشتريات ${previewReturn.returnNumber||previewReturn.id} — فاتورة ${previewPurchase.purchaseNumber||previewPurchase.id}\nقيمة المرتجع: ${fmt(previewReturn.amount)}\nالذي سيُعاد صرفه من الخزنة: ${fmt(previewReturn.cashRefund)}\nتخفيض المديونية الذي سيُعاد: ${fmt(previewReturn.dueOffset)}\nسيتم إعادة القطع المرتجعة للمخزون وإعادة قيمة الفاتورة ومديونية المورد مع الاحتفاظ بسند القبض الأصلي وسجل المرتجع.\nهل تؤكد؟`
+      ))return false;
+      const verifiedBackup=App.TreasuryReconciliation?._createVerifiedCleanupBackup;
+      if(typeof verifiedBackup!=='function')throw new Error('النسخ الاحتياطي المالي الموثق غير متاح؛ لم نعكس المرتجع.');
+      await MotoDB._withUserMutationLock(async()=>{
+        MotoDB._assertUserWriteAllowed();
+        const tx=await MotoDB.getById('transactions',transactionId);
+        if(!tx || Number(tx.id)!==Number(previewTx.id) ||
+           String(tx.category||'')!=='مرتجع مشتريات' ||
+           String(tx.type||tx.transactionType||'')!=='قبض' ||
+           String(tx.sourceKind||tx.source_kind||'')!=='purchase_return_cash_refund')throw new Error('تغير سند الرد منذ المعاينة؛ أعد فتح العملية.');
+        if(tx.reversedAt||tx.reversedByTransactionId)throw new Error('تم عكس سند الرد النقدي بالفعل.');
+        const allTransactions=await MotoDB.getAll('transactions');
+        if(allTransactions.some(row=>Number(row.reversalOfTransactionId)===Number(tx.id)))throw new Error('يوجد سند عكسي سابق؛ لا يمكن تكرار العكس.');
+        const purchase=await MotoDB.getById('purchases',previewPurchaseId);
+        if(!purchase || Number(purchase.supplierId)!==Number(previewPurchase.supplierId))throw new Error('تغيرت فاتورة الشراء أو هوية المورد منذ المعاينة.');
+        const returnId=String(tx.sourceId||tx.source_id||'');
+        const history=Array.isArray(purchase.returnHistory)?purchase.returnHistory:[];
+        const returnIndex=history.findIndex(row=>String(row.id??row.returnNumber??'')===returnId);
+        const returnRecord=returnIndex>=0?history[returnIndex]:null;
+        if(!returnRecord || String(returnRecord.returnStatus||'')!=='committed')throw new Error('المرتجع لم يعد معتمدًا أو سبق عكسه.');
+        const returnAmount=money(returnRecord.amount),cash=money(returnRecord.cashRefund),offset=money(returnRecord.dueOffset);
+        if(returnAmount<=0 || cash<=0 || offset<0 || Math.abs(cash+offset-returnAmount)>0.009 ||
+           Math.abs(money(tx.amount)-cash)>0.009 ||
+           Number(returnRecord.purchaseId)!==previewPurchaseId ||
+           Number(returnRecord.supplierId)!==Number(purchase.supplierId))throw new Error('تفاصيل المرتجع أو تقسيمه المالي غير متزن.');
+        if(Number(purchase._cloudRevision||0)!==Number(previewPurchase._cloudRevision||0))throw new Error('تغيرت فاتورة الشراء منذ المعاينة؛ أعد فتح المرتجع.');
+        const committedReturns=history.filter(row=>String(row.returnStatus||'')==='committed');
+        const returnIds=committedReturns.map(row=>String(row.id??row.returnNumber??''));
+        if(returnIds.some(value=>!value)||new Set(returnIds).size!==returnIds.length)throw new Error('سجل المرتجعات يحتوي معرفات ناقصة أو مكررة.');
+        let committedTotal=0,committedCash=0,committedOffset=0;
+        for(const row of committedReturns){
+          const a=money(row.amount),c=money(row.cashRefund),o=money(row.dueOffset);
+          if(a<=0||c<0||o<0||Math.abs(c+o-a)>0.009)throw new Error('يوجد مرتجع آخر غير متزن في فاتورة الشراء؛ أوقفنا العملية.');
+          committedTotal=money(committedTotal+a);committedCash=money(committedCash+c);committedOffset=money(committedOffset+o);
+        }
+        for(const [field,expected,label] of [
+          ['returnedAmount',committedTotal,'إجمالي المرتجعات'],
+          ['returnedPaidRefund',committedCash,'إجمالي الرد النقدي'],
+          ['returnedDueOffset',committedOffset,'إجمالي تخفيض المديونية']
+        ]){
+          if(purchase[field]!=null && Math.abs(money(purchase[field])-expected)>0.009)throw new Error(label+' في الفاتورة لا يطابق سجل المرتجعات.');
+        }
+        const allRefunds=allTransactions.filter(row=>
+          String(row.sourceKind||row.source_kind||'')==='purchase_return_cash_refund' &&
+          Number(row.purchaseId||row.purchase_id)===previewPurchaseId &&
+          !row.reversedAt && !row.reversedByTransactionId);
+        const expectedRefundReturns=committedReturns.filter(row=>money(row.cashRefund)>0.009);
+        if(allRefunds.length!==expectedRefundReturns.length)throw new Error('عدد سندات رد المشتريات لا يطابق سجل المرتجعات المعتمدة.');
+        for(const row of expectedRefundReturns){
+          const matches=allRefunds.filter(refund=>String(refund.sourceId||refund.source_id||'')===String(row.id));
+          if(matches.length!==1 || String(matches[0].category||'')!=='مرتجع مشتريات' ||
+             String(matches[0].type||matches[0].transactionType||'')!=='قبض' ||
+             Math.abs(money(matches[0].amount)-money(row.cashRefund))>0.009)throw new Error('سند رد نقدي آخر لا يطابق سجل المرتجع؛ أوقفنا العملية.');
+        }
+        const matchedRefund=allRefunds.filter(row=>String(row.sourceId||row.source_id||'')===returnId);
+        if(matchedRefund.length!==1 || Number(matchedRefund[0].id)!==Number(tx.id))throw new Error('تعذر مطابقة سند القبض المحدد مع مرتجع واحد فقط.');
+        const purchaseItems=await MotoDB.getAll('purchase_items');
+        const units=await MotoDB.getAll('units');
+        const sales=await MotoDB.getAll('sales');
+        const itemIds=(returnRecord.returnedItemIds||[]).map(Number);
+        const unitIds=(returnRecord.returnedUnitIds||[]).map(Number);
+        if(!itemIds.length || itemIds.length!==unitIds.length ||
+           new Set(itemIds).size!==itemIds.length || new Set(unitIds).size!==unitIds.length)throw new Error('قائمة القطع أو الوحدات في المرتجع ناقصة أو مكررة.');
+        const items=itemIds.map(itemId=>purchaseItems.find(row=>Number(row.id)===itemId && Number(row.purchaseId)===previewPurchaseId));
+        const returnedUnits=unitIds.map(unitId=>units.find(row=>Number(row.id)===unitId));
+        if(items.some(row=>!row) || returnedUnits.some(row=>!row))throw new Error('أحد بنود أو وحدات المرتجع غير موجود؛ أوقفنا استعادة المخزون.');
+        for(let index=0;index<items.length;index++){
+          const item=items[index],unit=returnedUnits[index];
+          if(Number(item.unitId)!==Number(unit.id) ||
+             String(item.purchaseReturnId||'')!==returnId || String(item.returnStatus||'')!=='returned' ||
+             Number(unit.purchaseReturnId)!==Number(returnRecord.id) || String(unit.status||'')!=='مرتجع للمورد' ||
+             sales.some(sale=>Number(sale.unitId)===Number(unit.id)))throw new Error('حالة إحدى القطع تغيرت بعد المرتجع أو ارتبطت بفاتورة بيع؛ لم نعدها للمخزون.');
+        }
+        const returnedItemTotal=money(items.reduce((sum,row)=>sum+money(row.lineTotal??row.unitCost),0));
+        if(Math.abs(returnedItemTotal-returnAmount)>0.05)throw new Error('قيمة بنود المخزون لا تطابق قيمة المرتجع؛ أوقفنا العكس.');
+        const audits=await MotoDB.getAll('audit_logs');
+        const snapshots=audits.filter(row=>String(row.purchaseReturnSnapshot?.returnRecord?.id??'')===returnId &&
+          Number(row.purchaseReturnSnapshot?.returnRecord?.purchaseId)===previewPurchaseId);
+        if(snapshots.length!==1 || !Array.isArray(snapshots[0].purchaseReturnSnapshot.itemsBefore) ||
+           !Array.isArray(snapshots[0].purchaseReturnSnapshot.unitsBefore))throw new Error('نسخة التدقيق الأصلية للمرتجع غير موجودة أو غير فريدة؛ لا يمكن استعادة المخزون بأمان.');
+        const snapshot=snapshots[0].purchaseReturnSnapshot;
+        const restoreMarkedFields=(current,before,fields)=>{
+          const restored={...current};
+          for(const field of fields){
+            if(Object.prototype.hasOwnProperty.call(before,field))restored[field]=before[field];
+            else delete restored[field];
+          }
+          return restored;
+        };
+        const beforeItems=new Map(snapshot.itemsBefore.map(row=>[Number(row.id),row]));
+        const beforeUnits=new Map(snapshot.unitsBefore.map(row=>[Number(row.id),row]));
+        const updatedItems=items.map(item=>{
+          const before=beforeItems.get(Number(item.id));
+          if(!before || Number(before.unitId)!==Number(item.unitId))throw new Error('نسخة تدقيق بند المخزون لا تطابق البند الحالي.');
+          return restoreMarkedFields(item,before,['returnStatus','purchaseReturnId','returnedAt','returnedAmount']);
+        });
+        const updatedUnits=returnedUnits.map(unit=>{
+          const before=beforeUnits.get(Number(unit.id));
+          if(!before || String(before.status||'')!=='متاح')throw new Error('نسخة تدقيق الوحدة لا تثبت أنها كانت متاحة قبل المرتجع.');
+          return restoreMarkedFields(unit,before,['status','purchaseReturnId','returnedToSupplierAt']);
+        });
+        const updatedHistory=history.slice();
+        const reversedAt=new Date().toISOString();
+        const reversalId=id();
+        updatedHistory[returnIndex]={...returnRecord,returnStatus:'reversed',reversedAt,reversedByTransactionId:Number(reversalId),reversalReason:'عكس مرتجع مشتريات من الخزنة بعد كلمة مرور المدير'};
+        const returnedAmountAfter=money(Math.max(0,money(purchase.returnedAmount??committedTotal)-returnAmount));
+        const returnedCashAfter=money(Math.max(0,money(purchase.returnedPaidRefund??committedCash)-cash));
+        const returnedOffsetAfter=money(Math.max(0,money(purchase.returnedDueOffset??committedOffset)-offset));
+        const updatedPurchase={
+          ...purchase,returnHistory:updatedHistory,returnedAmount:returnedAmountAfter,
+          returnedPaidRefund:returnedCashAfter,returnedDueOffset:returnedOffsetAfter,
+          returnedUnitIds:(purchase.returnedUnitIds||[]).map(Number).filter(value=>!unitIds.includes(value)),
+          netTotalAmount:money(Number(purchase.totalAmount||0)-returnedAmountAfter),
+          paidAmount:Math.max(0,money(Number(purchase.paidAmount||0)+cash)),
+          remainingAmount:Math.max(0,money(Number(purchase.remainingAmount||0)+offset)),
+          updatedAt:reversedAt,_cloudUuid:purchase._cloudUuid||uuid(),_cloudRevision:Number(purchase._cloudRevision)||0
+        };
+        const dues=await MotoDB.getAll('supplier_dues');
+        const relatedDues=dues.filter(row=>Number(row.purchaseId)===previewPurchaseId);
+        if(relatedDues.length>1)throw new Error('توجد أكثر من مديونية مرتبطة بفاتورة الشراء؛ أوقفنا العكس.');
+        const currentDue=relatedDues[0]||null;
+        let updatedDue=null;
+        if(currentDue){
+          const dueTotal=money(currentDue.totalAmount),duePaid=money(currentDue.paidAmount);
+          const expectedDueTotal=money(Number(purchase.totalAmount||0)-committedTotal);
+          if(Math.abs(dueTotal-expectedDueTotal)>0.009 ||
+             Math.abs(duePaid-(dueTotal-money(currentDue.remainingAmount)))>0.05)throw new Error('سجل مديونية المورد غير متزن مع صافي فاتورة الشراء.');
+          const purchasePaymentRows=allTransactions.filter(row=>
+            String(row.category||'')==='شراء بضاعة' && String(row.type||row.transactionType||'')==='صرف' &&
+            Number(row.supplierDueId||row.supplier_due_id||row.refId||row.ref_id)===Number(currentDue.id) &&
+            /سداد دفعة مالية للمورد/.test(String(row.description||'')));
+          const reversedIds=new Set(allTransactions.filter(row=>Number(row.reversalOfTransactionId)>0).map(row=>Number(row.reversalOfTransactionId)));
+          const activePayments=purchasePaymentRows.filter(row=>!row.reversedAt&&!row.reversedByTransactionId&&!reversedIds.has(Number(row.id)));
+          const activeCents=activePayments.reduce((sum,row)=>sum+Math.round(money(row.amount)*100),0);
+          const netPaidCents=activeCents-Math.round(committedCash*100);
+          if(netPaidCents!==Math.round(duePaid*100))throw new Error('إجمالي دفعات الخزنة وردود المرتجعات لا يطابق رصيد المورد؛ أوقفنا العكس.');
+          const dueTotalAfter=money(dueTotal+returnAmount);
+          const duePaidAfter=money(duePaid+cash);
+          updatedDue={...currentDue,totalAmount:dueTotalAfter,paidAmount:duePaidAfter,remainingAmount:money(currentDue.remainingAmount+offset),
+            dueStatus:money(currentDue.remainingAmount+offset)<=0.009?'paid':duePaidAfter>0?'partial':'unpaid',
+            status:money(currentDue.remainingAmount+offset)<=0.009?'paid':duePaidAfter>0?'partial':'unpaid',
+            updatedAt:reversedAt,_cloudUuid:currentDue._cloudUuid||uuid(),_cloudRevision:Number(currentDue._cloudRevision)||0};
+          updatedPurchase.paidAmount=duePaidAfter;
+          updatedPurchase.remainingAmount=money(currentDue.remainingAmount+offset);
+        }else if(offset>0.009){
+          throw new Error('تخفيض المرتجع مرتبط بمديونية مورد غير موجودة؛ أوقفنا العكس.');
+        }
+        await verifiedBackup.call(App.TreasuryReconciliation);
+        const updatedOriginal={...tx,reversedAt,reversedByTransactionId:Number(reversalId),reversalReason:'تم عكس مرتجع المشتريات وإعادة البضاعة للمخزون'};
+        const reversalTx={id:Number(reversalId),code:await MotoDB.generateNextTxCode(),date:reversedAt,type:'صرف',category:'عكس مرتجع مشتريات',amount:cash,paymentMethod:tx.paymentMethod||'نقدي',
+          description:`عكس رد نقدي لمرتجع ${returnRecord.returnNumber||returnId} بفاتورة الشراء ${purchase.purchaseNumber||purchase.id}`,
+          purchaseId:previewPurchaseId,supplierId:Number(purchase.supplierId),supplierDueId:currentDue?.id||null,
+          reversalOfTransactionId:Number(tx.id),sourceKind:'purchase-return-reversal',sourceId:returnId,user:role==='admin'?'Admin':'موظف حسابات',_cloudUuid:uuid(),_cloudRevision:0};
+        const audit=MotoDB._createAutomaticAudit('purchases','put',updatedPurchase,{action:'عكس مرتجع مشتريات',details:`إلغاء المرتجع ${returnRecord.returnNumber||returnId} بقيمة ${fmt(returnAmount)}، وإعادة ${unitIds.length} قطعة للمخزون، وصرف ${fmt(cash)} من الخزنة، وإعادة تخفيض المديونية ${fmt(offset)}.`});
+        if(!audit)throw new Error('تعذر إنشاء سجل التدقيق؛ لم نعتمد عكس المرتجع.');
+        audit.purchaseReturnReversalSnapshot={returnBefore:returnRecord,returnAfter:updatedHistory[returnIndex],purchaseBefore:purchase,purchaseAfter:updatedPurchase,dueBefore:currentDue,dueAfter:updatedDue,itemsBefore:items,itemsAfter:updatedItems,unitsBefore:returnedUnits,unitsAfter:updatedUnits,originalReceipt:tx,reversalTx,changedAt:reversedAt};
+        const writes=[
+          {store:'purchases',method:'put',value:updatedPurchase},
+          ...updatedItems.map(value=>({store:'purchase_items',method:'put',value})),
+          ...updatedUnits.map(value=>({store:'units',method:'put',value})),
+          ...(updatedDue?[{store:'supplier_dues',method:'put',value:updatedDue}]:[]),
+          {store:'transactions',method:'put',value:updatedOriginal},
+          {store:'transactions',method:'add',value:reversalTx},
+          {store:'audit_logs',method:'add',value:audit}
+        ];
+        const cloud=Boolean(window.CloudSync?.isActive?.());
+        const changes=[
+          {store:'purchases',row:updatedPurchase,action:'put'},
+          ...updatedItems.map(row=>({store:'purchase_items',row,action:'put'})),
+          ...updatedUnits.map(row=>({store:'units',row,action:'put'})),
+          ...(updatedDue?[{store:'supplier_dues',row:updatedDue,action:'put'}]:[]),
+          {store:'transactions',row:updatedOriginal,action:'put'},
+          {store:'transactions',row:reversalTx,action:'put'},
+          {store:'audit_logs',row:audit,action:'put'}
+        ];
+        await MotoDB.getStorageDriver().commitBatch({writes,...(cloud?{outbox:{changes:changes.map(change=>({...change,operationUuid:uuid()})),owner:await MotoDB._cloudOperationDeviceMeta(),inFlightOperationUuids:[...(window.CloudSync?.inFlight||[])],now:reversedAt}}:{})});
+        MotoDB._rememberAutomaticAudit?.(audit);
+        for(const store of ['purchases','purchase_items','units','supplier_dues','transactions','audit_logs'])App.invalidateDataSnapshot?.(store);
+        committed=true;
+        result={purchase:updatedPurchase,due:updatedDue,returnRecord:updatedHistory[returnIndex],reversalTx};
+      });
+    }catch(error){
+      await BakryDialogs.alert(committed?'تم عكس المرتجع وحفظ القيود، لكن حدث خطأ بعد الحفظ: '+(error?.message||error):'تعذر عكس مرتجع المشتريات: '+(error?.message||error)+'\nلم يتم اعتماد أي تغيير مالي أو مخزني.');
+      return committed;
+    }
+    if(!committed||!result)return false;
+    const warnings=[];
+    try{await App.saveAutoBackup();}catch(error){console.warn('تم عكس مرتجع المشتريات، وتعذر تحديث النسخة الاحتياطية اللاحقة:',error);warnings.push('نسخة ما قبل العملية الموثقة محفوظة؛ تعذر تحديث النسخة اللاحقة.');}
+    try{await App.Accounting.updateSafeMetrics();await App.HF9Features.renderPurchases();}catch(error){console.warn('تم عكس مرتجع المشتريات، وتعذر تحديث العرض فورًا:',error);warnings.push('أعد فتح تبويب المشتريات والخزنة لتحديث العرض.');}
+    App.showDesktopToast?.('تم عكس مرتجع المشتريات',fmt(result.reversalTx.amount),{kind:'success',category:'supplier'});
+    await BakryDialogs.alert(`تم عكس مرتجع المشتريات بنجاح.\nالفاتورة: ${result.purchase.purchaseNumber||result.purchase.id}\nقيمة المرتجع الملغى: ${fmt(result.returnRecord.amount)}\nتم إعادة ${(result.returnRecord.returnedUnitIds||[]).length} قطعة للمخزون.\nالمبلغ المصروف من الخزنة: ${fmt(result.reversalTx.amount)}\nتم إعادة تخفيض مديونية المورد مع حفظ السند الأصلي.${warnings.length?'\n\nتنبيه: '+warnings.join(' '):''}`);
+    return true;
+  }
+
   async function showHistory(purchaseId){
     const purchase=await MotoDB.getById('purchases',purchaseId);
     if(!purchase){await BakryDialogs.alert('فاتورة الشراء غير موجودة.');return;}
@@ -163,5 +379,5 @@
     document.body.append(overlay);overlay.querySelectorAll('[data-close]').forEach(btn=>btn.addEventListener('click',()=>overlay.remove()));
   }
   window.BakryPurchaseReturnMath=Object.freeze({calculateReturnSplit});
-  App.PurchaseReturns=Object.freeze({open,showHistory});
+  App.PurchaseReturns=Object.freeze({open,showHistory,reverseReturnVoucher});
 })();

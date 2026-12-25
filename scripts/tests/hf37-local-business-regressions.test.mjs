@@ -1159,3 +1159,28 @@ test('purchase-linked supplier payment reversal stops on an unbalanced cash and 
   assert.equal(committed, false);
   assert.ok(alerts.some(message => /تقسيم أحد مرتجعات فاتورة الشراء/.test(message)));
 });
+
+test('purchase return cash receipt reverses the complete return atomically and restores stock from its audit snapshot', () => {
+  const purchaseReturns = read('js/modules/purchase-returns.js');
+  const accounting = read('js/modules/accounting.js');
+  const metrics = read('js/modules/live-metrics.js');
+  const start = purchaseReturns.indexOf('async function reverseReturnVoucher(transactionId, adminPassword)');
+  const end = purchaseReturns.indexOf('async function showHistory(purchaseId)', start);
+  assert.ok(start >= 0 && end > start);
+  const method = purchaseReturns.slice(start, end);
+  assert.match(method, /purchase_return_cash_refund/);
+  assert.match(method, /returnStatus\|\|''\)===\s*'committed'/);
+  assert.match(method, /purchaseReturnSnapshot/);
+  assert.match(method, /itemsBefore/);
+  assert.match(method, /unitsBefore/);
+  assert.match(method, /sales\.some\(sale=>Number\(sale\.unitId\)===Number\(unit\.id\)\)/);
+  assert.match(method, /returnStatus:'reversed'/);
+  assert.match(method, /returnedAmountAfter/);
+  assert.match(method, /reversalOfTransactionId/);
+  assert.match(method, /category:'عكس مرتجع مشتريات'/);
+  assert.match(method, /getStorageDriver\(\)\.commitBatch/);
+  assert.match(method, /await verifiedBackup\.call\(App\.TreasuryReconciliation\)/);
+  assert.match(method, /if\(!committed\|\|!result\)return false/);
+  assert.match(accounting, /App\.PurchaseReturns\.reverseReturnVoucher\(id, adminPassword\)/);
+  assert.match(metrics, /'عكس مرتجع مشتريات'/);
+});
