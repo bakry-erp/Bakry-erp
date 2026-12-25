@@ -412,6 +412,7 @@ jobs:
 
       - name: Upload Windows 7 package
         uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: BakryERP-Windows7-${{ matrix.arch }}-V9.4.17-R6.1
           path: |
