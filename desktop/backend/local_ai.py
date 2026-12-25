@@ -839,12 +839,15 @@ class LocalAIEngine:
         # Preserve the known-good llama.cpp single-turn conversation invocation.
         # The previous direct-completion change bypassed the GGUF chat template
         # and degraded the assistant output on the user's installed model.
+        # Reserve enough of the fixed 512-token x86 context for generated output.
+        # Keep the existing 160-token response budget on 64-bit processes.
+        generation_tokens = 64 if is_32bit_process else 160
         if Path(runner).name.lower().startswith("llama-completion"):
-            command = [runner, "-m", model, "-p", full_prompt, "-n", "160", "-c", str(context),
+            command = [runner, "-m", model, "-p", full_prompt, "-n", str(generation_tokens), "-c", str(context),
                        "-t", str(threads), "-cnv", "-st", "--simple-io",
                        "--no-display-prompt", "-ngl", str(gpu_layers)]
         else:
-            command = [runner, "-m", model, "-p", full_prompt, "-n", "160", "-c", str(context),
+            command = [runner, "-m", model, "-p", full_prompt, "-n", str(generation_tokens), "-c", str(context),
                        "-t", str(threads), "-cnv", "--no-display-prompt", "-ngl", str(gpu_layers)]
         if device.get("isLegacyWindows", device.get("isWindows7")):
             command.append("--no-mmap")
