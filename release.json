@@ -1740,7 +1740,7 @@
       },
       {
         "url": "./js/modules/live-metrics.js?v=9.4.17-r61-hf38",
-        "sha256": "e8a1814bd6e8562925127263337c97c4cce4a41b6e5985c7afcbdbf19bff7df4",
+        "sha256": "53661f33cd246b1ba673a9744b0f667cc23e69dc290758eba501e509ffc09021",
         "required": true
       },
       {
