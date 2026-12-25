@@ -1,0 +1,79 @@
+name: Publish Bakry ERP V9.4.17 R6.1 HF38 Release
+
+on:
+  push:
+    branches:
+      - "release-trigger/v9.4.17-r6.1-hf38"
+    paths:
+      - "release-triggers/V9.4.17-R6.1-HF38.txt"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bakry-release-v9-4-17-r6-1-hf38
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Verify HF38 manifest and publish release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: "V9.4.17-R6.1-HF38"
+    steps:
+      - name: Verify main application identity and offline manifest
+        id: verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          target_sha="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq '.object.sha')"
+          manifest_b64="$(gh api "repos/${GITHUB_REPOSITORY}/contents/release.json?ref=${target_sha}" --jq '.content')"
+          manifest="$(printf '%s' "$manifest_b64" | base64 -d)"
+          jq -e '
+            .version == "9.4.17" and
+            .displayVersion == "V9.4.17" and
+            .release == "R6.1" and
+            .hotfixRevision == 38 and
+            .schemaVersion == 8 and
+            .workerProtocol == 13 and
+            .cacheName == "bakry-erp-local-v9417-r61-hf38" and
+            .assets.resourceSetVersion == "9.4.17-r61-hf38" and
+            (.assets.resources | length) == .assets.resourceCount and
+            all(.assets.resources[]; (.sha256 | test("^[a-f0-9]{64}$")))
+          ' <<< "$manifest" >/dev/null
+          jq -e '
+            .assets.resources | all(.[];
+              (.url | contains("9.4.17-r61-hf37")) | not
+            )
+          ' <<< "$manifest" >/dev/null
+          echo "target_sha=$target_sha" >> "$GITHUB_OUTPUT"
+          echo "Verified HF38 manifest on main commit $target_sha."
+
+      - name: Create published HF38 release
+        shell: bash
+        env:
+          TARGET_SHA: ${{ steps.verify.outputs.target_sha }}
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $RELEASE_TAG already exists; not creating a duplicate."
+            exit 0
+          fi
+          notes_file="$(mktemp)"
+          cat > "$notes_file" <<'NOTES'
+          # معرض البكري ERP V9.4.17 R6.1 — HF38
+
+          - إصلاح محاذاة الصفحات بالاستناد إلى مرجع HF31 يمينًا ويسارًا مع الحفاظ على تصميم الصفحات الأصلي.
+          - إزالة شريط التنقل المكرر والعبارة الإرشادية في اختيار العميل داخل وعود السداد.
+          - توحيد تصنيف العملاء مكتملة السداد مع لوحة التحكم.
+          - خصم مردودات وعكوسات العملاء المعتمدة من صافي الإيرادات في تقرير الأرباح والخسائر فقط، دون تعديل دفتر الخزينة.
+          - تحسين بحث Bakry AI بالاسم العربي، بما في ذلك الاسم المرسل وحده بعد طلب المساعد للتوضيح.
+          - التشغيل المحلي Offline باستخدام SQLite؛ لا تغيير في مخطط قاعدة البيانات أو بروتوكول العامل.
+          - الإصدار العام ثابت: V9.4.17 R6.1. الإصلاح الداخلي: HF38.
+
+          ملاحظة الذكاء الاصطناعي: ملف النموذج اللغوي التوليدي المصري لم يُضمّن داخل هذه الحزمة؛ استعلامات بيانات المعرض تظل قراءة محلية من SQLite، والمحادثة العامة الحرة تحتاج نموذجًا محليًا متاحًا على الجهاز.
+          NOTES
+          gh release create "$RELEASE_TAG"             --repo "$GITHUB_REPOSITORY"             --target "$TARGET_SHA"             --title "معرض البكري ERP V9.4.17 R6.1 (HF38)"             --notes-file "$notes_file"
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json url,name,tagName
