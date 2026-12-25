@@ -694,6 +694,16 @@ App.Accounting = {
                 await this.reverseSupplierPaymentVoucher(id, adminPassword);
                 return;
             }
+            if (String(tx.category || '') === 'مرتجع مشتريات' &&
+                String(tx.type || tx.transactionType || '') === 'قبض' &&
+                String(tx.sourceKind || tx.source_kind || '') === 'purchase_return_cash_refund') {
+                if (typeof App.PurchaseReturns?.reverseReturnVoucher !== 'function') {
+                    await BakryDialogs.alert('مسار عكس مرتجع المشتريات الآمن غير متاح؛ لم يتم حذف سند القبض.');
+                    return;
+                }
+                await App.PurchaseReturns.reverseReturnVoucher(id, adminPassword);
+                return;
+            }
             if (String(tx.category || '') === 'مقدم قسط' && String(tx.type || tx.transactionType || '') === 'قبض') {
                 if (typeof App.Sales?.reverseDownpaymentVoucher !== 'function') {
                     await BakryDialogs.alert('مسار عكس المقدم الآمن غير متاح؛ لم يتم حذف السند.');
