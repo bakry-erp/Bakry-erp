@@ -17,6 +17,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .native_sqlite import NativeSQLiteEngine
 from .local_ai import LocalAIEngine
+from .device_identity import get_device_fingerprint
 
 UPDATE_MANIFEST_URL = "https://raw.githubusercontent.com/bakry-erp/Bakry-erp/main/release.json"
 MAX_RPC_BODY = 256 * 1024 * 1024
@@ -114,6 +115,25 @@ def create_api_app(app_root: Path, data_dir: Path, desktop_token: str | None = N
                 with progress_lock: progress_store.pop(request_id, None)
             log.exception("Unhandled SQLite RPC failure")
             return JSONResponse({"error": "حدث خطأ داخلي أثناء تنفيذ عملية SQLite المحلية.", "detail": str(exc)[:500]}, status_code=500)
+
+    @app.get("/device-identity")
+    async def local_device_identity(request: Request):
+        if not check_origin(request) or not check_token(request):
+            return JSONResponse({"error": "تم رفض طلب قراءة هوية جهاز Windows."}, status_code=403)
+        try:
+            fingerprint = await run_in_threadpool(get_device_fingerprint)
+            return JSONResponse({
+                "fingerprint": fingerprint,
+                "algorithm": "sha256-machine-guid-system-volume-serial-v1",
+                "hardwareBinding": True,
+                "rawIdentifiersExposed": False
+            }, headers={"Cache-Control": "no-store"})
+        except Exception as exc:
+            log.warning("Windows device identity unavailable: %s", exc)
+            return JSONResponse({
+                "error": "تعذر قراءة بصمة جهاز Windows؛ لن يتم إصدار ترخيص مرتبط بالجهاز.",
+                "detail": str(exc)[:240]
+            }, status_code=503)
 
     @app.get("/ai/status")
     async def local_ai_status(request: Request):
