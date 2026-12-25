@@ -143,11 +143,8 @@
     const rawQuestion = String(question || '');
     if (!allowBareName && !/(?:عميل|العميل|عملاء|اسم العميل|ملف العميل|بياناته|بياناتها|حسابه|حسابها|عقده|عقدها|اقساطه|أقساطه|مبيعاته|رصيده|دفع|دفعته|سدد|سدّد|اشترى|اشتري|عليه|عليها|عنده|عندها|متبقي|مدفوع|قسط|أقساط)/i.test(rawQuestion)) return null;
     await MotoDB.ensureReady();
-    const [customers,sales,installments,transactions,units,products,guarantors,saleGuarantors] = await Promise.all([
-      readLocalStore('customers'), readLocalStore('sales'), readLocalStore('installments'),
-      readLocalStore('transactions'), readLocalStore('units'), readLocalStore('products'),
-      readLocalStore('guarantors'), readLocalStore('sale_guarantors')
-    ]);
+    const customerSnapshot = await MotoDB.getSnapshot(['customers','sales','installments','transactions','units','products','guarantors','sale_guarantors']);
+    const { customers, sales, installments, transactions, units, products, guarantors, sale_guarantors: saleGuarantors } = customerSnapshot;
     const guarantorsById = new Map((guarantors || []).map(row=>[Number(row.id),row]));
     const q = normalizeCustomerLookup(rawQuestion);
     const queryWords = new Set(normalizedArabicWords(rawQuestion).filter(word => word.length >= 2));
@@ -259,12 +256,10 @@
   }
   async function queryLocalGuarantorAnswer(question) {
     if (!/(?:ضامن|الضامنين|الضامن|كفيل|الكفيل)/i.test(String(question || ''))) return null;
+    await MotoDB.ensureReady();
     const q = normalizeCustomerLookup(question);
-    const [sales,customers,installments,units,products,guarantors,saleGuarantors] = await Promise.all([
-      readLocalStore('sales'),readLocalStore('customers'),readLocalStore('installments'),
-      readLocalStore('units'),readLocalStore('products'),readLocalStore('guarantors'),
-      readLocalStore('sale_guarantors')
-    ]);
+    const guarantorSnapshot = await MotoDB.getSnapshot(['sales','customers','installments','units','products','guarantors','sale_guarantors']);
+    const { sales, customers, installments, units, products, guarantors, sale_guarantors: saleGuarantors } = guarantorSnapshot;
     const guarantorsById = new Map((guarantors || []).map(row=>[Number(row.id),row]));
     const matches = [];
     const addMatch = (candidate) => {
