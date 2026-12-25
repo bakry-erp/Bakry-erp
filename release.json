@@ -576,7 +576,7 @@
       },
       {
         "url": "./js/modules/accounting.js?v=9.4.17-r61-hf36",
-        "sha256": "250b8307ea0284358c1b48804d8f761ccf3690f4e5221c5d306942ac9cf4a854",
+        "sha256": "31659d224e7c89c21ce39d83dc756697f298005a1b61441fb7b1d7a005096ca2",
         "required": true
       },
       {
@@ -1781,7 +1781,7 @@
       },
       {
         "url": "./js/modules/financial-ledger-tools.js?v=9.4.17-r61-hf36",
-        "sha256": "dbbb7f05c37f94fb973528f8f80f33f765a6a234182558f4bde60e0b07130db1",
+        "sha256": "33f05c4d223dbd693f2f203e65a093dbe50aef54f75ce886b95633eddbe8fc4c",
         "required": true
       },
       {
