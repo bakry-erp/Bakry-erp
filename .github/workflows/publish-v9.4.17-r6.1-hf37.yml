@@ -1,0 +1,174 @@
+name: Publish Bakry ERP V9.4.17 R6.1 HF37 Release
+
+on:
+  push:
+    branches:
+      - "release-trigger/v9.4.17-r6.1-hf37"
+    paths:
+      - "release-triggers/V9.4.17-R6.1-HF37.txt"
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: bakry-release-v9-4-17-r6-1-hf37
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Verify and publish tested HF37 packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: "V9.4.17-R6.1-HF37"
+      TARGET_SHA: "62180cf14b0d81709f90151c8ea6a96807936279"
+      WINDOWS_RUN_ID: "51734394143"
+      WINDOWS7_RUN_ID: "51734394174"
+      SOURCE_RUN_ID: "51734394229"
+    steps:
+      - name: Verify the tested main commit and all successful build runs
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual_main="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq '.object.sha')"
+          comparison="$(gh api "repos/${GITHUB_REPOSITORY}/compare/${TARGET_SHA}...${actual_main}" --jq '.status')"
+          if [[ "$comparison" != "ahead" && "$comparison" != "identical" ]]; then
+            echo "The tested release commit is not an ancestor of main."
+            exit 1
+          fi
+          gh api "repos/${GITHUB_REPOSITORY}/commits/${TARGET_SHA}" --jq '.sha' | grep -Fx "$TARGET_SHA" >/dev/null
+
+          for run_id in "$WINDOWS_RUN_ID" "$WINDOWS7_RUN_ID" "$SOURCE_RUN_ID"; do
+            gh api "repos/${GITHUB_REPOSITORY}/actions/runs/$run_id" \
+              --jq --arg sha "$TARGET_SHA" \
+              'select(.status == "completed" and .conclusion == "success" and .head_sha == $sha) | .id' \
+              | grep -Fx "$run_id" >/dev/null
+          done
+
+          manifest="$(gh api "repos/${GITHUB_REPOSITORY}/contents/release.json?ref=${TARGET_SHA}" --jq '.content' | base64 -d)"
+          jq -e '
+            .displayVersion == "V9.4.17" and
+            .release == "R6.1" and
+            .hotfixRevision == 37 and
+            .schemaVersion == 8 and
+            .workerProtocol == 13 and
+            .cacheName == "bakry-erp-local-v9417-r61-hf37"
+          ' <<< "$manifest" >/dev/null
+
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $RELEASE_TAG already exists; refusing to overwrite it."
+            exit 1
+          fi
+          echo "Verified release commit $TARGET_SHA and all three successful Actions runs."
+
+      - name: Download and verify the four Windows installers and full project ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets/windows10-x64 release-assets/windows10-x86 \
+            release-assets/windows7-x64 release-assets/windows7-x86 release-assets/source
+
+          gh run download "$WINDOWS_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --name "BakryERP-Windows-x64-V9.4.17-R6.1" --dir release-assets/windows10-x64
+          gh run download "$WINDOWS_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --name "BakryERP-Windows-x86-V9.4.17-R6.1" --dir release-assets/windows10-x86
+          gh run download "$WINDOWS7_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --name "BakryERP-Windows7-x64-V9.4.17-R6.1" --dir release-assets/windows7-x64
+          gh run download "$WINDOWS7_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --name "BakryERP-Windows7-x86-V9.4.17-R6.1" --dir release-assets/windows7-x86
+          gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --name "BakryERP-V9.4.17-R6.1-Full-Project" --dir release-assets/source
+
+          validate_package() {
+            local dir="$1"
+            local installer_name="$2"
+            local package_name="$3"
+            local installer checksum package
+
+            installer="$(find "$dir" -type f -name "$installer_name" -print -quit)"
+            checksum="${installer}.sha256"
+            package="$(find "$dir" -type f -name "$package_name" -print -quit)"
+
+            test -n "$installer" && test -s "$installer"
+            test -s "$checksum"
+            test -n "$package" && test -s "$package"
+            test "$(stat -c %s "$installer")" -gt 1000000
+            (cd "$(dirname "$installer")" && sha256sum -c "$(basename "$checksum")")
+            unzip -t "$package" >/dev/null
+
+            printf '%s\n%s\n%s\n' "$installer" "$checksum" "$package" >> release-assets/files-to-publish.txt
+          }
+
+          validate_package release-assets/windows10-x64 \
+            "BakryERP-Setup-x64-V9.4.17-R6.1.exe" \
+            "BakryERP-Windows-x64-V9.4.17-R6.1.zip"
+          validate_package release-assets/windows10-x86 \
+            "BakryERP-Setup-x86-V9.4.17-R6.1.exe" \
+            "BakryERP-Windows-x86-V9.4.17-R6.1.zip"
+          validate_package release-assets/windows7-x64 \
+            "BakryERP-Setup-Windows7-x64-V9.4.17-R6.1.exe" \
+            "BakryERP-Windows7-x64-V9.4.17-R6.1.zip"
+          validate_package release-assets/windows7-x86 \
+            "BakryERP-Setup-Windows7-x86-V9.4.17-R6.1.exe" \
+            "BakryERP-Windows7-x86-V9.4.17-R6.1.zip"
+
+          source_zip="$(find release-assets/source -type f -name 'BakryERP-V9.4.17-R6.1-Full-Project.zip' -print -quit)"
+          test -n "$source_zip" && test -s "$source_zip"
+          unzip -t "$source_zip" >/dev/null
+          printf '%s\n' "$source_zip" >> release-assets/files-to-publish.txt
+          sha256sum "$source_zip" > "${source_zip}.sha256"
+          printf '%s\n' "${source_zip}.sha256" >> release-assets/files-to-publish.txt
+
+          while IFS= read -r file; do
+            test -s "$file"
+          done < release-assets/files-to-publish.txt
+
+          sha256sum $(cat release-assets/files-to-publish.txt) > release-assets/SHA256SUMS.txt
+          echo "Verified all four installer EXEs, all four application ZIPs, and the complete source ZIP."
+
+      - name: Create the official GitHub Release and upload all verified assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > release-assets/RELEASE_NOTES_AR.md <<'EOF'
+          # معرض البكري ERP — V9.4.17 R6.1 (HF37)
+
+          **إصدار رسمي — HF37**
+
+          ## أبرز التحديثات
+          - نقل كشف التحصيل الشهري والمستحقات إلى تبويب الأقساط ومتابعة التحصيل، مع الإبقاء على اختصاره من التقارير.
+          - إضافة مسار تنقل متسلسل قابل للضغط، مع احترام صلاحيات المستخدم.
+          - توضيح أثر حذف السند على رصيد الخزينة، مع النسخة الاحتياطية الموثقة وسجل التدقيق.
+          - تجهيز محرك llama.cpp المحلي المثبت البصمة داخل بناء Windows 10/11 x64 فقط. ملف نموذج GGUF غير مضمن في هذا الإصدار؛ لذلك لا تُعد المحادثة التوليدية الحرة مكتملة بعد.
+
+          ## التوافق
+          - Windows 10/11: x64 وx86.
+          - Windows 7: x64 وx86.
+          - التشغيل المحلي Offline باستخدام SQLite.
+          - الإصدار العام محفوظ: **V9.4.17 R6.1**.
+          - رقم الإصلاح الداخلي: **HF37**.
+          - SQLite Schema: **8** — Worker Protocol: **13**.
+          - فحص التحديثات وتنزيلها يظلان يدويين وبموافقة المستخدم.
+
+          ## التحقق
+          تم التحقق من نجاح اختبارات Offline وPython 3.8 وPython 3.12، ومن نجاح بناء واختبار تشغيل حزم Windows الأربع على commit:
+          `62180cf14b0d81709f90151c8ea6a96807936279`.
+
+          ## ملفات التنزيل
+          تتضمن الأصول مثبتات Windows الأربعة، وملفات SHA-256، وحزم التطبيق الكاملة ZIP، ونسخة المشروع الكاملة ZIP. استخدم ملف SHA-256 المطابق للتحقق من سلامة كل مثبت قبل تشغيله.
+          EOF
+
+          gh release create "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$TARGET_SHA" \
+            --title "معرض البكري ERP V9.4.17 R6.1 (HF37)" \
+            --notes-file release-assets/RELEASE_NOTES_AR.md \
+            --latest
+
+          mapfile -t assets < release-assets/files-to-publish.txt
+          assets+=("release-assets/SHA256SUMS.txt" "release-assets/RELEASE_NOTES_AR.md")
+          gh release upload "$RELEASE_TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY"
+
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json url,name,tagName,isLatest,assets
