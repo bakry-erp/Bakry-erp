@@ -588,6 +588,7 @@ test('Bakry AI can inspect a sale invoice, its installments, guarantors and link
   assert.match(source, /readLocalStore\('sale_guarantors'\)/);
   assert.match(source, /readLocalStore\('guarantors'\)/);
   assert.match(source, /صافي المقبوضات والعكوسات المرتبطة/);
+  assert.match(source, /sale-initial-payment-reversal/);
   assert.match(source, /if \(admin\) \{[\s\S]*الضامن/);
   assert.match(source, /resolveEntityMatches\(candidates\)/);
 });
