@@ -1479,12 +1479,29 @@ test('historical return cutover UI is admin-only, preview-first and requires a p
   assert.match(html, /legacy-return-cutover-settle/);
   assert.match(html, /legacy-return-cutover-body/);
   assert.match(controller, /const adminAllowed = typeof currentRole !== 'undefined' && currentRole === 'admin'/);
-  assert.match(controller, /analyzeLegacyReturnCutover\(transactions, purchases, audits\)/);
+  assert.match(controller, /cutoverAnalyzer\\(transactions, purchases, audits\\)/);
   assert.match(controller, /window\.prompt\('أدخل كلمة مرور Admin/);
   assert.match(controller, /BakryDialogs\.confirm/);
   assert.match(controller, /expectedCashDebitTransactionIds: analysis\.cashDebitTransactionIds/);
   assert.match(controller, /expectedBankDebitTransactionIds: analysis\.bankDebitTransactionIds/);
   assert.match(controller, /MotoDB\.settleLegacyReturnCutover/);
   assert.match(controller, /exportLegacyReturnCutover/);
+});
+
+test('supplier-linked legacy return labels are excluded from the customer cutover even when their category is reused', () => {
+  const sandbox = { window: {}, console };
+  vm.runInNewContext(read('js/modules/live-metrics.js'), sandbox);
+  const analyze = sandbox.window.BakryLiveMetrics.analyzeLegacyReturnCutover;
+  const result = analyze([
+    { id: 401, type: 'قبض', category: 'مرتجع تحصيل', amount: 500, paymentMethod: 'نقدي',
+      supplierId: 7, supplierDueId: 9, date: '2026-12-24' },
+    { id: 402, type: 'قبض', category: 'استرداد عميل', amount: 300, paymentMethod: 'نقدي',
+      sourceKind: 'purchase_return_cash_refund', date: '2026-12-24' }
+  ]);
+  assert.equal(result.customerReturnCredits, 0);
+  assert.equal(result.customerReturnCashCredits, 0);
+  assert.equal(result.supplierCashReceipts, 800);
+  assert.equal(result.adjustmentDue, 0);
+  assert.equal(result.canSettle, true);
 });
 
