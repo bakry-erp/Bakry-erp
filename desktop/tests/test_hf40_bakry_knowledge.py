@@ -21,9 +21,10 @@ def test_program_knowledge_loader_selects_relevant_egyptian_guide_section(tmp_pa
     assert "الخزينة والمحاسبة" in answer_context
     assert "إجمالي المقبوضات" in answer_context
     assert "المبيعات والفواتير" not in answer_context
+    assert len(answer_context) <= 1600
 
 
-def test_program_knowledge_loader_falls_back_to_general_guide_when_no_match(tmp_path):
+def test_program_knowledge_loader_does_not_add_unrelated_help_to_general_questions(tmp_path):
     app_root = tmp_path / "app"
     guide = app_root / "desktop" / "resources" / "ai" / "knowledge" / "BAKRY_ERP_GUIDE_AR.md"
     guide.parent.mkdir(parents=True)
@@ -36,9 +37,13 @@ def test_program_knowledge_loader_falls_back_to_general_guide_when_no_match(tmp_
     )
     engine = LocalAIEngine(tmp_path / "data", app_root=app_root)
     fallback = engine._load_program_knowledge("سؤال عام غير مرتبط بعنوان")
-    assert "نظرة عامة والتنقل" in fallback
-    assert "الصلاحيات" in fallback
-    assert len(fallback) <= 3400
+    assert fallback == ""
+
+    short_help = engine._load_program_knowledge(
+        "ازاي اراجع رصيد الخزينة والقبض والصرف", max_chars=800
+    )
+    assert "الخزينة والمحاسبة" in short_help
+    assert len(short_help) <= 800
 
 
 def test_program_knowledge_loader_caches_the_installed_local_guide(tmp_path):
