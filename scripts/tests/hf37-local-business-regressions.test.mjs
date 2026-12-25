@@ -353,3 +353,38 @@ test('historical orphan invoice return requires a verified pre-commit SQLite bac
   assert.match(method, /تعذر تحديث التقرير أو المؤشرات فورًا/);
   assert.doesNotMatch(method, /لم يتم اعتماد حذف أو صرف جزئي/);
 });
+
+test('supplier payment reversal is atomic and refuses any due-to-ledger mismatch', () => {
+  const accounting = read('js/modules/accounting.js');
+  const metrics = read('js/modules/live-metrics.js');
+  const start = accounting.indexOf('reverseSupplierPaymentVoucher: async function(transactionId, adminPassword)');
+  const end = accounting.indexOf('deleteTransaction: async function(id)', start);
+  assert.ok(start >= 0 && end > start);
+  const method = accounting.slice(start, end);
+  assert.match(method, /_withUserMutationLock/);
+  assert.match(method, /_createVerifiedCleanupBackup/);
+  assert.match(method, /activePaymentsCents !== paidCents/);
+  assert.match(method, /reversalOfTransactionId/);
+  assert.match(method, /category: 'عكس سداد مورد'/);
+  assert.match(method, /commitBatch/);
+  assert.match(method, /transactions', method: 'put', value: updatedOriginal/);
+  assert.match(method, /transactions', method: 'add', value: reversal/);
+  assert.match(accounting, /reverseSupplierPaymentVoucher\(id, adminPassword\)/);
+  assert.match(accounting, /sourceKind: 'supplier-due-payment'/);
+  assert.match(accounting, /commitBatch/);
+  assert.match(metrics, /'عكس سداد مورد'/);
+});
+
+test('reversed supplier payment is a positive treasury receipt and a new reversal metric', () => {
+  const sandbox = { window: {}, console };
+  vm.runInNewContext(read('js/modules/live-metrics.js'), sandbox);
+  const metrics = sandbox.window.BakryLiveMetrics.calculateTreasury([
+    { id: 91, type: 'قبض', category: 'عكس سداد مورد', amount: 125, date: '2026-12-25', sourceKind: 'supplier-payment-reversal' }
+  ]);
+  assert.equal(metrics.income, 125);
+  assert.equal(metrics.reversals, 125);
+  assert.equal(metrics.reversalCount, 1);
+  assert.equal(metrics.cashBalance, 125);
+  assert.equal(metrics.cashOutflow, 0);
+  assert.equal(metrics.safeBalance, 125);
+});
