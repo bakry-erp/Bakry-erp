@@ -196,7 +196,7 @@
     {
       "id": "nawah-50m-rag-support-2k-q8-0",
       "type": "language-model",
-      "status": "pinned-download; raw-file-SHA256-verified; bundled-in-all-Windows-x86-x64-installers",
+      "status": "pinned-download; raw-file-SHA-256-verified; bundled-in-all-Windows-x86-x64-installers",
       "target": "Windows 7 SP1 through Windows 11; x86/x64 when paired with matching static llama.cpp runtime; minimum 2 GB RAM target, actual hardware smoke required",
       "source": "https://huggingface.co/oddadmix/Nawah-50M-RAG-Support-2K",
       "repoId": "oddadmix/Nawah-50M-RAG-Support-2K",
@@ -219,7 +219,8 @@
         "Windows 10/11 x64"
       ],
       "usage": "Single-turn Arabic grounded RAG. The assistant must pass a support preamble followed by numbered knowledge/data passages; answer only from them and refuse unsupported facts.",
-      "limitations": "The model is trained for Modern Standard Arabic (MSA), not Egyptian dialect, and is single-turn. Bakry AI adapts a few safe phrases after generation, but fluent Egyptian style is not guaranteed. It is a support answerer, not a general-knowledge or financial calculator. SQLite remains the sole source of financial records and balances."
+      "limitations": "The model is trained for Modern Standard Arabic (MSA), not Egyptian dialect, and is single-turn. Bakry AI adapts a few safe phrases after generation, but fluent Egyptian style is not guaranteed. It is a support answerer, not a general-knowledge or financial calculator. SQLite remains the sole source of financial records and balances.",
+      "sizePolicy": "CI rejects any model at or above 100 MB (100,000,000 bytes)."
     }
   ],
   "runtimePreparationScript": "tools/package_ai_runtime.py",
