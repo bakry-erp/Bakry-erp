@@ -176,6 +176,21 @@
       "license": "MIT; source LICENSE copied into runtime folder",
       "staticLinking": true,
       "openmp": false
+    },
+    {
+      "id": "bakry-erp-egyptian-user-guide",
+      "type": "program-knowledge",
+      "status": "bundled-in-all-Windows-x86-x64-installers",
+      "target": "Arabic Egyptian help for navigation, roles, pages, workflows, backups, reports and safe handling of financial data",
+      "path": "knowledge/BAKRY_ERP_GUIDE_AR.md",
+      "includedIn": [
+        "Windows 7 x86",
+        "Windows 7 x64",
+        "Windows 10/11 x86",
+        "Windows 10/11 x64"
+      ],
+      "license": "Project documentation",
+      "limitations": "Explains documented workflows; operational balances and customer records are always read from local SQLite, never from this guide."
     }
   ],
   "runtimePreparationScript": "tools/package_ai_runtime.py",
