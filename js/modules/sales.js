@@ -1537,6 +1537,227 @@ App.Sales = {
             this.renderSalesLogPage();
         },
 
+        reverseDownpaymentVoucher: async function(transactionId, adminPassword) {
+            if (currentRole !== 'admin' && currentRole !== 'accounting') {
+                await BakryDialogs.alert('غير مسموح بعكس سند المقدم.');
+                return false;
+            }
+            if (!App.Auth?.checkPasswordMatch?.('admin', adminPassword)) {
+                await BakryDialogs.alert('كلمة مرور المدير غير صحيحة. لم يتم تغيير أي بيانات.');
+                return false;
+            }
+            const previewTx = await MotoDB.getById('transactions', transactionId);
+            if (!previewTx || String(previewTx.category || '') !== 'مقدم قسط' ||
+                String(previewTx.type || previewTx.transactionType || '') !== 'قبض') {
+                await BakryDialogs.alert('هذا المسار مخصص لإيصال قبض مقدم قسط واحد.');
+                return false;
+            }
+            const previewSaleId = Number(previewTx.saleId || previewTx.refId);
+            if (!Number.isSafeInteger(previewSaleId) || previewSaleId <= 0 ||
+                (previewTx.refId != null && Number(previewTx.refId) !== previewSaleId)) {
+                await BakryDialogs.alert('إيصال المقدم لا يحمل رابط عقد مباشرًا وصحيحًا؛ راجعه يدويًا.');
+                return false;
+            }
+            const previewSale = await MotoDB.getById('sales', previewSaleId);
+            if (!previewSale || String(previewSale.type || '') !== 'installment') {
+                await BakryDialogs.alert('إيصال المقدم غير مرتبط بعقد تقسيط قائم؛ لم يتم تغيير أي بيانات.');
+                return false;
+            }
+            if (!await BakryDialogs.confirm(
+                `عكس إيصال مقدم قسط واحد: ${previewTx.code || previewTx.id}\nالفاتورة: ${previewSale.invoiceNo || previewSale.id}\nالقيمة: ${Number(previewTx.amount || 0).toLocaleString('ar-EG')} ج.م\nسيُخفض المقدم المسجل ويُعاد توزيع المتبقي على الأقساط غير المحصلة فقط. يشترط عدم وجود أقساط محصلة، وتطابق جميع إيصالات المقدم مع المقدم المسجل. سيظل الإيصال الأصلي محفوظًا ويُسجل صرف عكسي للخزنة.\nهل تريد المتابعة؟`
+            )) return false;
+
+            let committed = false;
+            let result = null;
+            try {
+                await MotoDB._withUserMutationLock(async () => {
+                    MotoDB._assertUserWriteAllowed();
+                    const tx = await MotoDB.getById('transactions', transactionId);
+                    if (!tx || String(tx.category || '') !== 'مقدم قسط' ||
+                        String(tx.type || tx.transactionType || '') !== 'قبض' ||
+                        Number(tx.saleId || tx.refId) !== previewSaleId ||
+                        (tx.saleId != null && Number(tx.saleId) !== previewSaleId) ||
+                        (tx.refId != null && Number(tx.refId) !== previewSaleId) ||
+                        Number(tx._cloudRevision || 0) !== Number(previewTx._cloudRevision || 0) ||
+                        Math.round(Number(tx.amount || 0) * 100) !== Math.round(Number(previewTx.amount || 0) * 100) ||
+                        (tx.reversedAt || tx.reversedByTransactionId)) {
+                        throw new Error('إيصال المقدم تغير أو سبق عكسه؛ أعد فحص الفاتورة.');
+                    }
+                    const sale = await MotoDB.getById('sales', previewSaleId);
+                    if (!sale || String(sale.type || '') !== 'installment') throw new Error('عقد التقسيط لم يعد متاحًا.');
+                    if (Number(sale._cloudRevision || 0) !== Number(previewSale._cloudRevision || 0)) {
+                        throw new Error('تغير عقد التقسيط بعد عرض تأكيد العملية؛ أعد فتح الفاتورة قبل العكس.');
+                    }
+                    const [transactions, allInstallments] = await Promise.all([
+                        MotoDB.getAll('transactions'),
+                        MotoDB.getAll('installments')
+                    ]);
+                    const reversalIds = new Set(transactions
+                        .filter(row => Number(row.reversalOfTransactionId) > 0)
+                        .map(row => Number(row.reversalOfTransactionId)));
+                    const linkedDeposits = transactions.filter(row =>
+                        String(row.category || '') === 'مقدم قسط' &&
+                        (Number(row.saleId || row.refId) === previewSaleId) &&
+                        !row.reversedAt && !row.reversedByTransactionId &&
+                        !reversalIds.has(Number(row.id))
+                    );
+                    if (linkedDeposits.some(row => !['قبض','صرف'].includes(String(row.type || row.transactionType || '')))) {
+                        throw new Error('توجد حركة مقدم غير مفهومة ضمن الفاتورة؛ لم نغيّر أي بيانات.');
+                    }
+                    const engine = window.BakryInstallmentEngine;
+                    const toCents = value => {
+                        const number = Number(value);
+                        if (!Number.isFinite(number) || number < 0) throw new Error('توجد قيمة مالية سالبة أو غير صالحة.');
+                        return engine.toMinor(number);
+                    };
+                    const oldDownpaymentCents = toCents(sale.downpayment || 0);
+                    const recordedDepositCents = linkedDeposits.reduce((sum, row) => {
+                        const amount = toCents(row.amount || 0);
+                        return sum + (row.type === 'قبض' ? amount : -amount);
+                    }, 0);
+                    if (recordedDepositCents !== oldDownpaymentCents) {
+                        throw new Error('إجمالي إيصالات المقدم النشطة لا يطابق المقدم المسجل في الفاتورة؛ يلزم فحص يدوي قبل العكس.');
+                    }
+                    if (!linkedDeposits.some(row => Number(row.id) === Number(tx.id))) {
+                        throw new Error('الإيصال المحدد ليس ضمن إيصالات المقدم النشطة لهذا العقد.');
+                    }
+                    const selectedCents = toCents(tx.amount);
+                    if (selectedCents <= 0 || selectedCents > oldDownpaymentCents) {
+                        throw new Error('قيمة إيصال المقدم المحدد غير صالحة للعكس.');
+                    }
+                    const installmentRows = allInstallments
+                        .filter(row => Number(row.saleId) === previewSaleId)
+                        .sort((a,b) => Number(a.installmentNumber) - Number(b.installmentNumber));
+                    if (!installmentRows.length) throw new Error('لا يوجد جدول أقساط مرتبط بالعقد؛ أوقفنا العكس.');
+                    if (installmentRows.some(row =>
+                        toCents(row.paidAmount || 0) > 0 ||
+                        !['pending','unpaid','overdue'].includes(String(row.status || '').toLowerCase())
+                    )) {
+                        throw new Error('تم تحصيل قسط واحد أو أكثر؛ لا يمكن تغيير المقدم تلقائيًا بعد بدء التحصيل. راجع العقد يدويًا.');
+                    }
+                    const salePriceCents = toCents(sale.salePrice);
+                    if (oldDownpaymentCents > salePriceCents) throw new Error('المقدم المسجل أكبر من قيمة الفاتورة.');
+                    const oldDebtCents = salePriceCents - oldDownpaymentCents;
+                    const scheduleCents = installmentRows.map(row => toCents(row.amount));
+                    const oldScheduleTotal = scheduleCents.reduce((sum,value) => sum + value, 0);
+                    if (oldScheduleTotal !== oldDebtCents || toCents(sale.remainingAmount || 0) !== oldDebtCents) {
+                        throw new Error('إجمالي جدول الأقساط أو المتبقي لا يطابق قيمة العقد بعد المقدم؛ لم يتم تعديل أي رصيد.');
+                    }
+                    const newDownpaymentCents = oldDownpaymentCents - selectedCents;
+                    const newDebtCents = salePriceCents - newDownpaymentCents;
+                    if (oldScheduleTotal <= 0 || newDebtCents <= 0) {
+                        throw new Error('لا يمكن إعادة توزيع قيمة العقد على جدول الأقساط الحالي.');
+                    }
+
+                    const allocations = scheduleCents.map((weight,index) => {
+                        const exact = newDebtCents * weight / oldScheduleTotal;
+                        const floor = Math.floor(exact);
+                        return { index, cents: floor, remainder: exact - floor };
+                    });
+                    let centsLeft = newDebtCents - allocations.reduce((sum,item) => sum + item.cents, 0);
+                    const distributionOrder = allocations.slice().sort((a,b) =>
+                        b.remainder - a.remainder ||
+                        Number(installmentRows[a.index].installmentNumber) - Number(installmentRows[b.index].installmentNumber)
+                    );
+                    for (let index = 0; index < centsLeft; index++) distributionOrder[index].cents += 1;
+
+                    const updatedInstallments = installmentRows.map((row,index) => ({
+                        ...row,
+                        amount: engine.fromMinor(allocations[index].cents),
+                        paidAmount: 0,
+                        paidDate: null
+                    }));
+                    const updatedSale = {
+                        ...sale,
+                        downpayment: engine.fromMinor(newDownpaymentCents),
+                        remainingAmount: engine.fromMinor(newDebtCents),
+                        monthlyPayment: updatedInstallments[0].amount,
+                        lastInstallment: updatedInstallments[updatedInstallments.length - 1].amount,
+                        installmentSchedule: updatedInstallments.map(row => {
+                            const previous = (Array.isArray(sale.installmentSchedule) ? sale.installmentSchedule : [])
+                                .find(item => Number(item.installmentNumber) === Number(row.installmentNumber)) || {};
+                            return {
+                                ...previous,
+                                installmentNumber: Number(row.installmentNumber),
+                                amount: Number(row.amount),
+                                dueDate: String(row.dueDate || previous.dueDate || '')
+                            };
+                        })
+                    };
+                    const reversalId = Number(MotoDB.makeCloudLocalId());
+                    const now = new Date().toISOString();
+                    const updatedOriginal = {
+                        ...tx,
+                        reversedAt: now,
+                        reversedByTransactionId: reversalId,
+                        reversalReason: 'عكس إيصال مقدم قسط منفرد بكلمة مرور المدير',
+                        reversedByRole: currentRole || 'admin'
+                    };
+                    const reversal = {
+                        id: reversalId,
+                        code: await MotoDB.generateNextTxCode(),
+                        date: now,
+                        type: 'صرف',
+                        category: 'مقدم قسط',
+                        amount: engine.fromMinor(selectedCents),
+                        description: `عكس إيصال المقدم ${tx.code || tx.id} — فاتورة (${sale.invoiceNo || sale.id})`,
+                        refId: previewSaleId,
+                        saleId: previewSaleId,
+                        customerId: Number(sale.customerId),
+                        reversalOfTransactionId: Number(tx.id),
+                        sourceKind: 'sale-initial-payment-reversal',
+                        sourceId: String(tx.id),
+                        user: currentRole || 'admin',
+                        paymentMethod: tx.paymentMethod || 'نقدي',
+                        _cloudUuid: MotoDB.makeRecordUuid(),
+                        _cloudRevision: 0
+                    };
+                    const backup = await App.TreasuryReconciliation?._createVerifiedCleanupBackup?.();
+                    if (!backup?.sqlite_snapshot?.saved) {
+                        throw new Error('لم يتم إنشاء نسخة SQLite احتياطية موثقة؛ لم نعكس الإيصال.');
+                    }
+                    const additionalUpdates = [
+                        { store: 'transactions', row: updatedOriginal, expectedCloudRevision: Number(tx._cloudRevision || 0) },
+                        ...updatedInstallments.map(row => ({
+                            store: 'installments', row,
+                            expectedCloudRevision: Number(installmentRows.find(item => Number(item.id) === Number(row.id))?._cloudRevision || 0)
+                        }))
+                    ];
+                    await MotoDB._applyInstallmentScheduleChangeUnlocked({
+                        sale: updatedSale,
+                        expectedSaleRevision: Number(sale._cloudRevision || 0),
+                        expectedInstallmentRows: installmentRows,
+                        deleteInstallments: [],
+                        installments: [],
+                        additionalUpdates,
+                        additionalTransactions: [{ store: 'transactions', row: reversal }],
+                        auditDetails: `عكس إيصال المقدم ${tx.code || tx.id} للفاتورة ${sale.invoiceNo || sale.id}: تقليل المقدم وإعادة توزيع المتبقي على ${updatedInstallments.length} قسط غير محصل، مع الاحتفاظ بالإيصال الأصلي وربط سند صرف عكسي.`
+                    });
+                    result = { sale: updatedSale, reversal, original: updatedOriginal };
+                    committed = true;
+                });
+            } catch (error) {
+                await BakryDialogs.alert(committed
+                    ? 'تم عكس إيصال المقدم، لكن حدث خطأ بعد الحفظ: ' + (error?.message || error)
+                    : 'تعذر عكس إيصال المقدم: ' + (error?.message || error) + '\\nلم يتم اعتماد أي تغيير مالي.');
+                return committed;
+            }
+            if (!committed || !result) return false;
+            try { App.logActivity('عكس إيصال مقدم قسط', `تم عكس ${result.original.code || result.original.id} وتحديث المقدم وجدول الأقساط ذريًا.`); }
+            catch (error) { console.warn('تعذر تسجيل ملخص عكس المقدم بعد الحفظ:', error); }
+            try { await App.saveAutoBackup(); }
+            catch (error) { console.warn('تم عكس المقدم، لكن تعذر تحديث النسخة الاحتياطية اللاحقة:', error); }
+            App.invalidateDataSnapshot?.('sales');
+            App.invalidateDataSnapshot?.('installments');
+            App.invalidateDataSnapshot?.('transactions');
+            try {
+                await App.Accounting?.updateSafeMetrics?.();
+                await App.Accounting?.renderTransactions?.(true);
+            } catch (error) { console.warn('تم عكس المقدم، لكن تعذر تحديث عرض الخزنة فورًا:', error); }
+            await BakryDialogs.alert('تم عكس إيصال المقدم المحدد وتحديث المقدم والأقساط غير المحصلة. تم الاحتفاظ بالسند الأصلي.');
+            return true;
+        },
+
         cancelInvoiceCompletely: async function(saleId) {
             if (currentRole !== 'admin') { alert('الإلغاء الشامل للفواتير متاح لمدير النظام (Admin) فقط.'); return; }
             const normalizedSaleId=Number(saleId);
