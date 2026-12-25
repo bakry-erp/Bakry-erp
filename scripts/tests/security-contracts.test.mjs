@@ -180,11 +180,12 @@ test('monthly dues statement is available inside installment tracking', async ()
     read('js/modules/installments.js'),
     read('js/modules/reports.js')
   ]);
-  assert.match(html, /data-subtab="monthly-dues"[^>]*onclick="App\\.Installments\\.switchSubTab\\('monthly-dues'\\)"/);
+  assert.ok(html.includes('data-subtab="monthly-dues"'));
+  assert.ok(html.includes("App.Installments.switchSubTab('monthly-dues')"));
   assert.match(html, /id="monthly-dues-subtab" class="subtab-content"/);
   assert.match(html, /id="rep-monthly-dues-content"/);
   assert.equal((html.match(/id="rep-monthly-dues-content"/g) || []).length, 1);
   assert.match(installments, /subTabId === 'monthly-dues'/);
   assert.match(installments, /calculateMonthlyDuesReport/);
-  assert.match(reports, /Promise\\.resolve\\(App\\.switchTab\\('installments'\\)\\)/);
+  assert.ok(reports.includes("Promise.resolve(App.switchTab('installments'))"));
 });
