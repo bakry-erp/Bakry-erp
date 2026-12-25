@@ -32,7 +32,7 @@ test('completed-contract page excludes customers who still have open installment
 test('completed-contract page keeps ten-row pagination and exports remaining contract count', () => {
   const source = read('js/modules/fully-paid-customers.js');
   assert.match(source, /pageSize:\s*10/);
-  assert.match(source, /BakryCustomerInstallmentStatus\?\.summarizeCustomers/);
+  assert.match(source, /MotoDB\.getSnapshot\(\['sales','installments','customers','units','products','transactions'\]\)/);
   assert.match(source, /dashboardFullyPaidIds/);
   assert.match(source, /جميع عقود التقسيط مكتملة/);
   assert.doesNotMatch(source, /عملاء أتموا عقدًا واحدًا أو أكثر/);
@@ -1666,7 +1666,7 @@ test('local customer lookup matches multiple Arabic name tokens and natural paym
   assert.equal(contextDetector('اشرح معنى المحاسبة بشكل عام'), false);
   assert.match(source, /إجمالي المدفوع حسب بيانات العقود/);
   assert.match(source, /إجمالي قيمة العقود المسجل/);
-  assert.match(source, /دفع\|دفعته\|سدد\|سدّد\|عليه\|عليها/);
+  assert.match(source, /دفع\|دفعته\|سدد\|سدّد\|سداد\|عليه\|عليها/);
 });
 
 test('Bakry AI hides private contact numbers for non-admin users and keeps SQLite answers authoritative', () => {
