@@ -99,6 +99,18 @@
   function decryptCustomerValue(value) {
     try { return window.App?.Security?.decrypt?.(value) || value || ''; } catch (_) { return value || ''; }
   }
+  function resolveEntityMatches(matches) {
+    const ordered = (Array.isArray(matches) ? matches : [])
+      .filter(item => Number.isFinite(Number(item?.score)) && Number(item.score) > 0)
+      .slice()
+      .sort((a,b) => Number(b.score) - Number(a.score));
+    if (!ordered.length) return { match: null, ambiguous: [] };
+    const highest = Number(ordered[0].score);
+    const best = ordered.filter(item => Number(item.score) === highest);
+    return best.length === 1
+      ? { match: best[0], ambiguous: [] }
+      : { match: null, ambiguous: best };
+  }
   async function queryLocalCustomerAnswer(question) {
     const rawQuestion = String(question || '');
     if (!/(?:عميل|العميل|عملاء|اسم العميل|ملف العميل)/i.test(rawQuestion)) return null;
@@ -287,8 +299,12 @@
         const values=[row.name,row.code,row.phone,decryptCustomerValue(row.phone),row.nid,decryptCustomerValue(row.nid)].map(normalizeCustomerLookup).filter(v=>v.length>=3);
         return {row,score:values.reduce((best,v)=>q.includes(v)?Math.max(best,v.length):best,0)};
       }).filter(x=>x.score).sort((a,b)=>b.score-a.score);
-      if(matches.length){
-        const row=matches[0].row;
+      const selection=resolveEntityMatches(matches);
+      if(selection.ambiguous.length){
+        lines.push('وجدت أكثر من مورد مطابق بنفس درجة التشابه. حدّد المورد بكوده أو رقم هاتفه: '+
+          selection.ambiguous.slice(0,8).map(item=>(item.row.name||'بدون اسم')+' — '+(item.row.code||'بدون كود')+' — '+(decryptCustomerValue(item.row.phone)||'بدون هاتف')).join(' | '));
+      }else if(selection.match){
+        const row=selection.match.row;
         const supplierDues=(dues||[]).filter(d=>Number(d.supplierId)===Number(row.id));
         const supplierPurchases=(purchases||[]).filter(p=>Number(p.supplierId)===Number(row.id));
         const remaining=supplierDues.reduce((sum,d)=>sum+Math.max(0,Number(d.totalAmount)-Number(d.paidAmount)),0);
@@ -300,7 +316,7 @@
         for(const due of supplierDues.slice().sort((a,b)=>Number(b.id)-Number(a.id)).slice(0,8))
           lines.push('• فاتورة '+(due.invoiceNo||due.purchaseId||due.id)+' | الإجمالي '+money(due.totalAmount)+' | المدفوع '+money(due.paidAmount)+' | المتبقي '+money(Math.max(0,Number(due.totalAmount)-Number(due.paidAmount)))+' | الاستحقاق '+(due.dueDate||'—'));
         if(!admin) lines.push('ملاحظة: تم إخفاء الرقم القومي وفق صلاحية المستخدم.');
-      } else {
+      } else if(!selection.ambiguous.length) {
         lines.push('عدد الموردين المسجلين: '+(suppliers||[]).length+'. اكتب اسم المورد أو كوده أو رقم هاتفه لعرض ملفه الكامل.');
       }
     }
@@ -312,14 +328,18 @@
         const score=tokens.reduce((best,v)=>q.includes(v)?Math.max(best,v.length):best,0);
         return {p,productUnits,score};
       }).filter(x=>x.score).sort((a,b)=>b.score-a.score);
-      if(matched.length){
-        const {p,productUnits}=matched[0],supplier=(suppliers||[]).find(s=>Number(s.id)===Number(p.supplierId));
+      const selection=resolveEntityMatches(matched);
+      if(selection.ambiguous.length){
+        lines.push('وجدت أكثر من موديل أو صنف مطابق. حدّد الصنف بكود الموديل أو الشاسيه أو رقم الموتور: '+
+          selection.ambiguous.slice(0,8).map(item=>(item.p.brand||'صنف')+' '+(item.p.year||'')+' '+(item.p.cc||'')+' — '+(item.p.code||'بدون كود')).join(' | '));
+      }else if(selection.match){
+        const {p,productUnits}=selection.match,supplier=(suppliers||[]).find(s=>Number(s.id)===Number(p.supplierId));
         lines.push('بيانات الصنف: '+(p.brand||'—')+' '+(p.year||'')+' '+(p.cc||''),
           'الكود: '+(p.code||'—')+' | السعر المسجل: '+money(p.price)+' | المورد: '+(supplier?.name||'—'),
           'إجمالي الوحدات: '+productUnits.length+' | المتاح: '+productUnits.filter(u=>u.status==='متاح').length+' | المباع/غير المتاح: '+productUnits.filter(u=>u.status!=='متاح').length);
         for(const unit of productUnits.slice(0,20))
           lines.push('• '+(unit.chassis||unit.chassisNumber||'بدون شاسيه')+' | موتور '+(unit.motor||unit.motorNumber||'—')+' | '+(unit.branch||'—')+' | '+(unit.status||'—'));
-      }else lines.push('عدد موديلات المخزون: '+(products||[]).length+'، وعدد الوحدات: '+(units||[]).length+'. اكتب كود الموديل أو الشاسيه أو رقم الموتور لعرض السجل.');
+      }else if(!selection.ambiguous.length) lines.push('عدد موديلات المخزون: '+(products||[]).length+'، وعدد الوحدات: '+(units||[]).length+'. اكتب كود الموديل أو الشاسيه أو رقم الموتور لعرض السجل.');
     }
     if(asksPurchase){
       const [purchases,purchaseItems,units,products,suppliers,dues]=await Promise.all([
@@ -331,8 +351,12 @@
         const tokens=[p.invoiceNo,p.code,p.id,supplier?.name,supplier?.code].map(normalizeCustomerLookup).filter(v=>v.length>=3);
         return {p,supplier,score:tokens.reduce((best,v)=>q.includes(v)?Math.max(best,v.length):best,0)};
       }).filter(x=>x.score).sort((a,b)=>b.score-a.score);
-      if(matches.length){
-        const {p,supplier}=matches[0],due=(dues||[]).find(d=>Number(d.purchaseId)===Number(p.id));
+      const selection=resolveEntityMatches(matches);
+      if(selection.ambiguous.length){
+        lines.push('وجدت أكثر من فاتورة شراء مطابقة. حدّد رقم الفاتورة أو كودها: '+
+          selection.ambiguous.slice(0,8).map(item=>(item.p.invoiceNo||item.p.code||item.p.id)+' — '+(item.supplier?.name||'مورد غير محدد')).join(' | '));
+      }else if(selection.match){
+        const {p,supplier}=selection.match,due=(dues||[]).find(d=>Number(d.purchaseId)===Number(p.id));
         const rows=(purchaseItems||[]).filter(item=>Number(item.purchaseId)===Number(p.id));
         lines.push('فاتورة شراء: '+(p.invoiceNo||p.code||p.id)+' | المورد: '+(supplier?.name||'—'),
           'التاريخ: '+(p.date||p.createdAt||p.purchaseDate||'—')+' | الإجمالي: '+money(p.totalAmount),
@@ -343,7 +367,7 @@
           const product=(products||[]).find(prod=>Number(prod.id)===Number(unit?.productId));
           lines.push('• '+(product?.brand||'صنف')+' '+(product?.year||'')+' | شاسيه '+(unit?.chassis||'—')+' | موتور '+(unit?.motor||'—')+' | '+money(item.purchasePrice??item.price));
         }
-      } else lines.push('عدد فواتير الشراء المسجلة: '+(purchases||[]).length+'. اكتب رقم الفاتورة أو اسم المورد لعرض تفاصيلها.');
+      } else if(!selection.ambiguous.length) lines.push('عدد فواتير الشراء المسجلة: '+(purchases||[]).length+'. اكتب رقم الفاتورة أو اسم المورد لعرض تفاصيلها.');
     }
     if(asksTreasury){
       const transactions=await readLocalStore('transactions');
@@ -647,7 +671,7 @@
     updateAiPathFields();
     searchMemory('');
   }
-  window.BakryAI = Object.freeze({open:()=>setOpen(true),close:()=>setOpen(false),isEnabled:()=>Boolean(settings.enabled),refresh:renderAssistant,refreshEngineStatus});
+  window.BakryAI = Object.freeze({open:()=>setOpen(true),close:()=>setOpen(false),isEnabled:()=>Boolean(settings.enabled),refresh:renderAssistant,refreshEngineStatus,resolveEntityMatches});
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
 })();
 

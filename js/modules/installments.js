@@ -1021,6 +1021,127 @@ App.Installments = {
             }
         },
 
+        deletePaymentVoucher: async function(transactionId, adminPassword) {
+            if (currentRole !== 'admin' && currentRole !== 'accounting') {
+                await BakryDialogs.alert('غير مسموح بعكس إيصال التحصيل.');
+                return false;
+            }
+            if (!App.Auth?.checkPasswordMatch?.('admin', adminPassword)) {
+                await BakryDialogs.alert('كلمة مرور المدير غير صحيحة. لم يتم تغيير أي بيانات.');
+                return false;
+            }
+            let committed = false;
+            try {
+                const engine = window.BakryInstallmentEngine;
+                const tx = await MotoDB.getById('transactions', transactionId);
+                if (!tx || String(tx.category || '') !== 'قسط شهري' || String(tx.type || tx.transactionType || '') !== 'قبض') {
+                    throw new Error('هذا المسار مخصص لإلغاء إيصال قبض قسط شهري واحد فقط.');
+                }
+                if (tx.reversedAt || tx.reversedByTransactionId ||
+                    (await MotoDB.getAll('transactions')).some(row => Number(row.reversalOfTransactionId) === Number(tx.id))) {
+                    throw new Error('الإيصال سبق عكسه؛ لا يمكن عكسه مرة أخرى.');
+                }
+                const installmentId = this.receiptInstallmentId(tx);
+                if (!Number.isSafeInteger(installmentId) || installmentId <= 0) {
+                    throw new Error('الإيصال لا يحمل مرجع قسط ثابتًا. راجع تقرير تدقيق الأقساط قبل أي إجراء.');
+                }
+                const inst = await MotoDB.getById('installments', installmentId);
+                if (!inst) throw new Error('القسط المرتبط بالإيصال غير موجود.');
+                const sale = await MotoDB.getById('sales', inst.saleId);
+                if (!sale || Number(tx.saleId || sale.id) !== Number(sale.id)) {
+                    throw new Error('تعذر مطابقة إيصال التحصيل مع عقد القسط.');
+                }
+                const { projected } = await this._getSaleInstallmentState(inst.saleId);
+                const transactions = await MotoDB.getAll('transactions');
+                this._assertStoredBalanceMatchesSchedule(sale, projected, transactions);
+                const activeReceipts = transactions.filter(row =>
+                    row.category === 'قسط شهري' &&
+                    this.receiptInstallmentId(row) === installmentId &&
+                    !row.reversedAt && !row.reversedByTransactionId &&
+                    !transactions.some(reversal => Number(reversal.reversalOfTransactionId) === Number(row.id))
+                );
+                const selected = activeReceipts.find(row => Number(row.id) === Number(tx.id));
+                if (!selected) throw new Error('الإيصال غير موجود ضمن التحصيلات الفعالة لهذا القسط.');
+                if (activeReceipts.some(row => row.type !== 'قبض' || !(Number(row.amount) > 0))) {
+                    throw new Error('توجد إيصالات غير متوافقة؛ أوقفنا العملية لحماية رصيد العميل والخزينة.');
+                }
+                const paidCents = activeReceipts.reduce((sum, row) => sum + engine.toMinor(row.amount || 0), 0);
+                if (paidCents !== this._getInstallmentPaidMinor(inst)) {
+                    throw new Error('إجمالي الإيصالات لا يطابق السداد المسجل على القسط؛ لم يتم تغيير أي بيانات.');
+                }
+                const amountCents = engine.toMinor(selected.amount || 0);
+                if (amountCents <= 0 || amountCents > paidCents) throw new Error('قيمة الإيصال غير صالحة للعكس.');
+                const remainingPaidCents = paidCents - amountCents;
+                const updatedInstallment = {
+                    ...inst,
+                    paidAmount: engine.fromMinor(remainingPaidCents),
+                    status: remainingPaidCents >= engine.toMinor(inst.amount || 0)
+                        ? 'paid' : remainingPaidCents > 0 ? 'partial' : 'pending',
+                    paidDate: remainingPaidCents > 0 ? (inst.paidDate || null) : null
+                };
+                const reversalId = MotoDB.makeCloudLocalId();
+                const stamp = new Date().toISOString();
+                const updatedReceipt = {
+                    ...selected,
+                    reversedAt: stamp,
+                    reversedByTransactionId: Number(reversalId),
+                    reversalReason: 'عكس إيصال قسط منفرد بكلمة مرور المدير',
+                    reversedByRole: currentRole || 'admin'
+                };
+                const reversal = {
+                    id: Number(reversalId),
+                    code: await MotoDB.generateNextTxCode(),
+                    date: stamp,
+                    type: 'صرف',
+                    category: 'عكس تحصيل قسط',
+                    amount: engine.fromMinor(amountCents),
+                    description: `عكس إيصال القسط ${selected.code || selected.id} — القسط رقم (${inst.installmentNumber}) — فاتورة (${sale.invoiceNo || sale.id})`,
+                    refId: Number(inst.id),
+                    installmentId: Number(inst.id),
+                    saleId: Number(sale.id),
+                    customerId: Number(inst.customerId || sale.customerId),
+                    reversalOfTransactionId: Number(selected.id),
+                    user: currentRole || 'admin',
+                    paymentMethod: selected.paymentMethod || ''
+                };
+                if (!await BakryDialogs.confirm(
+                    `إلغاء إيصال واحد فقط: ${selected.code || selected.id}\\nقيمة الإيصال: ${engine.fromMinor(amountCents).toLocaleString('ar-EG')} ج.م\\nسيُخفض المسدد على القسط بهذا المبلغ، ويُعاد المبلغ إلى مديونية العميل، ويُسجل صرف عكسي بالخزينة. ستظل بقية إيصالات القسط كما هي.\\nهل تريد المتابعة؟`
+                )) return false;
+                const projectedAfter = projected.map(row => Number(row.id) === Number(inst.id) ? updatedInstallment : row);
+                const updatedSale = { ...sale, remainingAmount: engine.fromMinor(engine.outstanding(projectedAfter)) };
+                if (typeof App.TreasuryReconciliation?._createVerifiedCleanupBackup !== 'function') {
+                    throw new Error('آلية النسخ الاحتياطي المالي الموثق غير متاحة؛ لم يتم عكس الإيصال.');
+                }
+                await App.TreasuryReconciliation._createVerifiedCleanupBackup();
+                await MotoDB.applyInstallmentPaymentBatch({
+                    installments: [updatedInstallment],
+                    sale: updatedSale,
+                    transactions: [reversal],
+                    updatedTransactions: [updatedReceipt]
+                });
+                committed = true;
+                try {
+                    App.logActivity(
+                        'عكس إيصال قسط منفرد',
+                        `تم عكس الإيصال ${selected.code || selected.id} بقيمة ${engine.fromMinor(amountCents)} ج.م للقسط رقم (${inst.installmentNumber}) بعد التحقق من كلمة مرور المدير. تم الاحتفاظ بالأصل وتسجيل حركة خزينة عكسية.`
+                    );
+                } catch (auditError) { console.warn('تم حفظ عكس الإيصال ذريًا، وتعذر تسجيل رسالة النشاط الإضافية:', auditError); }
+                try { await App.saveAutoBackup(); }
+                catch (backupError) { console.warn('تم اعتماد عكس الإيصال ذريًا لكن تعذر تحديث النسخة الاحتياطية التلقائية:', backupError); }
+                try {
+                    await this.openPlanCard(inst.saleId);
+                    if (typeof this.render === 'function') this.render();
+                } catch (refreshError) { console.warn('تم عكس الإيصال، لكن تعذر تحديث بطاقة العقد فورًا:', refreshError); }
+                await BakryDialogs.alert('تم عكس الإيصال المحدد فقط بنجاح. بقية إيصالات القسط لم تتغير.');
+                return true;
+            } catch (error) {
+                await BakryDialogs.alert(committed
+                    ? 'تم عكس الإيصال بنجاح، لكن حدث خطأ بعد الحفظ أثناء تحديث الشاشة: ' + (error?.message || error)
+                    : 'تعذر عكس الإيصال: ' + (error?.message || error) + '\\nلم يتم اعتماد أي تعديل مالي.');
+                return committed;
+            }
+        },
+
         openEditPayment: async function(instId) {
             const inst = await MotoDB.getById('installments', instId);
             if (!inst) return;

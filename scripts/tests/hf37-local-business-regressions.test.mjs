@@ -226,3 +226,114 @@ test('AI routes case, outgoing, payment-promise and audit questions through loca
   assert.match(source, /const asksPromises/);
   assert.match(source, /const asksAudit/);
 });
+
+test('Bakry AI never guesses when supplier, product or purchase matches are tied', () => {
+  const sandbox = {
+    window: {},
+    App: {},
+    MotoDB: {},
+    document: { getElementById: () => null, readyState: 'loading', addEventListener: () => {} },
+    sessionStorage: { getItem: () => '' },
+    console
+  };
+  vm.runInNewContext(read('js/modules/bakry-ai.js'), sandbox);
+  const resolve = sandbox.window.BakryAI.resolveEntityMatches;
+  const ambiguous = resolve([
+    { row: { id: 1 }, score: 4 },
+    { row: { id: 2 }, score: 7 },
+    { row: { id: 3 }, score: 7 },
+    { row: { id: 4 }, score: 3 }
+  ]);
+  assert.equal(ambiguous.match, null);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(ambiguous.ambiguous.map(item => item.row.id))),
+    [2, 3]
+  );
+  const unique = resolve([
+    { row: { id: 1 }, score: 4 },
+    { row: { id: 2 }, score: 9 },
+    { row: { id: 3 }, score: 2 }
+  ]);
+  assert.equal(unique.match.row.id, 2);
+  assert.deepEqual(JSON.parse(JSON.stringify(unique.ambiguous)), []);
+  assert.equal(resolve([{ row: { id: 1 }, score: 0 }]).match, null);
+});
+
+test('supplier cash purchase returns enter the reset return KPI as positive treasury receipts', () => {
+  const sandbox = { window: {}, console };
+  vm.runInNewContext(read('js/modules/live-metrics.js'), sandbox);
+  const metrics = sandbox.window.BakryLiveMetrics.calculateTreasury([
+    { id: 21, type: 'قبض', category: 'مرتجع مشتريات', amount: 100, date: '2026-12-24' },
+    { id: 22, type: 'قبض', category: 'مرتجع مشتريات', amount: 200, date: '25/12/2026' },
+    { id: 23, type: 'قبض', category: 'مبيعات كاش', amount: 300, date: '2026-12-25' }
+  ]);
+  assert.equal(metrics.reversals, 200);
+  assert.equal(metrics.reversalCount, 1);
+  assert.equal(metrics.historicalReversals, 100);
+  assert.equal(metrics.historicalReversalCount, 1);
+  assert.equal(metrics.income, 600);
+  assert.equal(metrics.cashOutflow, 0);
+  assert.equal(metrics.cashBalance, 600);
+  assert.equal(metrics.safeBalance, 600);
+});
+
+test('new Windows licenses carry signed device binding through the native API and SQLite gate', () => {
+  const license = read('js/modules/local-license.js');
+  const bridge = read('js/data/sqlite-desktop-runtime-bridge.js');
+  const html = read('index.html');
+  const api = read('desktop/backend/api.py');
+  const native = read('desktop/backend/native_sqlite.py');
+  const issuer = read('tools/issue-local-license.mjs');
+  assert.match(license, /payload\.deviceFingerprint/);
+  assert.match(license, /getCurrentDeviceFingerprint/);
+  assert.match(bridge, /api\/local-sqlite\/device-identity/);
+  assert.match(html, /local-license-device-fingerprint/);
+  assert.match(api, /get_device_fingerprint/);
+  assert.match(native, /_assert_license_device_binding/);
+  assert.match(issuer, /device-fingerprint/);
+  assert.match(issuer, /deviceFingerprint/);
+});
+
+test('single installment voucher reversal updates only that receipt and commits the ledger atomically', () => {
+  const installments = read('js/modules/installments.js');
+  const accounting = read('js/modules/accounting.js');
+  const records = read('js/data/moto-db-records.js');
+  const start = installments.indexOf('deletePaymentVoucher: async function(transactionId, adminPassword)');
+  assert.ok(start >= 0);
+  const end = installments.indexOf('openEditPayment: async function(instId)', start);
+  assert.ok(end > start);
+  const method = installments.slice(start, end);
+  assert.match(method, /reversalOfTransactionId/);
+  assert.match(method, /reversedByTransactionId/);
+  assert.match(method, /updatedTransactions:\s*\[updatedReceipt\]/);
+  assert.match(method, /transactions:\s*\[reversal\]/);
+  assert.match(method, /applyInstallmentPaymentBatch/);
+  assert.match(method, /_assertStoredBalanceMatchesSchedule/);
+  assert.match(method, /checkPasswordMatch\?\.\('admin', adminPassword\)/);
+  assert.match(accounting, /App\.Installments\.deletePaymentVoucher\(id, adminPassword\)/);
+  assert.match(records, /preparedUpdatedTransactions\.map/);
+  assert.match(records, /preparedTransactions\.map/);
+});
+
+test('supplier return debt offsets enter the returns KPI without touching treasury cash', () => {
+  const sandbox = { window: {}, console };
+  vm.runInNewContext(read('js/modules/live-metrics.js'), sandbox);
+  const metrics = sandbox.window.BakryLiveMetrics.calculateTreasury([], [
+    { id: 1, returnHistory: [
+      { id: 11, returnStatus: 'committed', date: '2026-12-25T10:00:00Z', cashRefund: 0, dueOffset: 75 },
+      { id: 12, returnStatus: 'committed', date: '2026-12-24T10:00:00Z', cashRefund: 0, dueOffset: 25 },
+      { id: 13, returnStatus: 'draft', date: '2026-12-25T10:00:00Z', cashRefund: 0, dueOffset: 500 }
+    ] }
+  ]);
+  assert.equal(metrics.reversals, 75);
+  assert.equal(metrics.reversalCount, 1);
+  assert.equal(metrics.supplierReturnOffsets, 75);
+  assert.equal(metrics.historicalReversals, 25);
+  assert.equal(metrics.historicalSupplierReturnOffsets, 25);
+  assert.equal(metrics.safeBalance, 0);
+  assert.equal(metrics.cashBalance, 0);
+  assert.equal(metrics.cashOutflow, 0);
+  const accounting = read('js/modules/accounting.js');
+  assert.match(accounting, /calculateTreasury\(txs, purchases\)/);
+  assert.match(accounting, /get\('purchases'\)/);
+});

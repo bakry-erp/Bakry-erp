@@ -216,6 +216,18 @@
     async activateLocalLicense(record) { return this.request('license-db-activate-atomic', { record }, 45000); },
     async touchLicenseClock(data) { return this.request('license-db-touch-atomic', { data }, 45000); },
     async inspectLicenseDatabase(payload = {}) { return this.request('license-db-inspect-atomic', payload, 45000); },
+    async getDeviceIdentity() {
+      const auth = await ensureToken();
+      const response = await fetch('/api/local-sqlite/device-identity', {
+        method: 'GET', cache: 'no-store', credentials: 'same-origin',
+        headers: { Accept: 'application/json', 'X-Bakry-Desktop-Token': auth }
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok || !/^[a-f0-9]{64}$/i.test(String(body.fingerprint || ''))) {
+        throw errorFromResponse(body, 'تعذر التحقق من بصمة جهاز Windows.', response.status);
+      }
+      return body;
+    },
     async saveBackup({ automatic = false } = {}) {
       return this.request('desktop-save-backup', { databaseName: databaseName || 'bakry_erp_clean_local_v1.sqlite', automatic }, 180000);
     },

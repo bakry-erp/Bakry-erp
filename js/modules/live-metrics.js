@@ -6,6 +6,9 @@
     'عكس تحصيل قسط', 'عكس مقدم بيع', 'رد مقدم بيع',
     'مرتجع تحصيل', 'استرداد عميل', 'مرتجع فاتورة', 'عكس مصروف'
   ]);
+  // Supplier cash refunds are receipts, so count them as returns without
+  // treating them as cash outflow or reducing the treasury balance.
+  const RETURN_RECEIPT_CATEGORIES = new Set(['مرتجع مشتريات']);
   // HF37 cutover: keep all old cash movements in the treasury balance, but start
   // the reversal KPI afresh on the release date. No historical transaction is edited.
   const REVERSAL_METRICS_CUTOVER_DATE = '2026-12-25';
@@ -60,7 +63,7 @@
   const movementType = tx => String(tx?.type || tx?.transactionType || '').trim();
   const paymentMethodIsBank = method => /بنك|بنكي|فيزا|visa|bank|card/i.test(String(method || ''));
 
-  function calculateTreasury(transactions = []) {
+  function calculateTreasury(transactions = [], purchases = []) {
     let income = 0;
     let cashOutflow = 0;
     let operatingOutflow = 0;
@@ -80,6 +83,17 @@
       if (type === 'قبض') {
         income += amount;
         receiptCount += 1;
+        if (RETURN_RECEIPT_CATEGORIES.has(String(tx?.category || '').trim()) ||
+            String(tx?.sourceKind || tx?.source_kind || '').trim() === 'purchase_return_cash_refund') {
+          const dateKey = transactionDateKey(tx);
+          if (dateKey && dateKey >= REVERSAL_METRICS_CUTOVER_DATE) {
+            reversals += amount;
+            reversalCount += 1;
+          } else {
+            historicalReversals += amount;
+            historicalReversalCount += 1;
+          }
+        }
         if (bank) bankBalance += amount; else cashBalance += amount;
       } else if (type === 'صرف') {
         cashOutflow += amount;
@@ -107,8 +121,37 @@
       }
     }
 
+    // Supplier return offsets reduce the supplier's payable balance without
+    // moving cash. Count only the non-cash offset component in the returns KPI;
+    // cash refunds are already represented by their treasury receipt transaction.
+    let supplierReturnOffsets = 0;
+    let historicalSupplierReturnOffsets = 0;
+    let supplierReturnOffsetCount = 0;
+    let historicalSupplierReturnOffsetCount = 0;
+    for (const purchase of Array.isArray(purchases) ? purchases : []) {
+      for (const item of Array.isArray(purchase?.returnHistory) ? purchase.returnHistory : []) {
+        if (String(item?.returnStatus || '') !== 'committed') continue;
+        const offset = Math.max(0, number(item?.dueOffset));
+        if (offset <= 0.009) continue;
+        const dateKey = transactionDateKey({ date: item?.date });
+        if (dateKey && dateKey >= REVERSAL_METRICS_CUTOVER_DATE) {
+          supplierReturnOffsets += offset;
+          supplierReturnOffsetCount += 1;
+        } else {
+          historicalSupplierReturnOffsets += offset;
+          historicalSupplierReturnOffsetCount += 1;
+        }
+      }
+    }
+    reversals += supplierReturnOffsets;
+    reversalCount += supplierReturnOffsetCount;
+    historicalReversals += historicalSupplierReturnOffsets;
+    historicalReversalCount += historicalSupplierReturnOffsetCount;
+
     income = roundMoney(income);
     cashOutflow = roundMoney(cashOutflow);
+    supplierReturnOffsets = roundMoney(supplierReturnOffsets);
+    historicalSupplierReturnOffsets = roundMoney(historicalSupplierReturnOffsets);
     operatingOutflow = roundMoney(operatingOutflow);
     reversals = roundMoney(reversals);
     historicalReversals = roundMoney(historicalReversals);
@@ -118,6 +161,8 @@
     return Object.freeze({
       income, cashOutflow, operatingOutflow, reversals, reversalCount,
       historicalReversals, historicalReversalCount,
+      supplierReturnOffsets, supplierReturnOffsetCount,
+      historicalSupplierReturnOffsets, historicalSupplierReturnOffsetCount,
       reversalMetricsCutoverDate: REVERSAL_METRICS_CUTOVER_DATE,
       receiptCount, paymentCount, transactionCount: receiptCount + paymentCount,
       netMovement, safeBalance: netMovement, cashBalance, bankBalance

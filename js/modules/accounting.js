@@ -44,9 +44,12 @@ App.Accounting = {
         },
 
         updateSafeMetrics: async function() {
-            const txs = await (App.PageData?.get ? App.PageData.get('transactions') : MotoDB.getAll('transactions'));
+            const [txs, purchases] = await Promise.all([
+                App.PageData?.get ? App.PageData.get('transactions') : MotoDB.getAll('transactions'),
+                App.PageData?.get ? App.PageData.get('purchases') : MotoDB.getAll('purchases')
+            ]);
             const metrics = window.BakryLiveMetrics?.calculateTreasury
-                ? window.BakryLiveMetrics.calculateTreasury(txs)
+                ? window.BakryLiveMetrics.calculateTreasury(txs, purchases)
                 : (() => {
                     let income = 0, outflow = 0, operatingOutflow = 0, reversals = 0, reversalCount = 0;
                     const reversalCategories = new Set(['عكس تحصيل قسط', 'عكس مقدم بيع', 'رد مقدم بيع', 'مرتجع تحصيل', 'استرداد عميل', 'مرتجع فاتورة']);
@@ -84,7 +87,7 @@ App.Accounting = {
             if (nodes.expense) nodes.expense.textContent = money(metrics.operatingOutflow);
             if (nodes.expenseNote) nodes.expenseNote.textContent = 'صافي المصروفات التشغيلية فقط بعد المبالغ المعادة؛ لا يشمل عكوسات الأقساط أو رد مقدم البيع أو مشتريات البضاعة.';
             if (nodes.reversals) nodes.reversals.textContent = money(metrics.reversals);
-            if (nodes.reversalsNote) nodes.reversalsNote.textContent = `${Number(metrics.reversalCount || 0).toLocaleString('ar-EG')} حركة منذ 25/12/2026 — محسوبة ضمن إجمالي الصرف مرة واحدة؛ الحركات الأقدم محفوظة ضمن الصرف التاريخي.`;
+            if (nodes.reversalsNote) nodes.reversalsNote.textContent = `${Number(metrics.reversalCount || 0).toLocaleString('ar-EG')} حركة/تسوية منذ 25/12/2026 — تشمل تسويات الموردين غير النقدية؛ هذه التسويات لا تغير رصيد الخزنة. الحركات الأقدم محفوظة ضمن الصرف التاريخي.`;
             if (nodes.net) nodes.net.textContent = money(metrics.netMovement);
             if (nodes.netNote) nodes.netNote.textContent = `المقبوضات ${money(metrics.income)} − إجمالي الصرف ${money(metrics.cashOutflow)}`;
             this._expenseMetrics = { ...metrics };
@@ -388,6 +391,14 @@ App.Accounting = {
             const adminPasswordValid = Boolean(App.Auth?.checkPasswordMatch?.('admin', adminPassword));
             if (!adminPasswordValid) {
                 await BakryDialogs.alert('كلمة مرور المدير غير صحيحة. لم يتم حذف السند أو تغيير أي رصيد.');
+                return;
+            }
+            if (String(tx.category || '') === 'قسط شهري' && String(tx.type || tx.transactionType || '') === 'قبض') {
+                if (typeof App.Installments?.deletePaymentVoucher !== 'function') {
+                    await BakryDialogs.alert('مسار عكس إيصال القسط المنفرد غير متاح؛ لم يتم حذف السند.');
+                    return;
+                }
+                await App.Installments.deletePaymentVoucher(id, adminPassword);
                 return;
             }
             if (App.FinancialLedgerTools?.classifyExpense?.(tx)) {
