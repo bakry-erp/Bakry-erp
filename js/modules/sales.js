@@ -1554,7 +1554,7 @@ App.Sales = {
             }
             const previewSaleId = Number(previewTx.saleId || previewTx.refId);
             if (!Number.isSafeInteger(previewSaleId) || previewSaleId <= 0 ||
-                (previewTx.saleId && Number(previewTx.refId) !== previewSaleId)) {
+                (previewTx.refId != null && Number(previewTx.refId) !== previewSaleId)) {
                 await BakryDialogs.alert('إيصال المقدم لا يحمل رابط عقد مباشرًا وصحيحًا؛ راجعه يدويًا.');
                 return false;
             }
@@ -1666,11 +1666,16 @@ App.Sales = {
                         remainingAmount: engine.fromMinor(newDebtCents),
                         monthlyPayment: updatedInstallments[0].amount,
                         lastInstallment: updatedInstallments[updatedInstallments.length - 1].amount,
-                        installmentSchedule: updatedInstallments.map(row => ({
-                            installmentNumber: Number(row.installmentNumber),
-                            amount: Number(row.amount),
-                            dueDate: String(row.dueDate || '')
-                        }))
+                        installmentSchedule: updatedInstallments.map(row => {
+                            const previous = (Array.isArray(sale.installmentSchedule) ? sale.installmentSchedule : [])
+                                .find(item => Number(item.installmentNumber) === Number(row.installmentNumber)) || {};
+                            return {
+                                ...previous,
+                                installmentNumber: Number(row.installmentNumber),
+                                amount: Number(row.amount),
+                                dueDate: String(row.dueDate || previous.dueDate || '')
+                            };
+                        })
                     };
                     const reversalId = Number(MotoDB.makeCloudLocalId());
                     const now = new Date().toISOString();
@@ -1735,8 +1740,13 @@ App.Sales = {
             catch (error) { console.warn('تعذر تسجيل ملخص عكس المقدم بعد الحفظ:', error); }
             try { await App.saveAutoBackup(); }
             catch (error) { console.warn('تم عكس المقدم، لكن تعذر تحديث النسخة الاحتياطية اللاحقة:', error); }
-            try { await this.renderSalesLog(); }
-            catch (error) { console.warn('تم عكس المقدم، لكن تعذر تحديث جدول المبيعات فورًا:', error); }
+            App.invalidateDataSnapshot?.('sales');
+            App.invalidateDataSnapshot?.('installments');
+            App.invalidateDataSnapshot?.('transactions');
+            try {
+                await App.Accounting?.updateSafeMetrics?.();
+                await App.Accounting?.renderTransactions?.(true);
+            } catch (error) { console.warn('تم عكس المقدم، لكن تعذر تحديث عرض الخزنة فورًا:', error); }
             await BakryDialogs.alert('تم عكس إيصال المقدم المحدد وتحديث المقدم والأقساط غير المحصلة. تم الاحتفاظ بالسند الأصلي.');
             return true;
         },
