@@ -737,11 +737,11 @@
     const lastAssistant = [...recent].reverse().find(item => item.role === 'assistant');
     const previousUser = [...recent].reverse().find(item => item.role === 'user');
     if (!lastAssistant || !previousUser) return false;
-    const clarificationAsked = /(?:اكتب اسم العميل|اسم العميل أو كود العميل|حدّد العميل|حدد العميل|اكتب الاسم كما هو مسجل|رقم هاتفه)/.test(String(lastAssistant.text || ''));
+    const clarificationAsked = /(?:اكتب اسم العميل|اسم العميل أو كود العميل|حدّد العميل|حدد العميل|اكتب الاسم كما هو مسجل|رقم هاتفه|لم أجد سجل عميل مطابقًا)/.test(String(lastAssistant.text || ''));
     if (!clarificationAsked || !needsShowroomContext(previousUser.text || '')) return false;
     const words = normalizedArabicWords(question);
     if (words.length < 2 || words.length > 5) return false;
-    return words.every(word => /^[\\u0600-\\u06FF]+$/.test(word))
+    return words.every(word => /^[\u0600-\u06FF]+$/.test(word))
       && !words.some(word => /^(?:العميل|عميل|بيانات|بياناته|حسابه|عقده|عاوز|عايز|محتاج)$/.test(word));
   }
   function shouldSendChatOnEnter(event) {

@@ -1650,6 +1650,8 @@ test('Bakry AI resolves a bare Arabic customer name only after asking the user t
   const source = read('js/modules/bakry-ai.js');
   assert.match(source, /function isCustomerNameFollowUp/);
   assert.match(source, /clarificationAsked/);
+  assert.match(source, /لم أجد سجل عميل مطابقًا/);
+  assert.doesNotMatch(source, /\\\\u0600-\\\\u06FF/);
   assert.match(source, /customerNameFollowUp \? await queryLocalCustomerAnswer\(question, true\)/);
   assert.match(source, /allowBareName \|\|/);
 });
