@@ -706,7 +706,7 @@ test('single downpayment reversal atomically reallocates only unpaid installment
 });
 
 test('downpayment reversal refuses collected installments or mismatched deposit totals', async () => {
-  async function attempt({ paid = 0, secondDeposit = 100, locked = false } = {}) {
+  async function attempt({ paid = 0, secondDeposit = 100, locked = false, changedTx = false, changedSale = false } = {}) {
     const sale = {
       id: 17, type: 'installment', salePrice: 1000, downpayment: 200, remainingAmount: 800, _cloudRevision: 2,
       installmentSchedule: [
@@ -714,7 +714,7 @@ test('downpayment reversal refuses collected installments or mismatched deposit 
         { installmentNumber: 2, amount: 400, dueDate: '2027-02-01', locked }
       ]
     };
-    const selected = { id: 44, category: 'مقدم قسط', type: 'قبض', amount: 100, saleId: 17, refId: 17 };
+    const selected = { id: 44, category: 'مقدم قسط', type: 'قبض', amount: 100, saleId: 17, refId: 17, _cloudRevision: 1 };
     let committed = false, backupCount = 0;
     const rows = [
       { id: 71, saleId: 17, installmentNumber: 1, amount: 400, paidAmount: paid, status: paid > 0 ? 'partial' : 'pending', dueDate: '2027-01-01' },
@@ -744,7 +744,11 @@ test('downpayment reversal refuses collected installments or mismatched deposit 
       MotoDB: {
         _withUserMutationLock: async callback => callback(),
         _assertUserWriteAllowed: () => {},
-        getById: async (store,id) => store === 'transactions' ? { ...selected } : { ...sale },
+        getById: async (store,id) => {
+          if (store === 'transactions') return changedTx ? { ...selected, amount: 101 } : { ...selected };
+          if (store === 'sales') return changedSale ? { ...sale, _cloudRevision: 3 } : { ...sale };
+          return null;
+        },
         getAll: async store => store === 'transactions'
           ? [selected, { id: 45, category: 'مقدم قسط', type: 'قبض', amount: secondDeposit, saleId: 17, refId: 17 }]
           : rows,
@@ -774,6 +778,14 @@ test('downpayment reversal refuses collected installments or mismatched deposit 
   assert.equal(locked.result, false);
   assert.equal(locked.committed, false);
   assert.equal(locked.backupCount, 0);
+  const changedVoucher = await attempt({ paid: 0, secondDeposit: 100, changedTx: true });
+  assert.equal(changedVoucher.result, false);
+  assert.equal(changedVoucher.committed, false);
+  assert.equal(changedVoucher.backupCount, 0);
+  const changedContract = await attempt({ paid: 0, secondDeposit: 100, changedSale: true });
+  assert.equal(changedContract.result, false);
+  assert.equal(changedContract.committed, false);
+  assert.equal(changedContract.backupCount, 0);
 });
 
 test('Bakry AI subtracts new downpayment reversal receipts from invoice net collections', () => {
