@@ -66,6 +66,12 @@
     const inventoryAvailable = (data.units || []).filter(row => ['متاح','available','in_stock'].includes(String(row.status || '').toLowerCase())).length;
     const cashIn = (data.transactions || []).filter(row => String(row.type || row.transactionType || '') === 'قبض').reduce((sum,row) => sum + Math.max(0, Number(row.amount) || 0), 0);
     const cashOut = (data.transactions || []).filter(row => String(row.type || row.transactionType || '') === 'صرف').reduce((sum,row) => sum + Math.max(0, Number(row.amount) || 0), 0);
+    // Use the same signed ledger calculator as the treasury dashboard. Never
+    // derive a closing balance from gross receipts/payments when this service is
+    // unavailable, and keep cash and bank balances separate.
+    const treasuryMetrics = typeof window.BakryLiveMetrics?.calculateTreasury === 'function'
+      ? window.BakryLiveMetrics.calculateTreasury(data.transactions || [], data.purchases || [])
+      : null;
     const supplierSales = (data.collection_notes || []).filter(row => row.noteType === 'supplier-sale');
     const supplierSalesTotal = supplierSales.reduce((sum,row) => sum + Math.max(0, Number(row.totalAmount) || 0), 0);
     const supplierSalesReceivable = supplierSales.reduce((sum,row) => sum + Math.max(0, Number(row.remainingAmount) || 0), 0);
@@ -75,6 +81,10 @@
       salesTotal, debt, overdueCount: overdue.length,
       overdueAmount: overdue.reduce((sum,row) => sum + Math.max(0, (Number(row.amount)||0) - (Number(row.paidAmount)||0)), 0),
       inventoryAvailable, cashIn, cashOut,
+      treasuryBalanceAvailable: Boolean(treasuryMetrics),
+      treasuryCashBalance: treasuryMetrics ? Number(treasuryMetrics.cashBalance) : null,
+      treasuryBankBalance: treasuryMetrics ? Number(treasuryMetrics.bankBalance) : null,
+      treasuryTotalBalance: treasuryMetrics ? Number(treasuryMetrics.safeBalance) : null,
       supplierSalesCount: supplierSales.length, supplierSalesTotal, supplierSalesReceivable,
       readOnly: true
     };
@@ -85,7 +95,16 @@
     if (/متأخر|تأخير|متأخرات|قسط|أقساط/.test(q)) return `عدد الأقساط المتأخرة حاليًا ${summary.overdueCount.toLocaleString('ar-EG')} قسط، وإجمالي المتبقي عليها ${money(summary.overdueAmount)}. تحب أساعدك تراجعها؟`;
     if (/مديون|متبقي|ديون|رصيد العملاء|مستحقات العملاء/.test(q)) return `إجمالي المبالغ المتبقية على عقود البيع المسجلة ${money(summary.debt)}. وده رصيد العقود، مش رصيد الخزينة. تحب نفصّله؟`;
     if (/مبيعات|بيع|إجمالي البيع/.test(q)) return `إجمالي قيم فواتير البيع المسجلة ${money(summary.salesTotal)} من خلال ${summary.counts.sales.toLocaleString('ar-EG')} عملية بيع.`;
-    if (/خزين|نقد|قبض|صرف/.test(q)) return `إجمالي المقبوضات المسجلة ${money(summary.cashIn)}، وإجمالي المصروفات النقدية ${money(summary.cashOut)}. دي حركة القبض والصرف وليست رصيد الخزينة الختامي.`;
+    if (/(?:رصيد|الموجود|كام|كم|متبقي|الإجمالي)/.test(q) && /(?:خزين|خزنة|الخزنة|نقد|بنك|البنك)/.test(q)) {
+      if (!summary.treasuryBalanceAvailable ||
+          !Number.isFinite(Number(summary.treasuryCashBalance)) ||
+          !Number.isFinite(Number(summary.treasuryBankBalance)) ||
+          !Number.isFinite(Number(summary.treasuryTotalBalance))) {
+        return 'تعذر حساب رصيد الخزنة النقدي والبنكي من محرك دفتر الخزينة الآن؛ لن أقدّر الرصيد من إجمالي القبض والصرف.';
+      }
+      return `الرصيد الحالي المحسوب من دفتر الخزينة في SQLite: النقدية ${money(summary.treasuryCashBalance)}، البنك ${money(summary.treasuryBankBalance)}، والإجمالي ${money(summary.treasuryTotalBalance)}. ده رصيد الحركات المسجلة، وليس توقعًا أو تقديرًا.`;
+    }
+    if (/خزين|نقد|قبض|صرف|حركة/.test(q)) return `إجمالي المقبوضات المسجلة ${money(summary.cashIn)}، وإجمالي المصروفات المسجلة ${money(summary.cashOut)}. دي حركة القبض والصرف وليست رصيد الخزنة الختامي.`;
     if (/مخزون|متاح|قطع|وحدات/.test(q)) return `المتاح حاليًا في المخزون ${summary.inventoryAvailable.toLocaleString('ar-EG')} قطعة.`;
     if (/مورد/.test(q) && /بيع|مبيعات|مديون|متبقي|حساب/.test(q)) return `عمليات البيع للموردين ${summary.supplierSalesCount.toLocaleString('ar-EG')} عملية، بإجمالي ${money(summary.supplierSalesTotal)}، والمتبقي المستحق للمعرض ${money(summary.supplierSalesReceivable)}. ولا يتم خصمها تلقائيًا من مستحقات الشراء.`;
     if (/عميل|عملاء/.test(q)) return `عندك ${summary.counts.customers.toLocaleString('ar-EG')} سجل عميل و${summary.counts.sales.toLocaleString('ar-EG')} عملية بيع مسجلة.`;
