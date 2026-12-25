@@ -172,7 +172,7 @@
     }
     candidates.sort((a,b)=>b.score-a.score);
     if (!candidates.length) {
-      if (/(?:بيانات|تفاصيل|ملف العميل|بياناته|حسابه|عقده|أقساطه)/.test(rawQuestion)) {
+      if (/(?:بيانات|تفاصيل|ملف العميل|بياناته|حسابه|عقده|أقساطه|دفع|سدد|عليه|عليها)/.test(rawQuestion)) {
         const nameHint = rawQuestion.replace(/(?:عميل|العميل|بياناته|بيانات|تفاصيل|عاوز|عايز|محتاج|اعرض|هاتلي|هات|ملفه|حسابه|من فضلك)/g, ' ').trim();
         return nameHint
           ? `لم أجد سجل عميل مطابقًا لعبارة «${nameHint}» في البيانات المحلية. لم يتم تعديل أي بيانات.`
@@ -205,6 +205,14 @@
     const extraFields = [['المهنة',customer.job||customer.occupation],['جهة العمل',customer.workplace||customer.workAddress],['هاتف إضافي',customer.phone2||customer.alternativePhone],['ملاحظات',customer.notes]];
     for (const [label,value] of extraFields) if (value) lines.push(label+': '+value);
     const totalDebt = customerSales.reduce((sum,sale)=>sum+Math.max(0,Number(sale.remainingAmount)||0),0);
+    const totalContractValue = customerSales.reduce((sum,sale)=>sum+Math.max(0,Number(sale.salePrice??sale.totalAmount)||0),0);
+    const totalPaidFromContracts = customerSales.reduce((sum,sale)=>{
+      const contractValue=Math.max(0,Number(sale.salePrice??sale.totalAmount)||0);
+      const remaining=Math.max(0,Number(sale.remainingAmount)||0);
+      return sum+Math.max(0,contractValue-Math.min(contractValue,remaining));
+    },0);
+    lines.push('إجمالي قيمة العقود المسجل: '+money(totalContractValue));
+    lines.push('إجمالي المدفوع حسب بيانات العقود: '+money(totalPaidFromContracts));
     lines.push('إجمالي المتبقي على العقود: '+money(totalDebt));
     for (const sale of customerSales) {
       const schedule = customerInstallments.filter(row=>Number(row.saleId ?? row.sale_id)===Number(sale.id))
