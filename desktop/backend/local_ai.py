@@ -753,6 +753,30 @@ class LocalAIEngine:
             prompt_parts.append("سياق المحادثة القريب:\n" + "\n".join(turns))
         prompt_parts.append(f"المستخدم: {text}\nBakry AI:")
         full_prompt = "\n\n".join(prompt_parts)
+        if is_nawah_rag:
+            # Nawah is a single-turn grounded RAG answerer. Keep the system
+            # support preamble and numbered evidence passages in its trained format.
+            evidence = []
+            for block in (program_knowledge or "").split("\n\n"):
+                cleaned = block.strip()
+                if cleaned and len(evidence) < 3:
+                    evidence.append(cleaned[:1000])
+            if needs_context and context_text != "{}":
+                evidence.append("ملخص بيانات المعرض الذي استرجعه النظام لهذا السؤال: " + context_text[:5200])
+            elif needs_context:
+                evidence.append("لم يصل ملخص بيانات تشغيلي لهذا السؤال؛ لا يمكن إثبات سجل أو رصيد من دون بيانات.")
+            if not evidence:
+                evidence.append("لا توجد مقاطع معرفة كافية للإجابة عن هذا السؤال؛ اذكر بأدب أن المعلومة غير متاحة بدل التخمين.")
+            rag_system = (
+                "أنت مساعد خدمة عملاء. أجب عن سؤال العميل بالفصحى اعتماداً فقط على المعلومات "
+                "التالية. إذا لم تكن الإجابة موجودة في المعلومات، فقل ذلك بأدب واعرض "
+                "تحويل العميل إلى أحد موظفي خدمة العملاء."
+                "\n\n" + "\n".join("[{}] {}".format(index, passage) for index, passage in enumerate(evidence, 1))
+            )
+            rag_question = text
+            if turns:
+                rag_question = "سياق الرسائل السابقة:\n{}\n\nالسؤال الحالي: {}".format("\n".join(turns), text)
+            full_prompt = rag_system + "\n\n" + rag_question
         runtime_lower = str(runner).lower()
         gpu_layers = 99 if device.get("gpuAvailable") and not device.get("isWindows7") and ("cuda" in runtime_lower or "vulkan" in runtime_lower) else 0
         # Preserve the known-good llama.cpp single-turn conversation invocation.
