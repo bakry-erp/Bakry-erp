@@ -59,7 +59,7 @@ def inspect_imports(runner, objdump):
         raise RuntimeError("objdump could not inspect llama-cli.exe: " + result.stderr[-1000:])
     imports = []
     for line in result.stdout.splitlines():
-        marker = "(DLL Name:"
+        marker = "DLL Name:"
         if marker.lower() in line.lower():
             name = line.split(marker, 1)[1].split(")", 1)[0].strip().lower()
             imports.append(name)
