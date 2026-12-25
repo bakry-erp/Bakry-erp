@@ -342,20 +342,27 @@ test('supplier return debt offsets enter the returns KPI without touching treasu
   assert.match(accounting, /get\('purchases'\)/);
 });
 
-test('historical orphan invoice return requires a verified pre-commit SQLite backup', () => {
+test('historical orphan invoice return requires a verified pre-commit SQLite backup under the mutation lock', () => {
   const source = read('js/modules/treasury-reconciliation.js');
   const start = source.indexOf('async returnOrphanInvoiceGroup(groupKey)');
   const end = source.indexOf('async deleteInvoiceFromReview(saleId)', start);
   assert.ok(start >= 0 && end > start);
   const method = source.slice(start, end);
-  const backupAt = method.indexOf('await this._createVerifiedCleanupBackup()');
-  const commitAt = method.indexOf('MotoDB.returnLegacyOrphanInvoiceGroup(');
-  assert.ok(backupAt >= 0 && commitAt > backupAt);
+  assert.match(method, /MotoDB\.returnLegacyOrphanInvoiceGroup/);
+  assert.doesNotMatch(method, /_createVerifiedCleanupBackup/);
   assert.match(method, /invalidMovement/);
   assert.match(method, /if \(!committed \|\| !result\) return/);
   assert.match(method, /تم اعتماد المرتجع التاريخي، لكن تعذر إنشاء نسخة ما بعد العملية/);
   assert.match(method, /تعذر تحديث التقرير أو المؤشرات فورًا/);
-  assert.doesNotMatch(method, /لم يتم اعتماد حذف أو صرف جزئي/);
+  const records = read('js/data/moto-db-records.js');
+  const wrapperStart = records.indexOf('async returnLegacyOrphanInvoiceGroup(...args)');
+  const wrapperEnd = records.indexOf('async clearTenantReplicaForCloudRestore', wrapperStart);
+  const wrapper = records.slice(wrapperStart, wrapperEnd);
+  const lockAt = wrapper.indexOf('this._withUserMutationLock(async () =>');
+  const backupAt = wrapper.indexOf('await settings.createLocalBackupSnapshot(true');
+  const commitAt = wrapper.indexOf('this._returnLegacyOrphanInvoiceGroupUnlocked(...args)');
+  assert.ok(lockAt >= 0 && backupAt > lockAt && commitAt > backupAt);
+  assert.match(wrapper, /reason: 'pre-legacy-orphan-invoice-return'/);
 });
 
 test('supplier payment reversal is atomic and refuses any due-to-ledger mismatch', () => {
