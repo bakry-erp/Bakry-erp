@@ -12,7 +12,7 @@
     {
       "id": "llama-cpp-runtime-win-x64-cpu",
       "type": "runtime",
-      "status": "not-bundled; license-notices-only; runtime-binary-not-present-in-current-EXEs",
+      "status": "not-present-in-current-checkout; previous-HF33-archive-not-included; runner-and-DLL-absent-from-current-EXE",
       "target": "Windows 10/11 x64 CPU; not selected for Windows 7/8/8.1 or Windows x86",
       "entrypoint": "runtimes/win-x64-cpu/llama-completion.exe",
       "version": "1.2.0-dev (build 13569)",
@@ -24,7 +24,7 @@
     {
       "id": "llama-cpp-runtime-win-x64-cpu-b13641",
       "type": "runtime",
-      "status": "not-bundled; pinned-download-script-entry-exists; current-workflows-do-not-run-preparation",
+      "status": "pinned-preparer-available; not-in-current-checkout; current-EXE-workflows-do-not-run-preparer",
       "target": "Windows 10/11 x64 CPU",
       "entrypoint": "runtimes/win-x64-cpu-b13641/llama-completion.exe",
       "version": "llama.cpp b13641",
@@ -36,7 +36,7 @@
     {
       "id": "llama-cpp-runtime-win-arm64-b13641",
       "type": "runtime",
-      "status": "not-bundled; pinned-download-script-entry-exists; current-workflows-do-not-run-preparation",
+      "status": "pinned-preparer-available; not-in-current-checkout; current-EXE-workflows-do-not-run-preparer",
       "target": "Windows ARM64 CPU",
       "entrypoint": "runtimes/win-arm64-cpu/llama-completion.exe",
       "version": "llama.cpp b13641",
@@ -48,7 +48,7 @@
     {
       "id": "llama-cpp-runtime-win7-community-x64",
       "type": "runtime",
-      "status": "not-bundled; redistribution-license-scope-for-community-patch-unresolved",
+      "status": "pinned-preparer-available; not-in-current-checkout; current-EXE-workflows-do-not-run-preparer; community-patch-license-scope-not-cleared",
       "target": "Windows 7 x64 SSE4.2; Windows 8/8.1 compatibility is unverified",
       "entrypoint": "runtimes/win-x64-win7/llama-completion.exe",
       "version": "llama.cpp community b10333 SSE4.2",
@@ -60,7 +60,7 @@
     {
       "id": "llama-cpp-runtime-win-x86",
       "type": "runtime",
-      "status": "not-bundled; special-legacy-build-required",
+      "status": "not-bundled; no verified compatible runtime",
       "target": "Windows x86",
       "license": "MIT",
       "source": "https://github.com/ggml-org/llama.cpp"
@@ -81,7 +81,7 @@
     {
       "id": "rightnow-arabic-0.5b-turbo-q4-k-m",
       "type": "language-model",
-      "status": "not-bundled; metadata-and-official-hash-recorded; model-is-MSA-first-not-Egyptian-dialect",
+      "status": "not-bundled; official-artifact-verified-and-inference-tested-previously; select-local-file-only",
       "expectedFile": "RightNow-Arabic-0.5B-Turbo-q4_k_m.gguf",
       "approximateSize": "424 MiB (from the user-selected Q4_K_M variant)",
       "officialFileSha256": "03a58f3cb23af68dbe4247ac2f3f67fdeb8bc3df8bb7e41e0ac0049f8b5211a1",
@@ -103,7 +103,7 @@
     {
       "id": "whisper-cpp-runtime",
       "type": "speech-recognition-runtime",
-      "status": "binary-not-bundled",
+      "status": "not-bundled",
       "license": "MIT",
       "source": "https://github.com/ggml-org/whisper.cpp"
     },
