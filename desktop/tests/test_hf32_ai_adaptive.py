@@ -410,6 +410,20 @@ def test_windows_x86_does_not_select_x64_or_arm64_runtime(tmp_path):
     assert engine._runtime_dirs(device) == []
 
 
+def test_windows_x64_build_packages_only_the_hash_pinned_modern_ai_runtime():
+    root = Path(__file__).resolve().parents[2]
+    workflow = (root / ".github/workflows/build-windows-exe.yml").read_text(encoding="utf-8")
+    preparer = (root / "tools/prepare_ai_runtimes.py").read_text(encoding="utf-8")
+    modern_spec = (root / "desktop/BakryERP.spec").read_text(encoding="utf-8")
+    assert "if: matrix.arch == 'x64'" in workflow
+    assert "python tools/prepare_ai_runtimes.py --only win-x64-cpu-b13641" in workflow
+    assert "5c34bc1bc5c2fd1b2f4c592a6948df1d5d2bfae42ccf55b010b24eb3d8858caf" in preparer
+    assert "SHA-256 mismatch" in preparer
+    assert "--only" in preparer and "Unknown AI runtime target" in preparer
+    assert 'ai_resources = ROOT / "desktop" / "resources" / "ai"' in modern_spec
+    assert "ai_file.relative_to(ai_resources)" in modern_spec
+
+
 def test_pinned_ai_runtimes_are_prepared_before_frontend_packaging():
     root = Path(__file__).resolve().parents[2]
     builder = (root / "tools/build_frontend_bundle.py").read_text(encoding="utf-8")

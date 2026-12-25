@@ -6,6 +6,7 @@ on:
     paths:
       - "desktop/**"
       - "tools/build_frontend_bundle.py"
+      - "tools/prepare_ai_runtimes.py"
       - "index.html"
       - "owner.html"
       - "sqlite-test.html"
@@ -87,6 +88,18 @@ jobs:
           Set-Location $env:GITHUB_WORKSPACE
           python -m pip install --upgrade pip
           python -m pip install -r desktop/requirements.txt pytest
+
+      - name: Prepare hash-pinned local AI runtime for x64
+        if: matrix.arch == 'x64'
+        shell: pwsh
+        run: |
+          Set-Location $env:GITHUB_WORKSPACE
+          python tools/prepare_ai_runtimes.py --only win-x64-cpu-b13641
+          $runner = "desktop/resources/ai/runtimes/win-x64-cpu-b13641/llama-completion.exe"
+          $sidecar = "desktop/resources/ai/runtimes/win-x64-cpu-b13641/llama-completion-impl.dll"
+          if (-not (Test-Path -LiteralPath $runner -PathType Leaf)) { throw "Verified x64 llama.cpp runner was not prepared." }
+          if (-not (Test-Path -LiteralPath $sidecar -PathType Leaf)) { throw "Verified x64 llama.cpp implementation DLL was not prepared." }
+          Write-Host "PASS: hash-pinned llama.cpp b13641 runtime and implementation DLL are present for Windows 10/11 x64."
 
       - name: Build offline frontend resource bundle
         shell: pwsh
