@@ -581,6 +581,8 @@ test('supplier payment reversal rejects ledger mismatches before SQLite commit',
 test('Bakry AI can inspect a sale invoice, its installments, guarantors and linked receipts read-only', () => {
   const source = read('js/modules/bakry-ai.js');
   assert.match(source, /asksSales/);
+  assert.match(source, /asksSupplierReturns/);
+  assert.match(source, /asksTreasury=.*asksSupplierReturns/);
   assert.match(source, /readLocalStore\('sales'\)/);
   assert.match(source, /readLocalStore\('installments'\)/);
   assert.match(source, /readLocalStore\('sale_guarantors'\)/);
