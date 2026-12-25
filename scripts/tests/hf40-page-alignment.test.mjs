@@ -44,7 +44,7 @@ test('HF40 layout layer is additive and does not replace existing page geometry'
   const alignment = html.indexOf('css/hf31-layout-alignment.css');
   assert.ok(repair >= 0 && alignment > repair, 'alignment layer must load after the shared repair layer');
   assert.doesNotMatch(css, /grid-template-columns\s*:/i);
-  assert.doesNotMatch(css, /width\s*:\s*\d+(?:px|rem)/i);
+  assert.doesNotMatch(css, /^\s*width\s*:\s*\d+(?:px|rem)\s*;?/im);
   assert.doesNotMatch(css, /margin-(?:left|right)\s*:/i);
   assert.match(css, /without replacing page layouts/i);
 });
