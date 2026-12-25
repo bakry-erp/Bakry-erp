@@ -192,7 +192,7 @@ test('monthly dues statement is available inside installment tracking', async ()
 
 
 test('manual update signal advances internal hotfix without changing public release identity', async () => {
-  const [rawManifest, identity] = await Promise.all([
+  const [rawManifest, identity, html] = await Promise.all([
     read('release.json'),
     read('js/core/app-release.js'),
     read('index.html')
