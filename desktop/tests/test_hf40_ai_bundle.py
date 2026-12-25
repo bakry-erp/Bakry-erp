@@ -81,13 +81,13 @@ def test_hf40_runtime_discovery_maps_windows7_and_modern_x86_x64(tmp_path):
         })] == ["win-x86-cpu"]
 
 
-def test_hf40_model_profile_and_context_keep_digitalahmed_small(tmp_path):
+def test_hf40_model_profile_and_context_keep_nawah_rag_under_100mb(tmp_path):
     engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
-    profile = engine._model_profile_for_name("DigitalAhmed-V3-qwen2.5-0.5B.Q4_K_M.gguf")
+    profile = engine._model_profile_for_name("nawah-rag-grpo-q8_0.gguf")
     assert profile is not None
-    assert profile["tier"] == "egyptian-small"
-    assert profile["context"] == 1024
-    assert profile["min_ram_gb"] == 4
+    assert profile["tier"] == "arabic-rag-small"
+    assert profile["context"] == 2048
+    assert profile["min_ram_gb"] == 2.0
 
 
 def test_hf40_bundled_digitalahmed_runs_an_offline_inference_smoke(tmp_path):
@@ -98,9 +98,13 @@ def test_hf40_bundled_digitalahmed_runs_an_offline_inference_smoke(tmp_path):
     target = os.environ.get("BAKRY_HF40_AI_RUNTIME_TARGET", "").strip()
     assert target in {"win-x64-win7", "win-x64-cpu", "win-x86-cpu"}
     runtime_dir = root / "desktop" / "resources" / "ai" / "runtimes" / target
-    model_file = root / "desktop" / "resources" / "ai" / "models" / "DigitalAhmed-V3-qwen2.5-0.5B.Q4_K_M.gguf"
+    model_file = root / "desktop" / "resources" / "ai" / "models" / "nawah-rag-grpo-q8_0.gguf"
     assert runtime_dir.is_dir(), "the target-specific local llama.cpp runtime must be packaged"
-    assert model_file.is_file(), "DigitalAhmed must be included before the EXE is built"
+    assert model_file.is_file(), "Nawah Q8_0 must be included before the EXE is built"
+    assert model_file.stat().st_size < 100_000_000, "the shipped language model must remain below 100 MB"
+    runtime_manifest = json.loads((runtime_dir / "bakry-runtime.json").read_text(encoding="utf-8"))
+    assert runtime_manifest["under_100mb"] is True
+    assert runtime_manifest["runner_size_bytes"] < 100_000_000
     engine = LocalAIEngine(tmp_path / "bakry-ai-smoke", app_root=root)
     engine._runtime_dirs = lambda _device: [runtime_dir]
     original_detect = engine.detect_device
@@ -115,8 +119,8 @@ def test_hf40_bundled_digitalahmed_runs_an_offline_inference_smoke(tmp_path):
     engine.detect_device = detect_target_device
     status = engine.auto_configure()
     assert status["ready"] is True, status
-    assert status["selectedModelTier"] == "egyptian-small"
-    answer = engine.chat("إزيك؟ رد عليا بالمصري في جملة قصيرة.", {}, [])
+    assert status["selectedModelTier"] == "arabic-rag-small"
+    answer = engine.chat("إيه اللي لازم أراجعه قبل ما أسجل تحصيل القسط؟", {}, [])
     assert answer["available"] is True
     assert answer["engine"] == "local", answer
     assert answer["answer"].strip(), answer
@@ -170,3 +174,20 @@ def test_hf40_pefile_import_inspection_rejects_non_system_runtime_dependencies(t
     import pytest
     with pytest.raises(RuntimeError, match="non-system runtime DLL"):
         inspect_imports(runner)
+
+
+def test_hf40_nawah_numeric_claims_must_be_present_in_evidence():
+    assert LocalAIEngine._answer_numbers_are_grounded(
+        "تم تسجيل مبلغ ١٢٥٠ جنيه على القسط رقم ٣", "القسط رقم 3 والمبلغ 1250 جنيه"
+    )
+    assert not LocalAIEngine._answer_numbers_are_grounded(
+        "الرصيد المتبقي ١٢٥٠ جنيه", "بيانات العميل لا تتضمن رصيدًا"
+    )
+
+
+def test_hf40_nawah_output_uses_safe_egyptian_wording():
+    answer = LocalAIEngine._egyptianize_grounded_answer(
+        "يمكنك مراجعة البيانات. لا تتوفر هذه المعلومات في السجل."
+    )
+    assert "تقدر" in answer
+    assert "المعلومة دي مش متاحة" in answer
