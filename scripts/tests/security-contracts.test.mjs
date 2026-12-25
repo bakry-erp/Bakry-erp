@@ -110,7 +110,7 @@ test('AI model and source protection disclosures match the shipped package', asy
   assert.match(digitalAhmed.fineTuning, /Egyptian Arabic instruction dataset/);
   assert.equal(digitalAhmed.includedIn.length, 4, 'DigitalAhmed must be packaged for all four Windows x86/x64 builds');
   assert.match(digitalAhmed.pinnedRevision, /^[a-f0-9]{40}$/i);
-  assert.match(digitalAhmed.hashPolicy, /raw file page/);
+  assert.match(digitalAhmed.hashPolicy, /raw file bytes/);
   assert.match(miniNabd.status, /not-bundled/);
   assert.match(aiReadme, /Windows 7 x86/);
   assert.match(aiReadme, /Windows 7 x64/);
