@@ -486,6 +486,64 @@
         lines.push('اكتب رقم الفاتورة أو اسم العميل لعرض تفاصيل فاتورة بعينها.');
       }
     }
+
+    if (asksSupplierReturns) {
+      const [purchases, suppliers, transactions] = await Promise.all([
+        readLocalStore('purchases'), readLocalStore('suppliers'), readLocalStore('transactions')
+      ]);
+      const supplierMap = new Map((suppliers || []).map(row => [Number(row.id), row]));
+      const returns = (purchases || []).flatMap(purchase =>
+        (Array.isArray(purchase.returnHistory) ? purchase.returnHistory : [])
+          .filter(row => String(row.returnStatus || '') === 'committed')
+          .map(row => ({ purchase, row, supplier: supplierMap.get(Number(purchase.supplierId)) || {} }))
+      );
+      const matches = returns.map(item => {
+        const tokens = [item.purchase.invoiceNo, item.purchase.purchaseNumber, item.purchase.code,
+          item.supplier.name, item.row.returnNumber, item.row.id]
+          .map(normalizeCustomerLookup).filter(value => value.length >= 3);
+        return { ...item, score: tokens.reduce((best, value) =>
+          q.includes(value) ? Math.max(best, value.length) : best, 0) };
+      }).filter(item => item.score > 0);
+      if (matches.length) {
+        const selection = resolveEntityMatches(matches);
+        if (selection.ambiguous.length) {
+          lines.push('وجدت أكثر من مرتجع مشتريات مطابق. حدّد رقم فاتورة الشراء أو رقم المرتجع: ' +
+            selection.ambiguous.slice(0, 8).map(item =>
+              (item.row.returnNumber || item.row.id) + ' — ' +
+              (item.purchase.invoiceNo || item.purchase.id) + ' — ' + (item.supplier.name || 'مورد')).join(' | '));
+        } else if (selection.match) {
+          const item = selection.match;
+          const purchase = item.purchase;
+          const row = item.row;
+          lines.push(
+            'مرتجع مشتريات: ' + (row.returnNumber || row.id) +
+              ' | فاتورة الشراء: ' + (purchase.invoiceNo || purchase.purchaseNumber || purchase.id),
+            'المورد: ' + (item.supplier.name || '—') + ' | التاريخ: ' + (row.date || '—') +
+              ' | الحالة: ' + (row.returnStatus || '—'),
+            'إجمالي المرتجع: ' + money(row.amount) +
+              ' | رد نقدي للخزنة: ' + money(row.cashRefund) +
+              ' | تخفيض مديونية المورد: ' + money(row.dueOffset),
+            'القطع المرتجعة: ' + (row.returnedItemIds || []).length +
+              ' | الوحدات المرتجعة: ' + (row.returnedUnitIds || []).length
+          );
+          const refund = (transactions || []).find(tx =>
+            String(tx.sourceKind || '') === 'purchase_return_cash_refund' &&
+            String(tx.sourceId || '') === String(row.id));
+          if (refund) {
+            lines.push('سند الرد النقدي: ' + (refund.code || refund.id) +
+              ' | المبلغ: ' + money(refund.amount) + ' | التاريخ: ' + (refund.date || '—'));
+          }
+        }
+      } else {
+        const total = returns.reduce((sum, item) => sum + Math.max(0, Number(item.row.amount) || 0), 0);
+        const cash = returns.reduce((sum, item) => sum + Math.max(0, Number(item.row.cashRefund) || 0), 0);
+        const offset = returns.reduce((sum, item) => sum + Math.max(0, Number(item.row.dueOffset) || 0), 0);
+        lines.push('مرتجعات المشتريات المعتمدة: ' + returns.length +
+          ' | إجمالي المرتجع: ' + money(total) + ' | رد نقدي: ' + money(cash) +
+          ' | تخفيض مديونية: ' + money(offset));
+        lines.push('اكتب رقم فاتورة الشراء أو رقم المرتجع لعرض حركة محددة.');
+      }
+    }
     if(asksTreasury){
       const transactions=await readLocalStore('transactions');
       const reverse=/مرتجع|عكوسات/.test(raw);
