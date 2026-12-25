@@ -173,7 +173,7 @@
       },
       {
         "url": "./css/style.css?v=9.4.17-r61",
-        "sha256": "af3f5cb66faf611a86c5cade1f5fabcbedadd5acc032f81179e5b197cc5207af",
+        "sha256": "9a99e3742282c4d36af97d78f8d887b8519a2b8678ce81115bf06faf2a311365",
         "required": true
       },
       {
@@ -493,7 +493,7 @@
       },
       {
         "url": "./js/core/app-navigation.js?v=9.4.17-r61-hf36",
-        "sha256": "73adab1d4f41d8c5151b7c9a6a073f7449e3844dfb5d05ea98741349579739e4",
+        "sha256": "0c960ed6b9b881da139f5ef098486485944aac49450a17427d25851ec377faa7",
         "required": true
       },
       {

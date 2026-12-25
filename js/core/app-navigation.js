@@ -14,6 +14,71 @@ initNavigation: function() {
                 document.body.classList.remove('sidebar-open');
             });
         });
+        const breadcrumbHost = document.getElementById('bakry-breadcrumbs');
+        if (breadcrumbHost && breadcrumbHost.dataset.bound !== 'true') {
+            breadcrumbHost.addEventListener('click', (event) => {
+                const button = event.target.closest('button[data-breadcrumb-route]');
+                if (!button || !breadcrumbHost.contains(button)) return;
+                const route = String(button.dataset.breadcrumbRoute || '');
+                if (route) this.switchTab(route);
+            });
+            breadcrumbHost.dataset.bound = 'true';
+        }
+    },
+
+updateBreadcrumbs: function(tabId, allowedList) {
+        const host = document.getElementById('bakry-breadcrumbs');
+        const list = document.getElementById('bakry-breadcrumbs-list');
+        if (!host || !list) return;
+        const allowed = new Set((allowedList || []).filter(id =>
+            typeof id === 'string' && document.getElementById(id + '-page')
+        ));
+        let trail = [];
+        try {
+            const saved = JSON.parse(sessionStorage.getItem('bakry_breadcrumb_trail') || '[]');
+            if (Array.isArray(saved)) trail = saved.filter(id => typeof id === 'string' && allowed.has(id));
+        } catch (_) { trail = []; }
+        const previousIndex = trail.lastIndexOf(tabId);
+        if (previousIndex >= 0) trail = trail.slice(0, previousIndex + 1);
+        else trail.push(tabId);
+        trail = trail.filter((id, index) => trail.indexOf(id) === index && allowed.has(id));
+        if (allowed.has('dashboard') && trail[0] !== 'dashboard') trail.unshift('dashboard');
+        if (trail[trail.length - 1] !== tabId) trail.push(tabId);
+        if (trail.length > 6) trail = [trail[0], ...trail.slice(-5)];
+        try { sessionStorage.setItem('bakry_breadcrumb_trail', JSON.stringify(trail)); } catch (_) {}
+        list.replaceChildren();
+        trail.forEach((route, index) => {
+            const item = document.createElement('li');
+            if (index > 0) {
+                const separator = document.createElement('span');
+                separator.className = 'breadcrumb-separator';
+                separator.setAttribute('aria-hidden', 'true');
+                separator.textContent = '‹';
+                item.appendChild(separator);
+            }
+            const menuItem = document.querySelector('.menu-item[data-tab="' + route + '"]');
+            const labelNode = menuItem && Array.from(menuItem.children).find(child =>
+                child.tagName === 'SPAN' && !child.classList.contains('badge-status')
+            );
+            const pageTitle = document.querySelector('#' + route + '-page .page-title-row h1');
+            const label = String(labelNode?.textContent || pageTitle?.textContent || route).trim();
+            if (index === trail.length - 1) {
+                const current = document.createElement('span');
+                current.className = 'breadcrumb-current';
+                current.setAttribute('aria-current', 'page');
+                current.textContent = label;
+                item.appendChild(current);
+            } else {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'breadcrumb-link';
+                button.dataset.breadcrumbRoute = route;
+                button.textContent = label;
+                item.appendChild(button);
+            }
+            list.appendChild(item);
+        });
+        host.hidden = false;
     },
 
 _tabSwitchSequence: 0,
@@ -33,6 +98,7 @@ switchTab: async function(tabId) {
         if (!allowedList.includes(tabId)) {
             tabId = 'dashboard';
         }
+        this.updateBreadcrumbs(tabId, allowedList);
 
         const switchSequence = ++this._tabSwitchSequence;
         const previousActivePage = document.querySelector('.page.active');

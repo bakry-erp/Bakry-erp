@@ -50,6 +50,8 @@ test('treasury voucher deletion protects linked records and requires a verified 
   assert.match(accounting, /const linkedCategories = new Set/);
   assert.match(accounting, /hasLinkedRecord/);
   assert.match(accounting, /_createVerifiedCleanupBackup/);
+  assert.match(accounting, /سيؤثر هذا الحذف على رصيد الخزينة بحسب قيمة السند واتجاهه/);
+  assert.match(accounting, /نسخة SQLite موثقة قبل الحذف ويسجل العملية في سجل التدقيق/);
   const deleteStart = accounting.indexOf('deleteTransaction: async function(id)');
   const deleteEnd = accounting.indexOf('renderSupplierDues: async function()', deleteStart);
   const deleteMethod = accounting.slice(deleteStart, deleteEnd);
@@ -155,4 +157,18 @@ test('existing AI, guarantor risk, treasury review and trial notice modules rema
   assert.match(treasury, /createLocalBackupSnapshot/);
   assert.match(treasury, /cleanIssue/);
   assert.match(cloud, /trial-mode-login-banner/);
+});
+
+
+test('application navigation exposes a role-aware clickable breadcrumb trail', async () => {
+  const [html, navigation] = await Promise.all([
+    read('index.html'),
+    read('js/core/app-navigation.js')
+  ]);
+  assert.match(html, /<nav id="bakry-breadcrumbs"[^>]*aria-label="مسار التنقل"/);
+  assert.match(html, /id="bakry-breadcrumbs-list"/);
+  assert.match(navigation, /updateBreadcrumbs: function/);
+  assert.match(navigation, /sessionStorage\.getItem\('bakry_breadcrumb_trail'\)/);
+  assert.match(navigation, /data-breadcrumb-route/);
+  assert.match(navigation, /this\.updateBreadcrumbs\(tabId, allowedList\)/);
 });
