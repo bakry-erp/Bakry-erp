@@ -123,7 +123,7 @@ test('AI model and source protection disclosures match the shipped package', asy
   assert.match(localAi, /لا تقل إنك أحمد أو تتقمص شخصية صاحب أي نموذج/);
   assert.ok(localAi.includes('bakry-runtime.json'));
   assert.match(localAi, /static_linking/);
-  assert.match(modelReadme, /DigitalAhmed-V3-qwen2\\.5-0\\.5B\\.Q4_K_M\\.gguf/);
+  assert.ok(modelReadme.includes('DigitalAhmed-V3-qwen2.5-0.5B.Q4_K_M.gguf'));
   assert.match(modelReadme, /لا يلزم تنزيل ملف النموذج على جهاز المستخدم/);
   const localGuide = manifest.components.find(item => item.id === 'bakry-erp-egyptian-user-guide');
   assert.ok(localGuide, 'the Arabic program knowledge guide must be packaged');
