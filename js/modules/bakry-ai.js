@@ -298,7 +298,7 @@
     const best=matches.filter(item=>item.score===matches[0].score);
     if(best.length>1){
       return 'وجدت أكثر من سجل مطابق للضامن. حدّد الضامن برقم الهاتف أو رقم الفاتورة:\n'+
-        best.slice(0,8).map(item=>'• '+(item.name||'بدون اسم')+' — '+(currentAiRole()==='admin'?(item.phone||'بدون هاتف'):(item.phone?'الهاتف محجوب حسب الصلاحية':'بدون هاتف'))+' — فاتورة '+(item.sale.invoiceNo||item.sale.id)).join('\n');
+        best.slice(0,8).map(item=>'• '+(item.name||'بدون اسم')+' — '+(currentAiRole()==='admin'?(currentAiRole()==='admin'?(item.phone||'بدون هاتف'):(item.phone?'الهاتف محجوب حسب الصلاحية':'بدون هاتف')):(item.phone?'الهاتف محجوب حسب الصلاحية':'بدون هاتف'))+' — فاتورة '+(item.sale.invoiceNo||item.sale.id)).join('\n');
     }
     const match=best[0], sale=match.sale;
     const customer=(customers||[]).find(row=>Number(row.id)===Number(sale.customerId));
