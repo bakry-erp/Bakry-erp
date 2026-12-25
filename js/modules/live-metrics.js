@@ -33,10 +33,14 @@
 
   function analyzeLegacyReturnCutover(transactions = [], purchases = []) {
     let customerReturnCredits = 0;
+    let customerReturnCashCredits = 0;
+    let customerReturnBankCredits = 0;
     let customerReturnDebitsAlreadyApplied = 0;
     let supplierCashReceipts = 0;
     let supplierNonCashOffsets = 0;
     const creditTransactionIds = [];
+    const cashCreditTransactionIds = [];
+    const bankCreditTransactionIds = [];
     const undatedTransactionIds = [];
     const unsupportedTransactionIds = [];
     let settled = false;
@@ -70,6 +74,13 @@
         // These legacy reversal rows increased the treasury balance, contrary to a refund.
         customerReturnCredits += amount;
         creditTransactionIds.push(Number(tx?.id));
+        if (paymentMethodIsBank(tx?.paymentMethod)) {
+          customerReturnBankCredits += amount;
+          bankCreditTransactionIds.push(Number(tx?.id));
+        } else {
+          customerReturnCashCredits += amount;
+          cashCreditTransactionIds.push(Number(tx?.id));
+        }
       } else {
         unsupportedTransactionIds.push(Number(tx?.id) || String(tx?.code || ''));
       }
@@ -86,14 +97,20 @@
     return Object.freeze({
       cutoffDate: REVERSAL_METRICS_CUTOVER_DATE,
       customerReturnCredits: roundMoney(customerReturnCredits),
+      customerReturnCashCredits: roundMoney(customerReturnCashCredits),
+      customerReturnBankCredits: roundMoney(customerReturnBankCredits),
       customerReturnDebitsAlreadyApplied: roundMoney(customerReturnDebitsAlreadyApplied),
       supplierCashReceipts: roundMoney(supplierCashReceipts),
       supplierNonCashOffsets: roundMoney(supplierNonCashOffsets),
       creditTransactionIds: Object.freeze(creditTransactionIds.filter(Number.isSafeInteger).sort((a,b)=>a-b)),
+      cashCreditTransactionIds: Object.freeze(cashCreditTransactionIds.filter(Number.isSafeInteger).sort((a,b)=>a-b)),
+      bankCreditTransactionIds: Object.freeze(bankCreditTransactionIds.filter(Number.isSafeInteger).sort((a,b)=>a-b)),
       undatedTransactionIds: Object.freeze(undatedTransactionIds),
       unsupportedTransactionIds: Object.freeze(unsupportedTransactionIds),
       settled,
       requiresManualReview: undatedTransactionIds.length > 0 || unsupportedTransactionIds.length > 0,
+      cashAdjustmentDue: settled ? 0 : roundMoney(customerReturnCashCredits),
+      bankAdjustmentDue: settled ? 0 : roundMoney(customerReturnBankCredits),
       adjustmentDue: settled ? 0 : roundMoney(customerReturnCredits)
     });
   }
