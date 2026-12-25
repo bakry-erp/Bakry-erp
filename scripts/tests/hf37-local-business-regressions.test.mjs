@@ -623,7 +623,7 @@ test('single downpayment reversal atomically reallocates only unpaid installment
     monthlyPayment: 400, lastInstallment: 400,
     installmentSchedule: [
       { installmentNumber: 1, amount: 400, dueDate: '2027-01-01', locked: true },
-      { installmentNumber: 2, amount: 400, dueDate: '2027-02-01', locked: true }
+      { installmentNumber: 2, amount: 400, dueDate: '2027-02-01', locked: false }
     ]
   };
   const selected = {
@@ -648,7 +648,25 @@ test('single downpayment reversal atomically reallocates only unpaid installment
     window: {
       BakryInstallmentEngine: {
         toMinor: value => Math.round(Number(value) * 100),
-        fromMinor: cents => cents / 100
+        fromMinor: cents => cents / 100,
+        redistributeKeepingLocked: (total, items, firstDate) => {
+          const target = Math.round(Number(total) * 100);
+          const locked = items.filter(item => item.locked);
+          const unlocked = items.filter(item => !item.locked);
+          const lockedTotal = locked.reduce((sum,item) => sum + Math.round(Number(item.amount) * 100), 0);
+          const remaining = target - lockedTotal;
+          if (remaining < 0) throw new Error('Locked installments exceed debt');
+          if (!unlocked.length && remaining !== 0) throw new Error('All installments are locked');
+          if (unlocked.length && remaining < unlocked.length) throw new Error('Insufficient remaining amount');
+          const base = unlocked.length ? Math.floor(remaining / unlocked.length) : 0;
+          let remainder = unlocked.length ? remaining - base * unlocked.length : 0;
+          const schedule = items.map((item,index) => ({
+            ...item,
+            amount: item.locked ? item.amount : (base + (remainder-- > 0 ? 1 : 0)) / 100,
+            dueDate: item.locked ? item.dueDate : item.dueDate || firstDate
+          }));
+          return { schedule };
+        }
       }
     },
     MotoDB: {
@@ -677,7 +695,7 @@ test('single downpayment reversal atomically reallocates only unpaid installment
   assert.deepEqual(
     JSON.parse(JSON.stringify(captured.additionalUpdates
       .filter(x => x.store === 'installments').map(x => x.row.amount))),
-    [450, 450]
+    [400, 500]
   );
   assert.equal(captured.additionalUpdates.find(x => x.store === 'transactions').row.reversedByTransactionId, 99);
   assert.equal(captured.additionalTransactions[0].row.category, 'مقدم قسط');
@@ -687,8 +705,14 @@ test('single downpayment reversal atomically reallocates only unpaid installment
 });
 
 test('downpayment reversal refuses collected installments or mismatched deposit totals', async () => {
-  async function attempt({ paid = 0, secondDeposit = 100 } = {}) {
-    const sale = { id: 17, type: 'installment', salePrice: 1000, downpayment: 200, remainingAmount: 800, _cloudRevision: 2 };
+  async function attempt({ paid = 0, secondDeposit = 100, locked = false } = {}) {
+    const sale = {
+      id: 17, type: 'installment', salePrice: 1000, downpayment: 200, remainingAmount: 800, _cloudRevision: 2,
+      installmentSchedule: [
+        { installmentNumber: 1, amount: 400, dueDate: '2027-01-01', locked },
+        { installmentNumber: 2, amount: 400, dueDate: '2027-02-01', locked }
+      ]
+    };
     const selected = { id: 44, category: 'مقدم قسط', type: 'قبض', amount: 100, saleId: 17, refId: 17 };
     let committed = false, backupCount = 0;
     const rows = [
@@ -700,7 +724,22 @@ test('downpayment reversal refuses collected installments or mismatched deposit 
         Auth: { checkPasswordMatch: () => true },
         TreasuryReconciliation: { _createVerifiedCleanupBackup: async () => { backupCount++; return { sqlite_snapshot: { saved: true } }; } }
       },
-      window: { BakryInstallmentEngine: { toMinor: value => Math.round(Number(value) * 100), fromMinor: cents => cents / 100 } },
+      window: { BakryInstallmentEngine: {
+        toMinor: value => Math.round(Number(value) * 100),
+        fromMinor: cents => cents / 100,
+        redistributeKeepingLocked: (total,items) => {
+          const target = Math.round(Number(total) * 100);
+          const lockedTotal = items.filter(item => item.locked).reduce((sum,item) => sum + Math.round(Number(item.amount) * 100),0);
+          const unlocked = items.filter(item => !item.locked);
+          const remaining = target - lockedTotal;
+          if (remaining < 0) throw new Error('Locked installments exceed debt');
+          if (!unlocked.length && remaining !== 0) throw new Error('All installments are locked');
+          if (unlocked.length && remaining < unlocked.length) throw new Error('Insufficient remaining amount');
+          const base = unlocked.length ? Math.floor(remaining / unlocked.length) : 0;
+          let remainder = unlocked.length ? remaining - base * unlocked.length : 0;
+          return { schedule: items.map(item => ({ ...item, amount: item.locked ? item.amount : (base + (remainder-- > 0 ? 1 : 0))/100 })) };
+        }
+      } },
       MotoDB: {
         _withUserMutationLock: async callback => callback(),
         _assertUserWriteAllowed: () => {},
@@ -729,6 +768,10 @@ test('downpayment reversal refuses collected installments or mismatched deposit 
   assert.equal(mismatch.result, false);
   assert.equal(mismatch.committed, false);
   assert.equal(mismatch.backupCount, 0);
+  const locked = await attempt({ paid: 0, secondDeposit: 100, locked: true });
+  assert.equal(locked.result, false);
+  assert.equal(locked.committed, false);
+  assert.equal(locked.backupCount, 0);
 });
 
 test('Bakry AI subtracts new downpayment reversal receipts from invoice net collections', () => {
