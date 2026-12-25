@@ -8,7 +8,7 @@
   ]);
   // Supplier cash refunds are receipts, so count them as returns without
   // treating them as cash outflow or reducing the treasury balance.
-  const RETURN_RECEIPT_CATEGORIES = new Set(['مرتجع مشتريات']);
+  const RETURN_RECEIPT_CATEGORIES = new Set(['مرتجع مشتريات', 'عكس سداد مورد']);
   // HF37 cutover: keep all old cash movements in the treasury balance, but start
   // the reversal KPI afresh on the release date. No historical transaction is edited.
   const REVERSAL_METRICS_CUTOVER_DATE = '2026-12-25';
@@ -29,7 +29,7 @@
   const NON_EXPENSE_CATEGORIES = new Set([
     'شراء بضاعة', 'سداد مشتريات', 'مرتجع مشتريات', 'مقدم قسط',
     'مبيعات كاش', 'قسط شهري', 'سداد مورد', 'دفعة مورد',
-    'سداد فاتورة مورد', 'تحويل بين الخزائن', 'تحويل خزينة'
+    'سداد فاتورة مورد', 'عكس سداد مورد', 'تحويل بين الخزائن', 'تحويل خزينة'
   ]);
   const hasPositiveId = value => value !== null && value !== undefined && value !== '' && Number(value) > 0;
   function isOperatingExpense(tx) {
