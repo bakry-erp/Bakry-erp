@@ -601,7 +601,48 @@ App.Accounting = {
                 return;
             }
             if (String(tx.category || '') === 'مبيعات كاش' && String(tx.type || tx.transactionType || '') === 'قبض') {
-                await BakryDialogs.alert('سند المبيعات النقدية جزء من فاتورة البيع نفسها؛ استخدم مرتجع الفاتورة أو الإلغاء الشامل للفاتورة بعد مراجعتها، ولا تعكسه منفردًا حتى لا تبقى فاتورة نقدية بلا تسوية.');
+                const saleRefs = [tx.saleId, tx.refId]
+                    .filter(value => value !== undefined && value !== null && value !== '' && Number(value) > 0)
+                    .map(Number);
+                const uniqueSaleRefs = [...new Set(saleRefs)];
+                if (uniqueSaleRefs.length > 1) {
+                    await BakryDialogs.alert('إيصال المبيعات النقدية يحمل أكثر من مرجع فاتورة متعارض؛ أوقفنا العملية للمراجعة اليدوية.');
+                    return;
+                }
+                let saleId = uniqueSaleRefs[0] || 0;
+                let invoiceNo = String(tx.invoiceNo || tx.invoice_no || '').trim().toUpperCase();
+                if (!invoiceNo) {
+                    const invoiceMatch = String(tx.description || '').match(/\\b(INV-[A-Z0-9-]+)\\b/i);
+                    invoiceNo = invoiceMatch ? invoiceMatch[1].toUpperCase() : '';
+                }
+                let sale = saleId ? await MotoDB.getById('sales', saleId) : null;
+                if (!sale && !saleId && invoiceNo) {
+                    const matches = (await MotoDB.getAll('sales')).filter(row =>
+                        String(row.invoiceNo || '').trim().toUpperCase() === invoiceNo
+                    );
+                    if (matches.length === 1) { sale = matches[0]; saleId = Number(sale.id); }
+                    else if (matches.length > 1) {
+                        await BakryDialogs.alert('رقم الفاتورة النقدية غير فريد؛ أوقفنا المرتجع حتى تتم مراجعة الفواتير المتشابهة.');
+                        return;
+                    }
+                }
+                if (!sale || !Number.isSafeInteger(Number(saleId)) || Number(saleId) <= 0 ||
+                    String(sale.type || '') !== 'cash' ||
+                    (invoiceNo && String(sale.invoiceNo || '').trim().toUpperCase() !== invoiceNo)) {
+                    await BakryDialogs.alert('لم نتمكن من مطابقة إيصال القبض مع فاتورة بيع نقدية واحدة مؤكدة؛ لم يتم تغيير أي بيانات.');
+                    return;
+                }
+                if (typeof App.Sales?.deleteInvoice !== 'function') {
+                    await BakryDialogs.alert('مسار مرتجع الفاتورة النقدية غير متاح؛ لم يتم حذف السند.');
+                    return;
+                }
+                // A cash-sale receipt cannot be reversed alone: the linked sale,
+                // inventory and all related receipts must be returned atomically.
+                await App.Sales.deleteInvoice(saleId, {
+                    fromTreasuryReview: true,
+                    requiredTransactionId: Number(id),
+                    adminPassword
+                });
                 return;
             }
             if (String(tx.category || '') === 'قسط شهري' && String(tx.type || tx.transactionType || '') === 'قبض') {
@@ -613,8 +654,11 @@ App.Accounting = {
                 return;
             }
             if (App.FinancialLedgerTools?.classifyExpense?.(tx)) {
-                await BakryDialogs.alert('لا يُحذف المصروف من السجل مباشرة حتى لا يختفي أثره المالي. افتح سجل المصروفات واستخدم «إلغاء / إعادة للخزينة» لتسجيل حركة عكسية موثقة.');
-                this.switchSubTab('expenses');
+                if (typeof App.FinancialLedgerTools.reverseExpense !== 'function') {
+                    await BakryDialogs.alert('مسار عكس المصروف الآمن غير متاح؛ لم يتم حذف السند.');
+                    return;
+                }
+                await App.FinancialLedgerTools.reverseExpense(id, adminPassword);
                 return;
             }
 
