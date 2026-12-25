@@ -212,7 +212,7 @@ class LocalAIEngine:
                     return None
                 offset = int.from_bytes(raw_offset, "little")
                 stream.seek(offset)
-                if stream.read(4) != b"PE\\0\\0":
+                if stream.read(4) != b"PE\0\0":
                     return None
                 raw_machine = stream.read(2)
                 return int.from_bytes(raw_machine, "little") if len(raw_machine) == 2 else None
@@ -508,7 +508,7 @@ class LocalAIEngine:
             return text[:max_chars]
         q = self._normalize_question(question)
         q_words = set(q.split())
-        generic = {"مساعدة", "اشرح", "وضح", "طريقة", "ازاي", "كيف", "البرنامج", "النظام", "صفحة", "قسم"}
+        generic = {"مساعدة", "اشرح", "وضح", "طريقة", "ازاي", "كيف", "البرنامج", "النظام", "صفحة", "قسم", "سؤال", "عام", "غير", "مرتبط", "بعنوان", "بدون", "بيانات", "المعرض"}
         q_words.difference_update(generic)
         if not q_words:
             return ""
