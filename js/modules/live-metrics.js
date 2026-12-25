@@ -149,12 +149,26 @@
           undatedTransactionIds.push(reversedById);
           continue;
         }
-        // A later reversal after the cutover is a new-period movement and must
-        // remain separate from the historical adjustment.
-        if (counterpartDate < REVERSAL_METRICS_CUTOVER_DATE &&
-            (movementType(counterpart) !== 'صرف' ||
-             !LEGACY_CUSTOMER_RETURN_CATEGORIES.has(String(counterpart.category || '').trim()))) {
-          unsupportedTransactionIds.push(id);
+        // A reversal after the cutover has already changed the current-period
+        // treasury balance. Do not guess its effect on the historical amount: require
+        // a manual review instead of charging the original receipt a second time.
+        if (counterpartDate >= REVERSAL_METRICS_CUTOVER_DATE) {
+          unsupportedTransactionIds.push(id, reversedById);
+          continue;
+        }
+        const expectedCounterpartType = type === 'قبض' ? 'صرف' : type === 'صرف' ? 'قبض' : '';
+        const originalMethod = String(tx?.paymentMethod || '').trim();
+        const reversalMethod = String(counterpart?.paymentMethod || '').trim();
+        const sameTreasuryAccount =
+          (paymentMethodIsCash(originalMethod) && paymentMethodIsCash(reversalMethod)) ||
+          (paymentMethodIsBank(originalMethod) && paymentMethodIsBank(reversalMethod));
+        const reversalAmount = Number(counterpart?.amount);
+        if (!expectedCounterpartType ||
+            movementType(counterpart) !== expectedCounterpartType ||
+            !LEGACY_CUSTOMER_RETURN_CATEGORIES.has(String(counterpart.category || '').trim()) ||
+            !Number.isFinite(reversalAmount) || reversalAmount <= 0 || reversalAmount > rawAmount + 0.009 ||
+            !sameTreasuryAccount) {
+          unsupportedTransactionIds.push(id, reversedById);
           continue;
         }
       } else if (tx?.reversedAt) {
