@@ -738,7 +738,7 @@ class LocalAIEngine:
         if program_knowledge:
             prompt_parts.append(
                 "مرجع مساعدة محلي للبرنامج. استخدمه لشرح الوظائف والخطوات، "
-                "ولا تتعامل معه كمصدر لأرصدة أو سجلات فعلية:\\n" + program_knowledge
+                "ولا تتعامل معه كمصدر لأرصدة أو سجلات فعلية:\n" + program_knowledge
             )
         if needs_context and context_text != "{}":
             prompt_parts.append(f"ملخص بيانات مسموح به للسؤال: {context_text}")
