@@ -68,6 +68,20 @@
     const rows = Array.isArray(transactions) ? transactions : [];
     const rowsById = new Map(rows.map(row => [Number(row?.id), row])
       .filter(([id]) => Number.isSafeInteger(id) && id > 0));
+    const reversalsByOriginalId = new Map();
+    const brokenReversalLinkOriginalIds = new Set();
+    for (const row of rows) {
+      const originalId = Number(row?.reversalOfTransactionId);
+      if (!Number.isSafeInteger(originalId) || originalId <= 0) continue;
+      const reversalId = Number(row?.id);
+      if (!Number.isSafeInteger(reversalId) || reversalId <= 0) {
+        brokenReversalLinkOriginalIds.add(originalId);
+        continue;
+      }
+      const linked = reversalsByOriginalId.get(originalId) || [];
+      linked.push(row);
+      reversalsByOriginalId.set(originalId, linked);
+    }
     const priorAdjustment = rows.some(row =>
       String(row?.sourceKind || row?.source_kind || '') === LEGACY_RETURN_CUTOVER_SOURCE);
     const priorAudit = (Array.isArray(audits) ? audits : []).some(row =>
@@ -138,22 +152,32 @@
         }
       }
       const reversedById = Number(tx?.reversedByTransactionId);
-      if (reversedById > 0) {
-        const counterpart = rowsById.get(reversedById);
+      const linkedReversals = reversalsByOriginalId.get(id) || [];
+      if (brokenReversalLinkOriginalIds.has(id) || linkedReversals.length > 1 ||
+          (reversedById > 0 && (linkedReversals.length !== 1 ||
+            Number(linkedReversals[0]?.id) !== reversedById))) {
+        unsupportedTransactionIds.push(id, ...(reversedById > 0 ? [reversedById] : []));
+        continue;
+      }
+      const counterpartId = reversedById > 0
+        ? reversedById
+        : (linkedReversals.length === 1 ? Number(linkedReversals[0].id) : 0);
+      if (counterpartId > 0) {
+        const counterpart = rowsById.get(counterpartId);
         if (!counterpart || Number(counterpart.reversalOfTransactionId) !== id) {
-          unsupportedTransactionIds.push(id);
+          unsupportedTransactionIds.push(id, counterpartId);
           continue;
         }
         const counterpartDate = legacyTransactionDateKey(counterpart);
         if (!counterpartDate) {
-          undatedTransactionIds.push(reversedById);
+          undatedTransactionIds.push(counterpartId);
           continue;
         }
         // A reversal after the cutover has already changed the current-period
         // treasury balance. Do not guess its effect on the historical amount: require
         // a manual review instead of charging the original receipt a second time.
         if (counterpartDate >= REVERSAL_METRICS_CUTOVER_DATE) {
-          unsupportedTransactionIds.push(id, reversedById);
+          unsupportedTransactionIds.push(id, counterpartId);
           continue;
         }
         const expectedCounterpartType = type === 'قبض' ? 'صرف' : type === 'صرف' ? 'قبض' : '';
@@ -168,7 +192,7 @@
             !LEGACY_CUSTOMER_RETURN_CATEGORIES.has(String(counterpart.category || '').trim()) ||
             !Number.isFinite(reversalAmount) || reversalAmount <= 0 || reversalAmount > rawAmount + 0.009 ||
             !sameTreasuryAccount) {
-          unsupportedTransactionIds.push(id, reversedById);
+          unsupportedTransactionIds.push(id, counterpartId);
           continue;
         }
       } else if (tx?.reversedAt) {
