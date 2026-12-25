@@ -1271,3 +1271,47 @@ test('historical return cutover recognizes an existing settlement and never prop
   assert.equal(auditMarked.settled, true);
   assert.equal(auditMarked.cashAdjustmentDue, 0);
 });
+
+test('historical return cutover settlement is admin-only, idempotent and backed up before one atomic ledger commit', () => {
+  const records = read('js/data/moto-db-records.js');
+  const start = records.indexOf('async _settleLegacyReturnCutoverUnlocked({');
+  const wrapper = records.indexOf('async settleLegacyReturnCutover(...args)', start);
+  const end = records.indexOf('async returnLegacyOrphanInvoiceGroup(...args)', wrapper);
+  assert.ok(start >= 0 && wrapper > start && end > wrapper);
+  const method = records.slice(start, wrapper);
+  const publicWrapper = records.slice(wrapper, end);
+  assert.match(method, /checkPasswordMatch\?\.\('admin', adminPassword\)/);
+  assert.match(method, /analysis\.settled/);
+  assert.match(method, /analysis\.requiresManualReview \|\| !analysis\.canSettle/);
+  assert.match(method, /expectedCashDebitTransactionIds/);
+  assert.match(method, /expectedBankDebitTransactionIds/);
+  assert.match(method, /sameIds\(expectedCashDebitIds, currentCashDebitIds\)/);
+  assert.match(method, /sameIds\(expectedBankDebitIds, currentBankDebitIds\)/);
+  assert.match(method, /backupService\.call\(window\.App\.TreasuryReconciliation\)/);
+  assert.match(method, /sourceRowsEdited: false/);
+  assert.match(method, /alreadyDeductedCashTransactionIds/);
+  assert.match(method, /alreadyDeductedBankTransactionIds/);
+  const backupAt = method.indexOf('await backupService.call');
+  const commitAt = method.indexOf('getStorageDriver().commitBatch');
+  assert.ok(backupAt >= 0 && commitAt > backupAt);
+  assert.match(method, /method: 'add'/);
+  assert.doesNotMatch(method, /store: 'transactions', method: 'delete'/);
+  assert.match(method, /sourceKind: 'historical-return-cutover-settlement'/);
+  assert.match(publicWrapper, /this\._withUserMutationLock\(\(\) => this\._settleLegacyReturnCutoverUnlocked\(\.\.\.args\)\)/);
+});
+
+test('historical return cutover UI is admin-only, preview-first and requires a password and confirmation', () => {
+  const html = read('index.html');
+  const controller = read('js/modules/treasury-reconciliation.js');
+  assert.match(html, /id="legacy-return-cutover-panel" data-permission="admin"/);
+  assert.match(html, /legacy-return-cutover-settle/);
+  assert.match(html, /legacy-return-cutover-body/);
+  assert.match(controller, /const adminAllowed = typeof currentRole !== 'undefined' && currentRole === 'admin'/);
+  assert.match(controller, /analyzeLegacyReturnCutover\(transactions, purchases, audits\)/);
+  assert.match(controller, /window\.prompt\('أدخل كلمة مرور Admin/);
+  assert.match(controller, /BakryDialogs\.confirm/);
+  assert.match(controller, /expectedCashDebitTransactionIds: analysis\.cashDebitTransactionIds/);
+  assert.match(controller, /expectedBankDebitTransactionIds: analysis\.bankDebitTransactionIds/);
+  assert.match(controller, /MotoDB\.settleLegacyReturnCutover/);
+  assert.match(controller, /exportLegacyReturnCutover/);
+});
