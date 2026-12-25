@@ -448,14 +448,15 @@
         const read = store => App.PageData?.get
           ? App.PageData.get(store, forceRefresh === true ? { force: true } : {})
           : MotoDB.getAll(store);
+        const adminAllowed = typeof currentRole !== 'undefined' && currentRole === 'admin';
         const [transactions, sales, installments, customers, purchases, audits] = await Promise.all([
           read('transactions'), read('sales'), read('installments'), read('customers'),
-          read('purchases'), read('audit_logs')
+          adminAllowed ? read('purchases') : Promise.resolve([]),
+          adminAllowed ? read('audit_logs') : Promise.resolve([])
         ]);
         if (sequence !== this._request) return;
         this._source = { transactions, sales, installments, customers, purchases, audits };
         this._report = Engine.analyze(this._source);
-        const adminAllowed = typeof currentRole !== 'undefined' && currentRole === 'admin';
         const cutoverAnalyzer = window.BakryLiveMetrics?.analyzeLegacyReturnCutover;
         this._legacyReturnCutover = adminAllowed && typeof cutoverAnalyzer === 'function'
           ? cutoverAnalyzer(transactions, purchases, audits) : null;
@@ -540,20 +541,23 @@
           : this._cutoverSettling ? 'جارٍ تنفيذ التسوية…' : 'اعتماد خصم الرصيد التاريخي مرة واحدة';
       }
 
-      const rows = Array.isArray(analysis.creditTransactions) ? analysis.creditTransactions : [];
+      const rows = Array.isArray(analysis.movementTransactions)
+        ? analysis.movementTransactions
+        : (Array.isArray(analysis.creditTransactions) ? analysis.creditTransactions : []);
       if (body) {
         const shown = rows.slice(0, 100);
         body.innerHTML = shown.length ? shown.map(row => '<tr>' +
           '<td>' + this.escape(row.date || row.dateKey) + '</td>' +
+          '<td>' + this.escape(row.type || '—') + '</td>' +
           '<td>' + this.escape(row.code || row.id) + '</td>' +
           '<td>' + this.escape(row.invoiceNo || '—') + '</td>' +
           '<td>' + this.escape(row.customerName || '—') + '</td>' +
           '<td>' + this.escape(row.category) + '</td>' +
-          '<td>' + this.escape(row.paymentMethod) + '</td>' +
+          '<td>' + this.escape(row.paymentMethod || '—') + '</td>' +
           '<td>' + moneyText(row.amount) + '</td></tr>').join('')
-          : '<tr><td colspan="7" class="text-center text-muted">لا توجد إيصالات مرتجعات عملاء قديمة مؤهلة للخصم.</td></tr>';
+          : '<tr><td colspan="8" class="text-center text-muted">لا توجد حركات مرتجعات عملاء قديمة مؤهلة للمراجعة.</td></tr>';
         if (rows.length > shown.length) {
-          body.innerHTML += '<tr><td colspan="7" class="text-center text-muted">يتم عرض أول ' +
+          body.innerHTML += '<tr><td colspan="8" class="text-center text-muted">يتم عرض أول ' +
             shown.length.toLocaleString('ar-EG') + ' من أصل ' + rows.length.toLocaleString('ar-EG') +
             ' حركة. صدّر التقرير الكامل للمراجعة.</td></tr>';
         }
@@ -586,8 +590,10 @@
       if (!confirmed) return;
       this._cutoverSettling = true;
       this.renderLegacyReturnCutover();
+      let committed = false;
+      let result = null;
       try {
-        const result = await MotoDB.settleLegacyReturnCutover({
+        result = await MotoDB.settleLegacyReturnCutover({
           expectedTransactionIds: analysis.creditTransactionIds,
           expectedCashDebitTransactionIds: analysis.cashDebitTransactionIds,
           expectedBankDebitTransactionIds: analysis.bankDebitTransactionIds,
@@ -596,8 +602,11 @@
           expectedBankAmount: analysis.bankAdjustmentDue,
           adminPassword
         });
-        await this.render(true);
-        try { await App.Accounting.updateSafeMetrics(); } catch (_) {}
+        committed = Boolean(result && (result.settled || result.noAdjustmentRequired || result.alreadySettled));
+        try { await this.render(true); }
+        catch (refreshError) { console.warn('Historical return cutover committed; display refresh failed:', refreshError); }
+        try { await App.Accounting.updateSafeMetrics(); }
+        catch (metricsError) { console.warn('Historical return cutover committed; accounting metrics refresh failed:', metricsError); }
         if (result?.alreadySettled) {
           await BakryDialogs.alert('تم تنفيذ التسوية التاريخية من قبل؛ لم يتم خصم أي مبلغ جديد.');
         } else if (result?.noAdjustmentRequired) {
@@ -612,8 +621,11 @@
           );
         }
       } catch (error) {
-        await BakryDialogs.alert('تعذر اعتماد التسوية التاريخية: ' + (error?.message || error) +
-          '\\nلم يتم حذف أو تعديل أي سند تاريخي.');
+        const message = committed
+          ? 'تم حفظ التسوية التاريخية بنجاح، لكن حدث خطأ بعد الحفظ أثناء تحديث العرض: ' + (error?.message || error)
+          : 'تعذر اعتماد التسوية التاريخية قبل الحفظ: ' + (error?.message || error) +
+            '\\nلم يتم إنشاء سند خصم أو تعديل أي رصيد.';
+        await BakryDialogs.alert(message);
       } finally {
         this._cutoverSettling = false;
         this.renderLegacyReturnCutover();
@@ -627,11 +639,14 @@
       }
       const analysis = this._legacyReturnCutover;
       if (!analysis) { alert('أعد فحص الخزينة أولًا.'); return; }
+      const movements = Array.isArray(analysis.movementTransactions)
+        ? analysis.movementTransactions
+        : (analysis.creditTransactions || []);
       const rows = [
-        ['التاريخ','رقم السند','رقم الفاتورة','اسم العميل','التصنيف','وسيلة الدفع','المبلغ'],
-        ...(analysis.creditTransactions || []).map(row => [
-          row.date || row.dateKey, row.code || row.id, row.invoiceNo, row.customerName,
-          row.category, row.paymentMethod, row.amount
+        ['التاريخ','نوع الحركة','رقم السند','رقم الفاتورة','اسم العميل','التصنيف','وسيلة الدفع','المبلغ'],
+        ...movements.map(row => [
+          row.date || row.dateKey, row.type || '—', row.code || row.id,
+          row.invoiceNo, row.customerName, row.category, row.paymentMethod, row.amount
         ])
       ];
       const quote = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
