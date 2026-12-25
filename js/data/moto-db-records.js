@@ -1475,6 +1475,206 @@ async getById(name,id) { await this.ensureReady(); return (await this.getStorage
     return { invoiceNo: invoice, customerName: name, archivedTransactions: archivedTransactions.length, refundAmount, refundTransactionId: refundTransaction?.id ?? null, preservedCustomer: true, inventoryChanged: false };
   },
 
+  async applyLegacyReturnBalanceCutover({ selectedIds = [], reviewedIds = [], cutoffDate = '2026-12-25' } = {}) {
+    return this._withUserMutationLock(async () => {
+      await this.ensureReady();
+      this._assertUserWriteAllowed();
+      if (String(cutoffDate) !== '2026-12-25') {
+        throw new Error('تاريخ بدء احتساب المرتجعات ثابت في هذا الإصدار: 25/12/2026.');
+      }
+      const toIdSet = (values, label) => {
+        if (!Array.isArray(values)) throw new TypeError(label + ' غير صالح.');
+        const ids = values.map(value => Number(value));
+        if (ids.some(id => !Number.isSafeInteger(id) || id <= 0) || new Set(ids).size !== ids.length) {
+          throw new Error(label + ' يحتوي معرّفًا غير صالح أو مكررًا.');
+        }
+        return new Set(ids);
+      };
+      const selected = toIdSet(selectedIds, 'الحركات المختارة');
+      const reviewed = toIdSet(reviewedIds, 'الحركات التي تمت مراجعتها');
+      if (!selected.size) throw new Error('لم يتم اختيار أي حركة لخصمها من الخزنة.');
+      if ([...selected].some(id => !reviewed.has(id))) {
+        throw new Error('توجد حركة مختارة لم يتم تأكيد مراجعتها؛ أوقفنا التسوية.');
+      }
+
+      const [allTransactions, allAudits] = await Promise.all([
+        this.getAll('transactions'),
+        this.getAll('audit_logs')
+      ]);
+      if (allTransactions.some(row => String(row.sourceKind || row.source_kind || '') === 'legacy-return-balance-cutover') ||
+          allAudits.some(row => String(row.action || '') === 'تسوية رصيد المرتجعات التاريخية — 25/12/2026' ||
+            String(row.legacyReturnBalanceCutoverSnapshot?.cutoffDate || '') === cutoffDate)) {
+        throw new Error('تم تنفيذ تسوية رصيد المرتجعات التاريخية من قبل؛ لا يمكن تكرار الخصم.');
+      }
+
+      const dateKey = row => {
+        for (const rawValue of [row?.createdAt, row?.created_at, row?.date, row?.timestamp]) {
+          if (rawValue == null) continue;
+          const raw = String(rawValue).trim();
+          const iso = raw.match(/^(\d{4}-\d{2}-\d{2})/);
+          if (iso) return iso[1];
+          const dmy = raw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+          if (dmy) return dmy[3] + '-' + dmy[2].padStart(2, '0') + '-' + dmy[1].padStart(2, '0');
+        }
+        return '';
+      };
+      const creditPattern = /مرتجع|مردود|استرداد|عكس|رد\s*(?:مبلغ|مقدم|تحصيل)/i;
+      const reversedIds = new Set(allTransactions.map(row => Number(row.reversalOfTransactionId)).filter(id => Number.isSafeInteger(id) && id > 0));
+      const candidates = allTransactions.filter(row => {
+        const id = Number(row.id);
+        const amount = Number(row.amount);
+        const type = String(row.type || row.transactionType || '');
+        const category = String(row.category || '').trim();
+        const sourceKind = String(row.sourceKind || row.source_kind || '').trim();
+        const description = String(row.description || row.note || '');
+        const key = dateKey(row);
+        if (!Number.isSafeInteger(id) || id <= 0 || !Number.isFinite(amount) || amount <= 0 || type !== 'قبض') return false;
+        if (!key || key >= cutoffDate || !creditPattern.test(category + ' ' + description)) return false;
+        if (/مشتريات|مورد/i.test(category) || ['purchase_return_cash_refund', 'supplier-payment-reversal', 'invoice_return_history', 'invoice_return'].includes(sourceKind)) return false;
+        if (Number(row.purchaseId || row.purchase_id || row.supplierDueId || row.supplier_due_id || row.supplierId || row.supplier_id) > 0) return false;
+        if (Number(row.reversalOfTransactionId) > 0 || reversedIds.has(id) || row.reversedAt || row.reversedByTransactionId) return false;
+        return true;
+      });
+      const candidateIds = new Set(candidates.map(row => Number(row.id)));
+      if (candidateIds.size !== reviewed.size || [...candidateIds].some(id => !reviewed.has(id))) {
+        throw new Error('تغيرت قائمة الحركات المرشحة منذ فتح المعاينة؛ أعد فحص الخزنة وراجع كل الحركات مرة أخرى.');
+      }
+      if ([...selected].some(id => !candidateIds.has(id))) {
+        throw new Error('إحدى الحركات المختارة لم تعد حركة مرتجع تاريخية مؤهلة؛ لم يتم الخصم.');
+      }
+
+      const selectedRows = candidates.filter(row => selected.has(Number(row.id)));
+      const toMinor = value => {
+        const amount = Number(value);
+        if (!Number.isFinite(amount) || amount <= 0) throw new Error('توجد قيمة غير صالحة ضمن الحركات التاريخية المختارة.');
+        return Math.round((amount + Number.EPSILON) * 100);
+      };
+      const totalCents = selectedRows.reduce((sum, row) => sum + toMinor(row.amount), 0);
+      const currentBalanceCents = allTransactions.reduce((sum, row) => {
+        const type = String(row.type || row.transactionType || '');
+        if (type !== 'قبض' && type !== 'صرف') return sum;
+        const amount = Number(row.amount);
+        if (!Number.isFinite(amount) || amount < 0) throw new Error('يوجد سند خزينة بمبلغ غير صالح؛ أوقفنا التسوية حتى تتم مراجعته.');
+        const cents = Math.round((amount + Number.EPSILON) * 100);
+        return sum + (type === 'قبض' ? cents : -cents);
+      }, 0);
+      if (currentBalanceCents < totalCents) {
+        throw new Error('إجمالي الرصيد التاريخي المختار أكبر من صافي رصيد الخزنة المسجل حاليًا؛ يلزم جرد ومراجعة يدوية قبل الخصم.');
+      }
+
+      const identityKeys = ['branchId', 'branch', 'branchName', 'cashboxId', 'cashboxName', 'vaultId', 'vaultName', 'treasuryId', 'treasuryName', 'paymentMethod'];
+      const groups = new Map();
+      for (const row of selectedRows) {
+        const identity = identityKeys.map(key => String(row[key] ?? '')).join('\u001f');
+        if (!groups.has(identity)) groups.set(identity, { source: row, rows: [], cents: 0 });
+        const group = groups.get(identity);
+        group.rows.push(row);
+        group.cents += toMinor(row.amount);
+      }
+
+      const nowDate = new Date();
+      const now = nowDate.toISOString();
+      const dateText = nowDate.getFullYear() + '-' + String(nowDate.getMonth() + 1).padStart(2, '0') + '-' +
+        String(nowDate.getDate()).padStart(2, '0') + ' ' + String(nowDate.getHours()).padStart(2, '0') + ':' +
+        String(nowDate.getMinutes()).padStart(2, '0') + ':' + String(nowDate.getSeconds()).padStart(2, '0');
+      const adjustments = [];
+      let groupIndex = 0;
+      for (const group of groups.values()) {
+        groupIndex += 1;
+        const source = group.source;
+        const adjustment = {
+          id: Number(this.makeCloudLocalId()),
+          code: await this.generateNextTxCode(),
+          date: dateText,
+          type: 'صرف',
+          category: 'تسوية رصيد مرتجعات تاريخية',
+          amount: group.cents / 100,
+          description: 'تصفير أثر أرصدة المرتجعات القديمة قبل 25/12/2026 — خصم ' +
+            group.rows.length + ' حركة مراجعة من الخزنة. السندات: ' +
+            group.rows.slice(0, 20).map(row => row.code || row.id).join('، ') +
+            (group.rows.length > 20 ? ' وغيرها' : ''),
+          paymentMethod: source.paymentMethod || 'نقدي',
+          sourceKind: 'legacy-return-balance-cutover',
+          sourceId: 'legacy-return-balance-cutover:2026-12-25:' + groupIndex,
+          cutoverDate: cutoffDate,
+          cutoverSourceTransactionIds: group.rows.map(row => Number(row.id)),
+          user: 'Admin',
+          _cloudUuid: this.makeRecordUuid(),
+          _cloudRevision: 0
+        };
+        for (const key of identityKeys.slice(0, -1)) {
+          if (source[key] !== undefined && source[key] !== null && source[key] !== '') adjustment[key] = source[key];
+        }
+        adjustments.push(adjustment);
+      }
+
+      const settings = window.App?.Settings;
+      if (typeof settings?.createLocalBackupSnapshot !== 'function') {
+        throw new Error('محرك النسخ الاحتياطي غير متاح؛ لم نخصم أي مبلغ من الخزنة.');
+      }
+      const backup = await settings.createLocalBackupSnapshot(true, {
+        automatic: true, reason: 'pre-legacy-return-balance-cutover'
+      });
+      if (!backup?.sqlite_snapshot?.saved) {
+        throw new Error('لم يتم إنشاء نسخة SQLite احتياطية موثقة؛ لم نعتمد خصم الرصيد التاريخي.');
+      }
+
+      const audit = this._createAutomaticAudit('transactions', 'add', adjustments, {
+        action: 'تسوية رصيد المرتجعات التاريخية — 25/12/2026',
+        details: 'تم خصم ' + (totalCents / 100).toFixed(2) + ' ج.م من صافي رصيد الخزنة مقابل ' +
+          selectedRows.length + ' حركة مرتجع تاريخية اختارها المدير بعد مراجعتها. تم الاحتفاظ بالحركات الأصلية دون حذف أو تعديل.'
+      });
+      if (!audit) throw new Error('تعذر إنشاء سجل التدقيق؛ لم نعتمد أي خصم.');
+      audit.legacyReturnBalanceCutoverSnapshot = {
+        cutoffDate,
+        reviewedCandidateIds: [...reviewed].sort((a, b) => a - b),
+        selectedTransactionIds: selectedRows.map(row => Number(row.id)),
+        excludedTransactionIds: candidates.filter(row => !selected.has(Number(row.id))).map(row => Number(row.id)),
+        selectedTransactions: selectedRows,
+        adjustments,
+        totalDeducted: totalCents / 100,
+        reviewedAt: now
+      };
+      const writes = [
+        ...adjustments.map(value => ({ store: 'transactions', method: 'add', value })),
+        { store: 'audit_logs', method: 'add', value: audit }
+      ];
+      const cloud = Boolean(window.CloudSync?.isActive?.());
+      const changes = [
+        ...adjustments.map(row => ({ store: 'transactions', row, action: 'put' })),
+        { store: 'audit_logs', row: audit, action: 'put' }
+      ];
+      await this.getStorageDriver().commitBatch({
+        writes,
+        ...(cloud ? {
+          outbox: {
+            changes: changes.map(change => ({ ...change, operationUuid: this.makeRecordUuid() })),
+            owner: await this._cloudOperationDeviceMeta(),
+            inFlightOperationUuids: [...(window.CloudSync?.inFlight || [])],
+            now
+          }
+        } : {})
+      });
+      this._rememberAutomaticAudit?.(audit);
+      this._invalidateDataSnapshot?.('transactions');
+      this._invalidateDataSnapshot?.('audit_logs');
+      if (cloud) Promise.resolve(this.getOutbox()).then(rows => {
+        window.__bakryPendingCount = rows.length;
+        window.CloudSync?.updateBadge?.();
+        window.CloudSync?.schedule?.(250);
+      }).catch(() => {});
+      return {
+        cutoffDate,
+        selectedCount: selectedRows.length,
+        excludedCount: candidates.length - selectedRows.length,
+        totalDeducted: totalCents / 100,
+        adjustmentCount: adjustments.length,
+        adjustmentCodes: adjustments.map(row => row.code),
+        remainingBalance: (currentBalanceCents - totalCents) / 100
+      };
+    });
+  },
+
   async returnLegacyOrphanInvoiceGroup(...args) {
     return this._withUserMutationLock(async () => {
       await this.ensureReady();
