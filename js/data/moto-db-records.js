@@ -1478,10 +1478,13 @@ async getById(name,id) { await this.ensureReady(); return (await this.getStorage
 
   async _settleLegacyReturnCutoverUnlocked({
     expectedTransactionIds = [], expectedAmount = 0,
-    expectedCashAmount = 0, expectedBankAmount = 0
+    expectedCashAmount = 0, expectedBankAmount = 0, adminPassword = ''
   } = {}) {
     await this.ensureReady();
     this._assertUserWriteAllowed();
+    if (!window.App?.Auth?.checkPasswordMatch?.('admin', adminPassword)) {
+      throw new Error('كلمة مرور المدير غير صحيحة؛ لم يتم خصم أي مبلغ.');
+    }
     const [transactions, purchases] = await Promise.all([
       this.getAll('transactions'), this.getAll('purchases')
     ]);
@@ -1619,15 +1622,6 @@ async getById(name,id) { await this.ensureReady(); return (await this.getStorage
     ];
     await this.getStorageDriver().commitBatch({
       writes,
-      financialCascade: {
-        type: 'historical-return-cutover-settlement-v1',
-        cutoffDate: analysis.cutoffDate,
-        transactionIds: adjustments.map(row => Number(row.id)),
-        sourceTransactionIds: currentIds,
-        cashAdjustmentCents: expectedCashCents,
-        bankAdjustmentCents: expectedBankCents,
-        auditLogId: Number(audit.id)
-      },
       ...(cloudQueueAvailable ? { outbox: {
         changes: changes.map(change => ({ ...change, operationUuid: this.makeRecordUuid() })),
         owner: await this._cloudOperationDeviceMeta(),
@@ -1635,7 +1629,7 @@ async getById(name,id) { await this.ensureReady(); return (await this.getStorage
         now
       } } : {})
     });
-    this._rememberAutomaticAudit(audit);
+
     window.App?.invalidateDataSnapshot?.('transactions');
     window.App?.invalidateDataSnapshot?.('audit_logs');
     if (cloudQueueAvailable) Promise.resolve(window.MotoDB.getOutbox()).then(rows => {
