@@ -896,3 +896,67 @@ test('a later downpayment reversal excludes earlier reversal vouchers from the a
   assert.equal(captured.sale.installmentSchedule[0].amount, 400);
   assert.equal(captured.additionalTransactions[0].row.reversalOfTransactionId, 45);
 });
+
+test('historical return cutover debits only wrongly credited customer returns and excludes amounts already debited or supplier returns', () => {
+  const sandbox = { window: {}, console };
+  vm.runInNewContext(read('js/modules/live-metrics.js'), sandbox);
+  const analyze = sandbox.window.BakryLiveMetrics.analyzeLegacyReturnCutover;
+  assert.equal(typeof analyze, 'function');
+  const metrics = analyze([
+    { id: 1, type: 'قبض', category: 'مرتجع فاتورة', amount: 30, date: '2026-12-24', paymentMethod: 'نقدي' },
+    { id: 2, type: 'قبض', category: 'رد مقدم بيع', amount: 10, date: '2026-12-24', paymentMethod: 'فيزا' },
+    { id: 3, type: 'صرف', category: 'عكس تحصيل قسط', amount: 80, date: '2026-12-24', paymentMethod: 'نقدي' },
+    { id: 4, type: 'قبض', category: 'مرتجع مشتريات', amount: 45, date: '2026-12-24', paymentMethod: 'نقدي', sourceKind: 'purchase_return_cash_refund' },
+    { id: 5, type: 'قبض', category: 'مرتجع تحصيل', amount: 99, date: '2026-12-25', paymentMethod: 'نقدي' }
+  ], [
+    { id: 1, returnHistory: [
+      { id: 11, returnStatus: 'committed', date: '2026-12-24', dueOffset: 20 },
+      { id: 12, returnStatus: 'draft', date: '2026-12-24', dueOffset: 500 },
+      { id: 13, returnStatus: 'committed', date: '2026-12-25', dueOffset: 15 }
+    ] }
+  ]);
+  assert.equal(metrics.cutoffDate, '2026-12-25');
+  assert.equal(metrics.customerReturnCredits, 40);
+  assert.equal(metrics.cashAdjustmentDue, 30);
+  assert.equal(metrics.bankAdjustmentDue, 10);
+  assert.equal(metrics.adjustmentDue, 40);
+  assert.equal(metrics.customerReturnDebitsAlreadyApplied, 80);
+  assert.equal(metrics.supplierCashReceipts, 45);
+  assert.equal(metrics.supplierNonCashOffsets, 20);
+  assert.deepEqual(JSON.parse(JSON.stringify(metrics.creditTransactionIds)), [1, 2]);
+  assert.deepEqual(JSON.parse(JSON.stringify(metrics.cashCreditTransactionIds)), [1]);
+  assert.deepEqual(JSON.parse(JSON.stringify(metrics.bankCreditTransactionIds)), [2]);
+  assert.equal(metrics.requiresManualReview, false);
+});
+
+test('historical return cutover blocks undated and invalid customer return movements for manual review', () => {
+  const sandbox = { window: {}, console };
+  vm.runInNewContext(read('js/modules/live-metrics.js'), sandbox);
+  const metrics = sandbox.window.BakryLiveMetrics.analyzeLegacyReturnCutover([
+    { id: 41, type: 'قبض', category: 'مرتجع فاتورة', amount: 25, paymentMethod: 'نقدي' },
+    { id: 42, type: 'قبض', category: 'مرتجع تحصيل', amount: -5, date: '2026-12-24' }
+  ], []);
+  assert.equal(metrics.requiresManualReview, true);
+  assert.deepEqual(JSON.parse(JSON.stringify(metrics.undatedTransactionIds)), [41]);
+  assert.deepEqual(JSON.parse(JSON.stringify(metrics.unsupportedTransactionIds)), [42]);
+});
+
+test('historical return cutover is admin-gated, backed up inside the write lock and idempotent', () => {
+  const records = read('js/data/moto-db-records.js');
+  const start = records.indexOf('async _settleLegacyReturnCutoverUnlocked(');
+  const end = records.indexOf('async settleLegacyReturnCutover(...args)', start);
+  assert.ok(start >= 0 && end > start);
+  const method = records.slice(start, end);
+  const adminAt = method.indexOf("checkPasswordMatch?.('admin', adminPassword)");
+  const lockAt = records.indexOf('async settleLegacyReturnCutover(...args)');
+  const backupAt = method.indexOf('backupService.call(window.App.TreasuryReconciliation)');
+  const commitAt = method.indexOf("getStorageDriver().commitBatch");
+  assert.ok(adminAt >= 0 && backupAt > adminAt && commitAt > backupAt && lockAt > start);
+  assert.match(method, /priorSettlements/);
+  assert.match(method, /legacyReturnCutoverSnapshot/);
+  assert.match(method, /sourceRowsEdited: false/);
+  assert.match(method, /expectedTransactionIds/);
+  assert.match(method, /customerReturnCashCredits/);
+  assert.match(method, /customerReturnBankCredits/);
+  assert.doesNotMatch(method, /method:\s*'put',[\s\S]{0,80}originalCreditTransaction/);
+});
