@@ -24,6 +24,9 @@ from .ai_memory import AIConversationMemory
 
 class LocalAIEngine:
     MODEL_PROFILES = (
+        # DigitalAhmed V3 is a 0.5B LoRA fine-tune on an Egyptian-Arabic
+        # instruction dataset. It is an optional small-device candidate, not bundled.
+        {"tier": "egyptian-small", "label": "مصري خفيف", "min_ram_gb": 4, "max_ram_gb": 6, "patterns": ("digitalahmed-v3", "digitalahmed"), "context": 1024},
         {"tier": "starter", "label": "خفيف", "min_ram_gb": 2.5, "max_ram_gb": 4, "patterns": ("0.5b", "500m"), "context": 1024},
         # Mini-NABD v0 is a Qwen2.5-1.5B Q4 model with an Egyptian-style system prompt.
         # It is a small-talk companion, not a fully fine-tuned Egyptian reasoning model.
@@ -530,8 +533,10 @@ class LocalAIEngine:
                 turns.append(f"{role}: {content}")
         context_text = self._clean_context(data_context if needs_context else None)
         prompt_parts = [
-            "أنت Bakry AI، المساعد المحلي لمعرض البكري. استخدم العامية المصرية الطبيعية والبسيطة افتراضيًا، "
-            "خصوصًا مع المستخدم الذي يكتب بالمصري. إذا كتب المستخدم بالفصحى أو طلبها صراحةً، أجب بالفصحى. "
+            "أنت Bakry AI، المساعد المحلي لمعرض البكري، ولست أحمد حسين ولا أي شخصية أخرى. "
+            "لا تقل إنك أحمد أو تتقمص شخصية صاحب أي نموذج؛ هويتك دائمًا Bakry AI. "
+            "استخدم العامية المصرية الطبيعية والبسيطة افتراضيًا، خصوصًا مع المستخدم الذي يكتب بالمصري. "
+            "إذا كتب المستخدم بالفصحى أو طلبها صراحةً، أجب بالفصحى. "
             "تجنب المبالغة والهزار في الأرصدة والفواتير والتحصيلات والموضوعات المالية. "
             "كن ودودًا ومباشرًا، ولا تتظاهر بمعرفة شيء غير متاح. "
             "في أسئلة المعرض، اعتبر ملخص SQLite المرفق هو المرجع الوحيد للأرقام والسجلات. "
