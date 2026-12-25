@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MODEL_ID = "mradermacher/DigitalAhmed-V3-qwen2.5-0.5B-GGUF"
 REVISION = "f6e6ce1a69705db8a887e7faa7062b93af3273a4"
 EXPECTED_SHA256 = "2a9a384c9e1fc2b60b551a469598b2bfc15eea62ca44c082986a04cd5d7a2312"
+EXPECTED_XET_HASH = "b9d5ca6b315a9953b2dd4f238c5318381a3f84469983a6cbb3639c79e09a4ce2"
 APPROXIMATE_SIZE_BYTES = 398_000_000
 FILENAME = "DigitalAhmed-V3-qwen2.5-0.5B.Q4_K_M.gguf"
 DESTINATION = ROOT / "desktop" / "resources" / "ai" / "models"
@@ -71,8 +72,8 @@ def _get_pinned_file_metadata():
     if oid:
         if len(oid) != 64 or any(ch not in "0123456789abcdefABCDEF" for ch in oid):
             raise RuntimeError("Hugging Face returned an invalid SHA-256 for the model file.")
-        if oid.lower() != EXPECTED_SHA256:
-            raise RuntimeError("Pinned Hugging Face model SHA-256 changed; refusing to package.")
+        if oid.lower() not in (EXPECTED_SHA256, EXPECTED_XET_HASH):
+            raise RuntimeError("Pinned Hugging Face file/Xet metadata changed; refusing to package.")
     # Xet-backed files can omit sibling.lfs.oid from the model-info endpoint.
     # This digest was read from the exact pinned file page and identifies the raw file,
     # not the Xet object hash.
@@ -90,7 +91,8 @@ def _get_pinned_file_metadata():
         "filename": FILENAME,
         "size_bytes": size or APPROXIMATE_SIZE_BYTES,
         "size_metadata_available": bool(size),
-        "sha256": oid.lower(),
+        "sha256": EXPECTED_SHA256,
+        "xet_hash": EXPECTED_XET_HASH,
         "license": "Apache-2.0",
         "download_url": "https://huggingface.co/{}/resolve/{}/{}".format(
             MODEL_ID, REVISION, urllib.parse.quote(FILENAME)
