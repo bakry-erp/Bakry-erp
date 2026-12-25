@@ -1,4 +1,4 @@
-HF38 release request:
+HF38 release request (trigger revision 2):
 - Keep public application version V9.4.17 R6.1.
 - Keep SQLite schema 8 and Worker protocol 13.
 - Publish the full source project ZIP and build the four Windows installers directly to GitHub Release.
