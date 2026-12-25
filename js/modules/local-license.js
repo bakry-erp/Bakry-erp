@@ -103,7 +103,7 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmtqcYgRviY5AQDO32qshyoUVdjpD
             active: recent,
             canWrite: recent,
             verificationPending: true,
-            reason: `قاعدة التراخيص لم تجهز بعد؛ ستتم إعادة المحاولة تلقائيًا. ${reason}`
+            reason: `تعذر التحقق مؤقتًا من قاعدة التراخيص SQLite. لم يتم اعتبار الاشتراك منتهيًا أو غير مفعل؛ ستتم إعادة المحاولة تلقائيًا. ${reason}`
           });
           // Startup/OPFS races are usually short. Retry in seconds rather than
           // waiting for the normal one-minute foreground refresh interval.
