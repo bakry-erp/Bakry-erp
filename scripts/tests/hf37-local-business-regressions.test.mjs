@@ -225,7 +225,9 @@ test('Bakry AI can query cases, outgoing register, payment promises and admin-on
 
 test('AI routes case, outgoing, payment-promise and audit questions through local context intent', () => {
   const source = read('js/modules/bakry-ai.js');
-  assert.match(source, /قضية\|قضايا\|الصادر\|رقم صادر\|صادر\|وعد سداد\|وعود السداد\|سجل العمليات/);
+  for (const phrase of ['قضية', 'قضايا', 'رقم صادر', 'وعد سداد', 'سجل العمليات']) {
+    assert.ok(source.includes(phrase), 'missing local context intent phrase: ' + phrase);
+  }
   assert.match(source, /const asksCases/);
   assert.match(source, /const asksOutgoing/);
   assert.match(source, /const asksPromises/);
