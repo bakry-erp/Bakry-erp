@@ -181,6 +181,16 @@ def test_local_ai_keeps_short_and_mixed_language_outputs_for_user_review():
     assert LocalAIEngine._sanitize_user_facing_answer("أيوه، USB متصل.") == "أيوه، USB متصل."
 
 
+def test_local_ai_removes_code_blocks_and_shell_or_sql_lines_from_chat():
+    sanitize = LocalAIEngine._sanitize_user_facing_answer
+    answer = sanitize("أقدر أساعدك.\n```python\nprint('hidden')\n```\nنكمل؟")
+    assert answer == "أقدر أساعدك.\nنكمل؟"
+    answer = sanitize("تمت المراجعة.\nconst secret = 1;\nSELECT * FROM private_table;\nالنتيجة واضحة.")
+    assert "secret" not in answer
+    assert "SELECT" not in answer
+    assert "private_table" not in answer
+    assert "النتيجة واضحة." in answer
+
 def test_local_ai_strips_literal_end_of_text_and_model_control_tokens():
     sanitize = LocalAIEngine._sanitize_user_facing_answer
     assert sanitize("يا هندسة، حاضر [end of text] كلام داخلي") == "يا هندسة، حاضر"
