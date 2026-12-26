@@ -92,6 +92,7 @@ test('HF55 manifest pins changed offline resources and preserves SQLite/runtime 
     'js/core/app-navigation.js',
     'js/modules/reports.js',
     'js/core/app-release.js',
+    'js/modules/bakry-ai.js',
     'css/bakry-scanner-and-print.css',
     'css/hf31-layout-alignment.css',
     'css/bakry-hf38-page-repair.css'
