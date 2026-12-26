@@ -44,6 +44,20 @@ def test_device_selector_chooses_highest_fitting_tier(tmp_path):
     assert device["is64Bit"] is (ctypes.sizeof(ctypes.c_void_p) == 8)
 
 
+def test_gpu_capability_probe_is_cached_for_one_program_session():
+    LocalAIEngine._gpu_available.cache_clear()
+    try:
+        completed = subprocess.CompletedProcess(["nvidia-smi", "-L"], 0, stdout="GPU 0", stderr="")
+        with patch("desktop.backend.local_ai.shutil.which", return_value="nvidia-smi") as which:
+            with patch("desktop.backend.local_ai.subprocess.run", return_value=completed) as run:
+                assert LocalAIEngine._gpu_available() is True
+                assert LocalAIEngine._gpu_available() is True
+                which.assert_called_once_with("nvidia-smi")
+                run.assert_called_once()
+    finally:
+        LocalAIEngine._gpu_available.cache_clear()
+
+
 def test_low_memory_device_falls_back_without_breaking_erp(tmp_path):
     engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
     with patch.object(engine, "_total_memory_bytes", return_value=2 * 1024**3), \
@@ -233,12 +247,14 @@ def test_model_prompt_defaults_to_egyptian_and_protects_financial_truth(tmp_path
         assert "لا تطلب كلمات المرور داخل المحادثة" in prompt
         assert "لست أحمد حسين ولا أي شخصية أخرى" in prompt
         assert "لا تقل إنك أحمد أو تتقمص شخصية صاحب أي نموذج" in prompt
+        assert "اجعل الرد مباشرًا ومختصرًا" in prompt
     else:
         assert "أجب بالمصرية البسيطة" in prompt
         assert "لا تنتحل شخصية أحد" in prompt
         assert "لا تخترع أسماء أو أرقامًا أو أرصدة أو تواريخ" in prompt
         assert "ولا تستنتج من بيانات ناقصة" in prompt
         assert "ولا تطلب كلمة مرور" in prompt
+        assert "أجب بإيجاز وبشكل مباشر" in prompt
 
 
 def test_context_sanitization_never_exposes_provenance(tmp_path):
@@ -296,7 +312,7 @@ def test_local_model_scopes_showroom_context_and_keeps_follow_up_history(tmp_pat
         assert "salesTotal" not in prompt
         assert "إجمالي المبيعات 123" not in prompt
         assert "customers.sqlite" not in prompt
-        assert command[command.index("-n") + 1] == ("160" if device["is64Bit"] else "64")
+        assert command[command.index("-n") + 1] == ("96" if device["is64Bit"] else "48")
         assert "-cnv" in command
         assert "-st" in command
         assert "--no-display-prompt" in command
@@ -304,7 +320,9 @@ def test_local_model_scopes_showroom_context_and_keeps_follow_up_history(tmp_pat
 
         engine.chat("ما إجمالي المبيعات المسجلة؟", {"salesTotal": 123, "sources": ["customers.sqlite"]},
                     [{"role":"user","content":"سؤال قديم لا يخص الطلب"}])
-        prompt = run.call_args_list[1][0][0][run.call_args_list[1][0][0].index("-p") + 1]
+        data_command = run.call_args_list[1][0][0]
+        assert data_command[data_command.index("-n") + 1] == ("128" if device["is64Bit"] else "64")
+        prompt = data_command[data_command.index("-p") + 1]
         assert '"salesTotal":123' in prompt
         assert "سؤال قديم لا يخص الطلب" not in prompt
 
@@ -314,6 +332,10 @@ def test_local_model_scopes_showroom_context_and_keeps_follow_up_history(tmp_pat
         prompt = run.call_args_list[2][0][0][run.call_args_list[2][0][0].index("-p") + 1]
         assert '"salesTotal":123' in prompt
         assert "ما إجمالي المبيعات في المعرض؟" in prompt
+
+        engine.chat("اشرح بالتفصيل الفرق بين البيع النقدي والتقسيط", {}, [])
+        detail_command = run.call_args_list[3][0][0]
+        assert detail_command[detail_command.index("-n") + 1] == ("160" if device["is64Bit"] else "64")
     assert LocalAIEngine._needs_showroom_context("ما الفرق بين البيع النقدي والتقسيط؟") is False
     assert LocalAIEngine._needs_showroom_context("ما إجمالي المبيعات المسجلة؟") is True
     assert LocalAIEngine._needs_showroom_context("السؤال العام: ما الفرق بين البيع النقدي والتقسيط؟ بدون بيانات المعرض") is False
