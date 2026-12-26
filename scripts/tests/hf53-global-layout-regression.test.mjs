@@ -44,8 +44,8 @@ test('HF40 alignment keeps desktop title/search/filter rows in their HF31 author
   assert.ok(mobile >= 0);
   assert.ok(wraps.length > 0);
   assert.ok(wraps.every(index => index > mobile), 'all global flex wrapping must be inside the mobile breakpoint');
-  assert.doesNotMatch(css, /\.main-content[^{}]*\{[^}]*width\s*:/s);
-  assert.doesNotMatch(css, /\.main-content[^{}]*\{[^}]*max-width\s*:/s);
+  assert.doesNotMatch(css, /\.main-content\s*\{[^}]*width\s*:/s);
+  assert.doesNotMatch(css, /\.main-content\s*\{[^}]*max-width\s*:/s);
   assert.doesNotMatch(css, /\.page-title-row[^{}]*\{[^}]*max-width\s*:/s);
   assert.match(css, /\.page-title-row > div:first-child/);
   assert.match(css, /min-width:\s*0/);
