@@ -1,6 +1,6 @@
-/* HF40 — restore HF31's right/left page alignment without replacing page layouts.
-   This layer is additive: it changes direction/alignment and safe wrapping only.
-   It deliberately does not set card widths, grid columns, component order or spacing. */
+/* HF53: global RTL alignment, scoped to page content only.
+   HF31 already defines the sidebar width and the main-content offset. This file must
+   never assign widths to the shell or force desktop rows to wrap. */
 html[dir="rtl"] .main-content,
 html[dir="rtl"] .main-content .content-wrapper,
 html[dir="rtl"] .main-content .page,
@@ -9,9 +9,25 @@ html[dir="rtl"] .main-content .page.active {
   text-align: right;
 }
 
-/* Shared page structure: the same reading direction on every application page. */
+/* Preserve the HF31 page-title row geometry on desktop; only restore reading direction.
+   The first title block may shrink naturally beside its action button, without moving the
+   title row or expanding the main column. */
+.main-content .page .page-title-row {
+  direction: rtl;
+  text-align: right;
+  min-width: 0;
+}
+.main-content .page .page-title-row > div:first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.main-content .page .page-title-row > :not(:first-child) {
+  min-width: 0;
+}
+
+/* Direction and text alignment only: leave every page's own display, grid, gap,
+   width, flex-basis and wrapping choices untouched. */
 .main-content .page :is(
-  .page-title-row,
   .page-header,
   .section-header,
   .search-filter-card,
@@ -38,25 +54,7 @@ html[dir="rtl"] .main-content .page.active {
   text-align: right;
 }
 
-/* Let existing flex rows use the full available line without changing their design. */
-.main-content .page :is(
-  .page-title-row,
-  .page-header,
-  .section-header,
-  .search-inputs,
-  .cases-toolbar,
-  .filter-row,
-  .audit-filter-row,
-  .inventory-audit-toolbar,
-  .inventory-audit-actions,
-  .pagination-row,
-  .pager-actions,
-  .sub-tabs-container
-) {
-  flex-wrap: wrap;
-}
-
-/* Do not let a long Arabic label or control push a neighboring column off-screen. */
+/* Keep inner page blocks shrinkable, but do not cap their width or size the page for them. */
 .main-content .page :is(
   .page-title-row,
   .page-header,
@@ -74,17 +72,15 @@ html[dir="rtl"] .main-content .page.active {
   .sub-tabs-container
 ) > * {
   min-width: 0;
-  max-width: 100%;
 }
 
-/* Tables retain their existing columns and sizing; only their default direction aligns RTL. */
+/* Wide tables scroll inside their own wrappers. Their columns keep the sizing authored
+   by the page instead of being compressed by max-width:100%. */
 .main-content .page .table-responsive,
 .main-content .page .table-container,
 .main-content .page .data-table-wrapper,
 .main-content .page .purchase-table-wrap,
 .main-content .page .hf9-table-wrap {
-  width: 100%;
-  max-width: 100%;
   min-width: 0;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
@@ -94,16 +90,14 @@ html[dir="rtl"] .main-content .page.active {
 .main-content .page table,
 .main-content .page .data-table {
   direction: rtl;
-  max-width: 100%;
 }
 .main-content .page .data-table th,
 .main-content .page .data-table td {
   direction: rtl;
-  text-align: right;
   vertical-align: middle;
 }
 
-/* Keep deliberate center/left/right alignments authored by individual controls. */
+/* Respect explicit component alignment classes. */
 .main-content .page .text-center,
 .main-content .page .data-table .text-center {
   text-align: center !important;
@@ -228,6 +222,7 @@ html[dir="rtl"] .main-content .page.active {
   text-align: left;
 }
 
+
 /* First-priority pages: explicit scope makes future page-specific rules predictable. */
 #inventory-audit-page,
 #outgoing-register-page,
@@ -247,9 +242,11 @@ html[dir="rtl"] .main-content .page.active {
   direction: rtl;
   text-align: right;
 }
+
+/* Wrapping is responsive, not a desktop-wide global layout change. */
 @media (max-width: 800px) {
+  .main-content .page .page-title-row,
   .main-content .page :is(
-    .page-title-row,
     .page-header,
     .section-header,
     .search-inputs,
@@ -259,45 +256,12 @@ html[dir="rtl"] .main-content .page.active {
     .inventory-audit-toolbar,
     .inventory-audit-actions,
     .pagination-row,
-    .pager-actions
+    .pager-actions,
+    .sub-tabs-container
   ) {
     flex-wrap: wrap;
   }
   .main-content .page :is(input, select, textarea, button) {
     max-width: 100%;
-  }
-}
-
-
-/* HF52: restore the HF31 page-heading rhythm without widening the sidebar or content shell. */
-@media (min-width: 801px) {
-  .main-content .page .page-title-row,
-  .main-content .page .page-header,
-  .main-content .page .section-header {
-    flex-wrap: nowrap;
-    align-items: flex-start;
-    justify-content: space-between;
-  }
-  .main-content .page .page-title-row > div:first-child {
-    min-width: 0;
-    flex: 1 1 auto;
-  }
-  .main-content .page .page-title-row h1,
-  .main-content .page .page-header h1,
-  .main-content .page .section-header h1 {
-    text-align: right;
-    margin-inline: 0 auto;
-    line-height: 1.35;
-  }
-  .main-content .page .page-title-row p.subtitle {
-    text-align: right;
-    line-height: 1.65;
-  }
-}
-@media (max-width: 800px) {
-  .main-content .page .page-title-row,
-  .main-content .page .page-header,
-  .main-content .page .section-header {
-    flex-wrap: wrap;
   }
 }
