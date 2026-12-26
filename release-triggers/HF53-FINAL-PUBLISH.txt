@@ -1,0 +1,4 @@
+HF53 final release trigger
+main_commit=4a973af7e8215fadc2bd4c2190668835305fbd4d
+public_version=V9.4.17 R6.1
+internal_hotfix=HF53
