@@ -7,7 +7,7 @@ import test from 'node:test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const read = path => readFile(resolve(root, path), 'utf8');
-const sha256 = value => createHash('sha256').update(String(value).replace(/\\r\\n?/g, '\\n'), 'utf8').digest('hex');
+const sha256 = value => createHash('sha256').update(String(value).replace(/\r\n?/g, '\n'), 'utf8').digest('hex');
 
 test('client copies one combined device request code and keeps legacy activations readable', async () => {
   const [html, license] = await Promise.all([
