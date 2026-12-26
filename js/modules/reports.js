@@ -739,12 +739,80 @@ App.Reports = {
             ); } catch(error) { alert('تعذر إنشاء PDF: '+(error.message||error)); }
         },
         printMonthlyDues() {
-            const rows=this.monthlyDuesExportRows();if(!rows.length){alert('لا توجد بيانات للطباعة.');return;}
-            const win=window.open('','_blank');if(!win){alert('اسمح بفتح نافذة الطباعة ثم حاول مرة أخرى.');return;}
-            const keys=Object.keys(rows[0]);
-            const table='<table><thead><tr>'+keys.map(k=>'<th>'+REPORT_HTML_ESCAPE(k)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+keys.map(k=>'<td>'+REPORT_HTML_ESCAPE(row[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
-            win.document.write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>كشف التحصيل والمستحقات</title><style>body{font-family:Arial;margin:20px}h1,h2{text-align:center}table{width:100%;border-collapse:collapse;font-size:10px}th,td{border:1px solid #bbb;padding:5px;text-align:right}th{background:#eee}@media print{body{margin:8mm}}</style><h1>معرض البكري</h1><h2>كشف التحصيل الشهري والمستحقات</h2><p>الشهر: '+REPORT_HTML_ESCAPE(document.getElementById('rep-monthly-dues-period')?.value||'')+'</p>'+table+'</html>');
-            win.document.close();win.focus();setTimeout(()=>win.print(),250);
+            const rows = this.monthlyDuesExportRows();
+            if (!rows.length) { alert('لا توجد بيانات للطباعة.'); return; }
+            const existing = document.getElementById('bakry-monthly-dues-print-root');
+            existing?.remove();
+
+            const keys = Object.keys(rows[0]);
+            const escape = value => REPORT_HTML_ESCAPE(value == null ? '' : value);
+            const table = '<div class="bakry-monthly-dues-print-table-wrap"><table><thead><tr>' +
+                keys.map(key => '<th>' + escape(key) + '</th>').join('') +
+                '</tr></thead><tbody>' +
+                rows.map(row => '<tr>' + keys.map(key => '<td>' + escape(row[key]) + '</td>').join('') + '</tr>').join('') +
+                '</tbody></table></div>';
+
+            const scheduled = rows.reduce((sum, row) => sum + (Number(row['قيمة القسط']) || 0), 0);
+            const collected = rows.reduce((sum, row) => sum + (Number(row['المبلغ المحصل']) || 0), 0);
+            const remaining = rows.reduce((sum, row) => sum + (Number(row['المتبقي']) || 0), 0);
+            const rate = scheduled > 0 ? Math.max(0, Math.min(100, collected / scheduled * 100)) : 0;
+            const period = String(document.getElementById('rep-monthly-dues-period')?.value || '');
+            const money = value => (Number(value) || 0).toLocaleString('ar-EG') + ' ج.م';
+
+            const root = document.createElement('div');
+            root.id = 'bakry-monthly-dues-print-root';
+            root.className = 'bakry-monthly-dues-preview';
+            root.setAttribute('role', 'dialog');
+            root.setAttribute('aria-modal', 'true');
+            root.setAttribute('aria-labelledby', 'bakry-monthly-dues-preview-title');
+            root.setAttribute('tabindex', '-1');
+            root.innerHTML =
+                '<section class="bakry-monthly-dues-preview-dialog">' +
+                  '<header class="bakry-monthly-dues-preview-head">' +
+                    '<div><strong>معرض البكري</strong><span>معاينة كشف التحصيل الشهري والمستحقات</span></div>' +
+                    '<div class="bakry-monthly-dues-preview-actions no-print">' +
+                      '<button type="button" class="btn btn-primary" data-action="print"><i class="fa-solid fa-print"></i> طباعة</button>' +
+                      '<button type="button" class="btn btn-secondary" data-action="close">إغلاق</button>' +
+                    '</div>' +
+                  '</header>' +
+                  '<main class="bakry-monthly-dues-preview-paper">' +
+                    '<h1 id="bakry-monthly-dues-preview-title">كشف التحصيل الشهري والمستحقات</h1>' +
+                    '<p class="bakry-monthly-dues-print-period">الشهر: ' + escape(period) + '</p>' +
+                    '<div class="bakry-monthly-dues-print-summary">' +
+                      '<div><span>المستحق المجدول</span><strong>' + money(scheduled) + '</strong></div>' +
+                      '<div><span>تم تحصيله</span><strong class="is-collected">' + money(collected) + '</strong></div>' +
+                      '<div><span>المتبقي / المتأخر</span><strong class="is-remaining">' + money(remaining) + '</strong></div>' +
+                      '<div><span>نسبة التحصيل</span><strong class="is-rate">' + rate.toFixed(1) + '٪</strong></div>' +
+                    '</div>' +
+                    '<p class="bakry-monthly-dues-print-count">عدد السجلات: ' + rows.length.toLocaleString('ar-EG') + '</p>' +
+                    table +
+                    '<footer class="bakry-monthly-dues-print-footer"><span>تاريخ الطباعة: ' + escape(new Date().toLocaleString('ar-EG')) + '</span><span>توقيع المسؤول: ........................</span></footer>' +
+                  '</main>' +
+                '</section>';
+
+            const close = () => {
+                root.remove();
+                document.removeEventListener('keydown', onEscape, true);
+            };
+            const onEscape = event => {
+                if (event.key === 'Escape' && root.isConnected) { event.preventDefault(); close(); }
+            };
+            root.querySelector('[data-action="close"]')?.addEventListener('click', close);
+            root.querySelector('[data-action="print"]')?.addEventListener('click', () => {
+                document.body.classList.add('bakry-printing-monthly-dues');
+                const cleanup = () => {
+                    document.body.classList.remove('bakry-printing-monthly-dues');
+                    close();
+                    window.removeEventListener('afterprint', cleanup);
+                };
+                window.addEventListener('afterprint', cleanup);
+                try { window.print(); }
+                catch (_) { cleanup(); alert('تعذر فتح معاينة الطباعة. حاول مرة أخرى.'); return; }
+                window.setTimeout(cleanup, 60000);
+            });
+            document.addEventListener('keydown', onEscape, true);
+            document.body.appendChild(root);
+            root.focus({ preventScroll: true });
         },
         calculateCollectorReport: async function() {
             try {

@@ -2611,13 +2611,32 @@ body {
 
 
 
-/* HF51: accessible route breadcrumbs shared by all application pages. */
-.bakry-breadcrumbs{display:flex;align-items:center;min-height:42px;margin:0 12px 12px;padding:9px 14px;overflow-x:auto;border:1px solid var(--border-color,#dbe2ea);border-radius:11px;background:var(--card-bg,var(--surface-1,#fff));color:var(--text-secondary,#64748b);font-size:12px;direction:rtl}
+/* HF52: shared in-app page navigation styled as compact, theme-aware page tabs.
+   The route history remains sequential and clickable; this is not the native clock bar. */
+.bakry-breadcrumbs{display:flex;align-items:center;min-height:48px;margin:0 12px 14px;padding:6px 8px;overflow-x:auto;overflow-y:hidden;border:1px solid var(--border-color,#dbe2ea);border-radius:13px;background:var(--bg-surface,var(--card-bg,#fff));color:var(--text-secondary,#64748b);font-size:12px;direction:rtl;box-shadow:0 2px 7px rgba(15,23,42,.045);scrollbar-width:thin}
 .bakry-breadcrumbs[hidden]{display:none!important}
-.bakry-breadcrumbs ol{display:flex;align-items:center;flex-wrap:wrap;gap:7px;min-width:0;margin:0;padding:0;list-style:none}
-.bakry-breadcrumbs li{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
-.bakry-breadcrumbs .breadcrumb-link{padding:3px 4px;border:0;border-radius:5px;background:transparent;color:var(--text-secondary,#64748b);font:inherit;cursor:pointer}
-.bakry-breadcrumbs .breadcrumb-link:hover,.bakry-breadcrumbs .breadcrumb-link:focus-visible{color:var(--primary-color,#2563eb);text-decoration:underline;outline-offset:2px}
-.bakry-breadcrumbs .breadcrumb-current{color:var(--text-primary,#172033);font-weight:800}
-.bakry-breadcrumbs .breadcrumb-separator{color:var(--text-muted,#94a3b8);font-size:16px}
-@media(max-width:600px){.bakry-breadcrumbs{margin:0 8px 10px;padding:8px 10px}.bakry-breadcrumbs ol{flex-wrap:nowrap}}
+.bakry-breadcrumbs ol{display:flex;align-items:center;flex-wrap:nowrap;gap:5px;min-width:0;margin:0;padding:0;list-style:none}
+.bakry-breadcrumbs li{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;min-width:0}
+.bakry-breadcrumbs .breadcrumb-link,.bakry-breadcrumbs .breadcrumb-current{display:inline-flex;align-items:center;min-height:34px;padding:6px 12px;border:1px solid transparent;border-radius:9px;font:inherit;line-height:1.35;white-space:nowrap}
+.bakry-breadcrumbs .breadcrumb-link{background:var(--bg-input,var(--bg-surface,#f4f6fa));color:var(--text-secondary,#64748b);cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.bakry-breadcrumbs .breadcrumb-link:hover,.bakry-breadcrumbs .breadcrumb-link:focus-visible{color:var(--primary-color,#b7791f);border-color:var(--border-color,#cbd5e1);background:var(--bg-surface,#fff);outline-offset:2px}
+.bakry-breadcrumbs .breadcrumb-current{background:var(--primary-soft,rgba(194,130,38,.13));border-color:var(--primary-color,#c28226);color:var(--text-primary,#172033);font-weight:800;box-shadow:inset 0 -2px 0 var(--primary-color,#c28226)}
+.bakry-breadcrumbs .breadcrumb-separator{color:var(--text-muted,#94a3b8);font-size:16px;opacity:.85}
+html[data-theme="light"] .bakry-breadcrumbs{background:#fff;border-color:#dbe2ea}
+html[data-theme="light"] .bakry-breadcrumbs .breadcrumb-current{background:#fff4df;color:#714812;border-color:#d6a24b}
+html[data-theme="dark"] .bakry-breadcrumbs{background:#151b27;border-color:#364154;box-shadow:0 3px 12px rgba(0,0,0,.18)}
+html[data-theme="dark"] .bakry-breadcrumbs .breadcrumb-link{background:#202a3a;color:#c5d0df}
+html[data-theme="dark"] .bakry-breadcrumbs .breadcrumb-link:hover{background:#273449;color:#fff;border-color:#53627a}
+html[data-theme="dark"] .bakry-breadcrumbs .breadcrumb-current{background:#303044;color:#fff;border-color:#b08b58;box-shadow:inset 0 -2px 0 #d6ad64}
+html[data-theme="bluegold"] .bakry-breadcrumbs{background:#102f54;border-color:#9c7d43;color:#e5edf8}
+html[data-theme="bluegold"] .bakry-breadcrumbs .breadcrumb-link{background:#19416e;color:#e1eaf5}
+html[data-theme="bluegold"] .bakry-breadcrumbs .breadcrumb-link:hover{background:#245282;border-color:#c5a45c;color:#fff}
+html[data-theme="bluegold"] .bakry-breadcrumbs .breadcrumb-current{background:#d6b668;color:#102b4b;border-color:#e3c77d;box-shadow:inset 0 -2px 0 #8e6d32}
+@media(max-width:600px){.bakry-breadcrumbs{min-height:44px;margin:0 8px 10px;padding:5px 6px}.bakry-breadcrumbs .breadcrumb-link,.bakry-breadcrumbs .breadcrumb-current{min-height:32px;padding:5px 9px;font-size:11px}}
+/* Stable HF31-like heading alignment: the title block stays anchored at the content edge. */
+.main-content .page-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;width:100%;min-width:0;margin:0 0 22px;direction:rtl;text-align:right}
+.main-content .page-title-row>div:first-child{flex:1 1 auto;min-width:0;text-align:right}
+.main-content .page-title-row h1{margin:0;text-align:right;line-height:1.35;overflow-wrap:anywhere}
+.main-content .page-title-row p.subtitle{margin:5px 0 0;text-align:right;line-height:1.65}
+.main-content .page-title-row>div:last-child{flex:0 0 auto;min-width:0}
+@media(max-width:800px){.main-content .page-title-row{flex-wrap:wrap;align-items:flex-start;gap:10px}.main-content .page-title-row>div:last-child{max-width:100%}}

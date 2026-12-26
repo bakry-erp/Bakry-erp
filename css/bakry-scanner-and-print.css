@@ -447,3 +447,60 @@ html[data-theme="bluegold"] .cases-scanner-preview-viewport { background:#09213a
   font-family:Arial,sans-serif;
   font-size:22px;
 }
+
+
+/* HF52: monthly collections use an in-app print preview; never open a blank desktop tab. */
+.bakry-monthly-dues-preview{position:fixed;inset:0;z-index:25000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,12,24,.76);direction:rtl;color:#172033}
+.bakry-monthly-dues-preview-dialog{display:flex;flex-direction:column;width:min(1440px,98vw);height:min(94vh,1050px);min-height:0;overflow:hidden;border:1px solid #d5deea;border-radius:16px;background:#edf1f6;box-shadow:0 24px 80px rgba(0,0,0,.32)}
+.bakry-monthly-dues-preview-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex:0 0 auto;padding:12px 16px;border-bottom:1px solid #dce3ec;background:#fff}
+.bakry-monthly-dues-preview-head>div:first-child{min-width:0}
+.bakry-monthly-dues-preview-head strong{display:block;color:#18283d;font-size:14px;font-weight:900}
+.bakry-monthly-dues-preview-head span{display:block;margin-top:3px;color:#65758a;font-size:11px}
+.bakry-monthly-dues-preview-actions{display:flex;align-items:center;gap:8px;flex:none}
+.bakry-monthly-dues-preview-paper{flex:1 1 auto;min-height:0;overflow:auto;margin:14px;padding:24px 26px;background:#fff;border:1px solid #dce3ec;border-radius:10px;box-shadow:0 2px 9px rgba(24,40,61,.05);color:#182033}
+.bakry-monthly-dues-preview-paper h1{margin:0;text-align:center;font-size:23px;font-weight:900;color:#14243a}
+.bakry-monthly-dues-print-period{margin:7px 0 16px;text-align:center;font-size:14px;font-weight:800;color:#52647a}
+.bakry-monthly-dues-print-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.bakry-monthly-dues-print-summary>div{display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0;padding:11px 12px;border:1px solid #dbe2ea;border-radius:10px;background:#f8fafc;text-align:center}
+.bakry-monthly-dues-print-summary span{font-size:11px;color:#64748b;font-weight:700}
+.bakry-monthly-dues-print-summary strong{font-size:15px;color:#16263b;font-weight:900;overflow-wrap:anywhere}
+.bakry-monthly-dues-print-summary .is-collected{color:#16834a}
+.bakry-monthly-dues-print-summary .is-remaining{color:#c2413b}
+.bakry-monthly-dues-print-summary .is-rate{color:#b7791f}
+.bakry-monthly-dues-print-count{margin:0 0 7px;color:#52647a;font-size:11px;font-weight:700}
+.bakry-monthly-dues-print-table-wrap{width:100%;overflow:auto}
+.bakry-monthly-dues-print-table-wrap table{width:100%;border-collapse:collapse;direction:rtl;font-size:10px;table-layout:auto}
+.bakry-monthly-dues-print-table-wrap th,.bakry-monthly-dues-print-table-wrap td{border:1px solid #cbd5e1;padding:7px 6px;text-align:right;vertical-align:middle;line-height:1.55}
+.bakry-monthly-dues-print-table-wrap th{background:#eaf0f6;color:#203149;font-weight:900;white-space:nowrap}
+.bakry-monthly-dues-print-table-wrap tbody tr:nth-child(even){background:#f8fafc}
+.bakry-monthly-dues-print-footer{display:flex;justify-content:space-between;gap:18px;margin-top:22px;padding-top:10px;border-top:1px solid #dbe2ea;color:#56667a;font-size:11px}
+html[data-theme="dark"] .bakry-monthly-dues-preview-dialog{background:#111b2b;border-color:#37465a}
+html[data-theme="dark"] .bakry-monthly-dues-preview-head{background:#172438;border-color:#3b4b62}
+html[data-theme="dark"] .bakry-monthly-dues-preview-head strong{color:#f0f4fa}
+html[data-theme="dark"] .bakry-monthly-dues-preview-head span{color:#b8c5d6}
+html[data-theme="bluegold"] .bakry-monthly-dues-preview-dialog{background:#102e52;border-color:#b99751}
+html[data-theme="bluegold"] .bakry-monthly-dues-preview-head{background:#163b64;border-color:#b99751}
+html[data-theme="bluegold"] .bakry-monthly-dues-preview-head strong{color:#f5e8c5}
+html[data-theme="bluegold"] .bakry-monthly-dues-preview-head span{color:#d8c99e}
+@media(max-width:850px){.bakry-monthly-dues-preview{padding:7px}.bakry-monthly-dues-preview-dialog{width:100%;height:96vh}.bakry-monthly-dues-preview-paper{margin:8px;padding:13px}.bakry-monthly-dues-print-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.bakry-monthly-dues-preview-head{align-items:flex-start;flex-direction:column}.bakry-monthly-dues-preview-actions{width:100%}.bakry-monthly-dues-preview-actions .btn{flex:1}}
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  html,body{height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important}
+  body.bakry-printing-monthly-dues>*:not(#bakry-monthly-dues-print-root){display:none!important;visibility:hidden!important}
+  body.bakry-printing-monthly-dues #bakry-monthly-dues-print-root{position:static!important;display:block!important;visibility:visible!important;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important;color:#111!important}
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-preview-dialog{display:block!important;width:100%!important;height:auto!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;color:#111!important}
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-preview-head{display:none!important}
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-preview-paper{display:block!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;color:#111!important}
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-preview-paper h1{font-size:19pt!important;color:#111!important}
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-period{font-size:11pt!important;color:#222!important}
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-summary{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5mm!important;margin-bottom:5mm!important}
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-summary>div{padding:3mm!important;break-inside:avoid;background:#fff!important;border-color:#aeb8c5!important}
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-summary span{font-size:8pt!important;color:#333!important}
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-summary strong{font-size:10pt!important;color:#111!important}
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-table-wrap{overflow:visible!important}
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-table-wrap table{font-size:7.5pt!important}
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-table-wrap th,body.bakry-printing-monthly-dues .bakry-monthly-dues-print-table-wrap td{padding:2mm 1.5mm!important;border:1px solid #8793a2!important;color:#111!important}
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-table-wrap th{background:#e8edf3!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-footer{margin-top:8mm!important;color:#222!important}
+  body.bakry-printing-monthly-dues .no-print{display:none!important}
+}

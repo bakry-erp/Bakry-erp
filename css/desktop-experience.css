@@ -73,3 +73,34 @@ html[data-theme="bluegold"] .desktop-clock{color:#fff}
 html[data-theme="light"] .bakry-desktop-host{--host-bar:#fff;--host-text:#111827;--host-tab:#f1f5f9;--host-tab-active:#fff;--host-border:#dbe2ea;--host-accent:#2563eb}
 html[data-theme="dark"] .bakry-desktop-host{--host-bar:#101114;--host-text:#f8fafc;--host-tab:#24272d;--host-tab-active:#181b20;--host-border:#383d45;--host-accent:#93c5fd}
 html[data-theme="bluegold"] .bakry-desktop-host{--host-bar:#123b70;--host-text:#fff;--host-tab:#1b4d88;--host-tab-active:#245b99;--host-border:#d2a84b;--host-accent:#e2b84f}
+
+
+/* HF52: refined native open-page tabs. The clock/date widget keeps its existing layout. */
+.desktop-tabbar{height:48px;gap:10px;padding:0 12px;box-shadow:0 2px 9px rgba(15,23,42,.09)}
+.desktop-tab-list{gap:6px;padding:4px 2px;scrollbar-width:thin;scrollbar-color:rgba(127,127,127,.45) transparent}
+.desktop-tab{position:relative;height:35px;min-width:124px;max-width:245px;flex:0 1 190px;padding:0 9px 0 11px;border-radius:10px;border-width:1px;gap:8px;font-family:inherit;font-size:12px;font-weight:700;line-height:1.2;transition:background .15s ease,border-color .15s ease,box-shadow .15s ease,transform .15s ease}
+.desktop-tab:hover{transform:translateY(-1px)}
+.desktop-tab-title{min-width:0;text-align:right}
+.desktop-tab-close{display:grid;place-items:center;width:21px;height:21px;flex:0 0 21px;border-radius:6px;font-size:17px;opacity:.68;transition:background .15s ease,color .15s ease,opacity .15s ease}
+.desktop-tab-close:hover{opacity:1;background:rgba(220,38,38,.12);color:#dc2626}
+.desktop-tab.is-active{font-weight:900;box-shadow:0 3px 9px rgba(15,23,42,.12)}
+.desktop-new-tab{width:34px;height:34px;border-radius:9px;flex:0 0 34px}
+.desktop-view-stack{height:calc(100vh - 48px)}
+html[data-theme="light"] .desktop-tabbar{background:#f8fafc;color:#263449;border-bottom-color:#d9e1eb}
+html[data-theme="light"] .desktop-tab{background:#edf2f8;color:#46566c;border-color:#d8e1eb}
+html[data-theme="light"] .desktop-tab:hover{background:#fff;border-color:#b9c9dc}
+html[data-theme="light"] .desktop-tab.is-active{background:#fff;color:#18263b;border-color:#c48a36;border-bottom-color:#c48a36;box-shadow:0 3px 10px rgba(42,57,79,.12)}
+html[data-theme="light"] .desktop-new-tab{background:#e5edf6;color:#243750}
+html[data-theme="dark"] .desktop-tabbar{background:#121722;color:#edf2f9;border-bottom-color:#3a4658}
+html[data-theme="dark"] .desktop-tab{background:#202a39;color:#cbd5e1;border-color:#3b4a60}
+html[data-theme="dark"] .desktop-tab:hover{background:#29374a;border-color:#60738e}
+html[data-theme="dark"] .desktop-tab.is-active{background:#303d52;color:#fff;border-color:#d0a45b;box-shadow:0 3px 12px rgba(0,0,0,.28)}
+html[data-theme="dark"] .desktop-tab-close:hover{background:rgba(248,113,113,.16);color:#fca5a5}
+html[data-theme="dark"] .desktop-new-tab{background:#303d52;color:#fff}
+html[data-theme="bluegold"] .desktop-tabbar{background:#0d2b4d;color:#f8f2e4;border-bottom-color:#c8a55b}
+html[data-theme="bluegold"] .desktop-tab{background:#16416e;color:#e8eef8;border-color:#32618d}
+html[data-theme="bluegold"] .desktop-tab:hover{background:#1e507f;border-color:#b9914b}
+html[data-theme="bluegold"] .desktop-tab.is-active{background:#e0c47d;color:#102b49;border-color:#f0d998;box-shadow:0 3px 11px rgba(0,0,0,.2)}
+html[data-theme="bluegold"] .desktop-tab-close:hover{background:rgba(15,43,73,.12);color:#8f2b2b}
+html[data-theme="bluegold"] .desktop-new-tab{background:#d8b86b;color:#102b49}
+@media(max-width:620px){.desktop-tabbar{height:44px;gap:5px;padding:0 6px}.desktop-view-stack{height:calc(100vh - 44px)}.desktop-tab{height:32px;min-width:96px;max-width:170px;flex-basis:130px;padding:0 7px;font-size:11px}.desktop-tab-close{width:19px;height:19px;flex-basis:19px}.desktop-new-tab{width:30px;height:30px;flex-basis:30px}}

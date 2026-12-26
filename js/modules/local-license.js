@@ -128,9 +128,7 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmtqcYgRviY5AQDO32qshyoUVdjpD
       if (!this.shouldEnforceLocalMode()) { alert('تفعيل الاشتراك المحلي متاح فقط عند اختيار تشغيل محلي على هذا الجهاز.'); return; }
       const overlay = document.getElementById('local-license-screen');
       if (!overlay) { alert('صفحة تفعيل الاشتراك المحلي غير محملة. حدّث البرنامج ثم حاول مرة أخرى.'); return; }
-      const id = document.getElementById('local-license-installation-id');
-      if (id) id.value = getInstallationId();
-      refreshDeviceFingerprint();
+      refreshDeviceRequestCode();
       const error = document.getElementById('local-license-error');
       if (error) { error.textContent = ''; error.style.display = 'none'; }
       const code = document.getElementById('local-license-code');
@@ -146,30 +144,23 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmtqcYgRviY5AQDO32qshyoUVdjpD
       this.renderManagementCard();
     },
 
-    async copyInstallationId() {
-      const value = getInstallationId();
-      try {
-        await navigator.clipboard.writeText(value);
-        const status = document.getElementById('local-license-copy-status');
-        if (status) status.textContent = 'تم نسخ معرف التثبيت.';
-      } catch (_) {
-        const input = document.getElementById('local-license-installation-id');
-        if (input) { input.value = value; input.select(); }
-        alert('تعذر النسخ التلقائي. تم تحديد معرف التثبيت؛ انسخه يدوياً.');
+    async copyDeviceCode() {
+      const field = document.getElementById('local-license-device-code');
+      const status = document.getElementById('local-license-device-status');
+      let value = String(field?.value || '').trim();
+      if (!value) value = await createDeviceRequestCode().catch(() => '');
+      if (!value) {
+        if (status) status.textContent = 'تعذر تجهيز كود الجهاز.';
+        return;
       }
-    },
-    async copyDeviceFingerprint() {
-      let value = '';
-      try { value = await getCurrentDeviceFingerprint(); }
-      catch (error) { await BakryDialogs.alert(error?.message || 'تعذر قراءة بصمة الجهاز.'); return; }
+      if (field) field.value = value;
       try {
+        if (!navigator.clipboard?.writeText) throw new Error('clipboard unavailable');
         await navigator.clipboard.writeText(value);
-        const status = document.getElementById('local-license-device-status');
-        if (status) status.textContent = 'تم نسخ بصمة جهاز Windows. أرسلها مع معرف التثبيت لإصدار الترخيص.';
+        if (status) status.textContent = 'تم نسخ كود الجهاز.';
       } catch (_) {
-        const input = document.getElementById('local-license-device-fingerprint');
-        if (input) { input.value = value; input.select(); }
-        await BakryDialogs.alert('تم تحديد بصمة الجهاز؛ انسخها يدوياً.');
+        if (field) { field.focus(); field.select(); }
+        if (status) status.textContent = 'تم تحديد كود الجهاز؛ انسخه يدويًا.';
       }
     },
 
@@ -184,10 +175,10 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmtqcYgRviY5AQDO32qshyoUVdjpD
         const verified = await verifyToken(code);
         const payload = verified.payload;
         const installationId = getInstallationId();
-        if (payload.installationId !== installationId) throw new Error('هذا الكود صادر لتثبيت آخر. أرسل معرف التثبيت الصحيح لإصدار كود مطابق.');
+        if (payload.installationId !== installationId) throw new Error('كود التفعيل غير مطابق لهذا الجهاز. اطلب كود تفعيل جديد.');
         if (payload.deviceFingerprint) {
           const actualFingerprint = await getCurrentDeviceFingerprint();
-          if (payload.deviceFingerprint.toLowerCase() !== actualFingerprint) throw new Error('هذا الترخيص مرتبط بجهاز Windows آخر. انسخ بصمة الجهاز الحالية واطلب كودًا جديدًا.');
+          if (payload.deviceFingerprint.toLowerCase() !== actualFingerprint) throw new Error('كود التفعيل غير مطابق لهذا الجهاز. اطلب كود تفعيل جديد.');
         }
         const now = Date.now();
         const issuedAt = Date.parse(payload.issuedAt || '');
@@ -391,27 +382,38 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmtqcYgRviY5AQDO32qshyoUVdjpD
   async function getCurrentDeviceFingerprint() {
     const bridge = window.BakrySQLiteBridge;
     if (!bridge || typeof bridge.getDeviceIdentity !== 'function') {
-      throw new Error('ربط الترخيص ببصمة الجهاز متاح داخل نسخة Windows EXE فقط.');
+      throw new Error('تعذر تجهيز كود الجهاز على هذا الجهاز.');
     }
     await bridge.connect?.();
     const identity = await bridge.getDeviceIdentity();
     const fingerprint = String(identity?.fingerprint || '').toLowerCase();
-    if (!/^[a-f0-9]{64}$/.test(fingerprint)) throw new Error('بصمة جهاز Windows غير صالحة.');
+    if (!/^[a-f0-9]{64}$/.test(fingerprint)) throw new Error('تعذر تجهيز كود الجهاز على هذا الجهاز.');
     return fingerprint;
   }
-  async function refreshDeviceFingerprint() {
-    const input = document.getElementById('local-license-device-fingerprint');
+  async function createDeviceRequestCode() {
+    const fingerprint = await getCurrentDeviceFingerprint();
+    const request = {
+      app: 'bakry-erp-local',
+      version: 1,
+      installationId: getInstallationId(),
+      deviceFingerprint: fingerprint
+    };
+    const encoded = btoa(JSON.stringify(request))
+      .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+    return 'BKRYREQ1.' + encoded;
+  }
+  async function refreshDeviceRequestCode() {
+    const field = document.getElementById('local-license-device-code');
     const status = document.getElementById('local-license-device-status');
-    if (!input) return null;
-    input.value = 'جارٍ فحص جهاز Windows…';
+    if (!field) return null;
+    field.value = '';
+    if (status) status.textContent = '';
     try {
-      const fingerprint = await getCurrentDeviceFingerprint();
-      input.value = fingerprint;
-      if (status) status.textContent = 'هذا الترخيص سيعمل على نسخة Windows الحالية فقط عند إصدار كود مرتبط بهذه البصمة.';
-      return fingerprint;
-    } catch (error) {
-      input.value = '';
-      if (status) status.textContent = error?.message || 'تعذر قراءة بصمة الجهاز.';
+      const code = await createDeviceRequestCode();
+      field.value = code;
+      return code;
+    } catch (_) {
+      if (status) status.textContent = 'تعذر تجهيز كود الجهاز.';
       return null;
     }
   }
