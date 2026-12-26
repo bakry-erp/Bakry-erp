@@ -2,8 +2,6 @@ name: Publish Bakry ERP HF53 Direct Release
 
 on:
   push:
-    branches:
-      - 'release-trigger/**'
   workflow_dispatch:
 
 permissions:
@@ -16,6 +14,7 @@ concurrency:
 
 jobs:
   publish:
+    if: startsWith(github.ref, 'refs/heads/release-trigger/')
     name: Build source package and publish HF53
     runs-on: ubuntu-latest
     timeout-minutes: 100
