@@ -1,12 +1,18 @@
-# Optional external llama.cpp runtime
+# Bundled local AI engine
 
-This directory intentionally contains no bundled llama.cpp executables, DLLs, shared libraries, or GGUF models.
+The HF55 Windows installers include a local llama.cpp runtime and the DigitalAhmed V3 Q4_K_M Arabic model. They are packaged during the release build and included in the installer; the application does not download either component after installation.
 
-Bakry AI starts in its built-in offline rules mode and does not require a language model.
-If a user chooses the optional model engine, they must select a compatible llama.cpp runner
-and GGUF model from a location on their own computer. The selected paths are stored in the
-user's local application data. Nothing is downloaded automatically.
+## Supported Windows targets
 
-For Windows, select a runner together with all of its matching dependency DLL files in the
-same external runtime directory. The ERP falls back to rules mode if the selected runtime
-cannot be loaded or launched.
+- Windows 10/11 x64: static CPU runtime.
+- Windows 10/11 x86: static 32-bit CPU runtime.
+- Windows 7 x64: Windows 7-compatible static CPU runtime.
+- Windows 7 x86: shared static 32-bit CPU runtime.
+
+The application selects the runtime that matches the current Windows version and process architecture. It checks the runtime manifest, PE architecture and SHA-256 before accepting the packaged runner. A low-memory device may use the built-in lightweight fallback rather than loading a model it cannot safely run.
+
+## Offline and data protection
+
+The engine and model run locally. No external API or subscription is required and no model is downloaded at first launch. Customer, invoice, installment and treasury figures must come from the authorized local SQLite query layer; the language model is not a source of financial figures and cannot commit financial changes.
+
+The generated EXE/runtime and GGUF binaries are release assets and are not stored as ordinary source files in this repository. The full-project ZIP includes the tracked project source and generated offline frontend bundle; the Windows installers include the runtime and model.
