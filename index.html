@@ -4,7 +4,7 @@
     <meta name="bakry-runtime-mode" content="local-only">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <!-- Platform engines run before CSS so the installed PWA surface is locked before first paint. -->
-    <script src="js/platform/local-runtime-policy.js?v=9.4.17-r61-hf52"></script>
+    <script src="js/platform/local-runtime-policy.js?v=9.4.17-r61-hf40"></script>
     <script src="js/platform/browser-engine.js?v=9.4.17-r61"></script>
     <script src="js/platform/pwa-engine.js?v=9.4.17-r61"></script>
     <script src="js/platform/pwa-install.js?v=9.4.17-r61" defer></script>
@@ -61,7 +61,7 @@
 <link rel="stylesheet" href="css/desktop-experience.css?v=9.4.17-r61-hf52">
 <link rel="stylesheet" href="css/desktop-notification-center.css?v=9.4.17-r61-hf40">
 <link rel="stylesheet" href="css/bakry-requested-ux-v9414.css?v=9.4.17-r61">
-    <link rel="stylesheet" href="css/bakry-scanner-and-print.css?v=9.4.17-r61-hf40">
+    <link rel="stylesheet" href="css/bakry-scanner-and-print.css?v=9.4.17-r61-hf52">
     <link rel="stylesheet" href="css/bakry-v9417-dark-blue-theme-hotfix.css?v=9.4.17-r61-hf40">
     <link rel="stylesheet" href="css/dashboard-customer-stats.css?v=9.4.17-r61-hf40">
     <link rel="stylesheet" href="css/hf9-features.css?v=9.4.17-r61-hf40">
@@ -75,7 +75,7 @@
     <link rel="stylesheet" href="css/financial-ledger-tools.css?v=9.4.17-r61-hf40">
     <link rel="stylesheet" href="css/hf31-credit-ai.css?v=9.4.17-r61-hf40">
     <link rel="stylesheet" href="css/bakry-hf38-page-repair.css?v=9.4.17-r61-hf40">
-    <link rel="stylesheet" href="css/hf31-layout-alignment.css?v=9.4.17-r61-hf40">
+    <link rel="stylesheet" href="css/hf31-layout-alignment.css?v=9.4.17-r61-hf52">
 </head>
 <body>
     <!-- Demo Mode Warning Banner -->
@@ -89,6 +89,7 @@
       .bakry-trial-banner .trial-copy{display:flex;align-items:flex-start;gap:10px;min-width:0;flex:1}
       .bakry-trial-banner .trial-copy>i{color:var(--trial-accent);font-size:17px;margin-top:3px;flex:none}
       .bakry-trial-banner .trial-message{margin:0;font-size:13px;font-weight:700;line-height:1.8;overflow-wrap:anywhere}
+      .bakry-trial-banner .trial-label{display:block;margin:0 0 3px;font-size:12px;font-weight:900;color:var(--trial-accent);line-height:1.5}
       .bakry-trial-banner .btn{background:var(--trial-accent);border-color:var(--trial-accent);color:var(--trial-button-text);white-space:nowrap;flex:none}
       .bakry-trial-banner .btn:hover{filter:brightness(.94)}
       .bakry-trial-banner-app{margin:8px 14px}
@@ -110,7 +111,7 @@
                 <div class="login-watermark" style="font-size:11px;margin-top:6px;font-family:Cairo,sans-serif;"><strong>Hossam Hamaki</strong><br><span>الدعم الفني: 01105353506</span></div>
             </div>
             
-            <div id="trial-mode-login-banner" class="hidden bakry-trial-banner" role="status" aria-live="polite" aria-hidden="true"><div class="trial-copy"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i><p class="trial-message">نسخة تجريبية محدودة للتقييم والدعاية لتفعيل النسخة الكاملة بدون قيود يرجى التواصل مع Hossam Hamaki</p></div><button type="button" class="btn" onclick="App.LocalLicense.openActivationPage()"><i class="fa-solid fa-key"></i> تفعيل النسخة الكاملة</button></div>
+            <div id="trial-mode-login-banner" class="hidden bakry-trial-banner" role="status" aria-live="polite" aria-hidden="true"><div class="trial-copy"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i><div class="trial-text"><strong class="trial-label">معرض البكري — النسخة التجريبية</strong><p class="trial-message">نسخة تجريبية محدودة للتقييم والدعاية لتفعيل النسخة الكاملة بدون قيود يرجى التواصل مع Hossam Hamaki</p></div></div><button type="button" class="btn" onclick="App.LocalLicense.openActivationPage()"><i class="fa-solid fa-key"></i> تفعيل النسخة الكاملة</button></div>
                 <form id="main-login-form" name="bakry_tenant_login_form" autocomplete="off" data-credential-scope="tenant-login" onsubmit="App.Auth.login(event)">
                 <div class="form-group mb-3">
                     <label for="login-mode-select"><i class="fa-solid fa-network-wired"></i> طريقة الاتصال:</label>
@@ -187,7 +188,7 @@
     <!-- ================= MAIN APP WRAPPER ================= -->
     <div class="app-container" id="app-wrapper" aria-hidden="true">
         <div id="local-license-readonly-banner" role="status" aria-live="polite">وضع القراءة فقط: لم يتم تفعيل اشتراك محلي صالح. يمكنك الاطلاع على البيانات، لكن الإضافة والتعديل والحذف وتغيير كلمات المرور متوقفة.</div>
-        <div id="trial-mode-banner" class="hidden bakry-trial-banner bakry-trial-banner-app" role="status" aria-live="polite" aria-hidden="true"><div class="trial-copy"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i><p class="trial-message">نسخة تجريبية محدودة للتقييم والدعاية لتفعيل النسخة الكاملة بدون قيود يرجى التواصل مع Hossam Hamaki</p></div><button type="button" class="btn" onclick="App.LocalLicense.openActivationPage()"><i class="fa-solid fa-key"></i> تفعيل النسخة الكاملة</button></div>
+        <div id="trial-mode-banner" class="hidden bakry-trial-banner bakry-trial-banner-app" role="status" aria-live="polite" aria-hidden="true"><div class="trial-copy"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i><div class="trial-text"><strong class="trial-label">معرض البكري — النسخة التجريبية</strong><p class="trial-message">نسخة تجريبية محدودة للتقييم والدعاية لتفعيل النسخة الكاملة بدون قيود يرجى التواصل مع Hossam Hamaki</p></div></div><button type="button" class="btn" onclick="App.LocalLicense.openActivationPage()"><i class="fa-solid fa-key"></i> تفعيل النسخة الكاملة</button></div>
         <!-- Sidebar Navigation -->
         <aside class="sidebar" id="bakry-sidebar">
             <div class="sidebar-brand">
@@ -4344,7 +4345,7 @@
     <script src="js/core/installment-engine.js?v=9.4.17-r61"></script>
     <script src="js/app.js?v=9.4.17-r61"></script>
     <script src="js/core/app-activity.js?v=9.4.17-r61"></script>
-    <script src="js/core/app-navigation.js?v=9.4.17-r61-hf40"></script>
+    <script src="js/core/app-navigation.js?v=9.4.17-r61-hf52"></script>
     <script src="js/core/app-data.js?v=9.4.17-r61-hf40"></script>
     <script src="js/core/app-permissions.js?v=9.4.17-r61-hf40"></script>
     <script src="js/core/app-search.js?v=9.4.17-r61"></script>
@@ -4370,7 +4371,7 @@
     <script src="js/modules/live-metrics.js?v=9.4.17-r61-hf40"></script>
     <script src="js/modules/defaults.js?v=9.4.17-r61"></script>
     <script src="js/modules/traffic.js?v=9.4.17-r61-hf40"></script>
-    <script src="js/modules/reports.js?v=9.4.17-r61-hf40"></script>
+    <script src="js/modules/reports.js?v=9.4.17-r61-hf52"></script>
     <script src="js/modules/inventory-audit.js?v=9.4.17-r61"></script>
     <script src="js/modules/inventory-audit-pdf.js?v=9.4.17-r61"></script>
     <script src="js/modules/settings.js?v=9.4.17-r61-hf40"></script>
@@ -4401,7 +4402,7 @@
 <script src="js/ui/brand-and-interactions.js?v=9.4.17-r61"></script>
 <script src="js/ui/context-menu.js?v=9.4.17-r61"></script>
 
-<script src="js/core/app-release.js?v=9.4.17-r61-hf40"></script>
+<script src="js/core/app-release.js?v=9.4.17-r61-hf52"></script>
 <script src="js/platform/service-worker-registration.js?v=9.4.17-r61"></script>
 <script src="js/platform/release-updater.js?v=9.4.17-r61"></script>
 
