@@ -1,3 +1,4 @@
+# HF55 release trigger: validated Windows x86/x64 and source ZIP.
 name: Publish Bakry ERP HF55 Direct Release
 
 on:
@@ -14,7 +15,7 @@ concurrency:
 
 jobs:
   publish:
-    if: startsWith(github.ref, 'refs/heads/release-trigger/hf55')
+    if: false # HF55 pipeline is already running from the previous trigger commit.
     name: Build source package and publish HF55
     runs-on: ubuntu-latest
     timeout-minutes: 100
