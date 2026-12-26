@@ -43,6 +43,6 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Print exact release resource digests
         run: |
-          sha256sum index.html css/hf31-layout-alignment.css js/core/app-release.js
+          sha256sum index.html css/hf31-layout-alignment.css js/core/app-release.js js/modules/bakry-ai.js
       - name: Compare all pages with the Customers reference
         run: node scripts/tests/hf55-layout-geometry.browser.mjs
