@@ -60,7 +60,7 @@ concurrency:
 
 jobs:
   build-windows7:
-    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[hf55-release]')
+    if: github.event_name != 'push'
     name: Windows 7 ${{ matrix.arch }} build
     runs-on: windows-2022
     timeout-minutes: 75
