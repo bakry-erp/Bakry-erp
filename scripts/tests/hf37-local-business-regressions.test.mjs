@@ -1647,7 +1647,8 @@ test('HF53 page containment preserves HF31 shell geometry and confines overflow 
   assert.doesNotMatch(css, /\.sidebar\s*\{/);
   assert.doesNotMatch(css, /width:\s*580px|grid-template-columns:\s*repeat\(2|min-width:\s*130px/);
   assert.doesNotMatch(css, /\.content-wrapper\s*\{[^}]*padding\s*:/s);
-  assert.doesNotMatch(css, /\.main-content\s*\{[^}]*margin-right\s*:/s);
+  const uncommented = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.doesNotMatch(uncommented, /\.main-content\s*\{[^}]*margin-right\s*:/s);
 });
 
 test('dark and blue-gold themes style purchase tabs, credit profile and supplier sales controls', () => {
