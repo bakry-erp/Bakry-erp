@@ -22,8 +22,8 @@ test('HF31 fixed sidebar and main-content offset are unchanged', async () => {
   assert.match(main, /margin-right:\s*270px/);
   assert.match(main, /flex:\s*1/);
   assert.match(main, /min-width:\s*0/);
-  assert.doesNotMatch(main, /width\s*:/);
-  assert.doesNotMatch(main, /max-width\s*:/);
+  assert.doesNotMatch(main, /(?:^|;)\s*width\s*:/);
+  assert.doesNotMatch(main, /(?:^|;)\s*max-width\s*:/);
 });
 
 test('HF39 containment no longer imposes width caps or global title wrapping', async () => {
