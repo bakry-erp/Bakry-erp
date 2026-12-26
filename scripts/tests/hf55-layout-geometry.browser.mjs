@@ -52,18 +52,19 @@ try {
   const page = await browser.newPage();
   await page.setContent(testHtml, { waitUntil: 'load' });
 
-  // Enter the authenticated workspace state without running application logic.
+  // Emulate the authenticated state set by the real local login flow.
   await page.evaluate(() => {
+    document.documentElement.classList.add('bakry-authenticated');
+    document.documentElement.classList.remove('bakry-auth-pending');
     const overlay = document.getElementById('login-overlay');
     if (overlay) overlay.style.display = 'none';
     const app = document.getElementById('app-wrapper');
     if (!app) throw new Error('Application shell #app-wrapper is missing.');
     app.classList.remove('blur-content');
     app.removeAttribute('aria-hidden');
-    app.style.display = 'flex';
-    app.style.visibility = 'visible';
-    app.style.width = '100%';
-    app.style.minWidth = '0';
+    app.style.removeProperty('display');
+    app.style.removeProperty('width');
+    app.style.removeProperty('min-width');
     document.body.style.width = '100%';
     document.body.style.minWidth = '0';
     document.documentElement.style.width = '100%';
