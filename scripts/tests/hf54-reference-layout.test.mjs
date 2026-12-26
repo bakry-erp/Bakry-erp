@@ -42,6 +42,11 @@ test('HF54 applies the Customers reference page canvas to all 14 affected pages'
     assert.ok(hf54.includes('#' + id), 'missing reference layout scope: ' + id);
   }
 
+  const hf55 = css.slice(css.indexOf('HF55: enforce the reference canvas'));
+  assert.ok(hf55.length > 0, 'HF55 explicit top-level width contract must be present');
+  assert.match(hf55, /width:\\s*100%/);
+  assert.match(hf55, /max-width:\\s*100%/);
+
   assert.equal(affectedPages.length, 14);
   assert.doesNotMatch(hf54, /#customers-page/, 'the reference page must not be modified by the repair layer');
   assert.match(hf54, /#calculator-page > div\[style\*="justify-content: center"\][\s\S]*?width:\s*100%\s*!important/);
@@ -51,10 +56,10 @@ test('HF54 applies the Customers reference page canvas to all 14 affected pages'
   assert.equal(manifest.version, '9.4.17');
   assert.equal(manifest.displayVersion, 'V9.4.17');
   assert.equal(manifest.release, 'R6.1');
-  assert.equal(manifest.hotfixRevision, 54);
+  assert.equal(manifest.hotfixRevision, 55);
   assert.equal(manifest.schemaVersion, 8);
   assert.equal(manifest.workerProtocol, 13);
-  assert.equal(manifest.cacheName, 'bakry-erp-local-v9417-r61-hf54');
+  assert.equal(manifest.cacheName, 'bakry-erp-local-v9417-r61-hf55');
 });
 
 test('HF54 constrains page children without rewriting global sidebar or business behavior', async () => {
