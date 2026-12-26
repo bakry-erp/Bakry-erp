@@ -298,10 +298,10 @@ test('new Windows licenses carry signed device binding through the native API an
   assert.match(license, /getCurrentDeviceFingerprint/);
   assert.match(bridge, /api\/local-sqlite\/device-identity/);
   assert.match(html, /local-license-device-code/);
-  assert.match(html, /App\\.LocalLicense\\.copyDeviceCode\\(\\)/);
+  assert.ok(html.includes('App.LocalLicense.copyDeviceCode()'));
   assert.doesNotMatch(html, /local-license-device-fingerprint/);
-  assert.match(license, /BKRYREQ1\\./);
-  assert.match(license, /deviceFingerprint:\\s*fingerprint/);
+  assert.ok(license.includes('BKRYREQ1.'));
+  assert.match(license, /deviceFingerprint:\s*fingerprint/);
   assert.match(api, /get_device_fingerprint/);
   assert.match(native, /_assert_license_device_binding/);
   assert.match(issuer, /device-fingerprint/);
