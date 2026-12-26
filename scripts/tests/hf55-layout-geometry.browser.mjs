@@ -4,35 +4,34 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const htmlPath = resolve(root, 'index.html');
-const originalHtml = await readFile(htmlPath, 'utf8');
+const originalHtml = await readFile(resolve(root, 'index.html'), 'utf8');
 
 function attributes(tag) {
   const values = {};
-  for (const match of tag.matchAll(/([\\w:-]+)\\s*=\\s*(?:"([^"]*)"|'([^']*)')/g)) {
+  for (const match of tag.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
     values[match[1].toLowerCase()] = match[2] ?? match[3] ?? '';
   }
   return values;
 }
 
-const stylesheetTags = [...originalHtml.matchAll(/<link\\b[^>]*>/gi)]
+const stylesheetTags = [...originalHtml.matchAll(/<link\b[^>]*>/gi)]
   .map(match => attributes(match[0]))
-  .filter(attrs => String(attrs.rel || '').toLowerCase().split(/\\s+/).includes('stylesheet'));
+  .filter(attrs => String(attrs.rel || '').toLowerCase().split(/\s+/).includes('stylesheet'));
 if (!stylesheetTags.length) throw new Error('No local stylesheets were found in index.html.');
 
 const stylesheetText = [];
 for (const attrs of stylesheetTags) {
   const href = String(attrs.href || '').split('?')[0];
-  if (!href || /^(?:https?:|data:|\\/\\/)/i.test(href)) continue;
-  const localPath = resolve(root, decodeURIComponent(href.replace(/^\\.\\//, '')));
+  if (!href || /^(?:https?:|data:|\/\/)/i.test(href)) continue;
+  const localPath = resolve(root, decodeURIComponent(href.replace(/^\.\//, '')));
   stylesheetText.push(await readFile(localPath, 'utf8'));
 }
 
-const safeCss = stylesheetText.join('\\n').replace(/<\\/style/gi, '<\\\\/style');
+const safeCss = stylesheetText.join('\n');
 const baseHref = pathToFileURL(root + '/').href;
 const testHtml = originalHtml
-  .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script\\s*>/gi, '')
-  .replace(/<link\\b[^>]*>/gi, tag => /rel\\s*=\\s*["'][^"']*stylesheet/i.test(tag) ? '' : tag)
+  .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '')
+  .replace(/<link\b[^>]*>/gi, tag => /rel\s*=\s*["'][^"']*stylesheet/i.test(tag) ? '' : tag)
   .replace(/<head([^>]*)>/i, (_match, attrs) =>
     '<head' + attrs + '><base href="' + baseHref + '"><style>' + safeCss + '</style>');
 
@@ -62,17 +61,15 @@ try {
       node.classList.add('active');
       const box = node.getBoundingClientRect();
       const wrapper = node.closest('.content-wrapper');
-      const wrapperBox = wrapper.getBoundingClientRect();
       const style = getComputedStyle(wrapper);
       return {
         left: box.left, right: box.right, width: box.width,
         paddingLeft: parseFloat(style.paddingLeft),
-        paddingRight: parseFloat(style.paddingRight),
-        wrapperLeft: wrapperBox.left, wrapperRight: wrapperBox.right
+        paddingRight: parseFloat(style.paddingRight)
       };
     });
     if (Math.abs(reference.paddingLeft - reference.paddingRight) > 0.5) {
-      throw new Error(`Reference gutters differ at ${viewport.width}px: ${JSON.stringify(reference)}`);
+      throw new Error('Reference gutters differ at ' + viewport.width + 'px: ' + JSON.stringify(reference));
     }
 
     for (const id of pages) {
@@ -107,27 +104,29 @@ try {
 
       const errors = [];
       if (Math.abs(result.left - reference.left) > 1 || Math.abs(result.right - reference.right) > 1) {
-        errors.push(`outer canvas differs from Customers (L/R ${result.left.toFixed(1)}/${result.right.toFixed(1)} vs ${reference.left.toFixed(1)}/${reference.right.toFixed(1)})`);
+        errors.push('outer canvas differs from Customers');
       }
       if (Math.abs(result.paddingLeft - reference.paddingLeft) > 0.5 ||
           Math.abs(result.paddingRight - reference.paddingRight) > 0.5) {
         errors.push('content wrapper gutters differ from Customers');
       }
       for (const child of result.children) {
+        const name = child.tag + '#' + child.id + '.' + child.className;
         if (child.left < result.left - 1 || child.right > result.right + 1) {
-          errors.push(`top-level section overflows canvas: ${child.tag}#${child.id}.${child.className} (${child.left.toFixed(1)}..${child.right.toFixed(1)})`);
+          errors.push('top-level section overflows canvas: ' + name);
         }
         if (Math.abs(child.left - result.left) > 1 || Math.abs(child.right - result.right) > 1) {
-          errors.push(`top-level section does not fill reference width: ${child.tag}#${child.id}.${child.className} (${child.width.toFixed(1)}px vs ${result.width.toFixed(1)}px canvas)`);
+          errors.push('top-level section does not fill reference width: ' + name);
         }
       }
       if (errors.length) {
-        throw new Error(`${id} at ${viewport.width}x${viewport.height}:\\n- ${errors.join('\\n- ')}`);
+        throw new Error(id + ' at ' + viewport.width + 'x' + viewport.height + ': ' + errors.join('; '));
       }
-      console.log(`PASS ${id} ${viewport.width}x${viewport.height} — canvas ${result.width.toFixed(1)}px; ${result.children.length} top-level sections aligned`);
+      console.log('PASS ' + id + ' ' + viewport.width + 'x' + viewport.height +
+        ' — canvas ' + result.width.toFixed(1) + 'px; ' + result.children.length + ' top-level sections aligned');
     }
   }
-  console.log(`PASS: all ${pages.length} pages match the Customers reference across ${viewports.length} desktop widths.`);
+  console.log('PASS: all ' + pages.length + ' pages match the Customers reference across ' + viewports.length + ' desktop widths.');
 } finally {
   await browser.close();
 }
