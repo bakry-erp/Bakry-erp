@@ -298,6 +298,7 @@ def test_local_model_scopes_showroom_context_and_keeps_follow_up_history(tmp_pat
         assert "customers.sqlite" not in prompt
         assert command[command.index("-n") + 1] == ("160" if device["is64Bit"] else "64")
         assert "-cnv" in command
+        assert "-st" in command
         assert "--no-display-prompt" in command
         assert "--temp" not in command
 
