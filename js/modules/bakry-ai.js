@@ -9,11 +9,11 @@
     let text = String(value ?? '');
     // Stop at the first literal EOS token. Some model builds expose the
     // terminator as printable text instead of consuming it internally.
-    const eos = /\\[\\s*end\\s+of\\s+(?:text|task)\\s*\\]|\\bend\\s+of\\s+text\\b|<\\|(?:end_of_text|im_end|eot_id|fim_suffix|endoftext|end_of_task)\\|>|<\\|[^|]+\\|>|<\\/s>/i;
+    const eos = /\[\s*end\s+of\s+(?:text|task)\s*\]|\bend\s+of\s+text\b|<\|(?:end_of_text|im_end|eot_id|fim_suffix|endoftext|end_of_task)\|>|<\|[^|]+\|>|<\/s>/i;
     const eosMatch = eos.exec(text);
     if (eosMatch) text = text.slice(0, eosMatch.index);
     text = text.replace(
-      /\\[\\s*(?:الإجابة\\s+على\\s+المستخدم|إجابة\\s+على\\s+المستخدم|answer\\s+to\\s+(?:the\\s+)?user|answer\\s+for\\s+(?:the\\s+)?user|user[- ]facing\\s+answer|final\\s+answer)\\s*\\]/gi,
+      /\[\s*(?:الإجابة\s+على\s+المستخدم|إجابة\s+على\s+المستخدم|answer\s+to\s+(?:the\s+)?user|answer\s+for\s+(?:the\s+)?user|user[- ]facing\s+answer|final\s+answer)\s*\]/gi,
       ''
     );
     // Hide source/debug lines even in messages restored from older sessions.
