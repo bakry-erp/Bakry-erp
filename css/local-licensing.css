@@ -12,3 +12,8 @@ html.bakry-local-unlicensed #app-wrapper [data-permission="write"], html.bakry-l
 html.bakry-local-unlicensed #app-wrapper form button[type="submit"], html.bakry-local-unlicensed #app-wrapper form input[type="submit"] { display: none !important; }
 #local-license-management-card .license-meta { display: grid; grid-template-columns: minmax(120px, .7fr) 1.3fr; gap: 8px 14px; line-height: 1.9; overflow-wrap: anywhere; }
 @media (max-width: 600px) { .local-license-card { border-radius: 16px; } #local-license-management-card .license-meta { grid-template-columns: 1fr; gap: 2px; } }
+
+#local-license-device-code{min-height:100px;max-height:150px;resize:vertical;overflow-wrap:anywhere;font-size:11px;line-height:1.55;background:var(--input-bg,#fff);border-color:var(--border-color,#cbd5e1)}
+#local-license-device-status{display:block;min-height:1.4em;margin-top:6px;font-size:11px;line-height:1.5}
+html[data-theme="dark"] #local-license-device-code{background:#111b2b;border-color:#42516a;color:#eaf0f8}
+html[data-theme="bluegold"] #local-license-device-code{background:#0f2d50;border-color:#b6944e;color:#f1e7cb}
