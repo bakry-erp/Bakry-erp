@@ -41,5 +41,8 @@ jobs:
           npm install --no-save --no-audit --no-fund playwright@1.56.1
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Print exact release resource digests
+        run: |
+          sha256sum index.html css/hf31-layout-alignment.css js/core/app-release.js
       - name: Compare all pages with the Customers reference
         run: node scripts/tests/hf55-layout-geometry.browser.mjs
