@@ -677,7 +677,7 @@
       },
       {
         "url": "./js/core/app-release.js?v=9.4.17-r61-hf53",
-        "sha256": "d77c8c1fb8b91df4d2ba24b4c77bd44b84e34bc9d35d2db8c8004e2151c51802",
+        "sha256": "1358e8124ec9c7b58026f3b90dd4a3ff452492407c4f24193c52ae63c57b4b49",
         "required": true
       },
       {
@@ -1587,7 +1587,7 @@
       },
       {
         "url": "./desktop-tabs.html?v=9.4.17-r61-hf53",
-        "sha256": "895334a2175679f956449b5efc12c55738a752a0af4adee8d2919b559f662179",
+        "sha256": "0ea73a5cdedc0255fd67fa880c153fb3efd149588d21caf0a5e7b804da460ae4",
         "required": true
       },
       {
