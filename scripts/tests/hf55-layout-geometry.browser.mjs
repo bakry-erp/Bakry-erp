@@ -61,6 +61,14 @@ try {
       node.classList.add('active');
       const box = node.getBoundingClientRect();
       const wrapper = node.closest('.content-wrapper');
+      if (!wrapper) {
+        const ancestry = [];
+        for (let current = node.parentElement; current && ancestry.length < 8; current = current.parentElement) {
+          ancestry.push(current.tagName.toLowerCase() + (current.id ? '#' + current.id : '') +
+            (typeof current.className === 'string' && current.className ? '.' + current.className.trim().replace(/\\s+/g, '.') : ''));
+        }
+        throw new Error('Customers reference is outside .content-wrapper. DOM ancestry: ' + ancestry.join(' <- '));
+      }
       const style = getComputedStyle(wrapper);
       return {
         left: box.left, right: box.right, width: box.width,
@@ -93,11 +101,20 @@ try {
           };
         }).filter(child => child.display !== 'none' && child.width > 0);
         const wrapper = node.closest('.content-wrapper');
-        const wrapperStyle = getComputedStyle(wrapper);
+        const wrapperStyle = wrapper ? getComputedStyle(wrapper) : null;
+        const ancestry = [];
+        if (!wrapper) {
+          for (let current = node.parentElement; current && ancestry.length < 8; current = current.parentElement) {
+            ancestry.push(current.tagName.toLowerCase() + (current.id ? '#' + current.id : '') +
+              (typeof current.className === 'string' && current.className ? '.' + current.className.trim().replace(/\\s+/g, '.') : ''));
+          }
+        }
         return {
           left: box.left, right: box.right, width: box.width,
-          paddingLeft: parseFloat(wrapperStyle.paddingLeft),
-          paddingRight: parseFloat(wrapperStyle.paddingRight),
+          wrapperFound: Boolean(wrapper),
+          ancestry: ancestry.join(' <- '),
+          paddingLeft: wrapperStyle ? parseFloat(wrapperStyle.paddingLeft) : null,
+          paddingRight: wrapperStyle ? parseFloat(wrapperStyle.paddingRight) : null,
           children
         };
       }, id);
@@ -106,7 +123,9 @@ try {
       if (Math.abs(result.left - reference.left) > 1 || Math.abs(result.right - reference.right) > 1) {
         errors.push('outer canvas differs from Customers');
       }
-      if (Math.abs(result.paddingLeft - reference.paddingLeft) > 0.5 ||
+      if (!result.wrapperFound) {
+        errors.push('page is outside .content-wrapper; DOM ancestry: ' + result.ancestry);
+      } else if (Math.abs(result.paddingLeft - reference.paddingLeft) > 0.5 ||
           Math.abs(result.paddingRight - reference.paddingRight) > 0.5) {
         errors.push('content wrapper gutters differ from Customers');
       }
