@@ -225,6 +225,8 @@ test('Bakry AI chat UI removes EOS tokens and prompt placeholders', async () => 
   assert.ok(ui.includes('im_end'));
   assert.ok(ui.includes('eot_id'));
   assert.ok(ui.includes('الإجابة\\s+على\\s+المستخدم'));
+  assert.ok(ui.includes('```'));
+  assert.ok(ui.includes('SELECT\\b'));
 });
 
 test('manual update signal advances internal hotfix without changing public release identity', async () => {
