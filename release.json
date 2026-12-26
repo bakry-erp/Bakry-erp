@@ -679,7 +679,7 @@
       },
       {
         "url": "./js/core/app-release.js?v=9.4.17-r61-hf55",
-        "sha256": "81d64fd89f1c1e3bd0e894443f8d0491f8123f843ca4474c107094bdaf288d9a",
+        "sha256": "a0fe074eaca97924e441a4beaf17de1380e16fbdbdcb4c55405bd8f01633b67c",
         "required": true
       },
       {
@@ -1469,7 +1469,7 @@
       },
       {
         "url": "./index.html?v=9.4.17-r61-hf55",
-        "sha256": "ae1dc14e1ad75bb44f132d28d6203f4bb7ff2f62d3331d5389a239f93b459173",
+        "sha256": "11e337a2c76accdbba13a7b6786769310229bde879abf1c3d40674fccb8c9daf",
         "required": true
       },
       {
@@ -1854,7 +1854,7 @@
       },
       {
         "url": "./css/hf31-layout-alignment.css?v=9.4.17-r61-hf55",
-        "sha256": "699bc8ce7b659f2181773f07c76618baaf939a561998ef7f924e6534ae748e36",
+        "sha256": "677aa20069a839538fb0498e7ede0cd2db9200bab9debe1c0de2ca7099c437d6",
         "required": true
       }
     ]
