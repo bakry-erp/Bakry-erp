@@ -7,6 +7,20 @@
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function sanitizeChatText(value) {
     let text = String(value ?? '');
+    // Remove source blocks and obvious command/code lines from saved and new chat text.
+    text = text.replace(/```[\s\S]*?(?:```|$)/g, '');
+    text = text.split(/\r?\n/).filter(line =>
+      !/^\s*(?:import\s+[\w.]+|from\s+[\w.]+\s+import\b|def\s+\w+\s*\(|class\s+\w+\s*[:(]|(?:const|let|var)\s+[$\w]+\s*=|function\s+[$\w]+\s*\(|SELECT\b|INSERT\s+INTO\b|UPDATE\s+\w+\s+SET\b|DELETE\s+FROM\b|CREATE\s+TABLE\b|git\s+(?:clone|commit|push|pull)\b|npm\s+(?:install|run)\b|pip\s+install\b|<script\b)/i.test(line)
+    ).join('\n');
+    // Stop at the first literal EOS token. Some model builds expose the
+    // terminator as printable text instead of consuming it internally.
+    const eos = /\[\s*end\s+of\s+(?:text|task)\s*\]|\bend\s+of\s+text\b|<\|(?:end_of_text|im_end|eot_id|fim_suffix|endoftext|end_of_task)\|>|<\|[^|]+\|>|<\/s>/i;
+    const eosMatch = eos.exec(text);
+    if (eosMatch) text = text.slice(0, eosMatch.index);
+    text = text.replace(
+      /\[\s*(?:الإجابة\s+على\s+المستخدم|إجابة\s+على\s+المستخدم|answer\s+to\s+(?:the\s+)?user|answer\s+for\s+(?:the\s+)?user|user[- ]facing\s+answer|final\s+answer)\s*\]/gi,
+      ''
+    );
     // Hide source/debug lines even in messages restored from older sessions.
     text = text.split(/\r?\n/).filter(line => !/^\s*(?:المصدر|المصادر|source\s*:|references?\s*:)/i.test(line)).join('\n');
     text = text.replace(/\b(?:customers|sales|installments|transactions|units|suppliers|supplier_dues|purchases|purchase_items|collection_notes|audit_logs)\b/gi, '');

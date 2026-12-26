@@ -7,7 +7,7 @@ import test from 'node:test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const read = path => readFile(resolve(root, path), 'utf8');
-const sha256 = value => createHash('sha256').update(value, 'utf8').digest('hex');
+const sha256 = value => createHash('sha256').update(String(value).replace(/\r\n?/g, '\n'), 'utf8').digest('hex');
 
 test('client copies one combined device request code and keeps legacy activations readable', async () => {
   const [html, license] = await Promise.all([
@@ -71,13 +71,13 @@ test('monthly dues printing uses an in-app preview and never opens a blank tab',
   assert.match(printCss, /bakry-monthly-dues-preview-paper/);
 });
 
-test('HF54 manifest pins changed offline resources and preserves SQLite/runtime contracts', async () => {
+test('HF55 manifest pins changed offline resources and preserves SQLite/runtime contracts', async () => {
   const manifest = JSON.parse(await read('release.json'));
   assert.equal(manifest.version, '9.4.17');
   assert.equal(manifest.release, 'R6.1');
-  assert.equal(manifest.hotfixRevision, 54);
-  assert.equal(manifest.cacheName, 'bakry-erp-local-v9417-r61-hf54');
-  assert.equal(manifest.assets.resourceSetVersion, '9.4.17-r61-hf54');
+  assert.equal(manifest.hotfixRevision, 55);
+  assert.equal(manifest.cacheName, 'bakry-erp-local-v9417-r61-hf55');
+  assert.equal(manifest.assets.resourceSetVersion, '9.4.17-r61-hf55');
   assert.equal(manifest.assets.resourceCount, manifest.assets.resources.length);
   assert.equal(manifest.schemaVersion, 8);
   assert.equal(manifest.workerProtocol, 13);
@@ -92,6 +92,7 @@ test('HF54 manifest pins changed offline resources and preserves SQLite/runtime 
     'js/core/app-navigation.js',
     'js/modules/reports.js',
     'js/core/app-release.js',
+    'js/modules/bakry-ai.js',
     'css/bakry-scanner-and-print.css',
     'css/hf31-layout-alignment.css',
     'css/bakry-hf38-page-repair.css'

@@ -218,6 +218,17 @@ test('monthly dues statement is available inside installment tracking', async ()
 });
 
 
+test('Bakry AI chat UI removes EOS tokens and prompt placeholders', async () => {
+  const ui = await read('js/modules/bakry-ai.js');
+  assert.ok(ui.includes('end\\s+of\\s+(?:text|task)'));
+  assert.ok(ui.includes('end_of_text'));
+  assert.ok(ui.includes('im_end'));
+  assert.ok(ui.includes('eot_id'));
+  assert.ok(ui.includes('الإجابة\\s+على\\s+المستخدم'));
+  assert.ok(ui.includes('```'));
+  assert.ok(ui.includes('SELECT\\b'));
+});
+
 test('manual update signal advances internal hotfix without changing public release identity', async () => {
   const [rawManifest, identity, html] = await Promise.all([
     read('release.json'),
@@ -228,16 +239,17 @@ test('manual update signal advances internal hotfix without changing public rele
   assert.equal(manifest.version, '9.4.17');
   assert.equal(manifest.displayVersion, 'V9.4.17');
   assert.equal(manifest.release, 'R6.1');
-  assert.equal(manifest.hotfixRevision, 54);
-  assert.equal(manifest.cacheName, 'bakry-erp-local-v9417-r61-hf54');
-  assert.equal(manifest.assets.resourceSetVersion, '9.4.17-r61-hf54');
+  assert.equal(manifest.hotfixRevision, 55);
+  assert.equal(manifest.cacheName, 'bakry-erp-local-v9417-r61-hf55');
+  assert.equal(manifest.assets.resourceSetVersion, '9.4.17-r61-hf55');
   assert.ok(manifest.assets.resources.every(entry => {
     const parsed = new URL(entry.url, 'https://bakry.invalid/');
     const version = parsed.searchParams.get('v');
     return version === null || version === '9.4.17-r61' || /^9\.4\.17-r61-hf\d+$/.test(version);
   }));
-  assert.ok(html.includes('9.4.17-r61-hf54'));
-  assert.match(identity, /version: RELEASE_VERSION, build: 'R6.1', hotfixRevision: 54/);
+  assert.ok(html.includes('9.4.17-r61-hf55'));
+  assert.ok(!html.includes('9.4.17-r61-hf54'));
+  assert.match(identity, /version: RELEASE_VERSION, build: 'R6.1', hotfixRevision: 55/);
 });
 
 

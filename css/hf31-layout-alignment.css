@@ -554,3 +554,30 @@ html[dir="rtl"] .main-content .page.active {
   }
 }
 
+
+
+/* HF55: enforce the reference canvas on every top-level section.
+   HF54 already sets the shared desktop gutters. This explicit width contract
+   prevents a page-level section from keeping an intrinsic/fixed width and
+   making its left/right edges differ from the Customers reference.
+*/
+#purchases-page > *,
+#customer-credit-page > *,
+#unclassified-customers-page > *,
+#guarantor-risk-page > *,
+#calculator-page > *,
+#defaults-page > *,
+#accounting-page > *,
+#reports-page > *,
+#inventory-audit-page > *,
+#outgoing-register-page > *,
+#cases-page > *,
+#six-month-audit-page > *,
+#fully-paid-customers-page > *,
+#audit-page > * {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-inline: 0;
+}
