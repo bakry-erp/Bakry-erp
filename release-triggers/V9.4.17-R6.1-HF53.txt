@@ -1,0 +1,5 @@
+HF53 release trigger
+main_commit=fcbc9ed35fdccdb7e63f5069de0983b0e3648d55
+public_version=V9.4.17 R6.1
+internal_hotfix=HF53
+purpose=Restore global page layout and title alignment to HF31 reference.
