@@ -236,7 +236,7 @@ test('manual update signal advances internal hotfix without changing public rele
     const version = parsed.searchParams.get('v');
     return version === null || version === '9.4.17-r61' || /^9\.4\.17-r61-hf\d+$/.test(version);
   }));
-  assert.ok(html.includes('9.4.17-r61-hf40'));
+  assert.ok(html.includes('9.4.17-r61-hf52'));
   assert.match(identity, /version: RELEASE_VERSION, build: 'R6.1', hotfixRevision: 52/);
 });
 
