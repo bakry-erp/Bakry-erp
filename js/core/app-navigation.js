@@ -120,6 +120,9 @@ switchTab: async function(tabId) {
         pages.forEach(page => page.classList.remove('active'));
         const activePage = document.getElementById(`${tabId}-page`);
         if (activePage) activePage.classList.add('active');
+        const activeTitle = String(activePage?.querySelector('.page-title-row h1')?.textContent || '').replace(/\\s+/g, ' ').trim();
+        if (activeTitle) document.title = activeTitle + ' — معرض البكري';
+
 
         // Each route starts at its own top. The shared content wrapper is the
         // scrolling viewport; retaining the previous page's scrollTop can make
