@@ -843,7 +843,7 @@ class LocalAIEngine:
         # and degraded the assistant output on the user's installed model.
         # Use a smaller decode budget for ordinary questions to shorten response time.
         # Keep more room for verified showroom data and explicit detailed requests.
-        detailed_request = bool(re.search(r"(?:بالتفصيل|شرح\\s+تفصيلي|تقرير|خطوة\\s+بخطوة|شرح\\s+كامل)", text))
+        detailed_request = bool(re.search(r"(?:بالتفصيل|شرح تفصيلي|تقرير|خطوة بخطوة|شرح كامل)", text))
         if is_32bit_process:
             generation_tokens = 64 if (needs_context or detailed_request) else 48
         else:
