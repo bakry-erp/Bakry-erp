@@ -99,6 +99,9 @@ test('trial activation banner is shown only when the local license is genuinely 
   for (const id of ['trial-mode-login-banner','trial-mode-banner']) assert.ok(html.includes('id="' + id + '"'));
   assert.match(html, /تفعيل النسخة الكاملة/);
   assert.match(html, /معرض البكري — النسخة التجريبية/);
+  assert.match(html, /نسخة تجريبية محدودة للتقييم والدعاية لتفعيل النسخة الكاملة بدون قيود يرجى التواصل مع Hossam Hamaki/);
+  assert.match(html, /local-license-device-code/);
+  assert.doesNotMatch(html, /local-license-device-fingerprint/);
 });
 
 test('Bakry AI resolves guarantor records independently from client records', () => {
@@ -294,7 +297,11 @@ test('new Windows licenses carry signed device binding through the native API an
   assert.match(license, /payload\.deviceFingerprint/);
   assert.match(license, /getCurrentDeviceFingerprint/);
   assert.match(bridge, /api\/local-sqlite\/device-identity/);
-  assert.match(html, /local-license-device-fingerprint/);
+  assert.match(html, /local-license-device-code/);
+  assert.match(html, /App\\.LocalLicense\\.copyDeviceCode\\(\\)/);
+  assert.doesNotMatch(html, /local-license-device-fingerprint/);
+  assert.match(license, /BKRYREQ1\\./);
+  assert.match(license, /deviceFingerprint:\\s*fingerprint/);
   assert.match(api, /get_device_fingerprint/);
   assert.match(native, /_assert_license_device_binding/);
   assert.match(issuer, /device-fingerprint/);
