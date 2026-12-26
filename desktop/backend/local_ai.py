@@ -847,8 +847,11 @@ class LocalAIEngine:
                        "-t", str(threads), "-cnv", "-st", "--simple-io",
                        "--no-display-prompt", "-ngl", str(gpu_layers)]
         else:
+            # The packaged EXE runs without an interactive terminal. End the
+            # predefined prompt after one assistant turn instead of waiting
+            # for stdin, which can make llama-cli exit with code 130 on x86.
             command = [runner, "-m", model, "-p", full_prompt, "-n", str(generation_tokens), "-c", str(context),
-                       "-t", str(threads), "-cnv", "--no-display-prompt", "-ngl", str(gpu_layers)]
+                       "-t", str(threads), "-cnv", "-st", "--no-display-prompt", "-ngl", str(gpu_layers)]
         if device.get("isLegacyWindows", device.get("isWindows7")):
             command.append("--no-mmap")
         startupinfo = None
