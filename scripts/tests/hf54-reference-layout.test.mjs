@@ -44,8 +44,8 @@ test('HF54 applies the Customers reference page canvas to all 14 affected pages'
 
   const hf55 = css.slice(css.indexOf('HF55: enforce the reference canvas'));
   assert.ok(hf55.length > 0, 'HF55 explicit top-level width contract must be present');
-  assert.match(hf55, /width:\\s*100%/);
-  assert.match(hf55, /max-width:\\s*100%/);
+  assert.match(hf55, /width:\s*100%/);
+  assert.match(hf55, /max-width:\s*100%/);
 
   assert.equal(affectedPages.length, 14);
   assert.doesNotMatch(hf54, /#customers-page/, 'the reference page must not be modified by the repair layer');
