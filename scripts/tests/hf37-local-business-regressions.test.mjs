@@ -1636,10 +1636,15 @@ test('dashboard and completed-contract page share a disjoint customer-level clas
   assert.equal(stats.classificationDifference,0);
 });
 
-test('HF39 page containment does not force calculator widths or redesign card grids', () => {
+test('HF53 page containment preserves HF31 shell geometry and confines overflow to inner tables', () => {
   const css = read('css/bakry-hf38-page-repair.css');
-  assert.match(css, /\.main-content, \.content-wrapper, \.page, \.page\.active/);
+  assert.match(css, /\.main-content,\s*\.content-wrapper,\s*\.main-content \.page,\s*\.main-content \.page\.active/);
   assert.match(css, /overflow-x: auto/);
+  assert.match(css, /min-width: 0/);
+  assert.doesNotMatch(css, /\.page-title-row\s*\{[^}]*flex-wrap\s*:/s);
+  assert.doesNotMatch(css, /\.main-content\s*\{[^}]*max-width\s*:/s);
+  assert.doesNotMatch(css, /\.content-wrapper\s*\{[^}]*max-width\s*:/s);
+  assert.doesNotMatch(css, /\.sidebar\s*\{/);
   assert.doesNotMatch(css, /width:\s*580px|grid-template-columns:\s*repeat\(2|min-width:\s*130px/);
   assert.doesNotMatch(css, /\.content-wrapper\s*\{[^}]*padding\s*:/s);
   assert.doesNotMatch(css, /\.main-content\s*\{[^}]*margin-right\s*:/s);
