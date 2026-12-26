@@ -1006,4 +1006,5 @@ class LocalAIEngine:
             text = re.sub(rf"(?i)(?<![\w]){re.escape(name)}(?![\w])", "", text)
         text = re.sub(r"(?m)^\s*[-*•]?\s*$", "", text)
         text = re.sub(r"[ 	]{2,}", " ", text)
+        text = re.sub(r"\n[ \t]*\n+", "\n", text)
         return text.strip()
