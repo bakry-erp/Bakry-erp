@@ -970,9 +970,9 @@ class LocalAIEngine:
         # text instead of consuming it. Treat the first terminator as the end
         # of the answer and never display any following generation residue.
         end_marker = re.search(
-            r"(?:\\[\\s*end\\s+of\\s+text\\s*\\]|\\bend\\s+of\\s+text\\b|"
-            r"<\\|(?:end_of_text|im_end|eot_id|fim_suffix|endoftext|end_of_task)\\|>|"
-            r"\\[\\s*end\\s+of\\s+task\\s*\\]|</s>)",
+            r"(?:\[\s*end\s+of\s+text\s*\]|\bend\s+of\s+text\b|"
+            r"<\|(?:end_of_text|im_end|eot_id|fim_suffix|endoftext|end_of_task)\|>|"
+            r"\[\s*end\s+of\s+task\s*\]|</s>)",
             text,
             re.IGNORECASE,
         )
@@ -980,18 +980,18 @@ class LocalAIEngine:
             text = text[:end_marker.start()]
         # Remove special control tokens and instruction placeholders that
         # occasionally leak from the model's chat template.
-        text = re.sub(r"<\\|[A-Za-z0-9_:-]{1,80}\\|>", "", text)
+        text = re.sub(r"<\|[A-Za-z0-9_:-]{1,80}\|>", "", text)
         text = re.sub(
-            r"\\[\\s*(?:الإجابة\\s+على\\s+المستخدم|إجابة\\s+على\\s+المستخدم|"
-            r"answer\\s+to\\s+(?:the\\s+)?user|answer\\s+for\\s+(?:the\\s+)?user|"
-            r"user[- ]facing\\s+answer|final\\s+answer)\\s*\\]",
+            r"\[\s*(?:الإجابة\s+على\s+المستخدم|إجابة\s+على\s+المستخدم|"
+            r"answer\s+to\s+(?:the\s+)?user|answer\s+for\s+(?:the\s+)?user|"
+            r"user[- ]facing\s+answer|final\s+answer)\s*\]",
             "",
             text,
             flags=re.IGNORECASE,
         )
-        text = re.sub(r"(?im)^\\s*(?:assistant(?:\\s+final)?|final\\s+answer)\\s*[:：]\\s*", "", text)
-        text = re.sub(r"(?im)^\\s*(?:analysis|commentary)\\s*[:：]?\\s*$", "", text)
-        text = re.sub(r"(?im)^.*(?:المصدر|المصادر|source\\s*:|references?\\s*:).*$", "", text)
+        text = re.sub(r"(?im)^\s*(?:assistant(?:\s+final)?|final\s+answer)\s*[:：]\s*", "", text)
+        text = re.sub(r"(?im)^\s*(?:analysis|commentary)\s*[:：]?\s*$", "", text)
+        text = re.sub(r"(?im)^.*(?:المصدر|المصادر|source\s*:|references?\s*:).*$", "", text)
         internal_names = ("customers", "sales", "installments", "transactions", "units",
                           "suppliers", "supplier_dues", "purchases", "purchase_items",
                           "collection_notes", "audit_logs", "sqlite", ".db")
