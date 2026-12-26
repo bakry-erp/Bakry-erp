@@ -40,8 +40,6 @@ on:
       - "release.json"
       - "setup/**"
       - ".github/workflows/build-windows-exe.yml"
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       release_tag:
@@ -63,6 +61,7 @@ concurrency:
 
 jobs:
   build-windows:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[hf55-release]')
     name: Windows 10/11 ${{ matrix.arch }} build
     runs-on: windows-2022
     timeout-minutes: 75
@@ -334,7 +333,7 @@ jobs:
           retention-days: 1
 
       - name: Publish verified Windows installer to GitHub Release
-        if: (github.event_name == 'release' && github.event.action == 'published') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '') || (github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-hf40]'))
+        if: (github.event_name == 'workflow_dispatch' && inputs.release_tag != '') || (github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-hf40]'))
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.release_tag || github.event.release.tag_name || 'V9.4.17-R6.1-HF40' }}
