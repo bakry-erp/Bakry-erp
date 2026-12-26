@@ -946,13 +946,6 @@ class LocalAIEngine:
     def _egyptianize_grounded_answer(answer: str) -> str:
         """Apply meaning-preserving Egyptian phrasing to the compact MSA RAG output."""
         text = str(answer or "")
-        # The personal chat is for ordinary answers, never source code or shell commands.
-        text = re.sub(r"(?is)```.*?(?:```|$)", "", text)
-        text = re.sub(
-            r"(?im)^\s*(?:import\s+[\w.]+(?:\s+as\s+\w+)?|from\s+[\w.]+\s+import\b.*|def\s+\w+\s*\(.*|class\s+\w+\s*[:(].*|(?:const|let|var)\s+[$\w]+\s*=.*|function\s+[$\w]+\s*\(.*|SELECT\b.*|INSERT\s+INTO\b.*|UPDATE\s+\w+\s+SET\b.*|DELETE\s+FROM\b.*|CREATE\s+TABLE\b.*|git\s+(?:clone|commit|push|pull)\b.*|npm\s+(?:install|run)\b.*|pip\s+install\b.*|<script\b.*|</?[A-Za-z][^>]*>)\s*$",
-            "",
-            text,
-        )
         replacements = (
             ("لا تتوفر هذه المعلومات", "المعلومة دي مش متاحة"),
             ("لا توجد هذه المعلومات", "المعلومة دي مش موجودة"),
@@ -973,6 +966,13 @@ class LocalAIEngine:
     def _sanitize_user_facing_answer(answer: str) -> str:
         """Hide implementation provenance from chat while keeping internal audits intact."""
         text = str(answer or "")
+        # The personal chat is for ordinary answers, never source code or shell commands.
+        text = re.sub(r"(?is)```.*?(?:```|$)", "", text)
+        text = re.sub(
+            r"(?im)^\s*(?:import\s+[\w.]+(?:\s+as\s+\w+)?|from\s+[\w.]+\s+import\b.*|def\s+\w+\s*\(.*|class\s+\w+\s*[:(].*|(?:const|let|var)\s+[$\w]+\s*=.*|function\s+[$\w]+\s*\(.*|SELECT\b.*|INSERT\s+INTO\b.*|UPDATE\s+\w+\s+SET\b.*|DELETE\s+FROM\b.*|CREATE\s+TABLE\b.*|git\s+(?:clone|commit|push|pull)\b.*|npm\s+(?:install|run)\b.*|pip\s+install\b.*|<script\b.*|</?[A-Za-z][^>]*>)\s*$",
+            "",
+            text,
+        )
         # llama.cpp/model wrappers may render the model's EOS token as literal
         # text instead of consuming it. Treat the first terminator as the end
         # of the answer and never display any following generation residue.
