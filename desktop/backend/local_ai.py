@@ -16,6 +16,7 @@ import re
 import shutil
 import subprocess
 import threading
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -108,6 +109,7 @@ class LocalAIEngine:
             return 0
 
     @staticmethod
+    @lru_cache(maxsize=1)
     def _gpu_available() -> bool:
         executable = shutil.which("nvidia-smi")
         if not executable:
@@ -779,7 +781,7 @@ class LocalAIEngine:
                 "أنت Bakry AI، مساعد محلي لمعرض البكري، ولا تنتحل شخصية أحد. "
                 "أجب بالمصرية البسيطة أو بالفصحى إذا طلب المستخدم. "
                 "استخدم ملخص SQLite فقط لأرقام المعرض؛ لا تخترع أسماء أو أرقامًا أو أرصدة أو تواريخ ولا تستنتج من بيانات ناقصة. "
-                "لا تعرض شيفرة أو أوامر أو مسارات أو أسماء ملفات أو جداول في الشات؛ حوّل أي خطوة تقنية إلى شرح بسيط للمستخدم. لا تنفذ تحصيلًا أو حذفًا أو تعديلًا ماليًا، ولا تطلب كلمة مرور. ابدأ بالإجابة مباشرة ولا تعرض قوالب مثل [الإجابة على المستخدم] أو علامات نهاية التوليد."
+                "لا تعرض شيفرة أو أوامر أو مسارات أو أسماء ملفات أو جداول في الشات؛ حوّل أي خطوة تقنية إلى شرح بسيط للمستخدم. لا تنفذ تحصيلًا أو حذفًا أو تعديلًا ماليًا، ولا تطلب كلمة مرور. أجب بإيجاز وبشكل مباشر، ولا تتوسع إلا إذا طلب المستخدم شرحًا تفصيليًا. لا تعرض قوالب مثل [الإجابة على المستخدم] أو علامات نهاية التوليد."
             )
         else:
             system_prompt = (
@@ -796,7 +798,7 @@ class LocalAIEngine:
                 "لا تعرض شيفرة أو أوامر أو مسارات أو أسماء ملفات أو جداول أو تفاصيل تقنية داخلية أو مصادر معلومات في الشات؛ اشرح الفكرة بلغة بسيطة فقط. "
                 "لا تنفذ ولا تدّعِ تنفيذ تعديل مالي أو حذف أو تحصيل أو تسوية؛ هذه العمليات لا تتم إلا من خلال واجهة النظام "
                 "وبتأكيد المستخدم والصلاحية المطلوبة. لا تطلب كلمات المرور داخل المحادثة. "
-                "لا تدّعِ معرفة الأخبار الحالية أو الوصول للإنترنت؛ البرنامج يعمل محليًا. أجب بطول مناسب للسؤال. ابدأ بالجواب مباشرة، ولا تعرض قوالب مثل [الإجابة على المستخدم] أو علامات نهاية التوليد أو أي رموز خاصة بالمحرك."
+                "لا تدّعِ معرفة الأخبار الحالية أو الوصول للإنترنت؛ البرنامج يعمل محليًا. اجعل الرد مباشرًا ومختصرًا، ولا تتوسع إلا إذا طلب المستخدم شرحًا تفصيليًا أو تقريرًا. ابدأ بالجواب مباشرة، ولا تعرض قوالب مثل [الإجابة على المستخدم] أو علامات نهاية التوليد أو أي رموز خاصة بالمحرك."
             )
         prompt_parts = [system_prompt]
         if program_knowledge:
@@ -839,9 +841,13 @@ class LocalAIEngine:
         # Preserve the known-good llama.cpp single-turn conversation invocation.
         # The previous direct-completion change bypassed the GGUF chat template
         # and degraded the assistant output on the user's installed model.
-        # Reserve enough of the fixed 512-token x86 context for generated output.
-        # Keep the existing 160-token response budget on 64-bit processes.
-        generation_tokens = 64 if is_32bit_process else 160
+        # Use a smaller decode budget for ordinary questions to shorten response time.
+        # Keep more room for verified showroom data and explicit detailed requests.
+        detailed_request = bool(re.search(r"(?:بالتفصيل|شرح\\s+تفصيلي|تقرير|خطوة\\s+بخطوة|شرح\\s+كامل)", text))
+        if is_32bit_process:
+            generation_tokens = 64 if (needs_context or detailed_request) else 48
+        else:
+            generation_tokens = 160 if detailed_request else (128 if needs_context else 96)
         if Path(runner).name.lower().startswith("llama-completion"):
             command = [runner, "-m", model, "-p", full_prompt, "-n", str(generation_tokens), "-c", str(context),
                        "-t", str(threads), "-cnv", "-st", "--simple-io",
