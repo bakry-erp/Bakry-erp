@@ -1,0 +1,4 @@
+HF53 publication trigger
+main_commit=f4b857d73337844473fd50b331eacf0de1b54d20
+public_version=V9.4.17 R6.1
+internal_hotfix=HF53
