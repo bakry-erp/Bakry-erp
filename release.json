@@ -7,8 +7,8 @@
   "workerProtocol": 13,
   "sqliteRuntime": "3.55.0",
   "sqliteRuntimeCache": "bakry-sqlite-runtime-3.55.0-r61",
-  "cacheName": "bakry-erp-local-v9417-r61-hf40",
-  "publishedAt": "2026-12-20T22:38:08-08:00",
+  "cacheName": "bakry-erp-local-v9417-r61-hf52",
+  "publishedAt": "2026-12-26T04:30:00+02:00",
   "updatePolicy": "manual-explicit-check-download-approval",
   "schemaVersion": 8,
   "databaseName": "bakry_erp_clean_local_v1.sqlite",
@@ -82,7 +82,7 @@
     "معالجة اختلاف ألوان جدول فاتورة المشتريات في الثيم الأسود والأزرق، وضمان طباعة فاتورة المشتريات على صفحة A4 بيضاء كاملة مع وضوح الحدود والخطوط، دون تعديل إيصال تحصيل القسط."
   ],
   "assets": {
-    "resourceSetVersion": "9.4.17-r61-hf40",
+    "resourceSetVersion": "9.4.17-r61-hf52",
     "resourceCount": 354,
     "resources": [
       {
@@ -176,8 +176,8 @@
         "required": true
       },
       {
-        "url": "./css/style.css?v=9.4.17-r61",
-        "sha256": "681a2434fc901bd45bb64d8312116abc872f1a16447ed22134f2c49697f639fc",
+        "url": "./css/style.css?v=9.4.17-r61-hf52",
+        "sha256": "cbc6732afe6bd1e7510f5e81ab7cc2f7d456ada9dde448c87e3baf278cb12bbc",
         "required": true
       },
       {
@@ -251,8 +251,8 @@
         "required": true
       },
       {
-        "url": "./css/local-licensing.css?v=9.4.17-r61",
-        "sha256": "edd1aad8b49354dcf4ba1edcbc9c5016a2c8b78bc86a76d892fc7a7e67d8c058",
+        "url": "./css/local-licensing.css?v=9.4.17-r61-hf52",
+        "sha256": "1f1259085f68ff466ba0a89e10fe8024ec796a89c03fdc4fe0d27ead518633f1",
         "required": true
       },
       {
@@ -461,8 +461,8 @@
         "required": true
       },
       {
-        "url": "./js/modules/local-license.js?v=9.4.17-r61",
-        "sha256": "251afeacece31beedddf1b420ef02d919520de4073f5ba643c0d187718e95ade",
+        "url": "./js/modules/local-license.js?v=9.4.17-r61-hf52",
+        "sha256": "785eac39b4bbb7bc31301811f09c873ccc3b2cfd45b13c168d670042560ef006",
         "required": true
       },
       {
@@ -496,8 +496,8 @@
         "required": true
       },
       {
-        "url": "./js/core/app-navigation.js?v=9.4.17-r61-hf40",
-        "sha256": "112f9dffd0dbb57e60434f2815d93173c113aef49f4f413a5257fbd365c58bf1",
+        "url": "./js/core/app-navigation.js?v=9.4.17-r61-hf52",
+        "sha256": "c8d3fac6742b8b47373b419020e959746d2d8d8a019adef8208a44d04aec78d6",
         "required": true
       },
       {
@@ -596,8 +596,8 @@
         "required": true
       },
       {
-        "url": "./js/modules/reports.js?v=9.4.17-r61-hf40",
-        "sha256": "2fad349a1efbf09ea794e8696abda63ca81ad4c7081f4b787d39c3ff1ad7cade",
+        "url": "./js/modules/reports.js?v=9.4.17-r61-hf52",
+        "sha256": "7076dc3ee2346c761f00baf8d597703f32e13f14315402424df2a5d3e20599a6",
         "required": true
       },
       {
@@ -676,8 +676,8 @@
         "required": true
       },
       {
-        "url": "./js/core/app-release.js?v=9.4.17-r61-hf40",
-        "sha256": "9e6b78a343423f0061b1aa2b0c2669c836f6717bcb732f7e1e12652968f37eb2",
+        "url": "./js/core/app-release.js?v=9.4.17-r61-hf52",
+        "sha256": "3743112978112cbdea1df63ac05c7882623314af15400dbda718a9fc1a578de9",
         "required": true
       },
       {
@@ -1047,7 +1047,7 @@
       },
       {
         "url": "./js/modules/local-license.js",
-        "sha256": "251afeacece31beedddf1b420ef02d919520de4073f5ba643c0d187718e95ade",
+        "sha256": "785eac39b4bbb7bc31301811f09c873ccc3b2cfd45b13c168d670042560ef006",
         "required": true
       },
       {
@@ -1322,7 +1322,7 @@
       },
       {
         "url": "./css/local-licensing.css",
-        "sha256": "edd1aad8b49354dcf4ba1edcbc9c5016a2c8b78bc86a76d892fc7a7e67d8c058",
+        "sha256": "1f1259085f68ff466ba0a89e10fe8024ec796a89c03fdc4fe0d27ead518633f1",
         "required": true
       },
       {
@@ -1362,12 +1362,12 @@
       },
       {
         "url": "./css/style.css",
-        "sha256": "681a2434fc901bd45bb64d8312116abc872f1a16447ed22134f2c49697f639fc",
+        "sha256": "cbc6732afe6bd1e7510f5e81ab7cc2f7d456ada9dde448c87e3baf278cb12bbc",
         "required": true
       },
       {
         "url": "./css/style.cssv=3.2.0.css",
-        "sha256": "af3f5cb66faf611a86c5cade1f5fabcbedadd5acc032f81179e5b197cc5207af",
+        "sha256": "cbc6732afe6bd1e7510f5e81ab7cc2f7d456ada9dde448c87e3baf278cb12bbc",
         "required": true
       },
       {
@@ -1466,8 +1466,8 @@
         "required": true
       },
       {
-        "url": "./index.html?v=9.4.17-r61-hf40",
-        "sha256": "23d101369cb6fcab8a0bc536fba86a22b9f626d5d29f766232ea090ad98e1710",
+        "url": "./index.html?v=9.4.17-r61-hf52-hf52",
+        "sha256": "e8cffb43c53e72a6ff7b265acc6027c7ee9590dce4643eb0f0ced6d1b641946b",
         "required": true
       },
       {
@@ -1586,13 +1586,13 @@
         "required": true
       },
       {
-        "url": "./desktop-tabs.html?v=9.4.17-r61",
-        "sha256": "9a130686eee9fb1b95b440f571aecb333fce3425c81230d29b8e649f61ce3d17",
+        "url": "./desktop-tabs.html?v=9.4.17-r61-hf52",
+        "sha256": "895334a2175679f956449b5efc12c55738a752a0af4adee8d2919b559f662179",
         "required": true
       },
       {
-        "url": "./css/desktop-experience.css?v=9.4.17-r61",
-        "sha256": "30e2001dec68c33e25c7fcd6bf51fcb3e3951e974421d0441809e81097418821",
+        "url": "./css/desktop-experience.css?v=9.4.17-r61-hf52",
+        "sha256": "d59b30ad917393a0bb30dcafb4fa222e9a8ef427185c63dfd90d760d30c3d707",
         "required": true
       },
       {
@@ -1641,8 +1641,8 @@
         "required": true
       },
       {
-        "url": "./css/bakry-scanner-and-print.css?v=9.4.17-r61-hf40",
-        "sha256": "2e446f7651cec59fe80d9ba372ed4a681dfd7fddb70b79df54fd9131a8dbb4ab",
+        "url": "./css/bakry-scanner-and-print.css?v=9.4.17-r61-hf52",
+        "sha256": "f4110de3236ad9685cb132480e1f62e6f5656ec9d9fd3269fb7b89e9509f0d6f",
         "required": true
       },
       {
@@ -1851,8 +1851,8 @@
         "required": true
       },
       {
-        "url": "./css/hf31-layout-alignment.css?v=9.4.17-r61-hf40",
-        "sha256": "46d9a80fa504758b2e2c03164c59c496e7820c0db29585cd6eab197cc1341695",
+        "url": "./css/hf31-layout-alignment.css?v=9.4.17-r61-hf52",
+        "sha256": "9fb461bc2d88dc0d8ace7c840de2e101d131f32e7ac5cce32322009e1c88a587",
         "required": true
       }
     ]
@@ -1879,5 +1879,5 @@
       "assetName": "BakryERP-Setup-Windows7-x86-V9.4.17-R6.1.exe"
     }
   },
-  "hotfixRevision": 40
+  "hotfixRevision": 52
 }
