@@ -267,3 +267,37 @@ html[dir="rtl"] .main-content .page.active {
     max-width: 100%;
   }
 }
+
+
+/* HF52: restore the HF31 page-heading rhythm without widening the sidebar or content shell. */
+@media (min-width: 801px) {
+  .main-content .page .page-title-row,
+  .main-content .page .page-header,
+  .main-content .page .section-header {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .main-content .page .page-title-row > div:first-child {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .main-content .page .page-title-row h1,
+  .main-content .page .page-header h1,
+  .main-content .page .section-header h1 {
+    text-align: right;
+    margin-inline: 0 auto;
+    line-height: 1.35;
+  }
+  .main-content .page .page-title-row p.subtitle {
+    text-align: right;
+    line-height: 1.65;
+  }
+}
+@media (max-width: 800px) {
+  .main-content .page .page-title-row,
+  .main-content .page .page-header,
+  .main-content .page .section-header {
+    flex-wrap: wrap;
+  }
+}
