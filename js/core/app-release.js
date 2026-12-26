@@ -1,4 +1,4 @@
-/* Central release identity — V9.4.17 R6.1 / HF52 (internal hotfix 52). */
+/* Central release identity — V9.4.17 R6.1 / HF53 (internal hotfix 53). */
 (() => {
   'use strict';
   const RELEASE_VERSION = 'V9.4.17';
@@ -10,7 +10,8 @@
     node.textContent = RELEASE_VERSION;
     node.setAttribute('aria-label', `إصدار البرنامج ${RELEASE_VERSION}`);
   });
-  window.BakryAppRelease = Object.freeze({ version: RELEASE_VERSION, build: 'R6.1', hotfixRevision: 52, notes: [
+  window.BakryAppRelease = Object.freeze({ version: RELEASE_VERSION, build: 'R6.1', hotfixRevision: 53, notes: [
+    'HF53: مقارنة أرشيف HF31 الفعلي وإزالة قواعد التخطيط العامة التي كانت تلف العناوين والفلاتر على سطح المكتب وتقيّد عرض حاويات الصفحات والجداول. استعادة هندسة page-title-row الأصلية، وحصر الالتفاف في الشاشات الصغيرة، دون تغيير عرض القائمة الجانبية 270px أو هامش المحتوى أو SQLite.',
     'HF52: توحيد شريط تبويبات Windows والثيمات الثلاثة، وتحسين شريط التنقل الداخلي وعناوين الصفحات على مرجع HF31. إصلاح معاينة طباعة كشف التحصيل الشهري داخل البرنامج دون فتح تبويب فارغ. توحيد كود طلب الجهاز في خطوة واحدة وإضافة ربط بصمة Windows إلى الترخيص الجديد مع استمرار قبول الأكواد القديمة. تحسين رسالة النسخة التجريبية بألوان متوافقة مع الثيم. لا تغيير في V9.4.17 R6.1 أو SQLite schema 8 أو Worker protocol 13 أو نظام بناء EXE.',
 
     'HF40: استعادة محاذاة RTL المشتركة بالرجوع إلى HF31 دون تغيير وظائف الصفحات أو ملفات البيانات. دمج نموذج Nawah-50M-RAG-Support-2K Q8_0 بحجم منشور 57MB مع محرك llama.cpp ثابت لكل Windows x86/x64؛ الحد الأقصى لكل نموذج ولكل محرك أقل من 100MB. تُجاب بيانات العملاء والأرصدة والفواتير مباشرة من SQLite حسب الصلاحيات، ويشرح النموذج وظائف البرنامج من مقاطع معرفة محلية. DigitalAhmed محفوظ كتجربة منفصلة فقط لأنه يتجاوز 100MB ولا يدخل المثبت. اللهجة المصرية محدودة لأن نموذج Nawah مدرّب على الفصحى. التحقق الفعلي من بناء وتشغيل المحركات جارٍ، واختبار جهاز Windows 7 فعلي يظل مطلوبًا. لا تغيير في V9.4.17 R6.1 أو SQLite schema 8 أو Worker protocol 13.',

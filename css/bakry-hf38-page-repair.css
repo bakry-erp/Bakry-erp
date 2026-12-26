@@ -1,43 +1,47 @@
-/* HF39: horizontal containment only, using the HF31 right/left alignment reference.
-   Preserve the existing page design, spacing, cards, and form/grid dimensions. */
+/* HF53: restore the HF31 layout contract.
+   Contain inner content without changing the fixed sidebar or expanding the main column. */
 html, body {
-  max-width: 100%;
   overflow-x: hidden;
 }
-.app-container, .main-content, .content-wrapper, .page, .page.active {
+/* Only allow flex/grid children to shrink inside the width already assigned by HF31.
+   Do not set width/max-width on .main-content or .content-wrapper: the sidebar offset is
+   already handled by .main-content { margin-right: 270px; flex: 1; min-width: 0; }. */
+.main-content,
+.content-wrapper,
+.main-content .page,
+.main-content .page.active {
   min-width: 0;
-  max-width: 100%;
 }
-.page-title-row, .page-title-row > * {
-  min-width: 0;
-  max-width: 100%;
-}
-.page-title-row { flex-wrap: wrap; }
-.page .table-responsive,
-.page .table-container,
-.page .data-table-wrapper,
-.page .purchase-table-wrap,
-.page .hf9-table-wrap {
-  max-width: 100%;
+/* Scroll wide tables inside their own viewport; let the table retain its natural columns. */
+.main-content .page .table-responsive,
+.main-content .page .table-container,
+.main-content .page .data-table-wrapper,
+.main-content .page .purchase-table-wrap,
+.main-content .page .hf9-table-wrap {
   min-width: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
 }
-.page table { max-width: 100%; }
-.page input, .page select, .page textarea, .page button { max-width: 100%; }
-.page > *, .page .card, .page .glass-card, .page .hf9-panel,
-.page .hf31-credit-dashboard, .page .hf31-supplier-sale-panel {
+/* Avoid min-content overflow without forcing every page/card to 100% width. */
+.main-content .page > *,
+.main-content .page .card,
+.main-content .page .glass-card,
+.main-content .page .hf9-panel,
+.main-content .page .hf31-credit-dashboard,
+.main-content .page .hf31-supplier-sale-panel,
+.main-content .page .card-pnl-row > *,
+.main-content .page .accounting-grid > *,
+.main-content .page .health-indicators-grid > * {
   min-width: 0;
-  max-width: 100%;
 }
-.page .card-pnl-row > *,
-.page .accounting-grid > *,
-.page .health-indicators-grid > * {
-  min-width: 0;
+.main-content .page input,
+.main-content .page select,
+.main-content .page textarea,
+.main-content .page button {
+  max-width: 100%;
 }
 #bakry-breadcrumbs {
-  max-width: 100%;
   min-width: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -47,18 +51,19 @@ html, body {
    Keep the guard so an old cached module cannot show a duplicate strip. */
 .hf10-page-nav { display: none !important; }
 
-/* Shared tab geometry without changing page/card dimensions. */
-.hf31-purchase-tabs, .hf31-credit-tabs, .page .sub-tabs-container {
+/* Shared tab geometry; preserve the page-authored row and wrap behavior. */
+.hf31-purchase-tabs,
+.hf31-credit-tabs,
+.main-content .page .sub-tabs-container {
   min-width: 0;
-  max-width: 100%;
-  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
-.hf31-purchase-tabs button, .hf31-credit-tabs a,
-.page .sub-tabs-container .sub-tab {
-  max-width: 100%;
+.hf31-purchase-tabs button,
+.hf31-credit-tabs a,
+.main-content .page .sub-tabs-container .sub-tab {
   min-width: 0;
+  max-width: 100%;
   font-family: inherit;
   font-weight: 700;
   line-height: 1.5;
@@ -68,9 +73,16 @@ html, body {
 }
 .hf31-purchase-tabs button:focus-visible,
 .hf31-credit-tabs a:focus-visible,
-.page .sub-tabs-container .sub-tab:focus-visible {
+.main-content .page .sub-tabs-container .sub-tab:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
+}
+@media (max-width: 800px) {
+  .hf31-purchase-tabs,
+  .hf31-credit-tabs,
+  .main-content .page .sub-tabs-container {
+    flex-wrap: wrap;
+  }
 }
 
 /* Dark charcoal / blue theme. */

@@ -2633,10 +2633,3 @@ html[data-theme="bluegold"] .bakry-breadcrumbs .breadcrumb-link{background:#1941
 html[data-theme="bluegold"] .bakry-breadcrumbs .breadcrumb-link:hover{background:#245282;border-color:#c5a45c;color:#fff}
 html[data-theme="bluegold"] .bakry-breadcrumbs .breadcrumb-current{background:#d6b668;color:#102b4b;border-color:#e3c77d;box-shadow:inset 0 -2px 0 #8e6d32}
 @media(max-width:600px){.bakry-breadcrumbs{min-height:44px;margin:0 8px 10px;padding:5px 6px}.bakry-breadcrumbs .breadcrumb-link,.bakry-breadcrumbs .breadcrumb-current{min-height:32px;padding:5px 9px;font-size:11px}}
-/* Stable HF31-like heading alignment: the title block stays anchored at the content edge. */
-.main-content .page-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;width:100%;min-width:0;margin:0 0 22px;direction:rtl;text-align:right}
-.main-content .page-title-row>div:first-child{flex:1 1 auto;min-width:0;text-align:right}
-.main-content .page-title-row h1{margin:0;text-align:right;line-height:1.35;overflow-wrap:anywhere}
-.main-content .page-title-row p.subtitle{margin:5px 0 0;text-align:right;line-height:1.65}
-.main-content .page-title-row>div:last-child{flex:0 0 auto;min-width:0}
-@media(max-width:800px){.main-content .page-title-row{flex-wrap:wrap;align-items:flex-start;gap:10px}.main-content .page-title-row>div:last-child{max-width:100%}}

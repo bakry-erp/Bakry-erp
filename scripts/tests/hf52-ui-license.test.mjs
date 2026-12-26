@@ -71,13 +71,13 @@ test('monthly dues printing uses an in-app preview and never opens a blank tab',
   assert.match(printCss, /bakry-monthly-dues-preview-paper/);
 });
 
-test('HF52 manifest pins changed offline resources and preserves SQLite/runtime contracts', async () => {
+test('HF53 manifest pins changed offline resources and preserves SQLite/runtime contracts', async () => {
   const manifest = JSON.parse(await read('release.json'));
   assert.equal(manifest.version, '9.4.17');
   assert.equal(manifest.release, 'R6.1');
-  assert.equal(manifest.hotfixRevision, 52);
-  assert.equal(manifest.cacheName, 'bakry-erp-local-v9417-r61-hf52');
-  assert.equal(manifest.assets.resourceSetVersion, '9.4.17-r61-hf52');
+  assert.equal(manifest.hotfixRevision, 53);
+  assert.equal(manifest.cacheName, 'bakry-erp-local-v9417-r61-hf53');
+  assert.equal(manifest.assets.resourceSetVersion, '9.4.17-r61-hf53');
   assert.equal(manifest.assets.resourceCount, manifest.assets.resources.length);
   assert.equal(manifest.schemaVersion, 8);
   assert.equal(manifest.workerProtocol, 13);
@@ -93,7 +93,8 @@ test('HF52 manifest pins changed offline resources and preserves SQLite/runtime 
     'js/modules/reports.js',
     'js/core/app-release.js',
     'css/bakry-scanner-and-print.css',
-    'css/hf31-layout-alignment.css'
+    'css/hf31-layout-alignment.css',
+    'css/bakry-hf38-page-repair.css'
   ];
   for (const path of changed) {
     const expected = sha256(await read(path));
