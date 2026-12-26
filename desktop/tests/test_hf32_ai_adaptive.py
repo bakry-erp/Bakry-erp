@@ -47,7 +47,7 @@ def test_device_selector_chooses_highest_fitting_tier(tmp_path):
 def test_gpu_capability_probe_is_cached_for_one_program_session():
     LocalAIEngine._gpu_available.cache_clear()
     try:
-        completed = subprocess.CompletedProcess(["nvidia-smi", "-L"], 0, stdout="GPU 0\\n", stderr="")
+        completed = subprocess.CompletedProcess(["nvidia-smi", "-L"], 0, stdout="GPU 0", stderr="")
         with patch("desktop.backend.local_ai.shutil.which", return_value="nvidia-smi") as which:
             with patch("desktop.backend.local_ai.subprocess.run", return_value=completed) as run:
                 assert LocalAIEngine._gpu_available() is True
@@ -332,6 +332,10 @@ def test_local_model_scopes_showroom_context_and_keeps_follow_up_history(tmp_pat
         prompt = run.call_args_list[2][0][0][run.call_args_list[2][0][0].index("-p") + 1]
         assert '"salesTotal":123' in prompt
         assert "ما إجمالي المبيعات في المعرض؟" in prompt
+
+        engine.chat("اشرح بالتفصيل الفرق بين البيع النقدي والتقسيط", {}, [])
+        detail_command = run.call_args_list[3][0][0]
+        assert detail_command[detail_command.index("-n") + 1] == ("160" if device["is64Bit"] else "64")
     assert LocalAIEngine._needs_showroom_context("ما الفرق بين البيع النقدي والتقسيط؟") is False
     assert LocalAIEngine._needs_showroom_context("ما إجمالي المبيعات المسجلة؟") is True
     assert LocalAIEngine._needs_showroom_context("السؤال العام: ما الفرق بين البيع النقدي والتقسيط؟ بدون بيانات المعرض") is False
