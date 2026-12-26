@@ -43,10 +43,11 @@ test('HF40 restores consistent RTL alignment across all pages using the HF31 bas
   assert.match(css, /\.text-center[\s\S]*?text-align:\s*center\s*!important/);
 });
 
-test('HF40 layout layer is additive and does not replace existing page geometry', async () => {
-  const [html, css] = await Promise.all([
+test('HF53 layout layer restores HF31 heading flow without changing page geometry', async () => {
+  const [html, css, base] = await Promise.all([
     read('index.html'),
-    read('css/hf31-layout-alignment.css')
+    read('css/hf31-layout-alignment.css'),
+    read('css/style.css')
   ]);
   const repair = html.indexOf('css/bakry-hf38-page-repair.css');
   const alignment = html.indexOf('css/hf31-layout-alignment.css');
@@ -54,7 +55,14 @@ test('HF40 layout layer is additive and does not replace existing page geometry'
   assert.doesNotMatch(css, /grid-template-columns\s*:/i);
   assert.doesNotMatch(css, /^\s*width\s*:\s*\d+(?:px|rem)\s*;?/im);
   assert.doesNotMatch(css, /margin-(?:left|right)\s*:/i);
-  assert.match(css, /without replacing page layouts/i);
+  assert.doesNotMatch(css, /flex-wrap:\s*wrap(?=[\s\S]*?\})/i, 'wrapping is responsive and must not be a desktop-wide global rule');
+  assert.match(css, /@media\s*\(max-width:\s*800px\)/);
+  assert.match(css, /\.main-content \.page \.page-title-row/);
+  assert.match(base, /\.sidebar\s*\{[^}]*width:\s*270px/s);
+  assert.match(base, /\.main-content\s*\{[^}]*margin-right:\s*270px/s);
+  assert.doesNotMatch(css, /\.sidebar\s*\{/);
+  assert.match(css, /direction:\s*rtl/);
+  assert.match(css, /direction:\s*ltr\s*!important/);
 });
 
 test('HF40 RTL layer preserves explicit LTR values and semantic alignment classes', async () => {
