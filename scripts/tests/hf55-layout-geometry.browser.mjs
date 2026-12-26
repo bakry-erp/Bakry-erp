@@ -52,6 +52,23 @@ try {
   const page = await browser.newPage();
   await page.setContent(testHtml, { waitUntil: 'load' });
 
+  // Enter the authenticated workspace state without running application logic.
+  await page.evaluate(() => {
+    const overlay = document.getElementById('login-overlay');
+    if (overlay) overlay.style.display = 'none';
+    const app = document.getElementById('app-wrapper');
+    if (!app) throw new Error('Application shell #app-wrapper is missing.');
+    app.classList.remove('blur-content');
+    app.removeAttribute('aria-hidden');
+    app.style.display = 'flex';
+    app.style.visibility = 'visible';
+    app.style.width = '100%';
+    app.style.minWidth = '0';
+    document.body.style.width = '100%';
+    document.body.style.minWidth = '0';
+    document.documentElement.style.width = '100%';
+  });
+
   for (const viewport of viewports) {
     await page.setViewportSize(viewport);
     const reference = await page.evaluate(() => {
@@ -70,12 +87,24 @@ try {
         throw new Error('Customers reference is outside .content-wrapper. DOM ancestry: ' + ancestry.join(' <- '));
       }
       const style = getComputedStyle(wrapper);
+      const shell = document.getElementById('app-wrapper');
+      const main = document.querySelector('.main-content');
       return {
         left: box.left, right: box.right, width: box.width,
         paddingLeft: parseFloat(style.paddingLeft),
-        paddingRight: parseFloat(style.paddingRight)
+        paddingRight: parseFloat(style.paddingRight),
+        shellWidth: shell.getBoundingClientRect().width,
+        mainWidth: main ? main.getBoundingClientRect().width : -1,
+        wrapperWidth: wrapper.getBoundingClientRect().width,
+        shellDisplay: getComputedStyle(shell).display,
+        mainDisplay: main ? getComputedStyle(main).display : 'missing'
       };
     });
+    if (!Number.isFinite(reference.width) || reference.width < 100 ||
+        reference.shellWidth < 100 || reference.mainWidth < 100 || reference.wrapperWidth < 100) {
+      throw new Error('Workspace has no measurable desktop width at ' + viewport.width +
+        'px: ' + JSON.stringify(reference));
+    }
     if (Math.abs(reference.paddingLeft - reference.paddingRight) > 0.5) {
       throw new Error('Reference gutters differ at ' + viewport.width + 'px: ' + JSON.stringify(reference));
     }
@@ -120,6 +149,10 @@ try {
       }, id);
 
       const errors = [];
+      if (!Number.isFinite(result.width) || result.width < 100) {
+        errors.push('page has no measurable width; width=' + result.width);
+      }
+      if (!result.children.length) errors.push('page has no measurable top-level content sections');
       if (Math.abs(result.left - reference.left) > 1 || Math.abs(result.right - reference.right) > 1) {
         errors.push('outer canvas differs from Customers');
       }
