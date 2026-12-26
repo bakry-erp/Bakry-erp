@@ -1,3 +1,4 @@
+# HF55 release trigger: validated Windows x86/x64 and source ZIP.
 name: Publish Bakry ERP HF55 Direct Release
 
 on:
