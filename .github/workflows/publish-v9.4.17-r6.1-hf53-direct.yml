@@ -45,12 +45,12 @@ jobs:
           assert manifest.get("version") == "9.4.17", "Unexpected public version"
           assert manifest.get("displayVersion") == "V9.4.17", "Unexpected display version"
           assert manifest.get("release") == "R6.1", "Unexpected release build"
-          assert manifest.get("hotfixRevision") == 52, "HF53 manifest revision is missing"
+          assert manifest.get("hotfixRevision") == 53, "HF53 manifest revision is missing"
           assert manifest.get("schemaVersion") == 8, "SQLite schema must stay at version 8"
           assert manifest.get("workerProtocol") == 13, "Worker protocol must stay at version 13"
           assert manifest.get("cacheName") == "bakry-erp-local-v9417-r61-hf53", "HF53 cache identity mismatch"
           assert manifest.get("assets", {}).get("resourceSetVersion") == "9.4.17-r61-hf53", "HF53 resource version mismatch"
-          assert "hotfixRevision: 52" in app_release, "Application runtime identity is not HF53"
+          assert "hotfixRevision: 53" in app_release, "Application runtime identity is not HF53"
           print("HF53 source identity verified")
           PY
           echo "target_sha=$TARGET_SHA" >> "$GITHUB_OUTPUT"
@@ -86,10 +86,10 @@ jobs:
           cat > "$ASSET_DIR/RELEASE_NOTES_AR.md" <<'EOF'
           # معرض البكري ERP — V9.4.17 R6.1 (HF53)
 
-          ## استعادة تخطيط الصفحات على مرجع HF31
-- مقارنة أرشيف HF31 الفعلي مع طبقات التنسيق اللاحقة وتحديد أسباب الالتفاف العام وحدود العرض التي غيّرت محاذاة العناوين وتوزيع محتوى الصفحات.
-- استعادة هندسة القائمة الجانبية 270px ومسافة المحتوى 270px دون تعديلها، وإزالة قيود العرض العامة على المحتوى والجداول.
-- تثبيت تخطيط عناوين الصفحات على سطح المكتب، وحصر الالتفاف في الشاشات الصغيرة حتى 800px، مع الحفاظ على RTL/LTR.
+                    ## استعادة تخطيط الصفحات على مرجع HF31
+          - مقارنة أرشيف HF31 الفعلي مع طبقات التنسيق اللاحقة وتحديد أسباب الالتفاف العام وحدود العرض التي غيّرت محاذاة العناوين وتوزيع محتوى الصفحات.
+          - استعادة هندسة القائمة الجانبية 270px ومسافة المحتوى 270px دون تعديلها، وإزالة قيود العرض العامة على المحتوى والجداول.
+          - تثبيت تخطيط عناوين الصفحات على سطح المكتب، وحصر الالتفاف في الشاشات الصغيرة حتى 800px، مع الحفاظ على RTL/LTR.
 
 ## تحسينات الواجهة والتنقل
           - توحيد مظهر تبويبات الصفحات المفتوحة داخل EXE في الثيمات الأبيض والأسود والأزرق/الذهبي، مع إبقاء ساعة النظام مستقلة.
