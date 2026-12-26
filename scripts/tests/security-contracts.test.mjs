@@ -220,11 +220,11 @@ test('monthly dues statement is available inside installment tracking', async ()
 
 test('Bakry AI chat UI removes EOS tokens and prompt placeholders', async () => {
   const ui = await read('js/modules/bakry-ai.js');
-  assert.match(ui, /end\\s+of\\s+(?:text|task)/);
-  assert.match(ui, /end_of_text/);
-  assert.match(ui, /im_end/);
-  assert.match(ui, /eot_id/);
-  assert.match(ui, /الإجابة\\s\+على\\s\+المستخدم/);
+  assert.ok(ui.includes(String.raw`end\\s+of\\s+(?:text|task)`));
+  assert.ok(ui.includes('end_of_text'));
+  assert.ok(ui.includes('im_end'));
+  assert.ok(ui.includes('eot_id'));
+  assert.ok(ui.includes(String.raw`الإجابة\\s+على\\s+المستخدم`));
 });
 
 test('manual update signal advances internal hotfix without changing public release identity', async () => {
