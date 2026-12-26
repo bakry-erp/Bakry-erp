@@ -3,9 +3,8 @@ name: Publish Bakry ERP HF53 Direct Release
 on:
   push:
     branches:
-      - release-trigger/v9.4.17-r6.1-hf53
-    paths:
-      - release-triggers/V9.4.17-R6.1-HF53.txt
+      - 'release-trigger/**'
+  workflow_dispatch:
 
 permissions:
   contents: write
