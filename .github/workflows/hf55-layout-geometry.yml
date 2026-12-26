@@ -1,0 +1,45 @@
+name: HF55 Desktop Layout Geometry
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "css/**"
+      - "scripts/tests/hf55-layout-geometry.browser.mjs"
+      - ".github/workflows/hf55-layout-geometry.yml"
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "css/**"
+      - "scripts/tests/hf55-layout-geometry.browser.mjs"
+      - ".github/workflows/hf55-layout-geometry.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hf55-layout-geometry-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop-layout:
+    name: 14-page desktop geometry
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install isolated browser test dependency
+        run: |
+          npm init -y
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Compare all pages with the Customers reference
+        run: node scripts/tests/hf55-layout-geometry.browser.mjs
