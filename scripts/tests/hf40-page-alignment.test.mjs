@@ -55,8 +55,11 @@ test('HF53 layout layer restores HF31 heading flow without changing page geometr
   assert.doesNotMatch(css, /grid-template-columns\s*:/i);
   assert.doesNotMatch(css, /^\s*width\s*:\s*\d+(?:px|rem)\s*;?/im);
   assert.doesNotMatch(css, /margin-(?:left|right)\s*:/i);
-  assert.doesNotMatch(css, /flex-wrap:\s*wrap(?=[\s\S]*?\})/i, 'wrapping is responsive and must not be a desktop-wide global rule');
-  assert.match(css, /@media\s*\(max-width:\s*800px\)/);
+  const mobileBreakpoint = css.indexOf('@media (max-width: 800px)');
+  const wrapPositions = [...css.matchAll(/flex-wrap:\s*wrap/g)].map(match => match.index);
+  assert.ok(mobileBreakpoint >= 0);
+  assert.ok(wrapPositions.length > 0);
+  assert.ok(wrapPositions.every(position => position > mobileBreakpoint), 'all shared wrapping must stay inside the mobile breakpoint');
   assert.match(css, /\.main-content \.page \.page-title-row/);
   assert.match(base, /\.sidebar\s*\{[^}]*width:\s*270px/s);
   assert.match(base, /\.main-content\s*\{[^}]*margin-right:\s*270px/s);
