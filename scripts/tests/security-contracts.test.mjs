@@ -239,17 +239,18 @@ test('manual update signal advances internal hotfix without changing public rele
   assert.equal(manifest.version, '9.4.17');
   assert.equal(manifest.displayVersion, 'V9.4.17');
   assert.equal(manifest.release, 'R6.1');
-  assert.equal(manifest.hotfixRevision, 55);
-  assert.equal(manifest.cacheName, 'bakry-erp-local-v9417-r61-hf55');
-  assert.equal(manifest.assets.resourceSetVersion, '9.4.17-r61-hf55');
+  assert.equal(manifest.hotfixRevision, 57);
+  assert.equal(manifest.cacheName, 'bakry-erp-local-v9417-r61-hf57');
+  assert.equal(manifest.assets.resourceSetVersion, '9.4.17-r61-hf57');
   assert.ok(manifest.assets.resources.every(entry => {
     const parsed = new URL(entry.url, 'https://bakry.invalid/');
     const version = parsed.searchParams.get('v');
     return version === null || version === '9.4.17-r61' || /^9\.4\.17-r61-hf\d+$/.test(version);
   }));
-  assert.ok(html.includes('9.4.17-r61-hf55'));
+  assert.ok(html.includes('9.4.17-r61-hf55'), 'unchanged shared assets may retain their prior cache key');
+  assert.ok(html.includes('9.4.17-r61-hf57'), 'HF57 stylesheet must use the new cache key');
   assert.ok(!html.includes('9.4.17-r61-hf54'));
-  assert.match(identity, /version: RELEASE_VERSION, build: 'R6.1', hotfixRevision: 55/);
+  assert.match(identity, /version: RELEASE_VERSION, build: 'R6.1', hotfixRevision: 57/);
 });
 
 
