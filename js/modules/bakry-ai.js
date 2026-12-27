@@ -832,21 +832,60 @@
     renderMessages();
     updateEngineStatus();
   }
+  function normalizeIntentText(value) {
+    return String(value || '').normalize('NFKC').toLocaleLowerCase('ar-EG')
+      .replace(/[\\u064b-\\u065f\\u0670\\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي')
+      .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+      .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+      .replace(/[؟?!،,.:;ـ]/g, ' ').replace(/\\s+/g, ' ').trim();
+  }
+  const NAVIGATION_INTENTS = Object.freeze([
+    {route:'customers', re:/^(?:افتح|روح|اذهب|هات) (?:صفحه )?(?:العملاء|العميل)$/},
+    {route:'guarantors', re:/^(?:افتح|روح|اذهب) (?:صفحه )?الضامنين$/},
+    {route:'suppliers', re:/^(?:افتح|روح|اذهب) (?:صفحه )?الموردين$/},
+    {route:'sales', re:/^(?:افتح|روح|اذهب) (?:صفحه )?(?:المبيعات|البيع)$/},
+    {route:'installments', re:/^(?:افتح|روح|اذهب) (?:صفحه )?(?:الاقساط|التحصيل)$/},
+    {route:'accounting', re:/^(?:افتح|روح|اذهب) (?:الي )?(?:الخزينه|الخزنه|الخزانه|الحسابات)$/},
+    {route:'reports', re:/^(?:افتح|روح|اذهب) (?:صفحه )?(?:التقارير|التقرير)$/},
+    {route:'products', re:/^(?:افتح|روح|اذهب) (?:صفحه )?(?:المنتجات|المخزون)$/},
+    {route:'purchases', re:/^(?:افتح|روح|اذهب) (?:صفحه )?(?:المشتريات|الشراء)$/},
+    {route:'dashboard', re:/^(?:افتح|روح|اذهب) (?:لوحه التحكم|الرئيسيه)$/}
+  ]);
+  function resolveNavigationIntent(question) {
+    const normalized = normalizeIntentText(question);
+    return NAVIGATION_INTENTS.find(item => item.re.test(normalized)) || null;
+  }
+  async function executeNavigationIntent(intent) {
+    if (!document.getElementById(intent.route + '-page') || typeof App?.switchTab !== 'function')
+      return 'مش قادر أوصل للصفحة دي في النسخة المفتوحة حاليًا.';
+    await App.switchTab(intent.route);
+    return document.getElementById(intent.route + '-page')?.classList.contains('active')
+      ? 'اتفضل، فتحتلك الصفحة.'
+      : 'الصفحة دي مش متاحة للصلاحيات الحالية.';
+  }
   async function sendMessage(event) {
     event?.preventDefault?.();
     const input = $('bakry-ai-input');
     const question = String(input?.value || '').trim();
     if (!question || busy) return false;
     busy = true; input.value = ''; 
+    const navigationIntent = resolveNavigationIntent(question);
     const customerNameFollowUp = isCustomerNameFollowUp(question);
     const followUp = isFollowUpQuestion(question) || customerNameFollowUp;
     const history = followUp ? messages.slice(-2).map(item => ({role:item.role,content:item.text})) : [];
     const priorDataQuestion = customerNameFollowUp || (followUp && history.some(item => item.role === 'user' && needsShowroomContext(item.content)));
-    const needsData = !explicitlyGeneralQuestion(question) && (needsShowroomContext(question) || priorDataQuestion);
+    const needsData = !navigationIntent && !explicitlyGeneralQuestion(question) && (needsShowroomContext(question) || priorDataQuestion);
     messages.push({role:'user',text:question,at:new Date().toISOString()}); renderMessages();
     const send = $('bakry-ai-send'); if (send) send.disabled = true;
     const status = $('bakry-ai-status'); if (status) status.textContent = 'بفكر في سؤالك…';
     try {
+      if (navigationIntent) {
+        const navigationAnswer = await executeNavigationIntent(navigationIntent);
+        messages.push({role:'assistant',text:navigationAnswer,at:new Date().toISOString()});
+        messages = messages.slice(-100);
+        await writePref(MEMORY,messages);
+        return false;
+      }
       const detailedCustomerAnswer = needsData
         ? (customerNameFollowUp ? await queryLocalCustomerAnswer(question, true) : await queryLocalProgramAnswer(question))
         : null;
