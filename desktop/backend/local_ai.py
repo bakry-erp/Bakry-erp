@@ -393,20 +393,47 @@ class LocalAIEngine:
     def auto_configure(self) -> dict[str, Any]:
         config = self._read_config()
         device = self.detect_device()
+        # Production uses only the runtime and GGUF files bundled in the
+        # installer. Discard stale manually selected paths from older builds;
+        # this makes startup independent of a user file-picker selection.
+        runtime_roots = (
+            self.app_root / "desktop" / "resources" / "ai" / "runtimes",
+            self.app_root / "resources" / "ai" / "runtimes",
+        )
+        model_roots = self._model_dirs()
+        configured_runner = Path(str(config.get("runner") or "")).expanduser()
+        if config.get("runner") and not any(
+            self._path_is_within(configured_runner, root) for root in runtime_roots
+        ):
+            config.pop("runner", None)
+            config.pop("autoSelected", None)
+            config.pop("contextSize", None)
+            config.pop("threads", None)
+        configured_model = Path(str(config.get("model") or "")).expanduser()
+        if config.get("model") and not any(
+            self._path_is_within(configured_model, root) for root in model_roots
+        ):
+            config.pop("model", None)
+
         runner = self._discover_runner(config, device)
         model = self._discover_model(config, device)
-        # Save a discovered runtime even before the user has downloaded the GGUF.
-        # The assistant remains in its lightweight mode until a valid model exists.
+        # Save the architecture-matched bundled runtime even before a model is
+        # available. The ERP remains fully usable in its lightweight mode.
         if runner:
             selected_profile = self._model_profile_for_name(model.name if model else "")
             selected_context = int((selected_profile or {}).get("context") or device["recommendedContext"])
+            thread_cap = 2 if (
+                device.get("isLegacyWindows") or device.get("isWindows7")
+                or (device.get("availableRamBytes") and device["availableRamBytes"] < 3 * 1024 ** 3)
+            ) else 4
             config.update({"runner": str(runner), "autoSelected": True,
                            "contextSize": selected_context,
-                           "threads": max(1, min(device["cpuCores"], 8))})
+                           "threads": max(1, min(device["cpuCores"], thread_cap))})
         if model:
             config["model"] = str(model)
-        if runner or model:
-            self._write_config(config)
+        # Persist even when no compatible runtime exists so a stale external
+        # path cannot be resurrected on the next launch.
+        self._write_config(config)
         return self.status()
 
     def _write_config(self, config: dict[str, Any]) -> None:
