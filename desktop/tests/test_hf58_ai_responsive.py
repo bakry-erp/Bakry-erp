@@ -1,4 +1,7 @@
 from pathlib import Path
+from unittest.mock import patch
+
+from desktop.backend.local_ai import LocalAIEngine
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -34,3 +37,32 @@ def test_chat_request_has_a_timeout_and_visible_cancel_control():
     assert "async function requestCancel()" in source
     assert "desktopRequest('cancel', {}, {timeoutMs:5000})" in source
     assert "class=\"bakry-ai-path-settings\" hidden" in source
+
+def test_auto_configure_discards_old_external_engine_and_model_paths(tmp_path):
+    engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
+    engine._write_config({
+        "runner": str(tmp_path / "manual" / "llama-cli.exe"),
+        "model": str(tmp_path / "manual" / "model.gguf"),
+        "contextSize": 4096,
+        "threads": 8,
+        "autoSelected": False,
+    })
+    device = {
+        "cpuCores": 4,
+        "recommendedContext": 1024,
+        "availableRamBytes": 4 * 1024 * 1024 * 1024,
+        "isLegacyWindows": True,
+        "isWindows7": True,
+    }
+    with patch.object(engine, "detect_device", return_value=device), \
+         patch.object(engine, "_discover_runner", return_value=None), \
+         patch.object(engine, "_discover_model", return_value=None), \
+         patch.object(engine, "status", return_value={"ready": False}):
+        engine.auto_configure()
+    saved = engine._read_config()
+    assert "runner" not in saved
+    assert "model" not in saved
+    assert "threads" not in saved
+    assert "contextSize" not in saved
+
+
