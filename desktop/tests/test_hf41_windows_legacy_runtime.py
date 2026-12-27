@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from pathlib import Path
+from contextlib import ExitStack
 from unittest.mock import patch
 
 from desktop.backend.local_ai import LocalAIEngine
@@ -75,15 +75,16 @@ def test_windows_legacy_detection_distinguishes_7_8_and_81_from_10_11(tmp_path):
         ("10.0.26100", False, False),
     )
     for version, is_windows_7, is_legacy in cases:
-        with patch("desktop.backend.local_ai.os.name", "nt"), \\
-             patch("desktop.backend.local_ai.platform.system", return_value="Windows"), \\
-             patch("desktop.backend.local_ai.platform.machine", return_value="AMD64"), \\
-             patch("desktop.backend.local_ai.platform.release", return_value=version), \\
-             patch("desktop.backend.local_ai.platform.version", return_value=version), \\
-             patch("desktop.backend.local_ai.ctypes.sizeof", return_value=8), \\
-             patch.object(engine, "_total_memory_bytes", return_value=8 * 1024**3), \\
-             patch.object(engine, "_available_memory_bytes", return_value=6 * 1024**3), \\
-             patch.object(engine, "_gpu_available", return_value=False):
+        with ExitStack() as stack:
+            stack.enter_context(patch("desktop.backend.local_ai.os.name", "nt"))
+            stack.enter_context(patch("desktop.backend.local_ai.platform.system", return_value="Windows"))
+            stack.enter_context(patch("desktop.backend.local_ai.platform.machine", return_value="AMD64"))
+            stack.enter_context(patch("desktop.backend.local_ai.platform.release", return_value=version))
+            stack.enter_context(patch("desktop.backend.local_ai.platform.version", return_value=version))
+            stack.enter_context(patch("desktop.backend.local_ai.ctypes.sizeof", return_value=8))
+            stack.enter_context(patch.object(engine, "_total_memory_bytes", return_value=8 * 1024**3))
+            stack.enter_context(patch.object(engine, "_available_memory_bytes", return_value=6 * 1024**3))
+            stack.enter_context(patch.object(engine, "_gpu_available", return_value=False))
             detected = engine.detect_device()
         assert detected["isWindows7"] is is_windows_7
         assert detected["isLegacyWindows"] is is_legacy
