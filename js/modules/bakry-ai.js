@@ -834,10 +834,10 @@
   }
   function normalizeIntentText(value) {
     return String(value || '').normalize('NFKC').toLocaleLowerCase('ar-EG')
-      .replace(/[\\u064b-\\u065f\\u0670\\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي')
+      .replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي')
       .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
       .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
-      .replace(/[؟?!،,.:;ـ]/g, ' ').replace(/\\s+/g, ' ').trim();
+      .replace(/[؟?!،,.:;ـ]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   const NAVIGATION_INTENTS = Object.freeze([
     {route:'customers', re:/^(?:افتح|روح|اذهب|هات) (?:صفحه )?(?:العملاء|العميل)$/},
