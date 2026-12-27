@@ -582,9 +582,9 @@ html[dir="rtl"] .main-content .page.active {
   margin-inline: 0;
 }
 
-/* HF56: editable numeric fields follow the Arabic RTL entry position.
-   Preserve digit order while placing the caret and typed value at the right edge.
-   Read-only numeric displays and explicit LTR identifiers keep their existing rules. */
+/* HF56: editable numeric fields start at the right edge on every page.
+   Keep the numeric sequence itself LTR so phone, chassis, invoice and money digits
+   retain their natural order while right alignment places the caret at the right. */
 .main-content .page input:is(
   [type="number"], [type="tel"], [inputmode="numeric"], [inputmode="decimal"],
   [id*="phone" i], [name*="phone" i], [id*="mobile" i], [name*="mobile" i],
@@ -595,7 +595,7 @@ html[dir="rtl"] .main-content .page.active {
   [id*="installment" i], [name*="installment" i], [id*="months" i], [name*="months" i],
   [id*="quantity" i], [name*="quantity" i]
 ) {
-  direction: rtl !important;
+  direction: ltr !important;
   text-align: right !important;
-  unicode-bidi: plaintext;
+  unicode-bidi: isolate;
 }
