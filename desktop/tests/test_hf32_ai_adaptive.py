@@ -711,3 +711,17 @@ def test_rules_only_ai_returns_verified_sqlite_answer_without_regenerating_figur
     assert answer == verified
     assert "999999999" not in answer
     assert "SQLite" not in answer
+
+def test_memory_fallback_search_matches_all_words_without_exact_phrase(tmp_path):
+    memory = AIConversationMemory(tmp_path / "fallback-memory.sqlite")
+    memory.add_many([
+        {"role": "user", "text": "عاوز أراجع الأقساط المستحقة والمتأخرة النهارده"},
+        {"role": "assistant", "text": "خلينا نراجعها واحدة واحدة"},
+        {"role": "user", "text": "بحث عن 50% من قيمة العقد"},
+    ])
+    memory.fts_available = False
+    results = memory.search("الأقساط المتأخرة")
+    assert len(results) == 1
+    assert "الأقساط المستحقة والمتأخرة" in results[0]["text"]
+    # SQL LIKE metacharacters are treated as literal user input.
+    assert memory.search("50% قيمة") == []
