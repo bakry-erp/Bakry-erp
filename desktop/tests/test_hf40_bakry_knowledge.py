@@ -58,3 +58,20 @@ def test_program_knowledge_loader_caches_the_installed_local_guide(tmp_path):
     second = engine._load_program_knowledge("ازاي اعمل بيع")
     assert first == second
     assert "خطوات البيع" in second
+
+
+def test_assistant_navigation_discovers_visible_sidebar_pages_without_static_aliases():
+    source = (Path(__file__).resolve().parents[2] / "js" / "modules" / "bakry-ai.js").read_text(encoding="utf-8")
+    assert "function visibleNavigationItems()" in source
+    assert "document.querySelectorAll('.menu-item[data-tab]')" in source
+    assert "const match = normalized.match(/^(?:افتح|روح|اذهب|انتقل)" in source
+    assert "item.label.replace(/^اداره /, '') === requested" in source
+
+
+def test_assistant_navigation_checks_page_permission_before_switching():
+    source = (Path(__file__).resolve().parents[2] / "js" / "modules" / "bakry-ai.js").read_text(encoding="utf-8")
+    execute = source[source.index("async function executeNavigationIntent"):source.index("async function sendMessage")]
+    assert "if (intent.denied)" in execute
+    assert "menuItem.style.display === 'none'" in execute
+    assert "window.getComputedStyle(menuItem).display === 'none'" in execute
+    assert execute.index("menuItem.style.display === 'none'") < execute.index("await App.switchTab(intent.route)")

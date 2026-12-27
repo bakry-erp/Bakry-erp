@@ -872,15 +872,49 @@
     {route:'settings', re:/^(?:افتح|روح|اذهب) (?:الاعدادات|الربط السحابي والاعدادات)$/},
     {route:'audit', re:/^(?:افتح|روح|اذهب) (?:سجل العمليات|سجل الحركات|المراجعه)$/}
   ]);
+  function visibleNavigationItems() {
+    return [...document.querySelectorAll('.menu-item[data-tab]')].map(item => ({
+      route: String(item.getAttribute('data-tab') || '').trim(),
+      label: normalizeIntentText(item.textContent || ''),
+      visible: item.hidden !== true && item.style.display !== 'none' &&
+        (!window.getComputedStyle || window.getComputedStyle(item).display !== 'none')
+    })).filter(item => item.route);
+  }
   function resolveNavigationIntent(question) {
     const normalized = normalizeIntentText(question);
-    return NAVIGATION_INTENTS.find(item => item.re.test(normalized)) || null;
+    const explicit = NAVIGATION_INTENTS.find(item => item.re.test(normalized));
+    if (explicit) return explicit;
+    const match = normalized.match(/^(?:افتح|روح|اذهب|انتقل) (?:صفحه )?(.+)$/);
+    if (!match) return null;
+    const requested = normalizeIntentText(match[1]).replace(/^(?:صفحه )/, '').trim();
+    if (!requested) return null;
+    const items = visibleNavigationItems();
+    const found = items.find(item => item.label === requested ||
+      item.label.replace(/^اداره /, '') === requested ||
+      requested.replace(/^اداره /, '') === item.label);
+    if (found) return {route:found.route, dynamic:true};
+    // A matching but hidden sidebar item is an explicit permission denial,
+    // not a reason to ask the language model to guess or bypass navigation.
+    const hidden = [...document.querySelectorAll('.menu-item[data-tab]')].find(item => {
+      const label = normalizeIntentText(item.textContent || '');
+      return label === requested || label.replace(/^اداره /, '') === requested ||
+        requested.replace(/^اداره /, '') === label;
+    });
+    return hidden ? {route:String(hidden.getAttribute('data-tab') || ''), denied:true, dynamic:true} : null;
   }
   async function executeNavigationIntent(intent) {
-    if (!document.getElementById(intent.route + '-page') || typeof App?.switchTab !== 'function')
+    if (intent.denied) return 'الصفحة دي مش متاحة للصلاحيات الحالية.';
+    const page = document.getElementById(intent.route + '-page');
+    if (!page || typeof App?.switchTab !== 'function')
       return 'مش قادر أوصل للصفحة دي في النسخة المفتوحة حاليًا.';
+    const menuItem = [...document.querySelectorAll('.menu-item[data-tab]')]
+      .find(item => String(item.getAttribute('data-tab') || '') === intent.route);
+    if (menuItem && (menuItem.hidden === true || menuItem.style.display === 'none' ||
+        (window.getComputedStyle && window.getComputedStyle(menuItem).display === 'none'))) {
+      return 'الصفحة دي مش متاحة للصلاحيات الحالية.';
+    }
     await App.switchTab(intent.route);
-    return document.getElementById(intent.route + '-page')?.classList.contains('active')
+    return page.classList.contains('active')
       ? 'اتفضل، فتحتلك الصفحة.'
       : 'الصفحة دي مش متاحة للصلاحيات الحالية.';
   }
