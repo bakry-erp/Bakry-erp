@@ -1015,7 +1015,7 @@
             prompt:question,
             dataContext:{},
             history
-          }, {timeoutMs:100000});
+          }, {timeoutMs:160000});
           if (result.cancelled || cancelRequested) {
             answer = 'تم إلغاء الرد بناءً على طلبك.';
           } else if (result.available && result.answer && !needsData) {
