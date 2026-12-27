@@ -725,3 +725,27 @@ def test_memory_fallback_search_matches_all_words_without_exact_phrase(tmp_path)
     assert "الأقساط المستحقة والمتأخرة" in results[0]["text"]
     # SQL LIKE metacharacters are treated as literal user input.
     assert len(memory.search("50% قيمة")) == 1
+
+
+def test_local_ai_cancel_requests_termination_of_active_inference(tmp_path):
+    engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
+    class FakeProcess:
+        def __init__(self):
+            self.terminated = False
+        def poll(self):
+            return None if not self.terminated else 0
+        def terminate(self):
+            self.terminated = True
+    process = FakeProcess()
+    with engine._process_lock:
+        engine._active_process = process
+    result = engine.cancel()
+    assert result["requested"] is True
+    assert process.terminated is True
+    assert engine._cancel_requested.is_set()
+
+
+def test_local_ai_cancel_is_safe_when_no_inference_is_running(tmp_path):
+    engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
+    result = engine.cancel()
+    assert result == {"requested": True, "running": False}
