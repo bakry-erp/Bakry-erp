@@ -11,8 +11,9 @@ def test_ai_runtime_is_capped_and_has_a_finite_inference_deadline():
     source = (ROOT / "desktop/backend/local_ai.py").read_text(encoding="utf-8")
     assert "thread_cap = 2 if (legacy_windows" in source
     assert "0x00004000" in source  # BELOW_NORMAL_PRIORITY_CLASS on Windows
-    assert "deadline = time.monotonic() + 90" in source
-    assert "TimeoutExpired(command, 90" in source
+    assert "inference_timeout_seconds = 90 if is_32bit_process else 150" in source
+    assert "deadline = time.monotonic() + inference_timeout_seconds" in source
+    assert "TimeoutExpired(command, inference_timeout_seconds" in source
 
 
 def test_desktop_startup_discovers_the_bundled_engine_automatically():
@@ -32,7 +33,7 @@ def test_customer_lookup_loads_only_the_selected_customer_contracts():
 def test_chat_request_has_a_timeout_and_visible_cancel_control():
     source = (ROOT / "js/modules/bakry-ai.js").read_text(encoding="utf-8")
     assert "new AbortController()" in source
-    assert "timeoutMs:100000" in source
+    assert "timeoutMs:160000" in source
     assert "id=\"bakry-ai-cancel\"" in source
     assert "async function requestCancel()" in source
     assert "desktopRequest('cancel', {}, {timeoutMs:5000})" in source
