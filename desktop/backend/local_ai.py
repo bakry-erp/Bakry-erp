@@ -50,6 +50,9 @@ class LocalAIEngine:
         )
         self._knowledge_cache: str | None = None
         self._lock = threading.Lock()
+        self._process_lock = threading.Lock()
+        self._active_process = None
+        self._cancel_requested = threading.Event()
         # The conversation index is isolated from the ERP's operational SQLite database.
         try:
             self.memory = AIConversationMemory(self.root / "conversation-memory.sqlite")
@@ -679,6 +682,18 @@ class LocalAIEngine:
             return "أقدر أشرح الوظائف المعروفة داخل البرنامج. اذكر اسم القسم أو العملية عشان أديك خطوات دقيقة. في الوضع المحلي الأساسي لا أملك نموذجًا لغويًا عامًا."
         return "أنا متاح محليًا بدون محرك أو نموذج، لكن قدراتي محددة: شرح أقسام Bakry ERP وقراءة ملخصات البيانات التي يمررها البرنامج. سؤالك خارج المعلومات والقواعد المتاحة؛ وضّح اسم القسم أو المطلوب."
 
+    def cancel(self) -> dict[str, Any]:
+        """Request cancellation of the active local inference process."""
+        self._cancel_requested.set()
+        with self._process_lock:
+            process = self._active_process
+        if process is not None and process.poll() is None:
+            try:
+                process.terminate()
+            except Exception:
+                logging.getLogger("bakry.local_ai").exception("Could not terminate local inference process")
+        return {"requested": True, "running": bool(process is not None and process.poll() is None)}
+
     def chat(self, prompt: str, data_context: dict[str, Any] | None = None,
              history: list[dict[str, str]] | None = None) -> dict[str, Any]:
         text = str(prompt or "").strip()
@@ -867,14 +882,50 @@ class LocalAIEngine:
             startupinfo.dwFlags |= subprocess.STARTF_USESHOWWINDOW
             creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
         try:
+            self._cancel_requested.clear()
             with self._lock:
-                completed = subprocess.run(command, shell=False, stdin=subprocess.DEVNULL,
-                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=150, check=False,
+                process = subprocess.Popen(
+                    command, shell=False, stdin=subprocess.DEVNULL,
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                     startupinfo=startupinfo, creationflags=creationflags,
-                    universal_newlines=True, encoding="utf-8", errors="replace")
+                    universal_newlines=True, encoding="utf-8", errors="replace"
+                )
+                with self._process_lock:
+                    self._active_process = process
+                deadline = __import__("time").time() + 150
+                while True:
+                    if self._cancel_requested.is_set():
+                        try:
+                            process.terminate()
+                            process.communicate(timeout=2)
+                        except Exception:
+                            try:
+                                process.kill()
+                                process.communicate(timeout=2)
+                            except Exception:
+                                pass
+                        return {"available": True, "answer": "", "engine": "cancelled",
+                                "modelName": "", "cancelled": True}
+                    remaining = deadline - __import__("time").time()
+                    if remaining <= 0:
+                        process.kill()
+                        stdout, stderr = process.communicate()
+                        raise subprocess.TimeoutExpired(command, 150, output=stdout, stderr=stderr)
+                    try:
+                        stdout, stderr = process.communicate(timeout=min(0.25, remaining))
+                        completed = subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
+                        break
+                    except subprocess.TimeoutExpired:
+                        continue
+                if self._cancel_requested.is_set():
+                    return {"available": True, "answer": "", "engine": "cancelled",
+                            "modelName": "", "cancelled": True}
         except (subprocess.TimeoutExpired, OSError) as exc:
             logging.getLogger("bakry.local_ai").warning("Optional model failed; using rules-only: %s", type(exc).__name__)
             return {"available": True, "answer": self._rules_only_answer(text, data_context, history), "engine": "rules-only", "modelName": "", "fallback": True}
+        finally:
+            with self._process_lock:
+                self._active_process = None
         except Exception:
             logging.getLogger("bakry.local_ai").exception("Optional model crashed; using rules-only assistant")
             return {"available": True, "answer": self._rules_only_answer(text, data_context, history), "engine": "rules-only", "modelName": "", "fallback": True}
