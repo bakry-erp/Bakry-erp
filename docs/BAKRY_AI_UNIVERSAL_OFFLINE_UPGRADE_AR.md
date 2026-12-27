@@ -21,6 +21,7 @@ The main branch already contains an initial offline AI foundation:
 - `desktop/resources/ai/knowledge/BAKRY_ERP_GUIDE_AR.md`: a short user-facing functional guide.
 - `desktop/resources/ai/BUNDLE_MANIFEST.json`: model/runtime packaging intent and compatibility metadata.
 - Existing HF32/HF40 tests cover adaptive selection, model metadata, runtime packaging, and selected offline inference checks.
+- The post-PR-72 main build completed all four Windows x86/x64 package jobs and their embedded AI smoke checks. This is CI evidence, not proof of physical-device compatibility or a published Release.
 
 This foundation is not proof that every page, every operational dataset, every action, or every installer target is complete. The current guide is high-level and must be expanded from the actual application routes, permission rules, and page implementations. The current UI also contains keyword-based local fallback answers; these must not be mistaken for comprehensive natural-language understanding.
 
@@ -61,13 +62,17 @@ Implement a strict allowlisted action registry. Initial user-facing intents:
 
 Navigation is non-mutating. Read actions must use the existing permission checks. Mutations, financial actions, deletion, restore, and backup must use existing application services and explicit confirmation. Never execute arbitrary model-generated code, SQL, shell commands, or direct database writes.
 
-## Work package E — Adaptive offline engine
-1. Retain the existing llama.cpp integration and pinned GGUF model unless measured tests justify a change.
-2. Select a runtime by OS version, process architecture, CPU instruction support, available RAM, and tested compatibility—not merely OS labels.
-3. Add configurable CPU thread caps, context limits, generation limits, and cancellation; choose conservative defaults and benchmark latency/CPU/temperature.
-4. Keep the ERP responsive while inference runs; inference must be cancellable and must release resources after completion.
-5. Verify the actual packaged runtime/model/license hashes and that no network access is attempted at runtime.
-6. Distinguish unsupported hardware from supported-but-slow hardware and provide a safe rules/query-only fallback.
+## Work package E — Adaptive offline engine (highest current priority)
+1. Keep the engine and approved GGUF language model bundled together in the existing installer; no separate user installation, runtime network, or post-install download.
+2. Retain the current statically linked llama.cpp runtime and pinned Egyptian-Arabic GGUF model unless measured comparisons prove a smaller, faster, equally capable alternative.
+3. Keep the runtime binary below the existing 100 MB ceiling and the approved default model within its verified package-size ceiling; report engine size and model size separately.
+4. Select a runtime by OS generation, process architecture, CPU instruction support, available RAM, and tested compatibility—not merely OS labels.
+5. Validate model/runtime compatibility, GGUF integrity, chat-template behavior, Arabic tokenization, output decoding, and end-to-end inference for every package target.
+6. Add configurable CPU thread caps, context limits, generation limits, and cancellation; choose conservative defaults and benchmark latency/CPU/memory.
+7. Keep the ERP responsive while inference runs; inference must be cancellable and must release resources after completion.
+8. Verify packaged runtime/model/license hashes and prove that no network access is attempted at runtime.
+9. Distinguish unsupported hardware from supported-but-slow hardware and provide a safe rules/query-only fallback without disabling the ERP.
+10. Do not reduce model quality or replace the Egyptian fine-tuned model solely to reduce installer size; compare quality, dialect, latency, RAM, and package size before approval.
 
 ## Work package F — Windows matrix and release
 Required package targets:
@@ -76,7 +81,7 @@ Required package targets:
 - Windows 10/11 x86
 - Windows 10/11 x64
 
-CI smoke tests are necessary but do not replace physical-device testing. Verify installation, first launch, model discovery, offline inference, page navigation, SQLite read-only queries, cancellation, uninstall/upgrade behavior, and ERP operation with AI unavailable. Do not claim Windows 7 compatibility until tested on a real Windows 7 SP1 machine. Windows 8/8.1 should be treated as unverified unless explicit test runners/devices are added.
+The runtime selection matrix must also be regression-tested for Windows 8 and 8.1 x86/x64. These tests verify OS detection and legacy-runtime routing only; they do not establish physical compatibility. Windows 8/8.1 remain unverified until real-device or dedicated-runner tests pass. CI smoke tests are necessary but do not replace physical-device testing. Verify installation, first launch, model discovery, offline inference, page navigation, SQLite read-only queries, cancellation, uninstall/upgrade behavior, and ERP operation with AI unavailable. Do not claim Windows 7 compatibility until tested on a real Windows 7 SP1 machine.
 
 ## Acceptance tests
 - Every registered page and action is represented in the generated knowledge catalog.
@@ -90,7 +95,8 @@ CI smoke tests are necessary but do not replace physical-device testing. Verify 
 - Model answers containing unsupported amounts, names, dates, source details, or internal identifiers are rejected.
 - Cancel stops inference; AI load does not block ordinary ERP operations.
 - Four installer targets pass build, hash, package-integrity, and offline smoke tests.
+- Automated runtime-selection tests cover Windows 7, 8, 8.1, 10, and 11 for x86/x64 routing without treating simulated coverage as physical-device certification.
 - Final release contains all required runtime/model/license/knowledge assets and one Arabic release note.
 
 ## Delivery policy
-Develop on this branch. Do not merge to main or publish a release until the code changes, CI matrix, and physical Windows compatibility checks are reviewed. Keep the ERP version label V9.4.17 R6.1 unchanged; identify the AI upgrade in release notes/build metadata only if the existing release policy permits it.
+Develop on a dedicated branch. Do not merge to main or publish a release until code changes, CI matrix, and physical Windows compatibility checks are reviewed. Keep the ERP version label V9.4.17 R6.1 unchanged; identify the AI upgrade in release notes/build metadata only if the existing release policy permits it.
