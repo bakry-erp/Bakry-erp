@@ -166,9 +166,11 @@
     const rawQuestion = String(question || '');
     if (!allowBareName && !/(?:عميل|العميل|عملاء|اسم العميل|ملف العميل|بياناته|بياناتها|حسابه|حسابها|عقده|عقدها|اقساطه|أقساطه|مبيعاته|رصيده|دفع|دفعته|سدد|سدّد|اشترى|اشتري|عليه|عليها|عنده|عندها|متبقي|مدفوع|قسط|أقساط)/i.test(rawQuestion)) return null;
     await MotoDB.ensureReady();
-    const customerSnapshot = await MotoDB.getSnapshot(['customers','sales','installments','transactions','units','products','guarantors','sale_guarantors']);
-    const { customers, sales, installments, transactions, units, products, guarantors, sale_guarantors: saleGuarantors } = customerSnapshot;
-    const guarantorsById = new Map((guarantors || []).map(row=>[Number(row.id),row]));
+    // Match the customer before loading any contract data. The previous
+    // all-store snapshot copied every installment (30k+ records on larger
+    // exhibitions) for each name lookup, which made legacy PCs appear frozen.
+    const customerSnapshot = await MotoDB.getSnapshot(['customers']);
+    const { customers } = customerSnapshot;
     const q = normalizeCustomerLookup(rawQuestion);
     const queryWords = new Set(normalizedArabicWords(rawQuestion).filter(word => word.length >= 2));
     const candidates = [];
@@ -207,9 +209,22 @@
     }
     const customer = candidates[0].customer;
     const customerId = Number(customer.id);
+    // The customer is now known. Load the smaller related collections, then
+    // use the sale indexes to retrieve only this customer's installment and
+    // guarantor rows instead of materializing the entire 30k+ installment set.
+    const relatedSnapshot = await MotoDB.getSnapshot(['sales','transactions','units','products','guarantors']);
+    const { sales, transactions, units, products, guarantors } = relatedSnapshot;
     const customerSales = (sales||[]).filter(sale=>Number(sale.customerId ?? sale.customer_id)===customerId);
     const saleIds = new Set(customerSales.map(sale=>Number(sale.id)));
-    const customerInstallments = (installments||[]).filter(row=>saleIds.has(Number(row.saleId ?? row.sale_id)));
+    const installmentLists = await Promise.all(customerSales.map(sale =>
+      MotoDB.getAllByIndex('installments','bySaleId',Number(sale.id))
+    ));
+    const customerInstallments = installmentLists.flat();
+    const guarantorLists = await Promise.all(customerSales.map(sale =>
+      MotoDB.getAllByIndex('sale_guarantors','bySaleId',Number(sale.id))
+    ));
+    const saleGuarantors = guarantorLists.flat();
+    const guarantorsById = new Map((guarantors || []).map(row=>[Number(row.id),row]));
     const installmentIds = new Set(customerInstallments.map(row=>Number(row.id)));
     const customerTransactions = (transactions||[]).filter(row=>saleIds.has(Number(row.saleId??row.sale_id)) || installmentIds.has(Number(row.installmentId??row.installment_id)));
     const unitMap = new Map((units||[]).map(row=>[Number(row.id),row]));
