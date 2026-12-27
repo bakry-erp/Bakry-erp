@@ -112,3 +112,20 @@ test('Bakry AI overdue boundary uses the device local calendar date, not UTC', a
   assert.match(ai, /function localDateKey\(date = new Date\(\)\)[\s\S]{0,240}getFullYear\(\)/);
   assert.match(ai, /const today = localDateKey\(\);/);
 });
+
+test('HF57 applies right-edge numeric entry alignment globally, including dialogs', async () => {
+  const css = await read('css/hf31-layout-alignment.css');
+  const start = css.lastIndexOf('HF57: program-wide numeric entry alignment.');
+  assert.ok(start >= 0, 'HF57 global numeric alignment rule is missing');
+  const rule = css.slice(start);
+  assert.match(rule, /body input:is\(/);
+  assert.match(rule, /\[type="number"\]/);
+  assert.match(rule, /\[type="tel"\]/);
+  assert.match(rule, /\[inputmode="numeric"\]/);
+  assert.match(rule, /\[id\*="phone" i\]/);
+  assert.match(rule, /\[id\*="amount" i\]/);
+  assert.match(rule, /direction:\s*ltr\s*!important/);
+  assert.match(rule, /text-align:\s*right\s*!important/);
+  assert.match(rule, /unicode-bidi:\s*isolate/);
+  assert.doesNotMatch(rule, /\.main-content \.page input/);
+});
