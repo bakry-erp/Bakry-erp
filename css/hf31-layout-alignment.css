@@ -586,7 +586,7 @@ html[dir="rtl"] .main-content .page.active {
    Preserve digit order while placing the caret and typed value at the right edge.
    Read-only numeric displays and explicit LTR identifiers keep their existing rules. */
 .main-content .page input:is(
-  [type="number], [type="tel"], [inputmode="numeric"], [inputmode="decimal"],
+  [type="number"], [type="tel"], [inputmode="numeric"], [inputmode="decimal"],
   [id*="phone" i], [name*="phone" i], [id*="mobile" i], [name*="mobile" i],
   [id*="nid" i], [name*="nid" i], [id*="national" i], [name*="national" i],
   [id*="chassis" i], [name*="chassis" i], [id*="motor" i], [name*="motor" i],
