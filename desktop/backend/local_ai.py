@@ -882,8 +882,8 @@ class LocalAIEngine:
             startupinfo.dwFlags |= subprocess.STARTF_USESHOWWINDOW
             creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
         try:
-            self._cancel_requested.clear()
             with self._lock:
+                self._cancel_requested.clear()
                 process = subprocess.Popen(
                     command, shell=False, stdin=subprocess.DEVNULL,
                     stdout=subprocess.PIPE, stderr=subprocess.PIPE,
