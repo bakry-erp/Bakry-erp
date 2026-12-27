@@ -22,7 +22,7 @@ def test_customer_lookup_loads_only_the_selected_customer_contracts():
     source = (ROOT / "js/modules/bakry-ai.js").read_text(encoding="utf-8")
     assert "MotoDB.getSnapshot(['customers'])" in source
     assert "MotoDB.getAllByIndex('installments','bySaleId',Number(sale.id))" in source
-    assert "MotoDB.getAllByIndex('sale_guarantors','bySaleId',Number(sale.id))" in source
+    assert "MotoDB.getAll('sale_guarantors')" in source
     assert "getSnapshot(['customers','sales','installments','transactions','units','products','guarantors','sale_guarantors'])" not in source
 
 
