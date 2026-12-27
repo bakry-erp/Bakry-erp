@@ -93,7 +93,16 @@ class AIConversationMemory:
                     WHERE messages_fts MATCH ? ORDER BY m.id DESC LIMIT ?
                 """, (expression, bounded)).fetchall()
             else:
-                rows = db.execute("SELECT role,content,created_at FROM messages WHERE content LIKE ? ORDER BY id DESC LIMIT ?", (f"%{text}%", bounded)).fetchall()
+                # FTS5 is optional on some bundled SQLite builds. Preserve
+                # multi-word search semantics without requiring an exact phrase.
+                tokens = re.findall(r"[\w\u0600-\u06ff]+", text, flags=re.UNICODE)[:12]
+                if not tokens:
+                    return []
+                clauses = " AND ".join("instr(content, ?) > 0" for _ in tokens)
+                rows = db.execute(
+                    "SELECT role,content,created_at FROM messages WHERE " + clauses + " ORDER BY id DESC LIMIT ?",
+                    tuple(tokens) + (bounded,),
+                ).fetchall()
         return [{"role": row["role"], "text": row["content"], "at": row["created_at"]} for row in rows]
 
     def clear(self) -> None:
