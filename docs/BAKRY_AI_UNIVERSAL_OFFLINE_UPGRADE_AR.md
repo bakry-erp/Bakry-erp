@@ -68,8 +68,8 @@ Navigation is non-mutating. Read actions must use the existing permission checks
 3. Keep the runtime binary below the existing 100 MB ceiling and the approved default model within its verified package-size ceiling; report engine size and model size separately.
 4. Select a runtime by OS generation, process architecture, CPU instruction support, available RAM, and tested compatibility—not merely OS labels.
 5. Validate model/runtime compatibility, GGUF integrity, chat-template behavior, Arabic tokenization, output decoding, and end-to-end inference for every package target.
-6. Add configurable CPU thread caps, context limits, generation limits, and cancellation; choose conservative defaults and benchmark latency/CPU/memory.
-7. Keep the ERP responsive while inference runs; inference must be cancellable and must release resources after completion.
+6. Configurable CPU thread caps, context limits, and generation limits are present; active-process cancellation is now being added and must be validated on Windows x86/x64 before acceptance.
+7. Keep the ERP responsive while inference runs; cancellation must terminate the child process, return control promptly, and clear process handles after completion.
 8. Verify packaged runtime/model/license hashes and prove that no network access is attempted at runtime.
 9. Distinguish unsupported hardware from supported-but-slow hardware and provide a safe rules/query-only fallback without disabling the ERP.
 10. Do not reduce model quality or replace the Egyptian fine-tuned model solely to reduce installer size; compare quality, dialect, latency, RAM, and package size before approval.

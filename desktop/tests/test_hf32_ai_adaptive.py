@@ -15,6 +15,26 @@ from desktop.backend.local_ai import LocalAIEngine
 from tools.prepare_ai_runtimes import _pe_machine
 
 
+class _CompletedPopen:
+    """Popen-compatible completed process for deterministic inference tests."""
+    def __init__(self, completed):
+        self.returncode = completed.returncode
+        self._stdout = completed.stdout
+        self._stderr = completed.stderr
+
+    def communicate(self, timeout=None):
+        return self._stdout, self._stderr
+
+    def poll(self):
+        return self.returncode
+
+    def terminate(self):
+        self.returncode = 0
+
+    def kill(self):
+        self.returncode = -9
+
+
 def _write_test_runner(directory: Path, name: str = "llama-cli") -> Path:
     runner_name = name + ".exe" if os.name == "nt" else name
     runner = directory / runner_name
@@ -236,7 +256,7 @@ def test_model_prompt_defaults_to_egyptian_and_protects_financial_truth(tmp_path
     with patch.object(engine, "detect_device", return_value=device), \
          patch.object(engine, "_runtime_dirs", return_value=[runtime]), \
          patch.object(engine, "_model_dirs", return_value=[models]), \
-         patch("desktop.backend.local_ai.subprocess.run", return_value=completed) as run:
+         patch("desktop.backend.local_ai.subprocess.Popen", return_value=_CompletedPopen(completed)) as run:
         result = engine.chat("إيه إجمالي المبيعات؟", {"salesTotal": 1200})
     assert result["available"] is True
     prompt = run.call_args[0][0][run.call_args[0][0].index("-p") + 1]
@@ -301,7 +321,7 @@ def test_local_model_scopes_showroom_context_and_keeps_follow_up_history(tmp_pat
     with patch.object(engine, "detect_device", return_value=device), \
          patch.object(engine, "_runtime_dirs", return_value=[runtime]), \
          patch.object(engine, "_model_dirs", return_value=[models]), \
-         patch("desktop.backend.local_ai.subprocess.run", return_value=completed) as run:
+         patch("desktop.backend.local_ai.subprocess.Popen", return_value=_CompletedPopen(completed)) as run:
         configured = engine.auto_configure()
         assert configured["ready"] is True
         result = engine.chat("ما الفرق بين البيع النقدي والتقسيط؟", {"salesTotal": 123, "sources": ["customers.sqlite"]},
@@ -725,3 +745,27 @@ def test_memory_fallback_search_matches_all_words_without_exact_phrase(tmp_path)
     assert "الأقساط المستحقة والمتأخرة" in results[0]["text"]
     # SQL LIKE metacharacters are treated as literal user input.
     assert len(memory.search("50% قيمة")) == 1
+
+
+def test_local_ai_cancel_requests_termination_of_active_inference(tmp_path):
+    engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
+    class FakeProcess:
+        def __init__(self):
+            self.terminated = False
+        def poll(self):
+            return None if not self.terminated else 0
+        def terminate(self):
+            self.terminated = True
+    process = FakeProcess()
+    with engine._process_lock:
+        engine._active_process = process
+    result = engine.cancel()
+    assert result["requested"] is True
+    assert process.terminated is True
+    assert engine._cancel_requested.is_set()
+
+
+def test_local_ai_cancel_is_safe_when_no_inference_is_running(tmp_path):
+    engine = LocalAIEngine(tmp_path / "data", app_root=tmp_path / "app")
+    result = engine.cancel()
+    assert result == {"requested": True, "running": False}

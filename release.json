@@ -1839,7 +1839,7 @@
       },
       {
         "url": "./js/modules/bakry-ai.js?v=9.4.17-r61-hf55",
-        "sha256": "da29e0f36a6cd00610e476c89b6887cc2e2bfeb233ef79ee97d1625e7cacc809",
+        "sha256": "d0db3bca36e466df34d511542dcb5ce4fc52a4ab597d0b779f3acef59cf2b1de",
         "required": true
       },
       {
@@ -1854,7 +1854,7 @@
       },
       {
         "url": "./css/hf31-layout-alignment.css?v=9.4.17-r61-hf55",
-        "sha256": "677aa20069a839538fb0498e7ede0cd2db9200bab9debe1c0de2ca7099c437d6",
+        "sha256": "91241dda98ee2e332c625027b95a777bfea5a12a0e75300570e2b4a9066fcd47",
         "required": true
       }
     ]

@@ -43,6 +43,7 @@
   let panelOpen = false;
   let initialized = false;
   let engineStatus = null;
+  let cancelRequested = false;
 
   async function readPref(key, fallback) {
     try { const raw = await MotoDB.getLocalPreference(key); return raw ? JSON.parse(raw) : fallback; }
@@ -832,7 +833,17 @@
       const form = $('bakry-ai-form');
       const input = $('bakry-ai-input');
       form.addEventListener('submit', sendMessage);
-      input.addEventListener('keydown', event => handleComposerKeydown(event, form, sendMessage));
+      input.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && busy && desktopAvailable()) {
+          event.preventDefault();
+          cancelRequested = true;
+          const status = $('bakry-ai-status');
+          if (status) status.textContent = 'جارٍ إيقاف الرد…';
+          desktopRequest('cancel', {}).catch(() => {});
+          return;
+        }
+        handleComposerKeydown(event, form, sendMessage);
+      });
     }
     button.hidden = !settings.enabled;
     button.setAttribute('aria-hidden', settings.enabled ? 'false' : 'true');
@@ -923,7 +934,7 @@
     const input = $('bakry-ai-input');
     const question = String(input?.value || '').trim();
     if (!question || busy) return false;
-    busy = true; input.value = ''; 
+    busy = true; cancelRequested = false; input.value = ''; 
     const navigationIntent = resolveNavigationIntent(question);
     const customerNameFollowUp = isCustomerNameFollowUp(question);
     const followUp = isFollowUpQuestion(question) || customerNameFollowUp;
@@ -957,7 +968,9 @@
             dataContext:{},
             history
           });
-          if (result.available && result.answer && !needsData) {
+          if (result.cancelled || cancelRequested) {
+            answer = 'تم إلغاء الرد بناءً على طلبك.';
+          } else if (result.available && result.answer && !needsData) {
             answer = result.answer;
           } else if (status) {
             status.textContent = 'المساعدة المحلية الأساسية متاحة على هذا الجهاز.';
@@ -972,7 +985,7 @@
         status.textContent = 'تمت الإجابة من بيانات SQLite المحلية مع احترام صلاحيات الحساب.';
       }
       answer = sanitizeChatText(answer);
-      messages.push({role:'assistant',text:answer,at:new Date().toISOString()});
+      if (answer) messages.push({role:'assistant',text:answer,at:new Date().toISOString()});
       messages = messages.slice(-100);
       await writePref(MEMORY,messages);
       if (desktopAvailable()) {
@@ -981,7 +994,7 @@
     } catch (_) {
       messages.push({role:'assistant',text:'حصلت مشكلة مؤقتة أثناء تجهيز الرد. جرّب مرة تانية، وبيانات المعرض لم يتم تعديلها.',at:new Date().toISOString()});
     } finally {
-      busy = false; if (send) send.disabled = false; renderMessages();
+      busy = false; cancelRequested = false; if (send) send.disabled = false; renderMessages();
       if (status && status.textContent === 'بفكر في سؤالك…') status.textContent = engineStatus?.ready ? 'جاهز للمحادثة المحلية' : 'المساعدة المحلية الأساسية متاحة';
       input?.focus();
     }

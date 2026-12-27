@@ -581,3 +581,21 @@ html[dir="rtl"] .main-content .page.active {
   min-width: 0;
   margin-inline: 0;
 }
+
+/* HF56: editable numeric fields start at the right edge on every page.
+   Keep the numeric sequence itself LTR so phone, chassis, invoice and money digits
+   retain their natural order while right alignment places the caret at the right. */
+.main-content .page input:is(
+  [type="number"], [type="tel"], [inputmode="numeric"], [inputmode="decimal"],
+  [id*="phone" i], [name*="phone" i], [id*="mobile" i], [name*="mobile" i],
+  [id*="nid" i], [name*="nid" i], [id*="national" i], [name*="national" i],
+  [id*="chassis" i], [name*="chassis" i], [id*="motor" i], [name*="motor" i],
+  [id*="invoice" i], [name*="invoice" i], [id*="amount" i], [name*="amount" i],
+  [id*="price" i], [name*="price" i], [id*="payment" i], [name*="payment" i],
+  [id*="installment" i], [name*="installment" i], [id*="months" i], [name*="months" i],
+  [id*="quantity" i], [name*="quantity" i]
+) {
+  direction: ltr !important;
+  text-align: right !important;
+  unicode-bidi: isolate;
+}
