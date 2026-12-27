@@ -183,6 +183,12 @@ def create_api_app(app_root: Path, data_dir: Path, desktop_token: str | None = N
             return JSONResponse({"error": "تم رفض طلب غير مصرح به إلى المساعد المحلي."}, status_code=403)
         return JSONResponse(await run_in_threadpool(local_ai.clear_memory), headers={"Cache-Control": "no-store"})
 
+    @app.post("/ai/cancel")
+    async def local_ai_cancel(request: Request):
+        if not check_origin(request) or not check_token(request):
+            return JSONResponse({"error": "تم رفض طلب إيقاف المساعد المحلي."}, status_code=403)
+        return JSONResponse(await run_in_threadpool(local_ai.cancel), headers={"Cache-Control": "no-store"})
+
     @app.post("/ai/chat")
     async def local_ai_chat(request: Request):
         if not check_origin(request) or not check_token(request):
