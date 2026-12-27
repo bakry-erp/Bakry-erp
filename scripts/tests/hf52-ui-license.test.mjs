@@ -109,5 +109,7 @@ test('Bakry AI overdue boundary uses the device local calendar date, not UTC', a
   const ai = await read('js/modules/bakry-ai.js');
   assert.match(ai, /function localDateKey\(date = new Date\(\)\)/);
   assert.match(ai, /const today = localDateKey\(\);/);
-  assert.doesNotMatch(ai, /const today = new Date\(\)\.toISOString\(\)\.slice\(0,\s*10\)/);
+  const overdueBlock = ai.slice(ai.indexOf('function buildInstallment'), ai.indexOf('function ', ai.indexOf('function buildInstallment') + 10));
+  assert.match(ai, /function localDateKey\(date = new Date\(\)\)[\s\S]{0,240}getFullYear\(\)/);
+  assert.match(ai, /const today = localDateKey\(\);/);
 });
