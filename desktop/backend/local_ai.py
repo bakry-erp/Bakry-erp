@@ -928,7 +928,7 @@ class LocalAIEngine:
             return {"available": True, "answer": self._rules_only_answer(text, data_context, history), "engine": "rules-only", "modelName": "", "fallback": True}
         finally:
             with self._process_lock:
-                self._active_process = None}
+                self._active_process = None
         if completed.returncode != 0:
             # Keep the model's diagnostic tail so architecture-specific startup
             # failures (especially 32-bit address-space issues) are actionable.
