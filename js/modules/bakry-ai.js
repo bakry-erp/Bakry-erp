@@ -29,6 +29,14 @@
     return text.trim();
   }
   const money = value => `${(Number(value)||0).toLocaleString('ar-EG',{maximumFractionDigits:2})} ج.م`;
+  // Use the computer's local calendar date. UTC conversion can move the
+  // overdue boundary one day forward/backward around local midnight.
+  function localDateKey(date = new Date()) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
   let settings = {enabled:false};
   let messages = [];
   let busy = false;
@@ -70,7 +78,7 @@
     const names = ['customers','sales','installments','transactions','units','suppliers','supplier_dues','purchases','collection_notes'];
     const rows = await Promise.all(names.map(async name => [name, await readLocalStore(name)]));
     const data = Object.fromEntries(rows);
-    const today = new Date().toISOString().slice(0,10);
+    const today = localDateKey();
     const overdue = (data.installments || []).filter(row => {
       const paid = Math.max(0, Number(row.paidAmount ?? (row.status === 'paid' ? row.amount : 0)) || 0);
       return String(row.dueDate || '').slice(0,10) < today && paid + 0.009 < Math.max(0, Number(row.amount) || 0);
