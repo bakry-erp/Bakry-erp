@@ -1831,7 +1831,7 @@
       },
       {
         "url": "./css/hf31-credit-ai.css?v=9.4.17-r61-hf57",
-        "sha256": "f3609c2ee66d989212891adf3076cf5eabda2751b60862a5d5342f88d8c4250a",
+        "sha256": "6f399c069818b31b532ed6b111aefba7cd0a8304141b60fef931ea5b7c7b1672",
         "required": true
       },
       {
@@ -1841,7 +1841,7 @@
       },
       {
         "url": "./js/modules/bakry-ai.js?v=9.4.17-r61-hf57",
-        "sha256": "d0db3bca36e466df34d511542dcb5ce4fc52a4ab597d0b779f3acef59cf2b1de",
+        "sha256": "f64470bccbf4e23b393efcdef67f1361f6ce4e46eca664e67c4a66a76c39083e",
         "required": true
       },
       {

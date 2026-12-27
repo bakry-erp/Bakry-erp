@@ -34,6 +34,13 @@ def create_api_app(app_root: Path, data_dir: Path, desktop_token: str | None = N
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        # Discover the bundled, architecture-matched AI engine and GGUF model
+        # automatically. This only inspects local packaged files; it never
+        # downloads anything or blocks startup on model inference.
+        try:
+            await run_in_threadpool(local_ai.auto_configure)
+        except Exception:
+            log.exception("Could not auto-configure the bundled offline AI runtime")
         yield
         try:
             await run_in_threadpool(engine.close_business)

@@ -16,6 +16,7 @@ import re
 import shutil
 import subprocess
 import threading
+import time
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -392,20 +393,47 @@ class LocalAIEngine:
     def auto_configure(self) -> dict[str, Any]:
         config = self._read_config()
         device = self.detect_device()
+        # Production uses only the runtime and GGUF files bundled in the
+        # installer. Discard stale manually selected paths from older builds;
+        # this makes startup independent of a user file-picker selection.
+        runtime_roots = (
+            self.app_root / "desktop" / "resources" / "ai" / "runtimes",
+            self.app_root / "resources" / "ai" / "runtimes",
+        )
+        model_roots = self._model_dirs()
+        configured_runner = Path(str(config.get("runner") or "")).expanduser()
+        if config.get("runner") and not any(
+            self._path_is_within(configured_runner, root) for root in runtime_roots
+        ):
+            config.pop("runner", None)
+            config.pop("autoSelected", None)
+            config.pop("contextSize", None)
+            config.pop("threads", None)
+        configured_model = Path(str(config.get("model") or "")).expanduser()
+        if config.get("model") and not any(
+            self._path_is_within(configured_model, root) for root in model_roots
+        ):
+            config.pop("model", None)
+
         runner = self._discover_runner(config, device)
         model = self._discover_model(config, device)
-        # Save a discovered runtime even before the user has downloaded the GGUF.
-        # The assistant remains in its lightweight mode until a valid model exists.
+        # Save the architecture-matched bundled runtime even before a model is
+        # available. The ERP remains fully usable in its lightweight mode.
         if runner:
             selected_profile = self._model_profile_for_name(model.name if model else "")
             selected_context = int((selected_profile or {}).get("context") or device["recommendedContext"])
+            thread_cap = 2 if (
+                device.get("isLegacyWindows") or device.get("isWindows7")
+                or (device.get("availableRamBytes") and device["availableRamBytes"] < 3 * 1024 ** 3)
+            ) else 4
             config.update({"runner": str(runner), "autoSelected": True,
                            "contextSize": selected_context,
-                           "threads": max(1, min(device["cpuCores"], 8))})
+                           "threads": max(1, min(device["cpuCores"], thread_cap))})
         if model:
             config["model"] = str(model)
-        if runner or model:
-            self._write_config(config)
+        # Persist even when no compatible runtime exists so a stale external
+        # path cannot be resurrected on the next launch.
+        self._write_config(config)
         return self.status()
 
     def _write_config(self, config: dict[str, Any]) -> None:
@@ -721,7 +749,11 @@ class LocalAIEngine:
             context = min(context, 1024)
         elif available_ram and available_ram < 3 * 1024 ** 3:
             context = min(context, 2048)
-        threads = max(1, min(4 if available_ram and available_ram < 2 * 1024 ** 3 else 8,
+        # Keep the ERP responsive while the optional model uses the CPU.
+        # Older Windows builds and low-memory devices get a stricter cap.
+        legacy_windows = bool(device.get("isLegacyWindows") or device.get("isWindows7"))
+        thread_cap = 2 if (legacy_windows or (available_ram and available_ram < 3 * 1024 ** 3)) else 4
+        threads = max(1, min(thread_cap,
                              int(config.get("threads") or device["cpuCores"] or 1)))
         safe_history = [item for item in (history or []) if isinstance(item, dict)]
         follow_up = self._is_follow_up_question(text)
@@ -861,6 +893,8 @@ class LocalAIEngine:
         detailed_request = bool(re.search(r"(?:بالتفصيل|شرح تفصيلي|تقرير|خطوة بخطوة|شرح كامل)", text))
         if is_32bit_process:
             generation_tokens = 64 if (needs_context or detailed_request) else 48
+        elif device.get("isLegacyWindows") or device.get("isWindows7"):
+            generation_tokens = 80 if (needs_context or detailed_request) else 64
         else:
             generation_tokens = 160 if detailed_request else (128 if needs_context else 96)
         if Path(runner).name.lower().startswith("llama-completion"):
@@ -880,7 +914,9 @@ class LocalAIEngine:
         if os.name == "nt":
             startupinfo = subprocess.STARTUPINFO()
             startupinfo.dwFlags |= subprocess.STARTF_USESHOWWINDOW
-            creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+            # BELOW_NORMAL_PRIORITY_CLASS (0x00004000): inference must never
+            # compete with the ERP UI, SQLite and the user's foreground work.
+            creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | 0x00004000
         try:
             with self._lock:
                 self._cancel_requested.clear()
@@ -892,7 +928,12 @@ class LocalAIEngine:
                 )
                 with self._process_lock:
                     self._active_process = process
-                deadline = __import__("time").time() + 150
+                # Keep x86 inference bounded tightly for its smaller address
+                # space, while allowing x64 CPUs enough time to finish the
+                # bundled 0.5B model on slower/legacy machines. The UI has an
+                # independent deadline and a user-visible Cancel action.
+                inference_timeout_seconds = 90 if is_32bit_process else 150
+                deadline = time.monotonic() + inference_timeout_seconds
                 while True:
                     if self._cancel_requested.is_set():
                         try:
@@ -906,11 +947,14 @@ class LocalAIEngine:
                                 pass
                         return {"available": True, "answer": "", "engine": "cancelled",
                                 "modelName": "", "cancelled": True}
-                    remaining = deadline - __import__("time").time()
+                    remaining = deadline - time.monotonic()
                     if remaining <= 0:
-                        process.kill()
-                        stdout, stderr = process.communicate()
-                        raise subprocess.TimeoutExpired(command, 150, output=stdout, stderr=stderr)
+                        try:
+                            process.kill()
+                            stdout, stderr = process.communicate(timeout=3)
+                        except Exception:
+                            stdout, stderr = "", "Inference exceeded its {}-second safety limit.".format(inference_timeout_seconds)
+                        raise subprocess.TimeoutExpired(command, inference_timeout_seconds, output=stdout, stderr=stderr)
                     try:
                         stdout, stderr = process.communicate(timeout=min(0.25, remaining))
                         completed = subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
