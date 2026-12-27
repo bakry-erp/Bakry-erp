@@ -928,7 +928,12 @@ class LocalAIEngine:
                 )
                 with self._process_lock:
                     self._active_process = process
-                deadline = time.monotonic() + 90
+                # Keep x86 inference bounded tightly for its smaller address
+                # space, while allowing x64 CPUs enough time to finish the
+                # bundled 0.5B model on slower/legacy machines. The UI has an
+                # independent deadline and a user-visible Cancel action.
+                inference_timeout_seconds = 90 if is_32bit_process else 150
+                deadline = time.monotonic() + inference_timeout_seconds
                 while True:
                     if self._cancel_requested.is_set():
                         try:
@@ -948,8 +953,8 @@ class LocalAIEngine:
                             process.kill()
                             stdout, stderr = process.communicate(timeout=3)
                         except Exception:
-                            stdout, stderr = "", "Inference exceeded its 90-second safety limit."
-                        raise subprocess.TimeoutExpired(command, 90, output=stdout, stderr=stderr)
+                            stdout, stderr = "", "Inference exceeded its {}-second safety limit.".format(inference_timeout_seconds)
+                        raise subprocess.TimeoutExpired(command, inference_timeout_seconds, output=stdout, stderr=stderr)
                     try:
                         stdout, stderr = process.communicate(timeout=min(0.25, remaining))
                         completed = subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
