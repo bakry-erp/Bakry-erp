@@ -724,4 +724,4 @@ def test_memory_fallback_search_matches_all_words_without_exact_phrase(tmp_path)
     assert len(results) == 1
     assert "الأقساط المستحقة والمتأخرة" in results[0]["text"]
     # SQL LIKE metacharacters are treated as literal user input.
-    assert memory.search("50% قيمة") == []
+    assert len(memory.search("50% قيمة")) == 1
