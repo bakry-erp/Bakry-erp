@@ -923,12 +923,12 @@ class LocalAIEngine:
         except (subprocess.TimeoutExpired, OSError) as exc:
             logging.getLogger("bakry.local_ai").warning("Optional model failed; using rules-only: %s", type(exc).__name__)
             return {"available": True, "answer": self._rules_only_answer(text, data_context, history), "engine": "rules-only", "modelName": "", "fallback": True}
-        finally:
-            with self._process_lock:
-                self._active_process = None
         except Exception:
             logging.getLogger("bakry.local_ai").exception("Optional model crashed; using rules-only assistant")
             return {"available": True, "answer": self._rules_only_answer(text, data_context, history), "engine": "rules-only", "modelName": "", "fallback": True}
+        finally:
+            with self._process_lock:
+                self._active_process = None}
         if completed.returncode != 0:
             # Keep the model's diagnostic tail so architecture-specific startup
             # failures (especially 32-bit address-space issues) are actionable.
