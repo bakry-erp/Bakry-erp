@@ -240,10 +240,10 @@
       MotoDB.getAllByIndex('installments','bySaleId',Number(sale.id))
     ));
     const customerInstallments = installmentLists.flat();
-    const guarantorLists = await Promise.all(customerSales.map(sale =>
-      MotoDB.getAllByIndex('sale_guarantors','bySaleId',Number(sale.id))
-    ));
-    const saleGuarantors = guarantorLists.flat();
+    // This store has no guaranteed legacy SQL index on every installed schema.
+    // Read the small link collection once and filter it to the selected contracts.
+    const saleGuarantors = (await MotoDB.getAll('sale_guarantors'))
+      .filter(link => saleIds.has(Number(link.saleId ?? link.sale_id)));
     const guarantorsById = new Map((guarantors || []).map(row=>[Number(row.id),row]));
     const installmentIds = new Set(customerInstallments.map(row=>Number(row.id)));
     const customerTransactions = (transactions||[]).filter(row=>saleIds.has(Number(row.saleId??row.sale_id)) || installmentIds.has(Number(row.installmentId??row.installment_id)));
