@@ -16,6 +16,7 @@ import re
 import shutil
 import subprocess
 import threading
+import time
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -721,7 +722,11 @@ class LocalAIEngine:
             context = min(context, 1024)
         elif available_ram and available_ram < 3 * 1024 ** 3:
             context = min(context, 2048)
-        threads = max(1, min(4 if available_ram and available_ram < 2 * 1024 ** 3 else 8,
+        # Keep the ERP responsive while the optional model uses the CPU.
+        # Older Windows builds and low-memory devices get a stricter cap.
+        legacy_windows = bool(device.get("isLegacyWindows") or device.get("isWindows7"))
+        thread_cap = 2 if (legacy_windows or (available_ram and available_ram < 3 * 1024 ** 3)) else 4
+        threads = max(1, min(thread_cap,
                              int(config.get("threads") or device["cpuCores"] or 1)))
         safe_history = [item for item in (history or []) if isinstance(item, dict)]
         follow_up = self._is_follow_up_question(text)
@@ -861,6 +866,8 @@ class LocalAIEngine:
         detailed_request = bool(re.search(r"(?:بالتفصيل|شرح تفصيلي|تقرير|خطوة بخطوة|شرح كامل)", text))
         if is_32bit_process:
             generation_tokens = 64 if (needs_context or detailed_request) else 48
+        elif device.get("isLegacyWindows") or device.get("isWindows7"):
+            generation_tokens = 80 if (needs_context or detailed_request) else 64
         else:
             generation_tokens = 160 if detailed_request else (128 if needs_context else 96)
         if Path(runner).name.lower().startswith("llama-completion"):
@@ -880,7 +887,9 @@ class LocalAIEngine:
         if os.name == "nt":
             startupinfo = subprocess.STARTUPINFO()
             startupinfo.dwFlags |= subprocess.STARTF_USESHOWWINDOW
-            creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+            # BELOW_NORMAL_PRIORITY_CLASS (0x00004000): inference must never
+            # compete with the ERP UI, SQLite and the user's foreground work.
+            creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | 0x00004000
         try:
             with self._lock:
                 self._cancel_requested.clear()
@@ -892,7 +901,7 @@ class LocalAIEngine:
                 )
                 with self._process_lock:
                     self._active_process = process
-                deadline = __import__("time").time() + 150
+                deadline = time.monotonic() + 90
                 while True:
                     if self._cancel_requested.is_set():
                         try:
@@ -906,11 +915,14 @@ class LocalAIEngine:
                                 pass
                         return {"available": True, "answer": "", "engine": "cancelled",
                                 "modelName": "", "cancelled": True}
-                    remaining = deadline - __import__("time").time()
+                    remaining = deadline - time.monotonic()
                     if remaining <= 0:
-                        process.kill()
-                        stdout, stderr = process.communicate()
-                        raise subprocess.TimeoutExpired(command, 150, output=stdout, stderr=stderr)
+                        try:
+                            process.kill()
+                            stdout, stderr = process.communicate(timeout=3)
+                        except Exception:
+                            stdout, stderr = "", "Inference exceeded its 90-second safety limit."
+                        raise subprocess.TimeoutExpired(command, 90, output=stdout, stderr=stderr)
                     try:
                         stdout, stderr = process.communicate(timeout=min(0.25, remaining))
                         completed = subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
