@@ -104,3 +104,11 @@ test('HF55 manifest pins changed offline resources and preserves SQLite/runtime 
     for (const entry of entries) assert.equal(entry.sha256, expected, 'stale resource digest: ' + entry.url);
   }
 });
+
+test('Bakry AI overdue boundary uses the device local calendar date, not UTC', async () => {
+  const ai = await read('js/modules/bakry-ai.js');
+  assert.match(ai, /function localDateKey\(date = new Date\(\)\)/);
+  assert.match(ai, /const today = localDateKey\(\);/);
+  assert.match(ai, /function localDateKey\(date = new Date\(\)\)[\s\S]{0,240}getFullYear\(\)/);
+  assert.match(ai, /const today = localDateKey\(\);/);
+});
