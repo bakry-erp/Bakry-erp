@@ -1,4 +1,4 @@
-/* Central release identity — V9.4.17 R6.1 / HF55 (internal hotfix 55). */
+/* Central release identity — V9.4.17 R6.1 / HF57 (internal hotfix 57). */
 (() => {
   'use strict';
   const RELEASE_VERSION = 'V9.4.17';
@@ -10,7 +10,8 @@
     node.textContent = RELEASE_VERSION;
     node.setAttribute('aria-label', `إصدار البرنامج ${RELEASE_VERSION}`);
   });
-  window.BakryAppRelease = Object.freeze({ version: RELEASE_VERSION, build: 'R6.1', hotfixRevision: 55, notes: [
+  window.BakryAppRelease = Object.freeze({ version: RELEASE_VERSION, build: 'R6.1', hotfixRevision: 57, notes: [
+    'HF57: تعميم محاذاة إدخال الأرقام على مستوى البرنامج بالكامل، بما يشمل الصفحات والنوافذ المنبثقة والحقول الديناميكية. اتجاه تسلسل الأرقام محفوظ لمنع عكس الهاتف والشاسيه والفواتير، مع محاذاة المؤشر والنص إلى اليمين. إضافة اختبار انحدار خاص. لا تغيير في V9.4.17 R6.1 أو SQLite schema 8 أو Worker protocol 13 أو نظام EXE أو توافق Windows 7.',
     'HF55: إصلاح سبب اختلاف عرض الصفحات الأربع عشرة من جذوره؛ إزالة إغلاق HTML زائد كان يغلق مساحة المحتوى قبل حاسبة التقسيط والصفحات اللاحقة، ثم فرض امتداد الأقسام الرئيسية داخل مساحة العرض المشتركة. تحقق Chromium من تطابق حدود الصفحات الأربع عشرة مع صفحة إدارة العملاء والضامنين على عروض 1366 و1600 و1920 بكسل. كما تم إصلاح ردود Bakry AI بإخفاء علامات نهاية التوليد وقوالب الإجابة ومقاطع الشيفرات والأوامر، مع الحفاظ على نص المحادثات الطبيعية. لا تغيير في وظائف الصفحات أو بيانات SQLite أو schema 8 أو Worker protocol 13 أو نظام EXE أو الرقم الظاهر V9.4.17 R6.1.',
 
     'HF53: مقارنة أرشيف HF31 الفعلي وإزالة قواعد التخطيط العامة التي كانت تلف العناوين والفلاتر على سطح المكتب وتقيّد عرض حاويات الصفحات والجداول. استعادة هندسة page-title-row الأصلية، وحصر الالتفاف في الشاشات الصغيرة، دون تغيير عرض القائمة الجانبية 270px أو هامش المحتوى أو SQLite.',

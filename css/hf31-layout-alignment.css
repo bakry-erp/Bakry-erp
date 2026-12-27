@@ -582,10 +582,10 @@ html[dir="rtl"] .main-content .page.active {
   margin-inline: 0;
 }
 
-/* HF56: editable numeric fields start at the right edge on every page.
-   Keep the numeric sequence itself LTR so phone, chassis, invoice and money digits
-   retain their natural order while right alignment places the caret at the right. */
-.main-content .page input:is(
+/* HF57: program-wide numeric entry alignment.
+   Apply to page forms, dialogs, modals and dynamically rendered controls.
+   LTR preserves digit order; right alignment puts the caret at the right edge. */
+body input:is(
   [type="number"], [type="tel"], [inputmode="numeric"], [inputmode="decimal"],
   [id*="phone" i], [name*="phone" i], [id*="mobile" i], [name*="mobile" i],
   [id*="nid" i], [name*="nid" i], [id*="national" i], [name*="national" i],
@@ -593,7 +593,11 @@ html[dir="rtl"] .main-content .page.active {
   [id*="invoice" i], [name*="invoice" i], [id*="amount" i], [name*="amount" i],
   [id*="price" i], [name*="price" i], [id*="payment" i], [name*="payment" i],
   [id*="installment" i], [name*="installment" i], [id*="months" i], [name*="months" i],
-  [id*="quantity" i], [name*="quantity" i]
+  [id*="quantity" i], [name*="quantity" i], [id*="cost" i], [name*="cost" i],
+  [id*="balance" i], [name*="balance" i], [id*="count" i], [name*="count" i],
+  [id*="year" i], [name*="year" i], [id*="rate" i], [name*="rate" i],
+  [class~="numeric-value"], [class~="phone-number"], [class~="serial-number"],
+  [data-numeric], [data-phone], [data-code]
 ) {
   direction: ltr !important;
   text-align: right !important;
