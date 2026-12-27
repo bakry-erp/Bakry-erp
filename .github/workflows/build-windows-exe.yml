@@ -61,7 +61,6 @@ concurrency:
 
 jobs:
   build-windows:
-    if: github.event_name != 'push'
     name: Windows 10/11 ${{ matrix.arch }} build
     runs-on: windows-2022
     timeout-minutes: 75
@@ -321,7 +320,7 @@ jobs:
       - name: Upload downloadable Windows package
         # Release builds upload the installer directly to GitHub Releases.
         # Keep Actions artifacts disabled unless explicitly enabled for a debug run.
-        if: vars.BAKRY_KEEP_DEBUG_ARTIFACTS == 'true' && inputs.keep_artifact == true && inputs.release_tag == ''
+        if: github.event_name == 'push' || (vars.BAKRY_KEEP_DEBUG_ARTIFACTS == 'true' && inputs.keep_artifact == true && inputs.release_tag == '')
         uses: actions/upload-artifact@v4
         with:
           name: BakryERP-Windows-${{ matrix.arch }}-V9.4.17-R6.1
