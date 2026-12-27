@@ -581,3 +581,21 @@ html[dir="rtl"] .main-content .page.active {
   min-width: 0;
   margin-inline: 0;
 }
+
+/* HF56: editable numeric fields follow the Arabic RTL entry position.
+   Preserve digit order while placing the caret and typed value at the right edge.
+   Read-only numeric displays and explicit LTR identifiers keep their existing rules. */
+.main-content .page input:is(
+  [type="number], [type="tel"], [inputmode="numeric"], [inputmode="decimal"],
+  [id*="phone" i], [name*="phone" i], [id*="mobile" i], [name*="mobile" i],
+  [id*="nid" i], [name*="nid" i], [id*="national" i], [name*="national" i],
+  [id*="chassis" i], [name*="chassis" i], [id*="motor" i], [name*="motor" i],
+  [id*="invoice" i], [name*="invoice" i], [id*="amount" i], [name*="amount" i],
+  [id*="price" i], [name*="price" i], [id*="payment" i], [name*="payment" i],
+  [id*="installment" i], [name*="installment" i], [id*="months" i], [name*="months" i],
+  [id*="quantity" i], [name*="quantity" i]
+) {
+  direction: rtl !important;
+  text-align: right !important;
+  unicode-bidi: plaintext;
+}
