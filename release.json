@@ -572,7 +572,7 @@
       },
       {
         "url": "./js/modules/products.js?v=9.4.17-r61",
-        "sha256": "27f0415d5c65f9d4b839bc0037bcced16a00fb377525ec7bf7c3f32ed2a493b6",
+        "sha256": "5a83a6d1f49eba441edb561f61b00abc29b6c0d125bb9654e9e001e594d15b46",
         "required": true
       },
       {
@@ -1062,7 +1062,7 @@
       },
       {
         "url": "./js/modules/products.js",
-        "sha256": "27f0415d5c65f9d4b839bc0037bcced16a00fb377525ec7bf7c3f32ed2a493b6",
+        "sha256": "5a83a6d1f49eba441edb561f61b00abc29b6c0d125bb9654e9e001e594d15b46",
         "required": true
       },
       {
@@ -1472,7 +1472,7 @@
       },
       {
         "url": "./index.html?v=9.4.17-r61-hf59",
-        "sha256": "15747817b1c7056582baf17bf0e9bb393b2f2da70e736afa3e39f6b8b615abd9",
+        "sha256": "6ec2408f0e355bce078c8b4da7c9c1c3edd049d4923a2de49495102061074998",
         "required": true
       },
       {
@@ -1682,7 +1682,7 @@
       },
       {
         "url": "./js/modules/hf9-features.js?v=9.4.17-r61-hf59",
-        "sha256": "b0c6f54dc8b7676cdd16e231d6c006b6afd6aeebafdf956b7a1306ffd12ef840",
+        "sha256": "095ab2fa25fb1997ac63a2d81f00b298f3fc07ce0609950f6855895a5c6b68db",
         "required": true
       },
       {
@@ -1842,7 +1842,7 @@
       },
       {
         "url": "./js/modules/bakry-ai.js?v=9.4.17-r61-hf59",
-        "sha256": "45c57539b0c03b17f1d3ed99558b0b067983e8495bfcac874850be9cfe1b1b1f",
+        "sha256": "dd29fd396a30b56c07d5636df03254037dfe40919d0bafff634b1fd8baaf17b8",
         "required": true
       },
       {
