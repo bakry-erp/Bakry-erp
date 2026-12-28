@@ -3,6 +3,7 @@ name: Publish Bakry ERP HF60 Direct Release
 # Release gate: source commit must pass Offline Validation before assets are treated as final.
 # Existing releases must have their visible page notes refreshed, not only the notes attachment.
 # HF60 release-page refresh trigger.
+# Refresh the existing release's visible notes from the current HF60 manifest.
 
 on:
   push:
