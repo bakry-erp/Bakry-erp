@@ -8,7 +8,7 @@ App.Suppliers = {
             const total=this._filteredRows.length,pages=Math.max(1,Math.ceil(total/this.pageSize));this.currentPage=Math.min(Math.max(1,this.currentPage),pages);
             const start=(this.currentPage-1)*this.pageSize, items=this._filteredRows.slice(start,start+this.pageSize);tableBody.replaceChildren();
             if(!items.length){tableBody.innerHTML='<tr><td colspan="8" class="text-center text-muted">لا يوجد موردون مطابقون.</td></tr>';}
-            items.forEach(s=>{const tr=document.createElement('tr');tr.innerHTML=`<td><strong>${s.code}</strong></td><td>${s.name}</td><td>${s.phone}</td><td>${s.nid}</td><td>${s.address}</td><td><span class="badge-status cyan">${s.type}</span></td><td><span class="badge-status success"><i class="fa-solid fa-check"></i> حساب نشط</span></td><td class="actions-col"><div class="action-buttons"><button class="btn btn-secondary btn-icon-only btn-edit-row" onclick="App.Suppliers.openEditModal(${s.id})" title="تعديل المورد" data-permission="edit"><i class="fa-solid fa-edit text-orange"></i></button><button class="btn btn-secondary btn-icon-only" onclick="App.Suppliers.openCard(${s.id})" title="عرض كرت المورد والمنتجات"><i class="fa-solid fa-address-card text-cyan"></i></button><button class="btn btn-danger btn-icon-only btn-delete-row" onclick="App.Suppliers.delete(${s.id})" title="حذف المورد" data-permission="write"><i class="fa-solid fa-trash"></i></button></div></td>`;tableBody.appendChild(tr);});
+            items.forEach(s=>{const tr=document.createElement('tr');tr.innerHTML=`<td><strong>${s.code}</strong></td><td>${s.name}</td><td>${s.phone}</td><td>${s.nid}</td><td>${s.address}</td><td><span class="badge-status cyan">${s.type}</span></td><td><span class="badge-status success"><i class="fa-solid fa-check"></i> حساب نشط</span></td><td class="actions-col"><div class="action-buttons"><button class="btn btn-secondary btn-icon-only btn-edit-row" onclick="App.Suppliers.openEditModal(${s.id})" title="تعديل المورد" data-permission="edit"><i class="fa-solid fa-edit text-orange"></i></button><button class="btn btn-secondary btn-icon-only" onclick="App.Suppliers.openCard(${s.id})" title="عرض كارت المورد والمنتجات"><i class="fa-solid fa-address-card text-cyan"></i></button><button class="btn btn-danger btn-icon-only btn-delete-row" onclick="App.Suppliers.delete(${s.id})" title="حذف المورد" data-permission="write"><i class="fa-solid fa-trash"></i></button></div></td>`;tableBody.appendChild(tr);});
             const info=document.getElementById('sup-pagination-info');if(info)info.textContent=total?`عرض ${start+1}-${Math.min(start+items.length,total)} من ${total} مورد — صفحة ${this.currentPage} من ${pages}`:'عرض 0 من 0 مورد';
             const prev=document.getElementById('sup-btn-prev'),next=document.getElementById('sup-btn-next');if(prev)prev.disabled=this.currentPage===1;if(next)next.disabled=this.currentPage===pages;App.applyPermissions();
         },
@@ -187,7 +187,7 @@ App.Suppliers = {
 
             const contentHtml = `
                 <div class="details-summary-header">
-                    <h2>كرت المورد وحالة التوريد: ${supplier.name}</h2>
+                    <h2>كارت المورد وحالة التوريد: ${supplier.name}</h2>
                     <div style="display:flex; gap:10px; align-items:center;">
                         <button class="btn btn-secondary text-xs btn-edit-row" onclick="App.closeDetailsViewer(); App.Suppliers.openEditModal(${supplier.id});" data-permission="edit" style="padding: 4px 8px; font-size: 11px;">
                             <i class="fa-solid fa-edit text-orange"></i> تعديل المورد
@@ -208,6 +208,6 @@ App.Suppliers = {
                 ${productsListHtml}
             `;
 
-            App.openDetailsViewer("كرت بيانات المورد التفصيلي", contentHtml);
+            App.openDetailsViewer("كارت بيانات المورد التفصيلي", contentHtml);
         }
     };

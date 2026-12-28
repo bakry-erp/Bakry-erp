@@ -106,9 +106,17 @@ jobs:
           Write-Host '--- Release manifest checkout diagnostic ---'
           node -e "const fs=require('fs'),c=require('crypto');const m=JSON.parse(fs.readFileSync('release.json','utf8'));const p='js/modules/bakry-ai.js';const h=c.createHash('sha256').update(fs.readFileSync(p)).digest('hex');console.log('cwd='+process.cwd());console.log('release.json='+require('path').resolve('release.json'));console.log('manifest='+JSON.stringify(m.assets.resources.filter(x=>x.url.split('?')[0]==='./'+p)));console.log('rawFileSha256='+h);console.log('gitHead='+require('child_process').execSync('git rev-parse HEAD').toString().trim());"
           node --check js/core/collection-ledger-utils.js
-          node --check js/modules/fully-paid-customers.js
-          node --check js/modules/reports.js
+          node --check js/data/customer-installment-status.js
+          node --check js/data/moto-db-records.js
           node --check js/modules/accounting.js
+          node --check js/modules/customers.js
+          node --check js/modules/dashboard.js
+          node --check js/modules/fully-paid-customers.js
+          node --check js/modules/hf9-features.js
+          node --check js/modules/live-metrics.js
+          node --check js/modules/sales.js
+          node --check js/modules/treasury-reconciliation.js
+          node --check js/modules/reports.js
           node --check js/data/sqlite-page-repository-bindings.js
           $testFiles = Get-ChildItem -Path scripts/tests -Filter '*.test.mjs' -File | Select-Object -ExpandProperty FullName
           if (-not $testFiles) { throw "No Node regression test files were found." }

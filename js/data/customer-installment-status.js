@@ -113,6 +113,7 @@
 
     const remainingCustomerIds = [];
     const fullyPaidCustomerIds = [];
+    const customersWithCompletedContractsIds = [];
     const cashOnlyCustomerIds = [];
     const unclassifiedCustomerIds = [];
     const unclassifiedReasons = [];
@@ -137,6 +138,7 @@
           sale,
           assessment: assessContract(sale, schedules.get(Number(sale.id)) || [])
         }));
+        if (contracts.some(item => item.assessment.fullyPaid)) customersWithCompletedContractsIds.push(customerId);
         const mismatched = contracts.filter(item => item.assessment.inconsistent);
         if (mismatched.length) {
           balanceMismatchCustomerIds.push(customerId);
@@ -191,6 +193,7 @@
       totalCustomers: customerIds.size,
       customersWithRemaining: remainingCustomerIds.length,
       customersFullyPaid: fullyPaidCustomerIds.length,
+      customersWithCompletedContracts: customersWithCompletedContractsIds.length,
       customersCashOnly: cashOnlyCustomerIds.length,
       customersUnclassified: unclassifiedCustomerIds.length,
       customersWithoutSales: noSalesCustomerIds.length,
@@ -204,6 +207,7 @@
       classificationIsDisjoint: idsDisjoint.size === classificationTotal,
       remainingCustomerIds,
       fullyPaidCustomerIds,
+      customersWithCompletedContractsIds,
       cashOnlyCustomerIds,
       unclassifiedCustomerIds,
       unclassifiedReasons,

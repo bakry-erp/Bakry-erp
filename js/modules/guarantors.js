@@ -96,7 +96,7 @@ App.Guarantors = {
                     <td><strong>${row.invoiceNo}</strong></td>
                     <td>${row.payStatusHtml}</td>
                     <td class="actions-col"><div class="action-buttons">
-                        <button class="btn btn-secondary btn-icon-only" onclick="App.Customers.openCard(${row.custId})" title="عرض كرت المشتري والضمانات"><i class="fa-solid fa-address-card text-cyan"></i></button>
+                        <button class="btn btn-secondary btn-icon-only" onclick="App.Customers.openCard(${row.custId})" title="عرض كارت المشتري والضمانات"><i class="fa-solid fa-address-card text-cyan"></i></button>
                         <button class="btn btn-secondary btn-icon-only btn-edit-row" onclick="App.Guarantors.openEditModal(${row.saleId}, ${row.guarNum})" title="تعديل بيانات الضامن" data-permission="write"><i class="fa-solid fa-pen-to-square text-orange"></i></button>
                     </div></td>`;
                 fragment.appendChild(tr);

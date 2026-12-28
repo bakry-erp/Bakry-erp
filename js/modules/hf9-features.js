@@ -546,29 +546,64 @@
   let promiseInstallmentsBySale=null, promiseInstallmentsSource=null;
   function installmentIndexFor(rows){if(promiseInstallmentsSource!==rows){promiseInstallmentsSource=rows;promiseInstallmentsBySale=new Map();for(const row of rows||[]){const key=Number(row.saleId);if(!promiseInstallmentsBySale.has(key))promiseInstallmentsBySale.set(key,[]);promiseInstallmentsBySale.get(key).push(row);}}return promiseInstallmentsBySale;}
   function debtBySale(sale,installments){const rows=(installmentIndexFor(installments||[])).get(Number(sale.id))||[];if(!rows.length)return Math.max(0,Number(sale.remainingAmount)||0);return rows.reduce((sum,i)=>sum+Math.max(0,(Number(i.amount)||0)-Number(i.paidAmount ?? (i.status==='paid' ? i.amount : 0)) || 0),0);}
-  function renderGuarantorRiskRow(g,data){const level=g.late>=3||g.debt>100000?'مرتفع':g.late>0?'متوسط':'منخفض';return `<tr data-hf9-risk-nid="${esc(g.nid)}"><td>${esc(g.name)}</td><td>${g.customers.size}</td><td>${g.sales.length}</td><td>${money(g.commitment)}</td><td>${money(g.debt)}</td><td>${g.late}</td><td><span class="hf9-status ${level==='مرتفع'?'risk':level==='متوسط'?'mid':'good'}">${level}</span></td><td><details><summary>عرض ${g.sales.length}</summary>${g.sales.map(s=>`<div class="hf9-linked-sale"><button type="button" class="hf9-risk-invoice-link" onclick="App.HF9Features.openGuarantorContract('${esc(g.nid)}',${Number(s.id)})">${esc(s.invoiceNo||s.id)}</button> — ${esc(s.customerName||data.customersById.get(Number(s.customerId))?.name||'')} — ${money(g.saleDebts.get(Number(s.id))||0)}</div>`).join('')}</details></td></tr>`;}
+  function guarantorRiskIdentity(sale, slot) {
+    const rawNid=sale[`g${slot}_nid`],rawPhone=sale[`g${slot}_phone`];
+    const nid=String(dec(rawNid)||rawNid||'').trim(),phone=String(dec(rawPhone)||rawPhone||'').trim(),name=String(sale[`g${slot}_name`]||'').trim();
+    const identity=nid?`nid:${nid}`:phone?`phone:${phone}`:`sale:${Number(sale.id)}:slot:${slot}`;
+    let hashA=2166136261,hashB=2246822519;for(let i=0;i<identity.length;i++){const code=identity.charCodeAt(i);hashA=Math.imul(hashA^code,16777619);hashB=Math.imul(hashB^((code+i)&0xffff),3266489917);}
+    return {nid,phone,name,riskKey:`g-${(hashA>>>0).toString(16)}${(hashB>>>0).toString(16)}`};
+  }
+  function calculateGuarantorRisk(input={}) {
+    const debt=Math.max(0,Number(input.debt)||0),limit=Math.max(0,Number(input.limit)||0),overdueBalance=Math.max(0,Number(input.overdueBalance)||0);
+    const contractCount=Math.max(0,Number(input.contractCount)||0),totalInstallmentAmount=Math.max(0,Number(input.totalInstallmentAmount)||0);
+    const paidAmount=Math.min(totalInstallmentAmount,Math.max(0,Number(input.paidAmount)||0));
+    const utilization=limit>0?Math.min(1,debt/limit):(debt>0?1:0),overdueRatio=debt>0?Math.min(1,overdueBalance/debt):0;
+    const contractLoad=Math.min(1,Math.max(0,contractCount-1)/4),unpaidRatio=totalInstallmentAmount>0?Math.max(0,1-paidAmount/totalInstallmentAmount):(debt>0?1:0);
+    const score=Math.round((utilization*30+overdueRatio*45+contractLoad*15+unpaidRatio*10)*10)/10;
+    return {score,level:score>=75?'حرج':score>=50?'مرتفع':score>=30?'متوسط':'منخفض',utilization,overdueRatio,contractLoad,unpaidRatio};
+  }
+  window.BakryGuarantorRiskMath=Object.freeze({calculate:calculateGuarantorRisk});
+  function renderGuarantorRiskRow(g,data){
+    const risk=calculateGuarantorRisk({debt:g.debt,limit:g.limitAmount,overdueBalance:g.overdueBalance,contractCount:g.sales.length,totalInstallmentAmount:g.totalInstallmentAmount,paidAmount:g.paidAmount});
+    const tone=risk.level==='حرج'||risk.level==='مرتفع'?'risk':risk.level==='متوسط'?'mid':'good';
+    const reason=`استخدام الحد ${Math.round(risk.utilization*100)}% · المتأخر ${Math.round(risk.overdueRatio*100)}% من المديونية · ${g.late} قسط متأخر · ${g.sales.length} عقد`;
+    const linked=g.sales.map(s=>{const customer=data.customersById.get(Number(s.customerId))?.name||'';const link=g.nid?`<button type="button" class="hf9-risk-invoice-link" onclick="App.HF9Features.openGuarantorContract('${esc(g.nid)}',${Number(s.id)})">${esc(s.invoiceNo||s.id)}</button>`:`<strong>${esc(s.invoiceNo||s.id)}</strong>`;return `<div class="hf9-linked-sale">${link} — ${esc(customer)} — ${money(g.saleDebts.get(Number(s.id))||0)}</div>`;}).join('');
+    return `<tr data-hf9-risk-nid="${esc(g.nid)}" data-hf9-risk-key="${esc(g.riskKey)}"><td><strong>${esc(g.name||'ضامن غير مسمى')}</strong><small class="hf9-risk-meta">${esc(g.phone||g.nid||'')}</small></td><td>${g.customers.size}</td><td>${g.sales.length}</td><td>${money(g.commitment)}</td><td>${money(g.debt)}</td><td>${g.late}</td><td title="${esc(reason)}"><span class="hf9-status ${tone}">${risk.level} · ${risk.score}%</span><small class="hf9-risk-meta">${esc(reason)}</small></td><td><div class="hf9-risk-limit-control"><input class="hf9-risk-limit-input" type="number" min="1" step="1000" inputmode="decimal" aria-label="حد التحمل للضامن ${esc(g.name)}" value="${Number(g.limitAmount||0)}"><button type="button" class="btn btn-secondary btn-xs" onclick="App.HF9Features.saveGuarantorRiskLimit('${esc(g.riskKey)}',this.parentElement.querySelector('input').value)">حفظ</button><small>${g.limitConfigured?'حد محفوظ':'حد مقترح قابل للتعديل'}</small></div></td><td><details><summary>عرض ${g.sales.length}</summary>${linked}</details></td></tr>`;
+  }
+  async function saveGuarantorRiskLimit(riskKey,rawValue){
+    const key=String(riskKey||'').trim(),limit=Math.round((Number(rawValue)||0)*100)/100;
+    if(currentRole!=='admin'){await BakryDialogs.alert('تعديل حد التحمل متاح لمدير النظام فقط.');return;}
+    if(!/^g-[a-f0-9]+$/.test(key)||!Number.isFinite(limit)||limit<=0){await BakryDialogs.alert('أدخل حد تحمل صحيحًا أكبر من صفر.');return;}
+    const rows=await all('defaults'),current=rows.find(row=>row.type==='guarantor-risk-limit'&&row.riskKey===key);
+    if(current)await MotoDB.update('defaults',{...current,limitAmount:limit,updatedAt:new Date().toISOString()});
+    else await MotoDB.add('defaults',{type:'guarantor-risk-limit',riskKey:key,limitAmount:limit,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});
+    invalidate(['defaults']);await renderGuarantorRisk();
+  }
   async function renderGuarantorRisk(){
     const host=$('hf9-guarantor-risk-content');if(!host)return;
-    const data=await getData(),groups=new Map(),installmentsBySale=new Map();data.customersById=new Map(data.customers.map(c=>[Number(c.id),c]));riskQuery='';pageIndex.risk=0;
+    const data=await getData(),groups=new Map(),installmentsBySale=new Map(),limitRows=await all('defaults');
+    const riskLimits=new Map(limitRows.filter(row=>row.type==='guarantor-risk-limit'&&row.riskKey).map(row=>[row.riskKey,Number(row.limitAmount)||0]));
+    data.customersById=new Map(data.customers.map(c=>[Number(c.id),c]));riskQuery='';pageIndex.risk=0;
     for(const inst of data.installments){const key=Number(inst.saleId);if(!installmentsBySale.has(key))installmentsBySale.set(key,[]);installmentsBySale.get(key).push(inst);}
     for(const sale of data.sales){for(let n=1;n<=3;n++){
-      const raw=sale[`g${n}_nid`],nid=String(dec(raw)||raw||'').trim();if(!nid)continue;
-      let item=groups.get(nid);if(!item){item={nid,name:sale[`g${n}_name`]||'ضامن غير مسمى',sales:new Map(),saleDebts:new Map(),customers:new Set(),debt:0,commitment:0,late:0};groups.set(nid,item);}
+      const identity=guarantorRiskIdentity(sale,n);if(!identity.name&&!identity.nid&&!identity.phone)continue;
+      let item=groups.get(identity.riskKey);if(!item)item={...identity,sales:new Map(),saleDebts:new Map(),customers:new Set(),debt:0,commitment:0,late:0,overdueBalance:0,totalInstallmentAmount:0,paidAmount:0};
       if(item.sales.has(Number(sale.id)))continue;item.sales.set(Number(sale.id),sale);if(sale.customerId)item.customers.add(Number(sale.customerId));
-      const installmentRows=installmentsBySale.get(Number(sale.id))||[];const contractDebt=installmentRows.length?installmentRows.reduce((sum,i)=>sum+Math.max(0,(Number(i.amount)||0)-Number(i.paidAmount??(i.status==='paid'?i.amount:0))||0),0):Math.max(0,Number(sale.remainingAmount)||0);item.saleDebts.set(Number(sale.id),contractDebt);item.debt+=contractDebt;item.commitment+=Number(sale.salePrice)||0;
-      for(const inst of installmentsBySale.get(Number(sale.id))||[]){const rem=Math.max(0,(Number(inst.amount)||0)-Number(inst.paidAmount ?? (inst.status==='paid'?inst.amount:0))||0);if(rem>0&&String(inst.dueDate||'')<today())item.late++;}
+      const rows=installmentsBySale.get(Number(sale.id))||[],contractDebt=rows.length?rows.reduce((sum,i)=>sum+Math.max(0,(Number(i.amount)||0)-Number(i.paidAmount??(i.status==='paid'?i.amount:0))||0),0):Math.max(0,Number(sale.remainingAmount)||0);
+      item.saleDebts.set(Number(sale.id),contractDebt);item.debt+=contractDebt;item.commitment+=Number(sale.salePrice)||0;
+      for(const inst of rows){const amount=Math.max(0,Number(inst.amount)||0),paid=Math.min(amount,Math.max(0,Number(inst.paidAmount??(inst.status==='paid'?amount:0))||0)),remaining=Math.max(0,amount-paid);item.totalInstallmentAmount+=amount;item.paidAmount+=paid;if(remaining>0&&String(inst.dueDate||'')<today()){item.late++;item.overdueBalance+=remaining;}}
+      groups.set(identity.riskKey,item);
     }}
-    const items=[...groups.values()].map(g=>({...g,sales:[...g.sales.values()]})).sort((a,b)=>b.debt-a.debt);
-    guarantorRiskSnapshot={data,items};
-    const initialRows=pageSlice(items,0).map(g=>renderGuarantorRiskRow(g,data)).join('');
-    host.innerHTML=`<section class="hf9-panel"><div class="hf9-panel-title"><h2><i class="fa-solid fa-shield-halved"></i> سجل مخاطر الضامنين</h2><span id="hf9-risk-count">${items.length} ضامنًا مرتبطًا بعقود</span></div><div class="hf10-table-toolbar"><label>بحث مستقل في مخاطر الضامنين<input id="hf9-risk-search" type="search" placeholder="اسم الضامن أو رقمه القومي أو العميل أو الفاتورة" oninput="App.HF9Features.searchGuarantorRisk(this.value)"></label><small class="hf10-table-hint">عرض 10 ضامنين في الصفحة</small></div><div class="table-responsive"><table class="data-table hf9-table" data-hf10-managed="true"><thead><tr><th>الضامن</th><th>عملاء يضمنهم</th><th>العقود</th><th>إجمالي الالتزامات</th><th>المديونية الحالية</th><th>حالات التأخير</th><th>المؤشر</th><th>العقود المرتبطة</th></tr></thead><tbody id="hf9-risk-table-body">${initialRows}</tbody></table></div><div id="hf9-risk-pagination"></div><p class="hf9-disclaimer">المؤشر استرشادي، يعتمد على عدد العقود والرصيد والأقساط المتأخرة المسجلة، ولا يمثل ضمانًا قانونيًا أو قرارًا آليًا.</p><div id="hf9-guarantor-contract-card" class="hf9-risk-detail-host" aria-live="polite"></div></section>`;
+    const items=[...groups.values()].map(g=>{const saved=riskLimits.get(g.riskKey),suggested=Math.max(1,Math.round((g.commitment>0?g.commitment*1.5:g.debt)*100)/100);return {...g,sales:[...g.sales.values()],limitConfigured:Number.isFinite(saved)&&saved>0,limitAmount:Number.isFinite(saved)&&saved>0?saved:suggested};}).sort((a,b)=>b.debt-a.debt);
+    guarantorRiskSnapshot={data,items};const initialRows=pageSlice(items,0).map(g=>renderGuarantorRiskRow(g,data)).join('');
+    host.innerHTML=`<section class="hf9-panel"><div class="hf9-panel-title"><h2><i class="fa-solid fa-shield-halved"></i> سجل مخاطر الضامنين</h2><span id="hf9-risk-count">${items.length} ضامنًا مرتبطًا بعقود</span></div><div class="hf10-table-toolbar"><label>بحث مستقل في مخاطر الضامنين<input id="hf9-risk-search" type="search" placeholder="اسم الضامن أو رقمه القومي أو العميل أو الفاتورة" oninput="App.HF9Features.searchGuarantorRisk(this.value)"></label><small class="hf10-table-hint">عرض 10 ضامنين في الصفحة</small></div><div class="table-responsive"><table class="data-table hf9-table" data-hf10-managed="true"><thead><tr><th>الضامن</th><th>عملاء يضمنهم</th><th>العقود</th><th>إجمالي الالتزامات</th><th>المديونية الحالية</th><th>حالات التأخير</th><th>المؤشر الذكي</th><th>حد التحمل</th><th>العقود المرتبطة</th></tr></thead><tbody id="hf9-risk-table-body">${initialRows}</tbody></table></div><div id="hf9-risk-pagination"></div><p class="hf9-disclaimer">المؤشر استرشادي ومتدرج؛ يعتمد على نسبة استخدام حد التحمل والرصيد والأقساط المتأخرة وانتظام السداد وعدد العقود. الحد المقترح قابل للتعديل ويحفظ محليًا لكل ضامن.</p><div id="hf9-guarantor-contract-card" class="hf9-risk-detail-host" aria-live="polite"></div></section>`;
     paintGuarantorRisk();
   }
   function paintGuarantorRisk(){
     if(!guarantorRiskSnapshot)return;const {data,items}=guarantorRiskSnapshot;
-    const matches=items.filter(g=>{const customerNames=[...g.customers].map(id=>data.customersById.get(Number(id))?.name||'').join(' ');const invoices=g.sales.map(s=>s.invoiceNo||s.id).join(' ');return !riskQuery||[g.name,g.nid,customerNames,invoices].join(' ').toLocaleLowerCase().includes(riskQuery);});
+    const matches=items.filter(g=>{const customerNames=[...g.customers].map(id=>data.customersById.get(Number(id))?.name||'').join(' ');const invoices=g.sales.map(s=>s.invoiceNo||s.id).join(' ');return !riskQuery||[g.name,g.nid,g.phone,customerNames,invoices].join(' ').toLocaleLowerCase().includes(riskQuery);});
     pageIndex.risk=Math.min(pageIndex.risk,Math.max(0,Math.ceil(matches.length/PAGE_SIZE)-1));
-    const body=$('hf9-risk-table-body');if(body)body.innerHTML=pageSlice(matches,pageIndex.risk).map(g=>renderGuarantorRiskRow(g,data)).join('')||'<tr><td colspan="8">لا توجد سجلات مطابقة.</td></tr>';
+    const body=$('hf9-risk-table-body');if(body)body.innerHTML=pageSlice(matches,pageIndex.risk).map(g=>renderGuarantorRiskRow(g,data)).join('')||'<tr><td colspan="9">لا توجد سجلات مطابقة.</td></tr>';
     const pager=$('hf9-risk-pagination');if(pager)pager.innerHTML=pageControls('risk',matches.length,pageIndex.risk,'ضامن');
     const count=$('hf9-risk-count');if(count)count.textContent=`${matches.length} ضامنًا من أصل ${items.length}`;
   }
@@ -727,7 +762,7 @@
     hookCreditCards();
     hookUnclassifiedEditor();
     const routeMap={purchases:renderPurchases,'customer-credit':renderCreditPage,'guarantor-risk':renderGuarantorRisk,'unclassified-customers':renderUnclassified};
-    App.HF9Features=Object.freeze({renderPurchases,addPurchaseLine:()=>{$('hf9-purchase-lines')?.insertAdjacentHTML('beforeend',renderPurchaseLine());},savePurchase,printPurchase,renderCreditPage,filterCreditCustomers,showCustomerCredit,hideCustomerCredit,getCustomerCreditProfile:customerProfile,saveManualCreditRating,assessCustomerCredit,reassessCustomerCredit,restoreAutomaticCreditRating,renderPromises,loadPromiseContracts,savePromise,fulfillPromise,cancelPromise,renderGuarantorRisk,onLeaveGuarantorRisk,renderUnclassified,filterUnclassified,openUnclassified,editUnclassified,deleteUnclassified,renderCreditForNid,openGuarantorContract,closeGuarantorContract,searchPurchases,searchPromises,searchGuarantorRisk,searchUnclassified,searchCreditContracts,changePage:(key,delta)=>{if(key==='creditContracts'){creditContractPage=Math.max(0,creditContractPage+delta);paintCustomerContracts();return;}if(!Object.prototype.hasOwnProperty.call(pageIndex,key))return;pageIndex[key]=Math.max(0,pageIndex[key]+delta);if(key==='purchases')paintPurchaseHistory();else if(key==='credit')renderCreditCustomerOptions($('hf9-credit-search')?.value||'');else if(key==='promises'||key==='promiseCustomers')paintPromises();else if(key==='risk')paintGuarantorRisk();else if(key==='unclassified')paintUnclassified();},renderRoute:async route=>{await routeMap[route]?.();}});
+    App.HF9Features=Object.freeze({renderPurchases,addPurchaseLine:()=>{$('hf9-purchase-lines')?.insertAdjacentHTML('beforeend',renderPurchaseLine());},savePurchase,printPurchase,renderCreditPage,filterCreditCustomers,showCustomerCredit,hideCustomerCredit,getCustomerCreditProfile:customerProfile,saveManualCreditRating,assessCustomerCredit,reassessCustomerCredit,restoreAutomaticCreditRating,renderPromises,loadPromiseContracts,savePromise,fulfillPromise,cancelPromise,renderGuarantorRisk,saveGuarantorRiskLimit,onLeaveGuarantorRisk,renderUnclassified,filterUnclassified,openUnclassified,editUnclassified,deleteUnclassified,renderCreditForNid,openGuarantorContract,closeGuarantorContract,searchPurchases,searchPromises,searchGuarantorRisk,searchUnclassified,searchCreditContracts,changePage:(key,delta)=>{if(key==='creditContracts'){creditContractPage=Math.max(0,creditContractPage+delta);paintCustomerContracts();return;}if(!Object.prototype.hasOwnProperty.call(pageIndex,key))return;pageIndex[key]=Math.max(0,pageIndex[key]+delta);if(key==='purchases')paintPurchaseHistory();else if(key==='credit')renderCreditCustomerOptions($('hf9-credit-search')?.value||'');else if(key==='promises'||key==='promiseCustomers')paintPromises();else if(key==='risk')paintGuarantorRisk();else if(key==='unclassified')paintUnclassified();},renderRoute:async route=>{await routeMap[route]?.();}});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

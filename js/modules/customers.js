@@ -122,7 +122,7 @@ App.Customers = {
                             <button class="btn btn-secondary btn-icon-only btn-edit-row" onclick="App.Customers.openEditModal(${c.id})" title="تعديل العميل" data-permission="edit">
                                 <i class="fa-solid fa-edit text-orange"></i>
                             </button>
-                            <button class="btn btn-secondary btn-icon-only" onclick="App.Customers.openCard(${c.id})" title="عرض كرت التفاصيل">
+                            <button class="btn btn-secondary btn-icon-only" onclick="App.Customers.openCard(${c.id})" title="عرض كارت التفاصيل">
                                 <i class="fa-solid fa-address-card text-cyan"></i>
                             </button>
                             <button class="btn btn-danger btn-icon-only btn-delete-row" onclick="App.Customers.delete(${c.id})" title="حذف العميل" data-permission="write">
@@ -280,12 +280,19 @@ App.Customers = {
             const customerId = Number(id);
             const customer = await MotoDB.getById('customers', customerId);
             if (!customer) return;
-
-            const sales = await MotoDB.getAll('sales');
+            App.openDetailsViewer("كارت بيانات العميل والضامنين", '<div class="empty-state" role="status">جارٍ تحميل بيانات العميل والعقود والضامنين…</div>');
+            const [sales, installments] = await Promise.all([
+                App.PageData?.get ? App.PageData.get('sales') : MotoDB.getAll('sales'),
+                App.PageData?.get ? App.PageData.get('installments') : MotoDB.getAll('installments')
+            ]);
             const custSales = sales.filter(s => Number(s.customerId) === customerId);
-            
-            const installments = await MotoDB.getAll('installments');
             const custInstallments = installments.filter(i => Number(i.customerId) === customerId);
+            const installmentsBySale = new Map();
+            for (const installment of custInstallments) {
+                const key = Number(installment.saleId);
+                if (!installmentsBySale.has(key)) installmentsBySale.set(key, []);
+                installmentsBySale.get(key).push(installment);
+            }
 
             let salesListHtml = '';
             if (custSales.length === 0) {
@@ -307,7 +314,7 @@ App.Customers = {
                 `;
                 
                 custSales.forEach(s => {
-                    const insts = custInstallments.filter(inst => inst.saleId === s.id);
+                    const insts = (installmentsBySale.get(Number(s.id)) || []);
                     const paidInsts = insts.filter(inst => inst.status === 'paid').length;
                     const totalInsts = insts.length;
                     
@@ -336,7 +343,7 @@ App.Customers = {
                 `;
                 
                 installmentSales.forEach(s => {
-                    const insts = custInstallments.filter(inst => inst.saleId === s.id).sort((a,b) => a.installmentNumber - b.installmentNumber);
+                    const insts = (installmentsBySale.get(Number(s.id)) || []).sort((a,b) => a.installmentNumber - b.installmentNumber);
                     
                     installmentsListHtml += `
                         <h4 class="mt-3 text-cyan" style="font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; width: 100%;">
@@ -414,7 +421,7 @@ App.Customers = {
             const contentHtml = `
                 <div class="details-summary-header" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
                     <div>
-                        <h2>كرت العميل الشخصي: ${customer.name}</h2>
+                        <h2>كارت العميل الشخصي: ${customer.name}</h2>
                         <span class="badge-status ${customer.type === 'cash' ? 'cyan' : 'success'}">${customer.type === 'cash' ? 'عميل كاش' : 'عميل تقسيط'}</span>
                     </div>
                     <button class="btn btn-secondary btn-xs btn-edit-row" onclick="App.closeDetailsViewer(); App.Customers.openEditModal(${customer.id});" style="padding: 6px 12px; font-size: 11px; margin-left: 10px; border-radius: 6px;" data-permission="edit">
@@ -438,6 +445,6 @@ App.Customers = {
                 ${guaranteeCardHtml}
             `;
 
-            App.openDetailsViewer("كرت بيانات العميل والضامنين", contentHtml);
+            App.openDetailsViewer("كارت بيانات العميل والضامنين", contentHtml);
         }
     };

@@ -1865,7 +1865,7 @@ App.Sales = {
                 const result=await MotoDB.cancelSaleInvoiceCompletely({sale,installments:saleInsts,transactions:directTransactions,legacyTransactions,collectionNotes:saleNotes,saleGuarantors:saleGuarantorRows,linkedCases,linkedTraffic,unit:unitForCancel,cancelToken,cancelledAt});
                 if(unitForCancel){const cached=allUnits.find(row=>Number(row.id)===Number(unitForCancel.id));if(cached)Object.assign(cached,unitForCancel);}
                 App.logActivity('إلغاء شامل للفاتورة',`تم إلغاء ${sale.invoiceNo} بالكامل وحذف ${result.deletedTransactions} حركة خزينة و${result.deletedInstallments} قسط و${result.deletedCollectionNotes} ملاحظة/وعد سداد. حُفظت بيانات العميل والضامنين والدراجة في سجل التدقيق.`);
-                await App.saveAutoBackup();
+                // User-managed backups: no forced full backup during invoice cancellation.
                 await App.Accounting?.updateSafeMetrics?.();
                 alert(`تم الإلغاء الشامل بنجاح.\n\nحركات الخزينة المحذوفة: ${result.deletedTransactions}\nالأقساط المحذوفة: ${result.deletedInstallments}\nملاحظات ووعود السداد المحذوفة: ${result.deletedCollectionNotes}\nالدراجة: ${result.restoredUnitId?'أعيدت للمخزون ومتاحة':'لا توجد قطعة مرتبطة'}\nرقم الفاتورة ${sale.invoiceNo} محجوز ولن يُعاد استخدامه.\nتم حفظ سجل التدقيق والاحتفاظ بملف العميل والضامنين.`);
                 if(document.getElementById('sales-page')?.classList.contains('active')) await this.searchSalesLog();
@@ -2098,7 +2098,7 @@ App.Sales = {
                     'مرتجع فاتورة وإلغاء عقد',
                     `تم إلغاء الفاتورة (${sale.invoiceNo})، وتسجيل مرتجع خزينة بقيمة ${refundAmount.toLocaleString('ar-EG')} ج.م، وإعادة الدراجة ${unitForReturn?.chassis || unitForReturn?.chassisNumber || ''} إلى المخزون. تم الاحتفاظ بحركات القبض التاريخية وملفات العميل والضامنين.`
                 );
-                await App.saveAutoBackup();
+                // User-managed backups: no forced full backup during invoice cancellation.
                 await App.Accounting?.updateSafeMetrics?.();
                 alert(
                     `تم مرتجع الفاتورة وإلغاء العقد بنجاح.\n\n` +
@@ -2128,8 +2128,7 @@ App.Sales = {
             const prod = unit ? allProducts.find(p => p.id === unit.productId) : null;
             const invoiceBranchName = await (window.BakryBranchIdentity?.resolveName(sale.branchUuid, sale.invoiceBranch, sale.branch)
                 || Promise.resolve(sale.invoiceBranch || sale.branch || 'الفرع الرئيسي'));
-            const installments = await MotoDB.getAll('installments');
-            const saleInsts = installments.filter(i => i.saleId === saleId).sort((a,b) => a.installmentNumber - b.installmentNumber);
+            const saleInsts = (await MotoDB.getAllByIndex('installments', 'bySaleId', Number(saleId))).sort((a,b) => a.installmentNumber - b.installmentNumber);
 
             const custPhone = cust ? (App.Security.decrypt(cust.phone) || cust.phone || '-') : '-';
             const custNid = cust ? (App.Security.decrypt(cust.nid) || cust.nid || '-') : '-';
@@ -2466,7 +2465,8 @@ App.Sales = {
             const editPaymentMethod = document.getElementById('edit-sale-payment-method');
             if (editPaymentMethod) {
                 const receiptCategory = sale.type === 'cash' ? 'مبيعات كاش' : 'مقدم قسط';
-                const receipt = (await MotoDB.getAll('transactions')).find(tx => tx.category === receiptCategory && Number(tx.refId) === Number(sale.id));
+                const transactionRows = App.PageData?.get ? await App.PageData.get('transactions') : await MotoDB.getAll('transactions');
+                const receipt = transactionRows.find(tx => tx.category === receiptCategory && Number(tx.refId) === Number(sale.id));
                 editPaymentMethod.value = receipt?.paymentMethod === 'بنك' ? 'بنك' : 'نقدي';
                 editPaymentMethod.disabled = !receipt;
                 editPaymentMethod.title = receipt ? '' : 'لا توجد حركة تحصيل أصلية مرتبطة يمكن تحديث وسيلة سدادها.';
@@ -3076,3 +3076,80 @@ App.Sales = {
             }
         }
     };
+
+/* HF59 — direct chassis/motor lookup and responsive invoice modals. */
+(() => {
+  'use strict';
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const normalize = value => String(value ?? '').toLocaleLowerCase('ar').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[\s\-_/]+/g,'');
+  const dateLabel = value => { if(!value)return 'غير مسجل';const match=String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);return match?match[3]+'/'+match[2]+'/'+match[1]:String(value); };
+  let lookupSelectedUnitId=null,purchaseLookupPromise=null,lookupInventoryPromise=null,lookupUnitsCache=null,lookupProductsCache=null,lookupSuppliersCache=null;
+  const units=()=>{const rows=typeof allUnits!=='undefined'&&Array.isArray(allUnits)?allUnits:(Array.isArray(window.allUnits)?window.allUnits:[]);return rows.length?rows:(lookupUnitsCache||[]);};
+  const products=()=>{const rows=typeof allProducts!=='undefined'&&Array.isArray(allProducts)?allProducts:(Array.isArray(window.allProducts)?window.allProducts:[]);return rows.length?rows:(lookupProductsCache||[]);};
+  const suppliers=()=>{const rows=typeof allSuppliers!=='undefined'&&Array.isArray(allSuppliers)?allSuppliers:(Array.isArray(window.allSuppliers)?window.allSuppliers:[]);return rows.length?rows:(lookupSuppliersCache||[]);};
+  async function ensureLookupInventory(){if(units().length&&products().length)return;if(!lookupInventoryPromise){const load=async store=>{let rows=App.PageData?.get?await App.PageData.get(store):[];if(!Array.isArray(rows)||!rows.length)rows=await MotoDB.getAll(store);return rows;};lookupInventoryPromise=Promise.all([load('units'),load('products'),load('suppliers')]).then(([u,p,s])=>{lookupUnitsCache=u;lookupProductsCache=p;lookupSuppliersCache=s;return true;}).catch(error=>{lookupInventoryPromise=null;throw error;});}return lookupInventoryPromise;}
+  const getUnit=id=>units().find(row=>Number(row.id)===Number(id));
+  const getProduct=unit=>products().find(row=>Number(row.id)===Number(unit?.productId));
+  async function purchaseIndex(){if(!purchaseLookupPromise)purchaseLookupPromise=Promise.all([MotoDB.getAll('purchase_items'),MotoDB.getAll('purchases')]).then(([items,purchases])=>({items,purchases})).catch(error=>{purchaseLookupPromise=null;throw error;});return purchaseLookupPromise;}
+  async function renderVehicleDetails(unit){
+    const host=document.getElementById('sale-unit-lookup-details');if(!host||!unit)return;
+    await ensureLookupInventory();
+    const product=getProduct(unit);let purchase=null;
+    try{const index=await purchaseIndex();const item=index.items.find(row=>Number(row.unitId)===Number(unit.id));purchase=item?index.purchases.find(row=>Number(row.id)===Number(item.purchaseId)):null;}catch(error){console.warn('تعذر قراءة تاريخ توريد المركبة:',error);}
+    const supplierId=Number(unit.supplierId||purchase?.supplierId||product?.supplierId||0),supplier=suppliers().find(row=>Number(row.id)===supplierId);
+    const model=[product?.brand||product?.name,product?.model,product?.year].filter(Boolean).join(' — ')||'غير محدد';
+    const type=product?.type||product?.category||unit.type||unit.category||'غير محدد';
+    const availability=String(unit.status||'').trim()==='متاح'?'متاحة':'غير متاحة';
+    const fields=[['المورد',supplier?.name||purchase?.supplierName||'غير مسجل'],['رقم الشاسيه',unit.chassis||unit.chassisNumber||unit.chassisNo||'—'],['رقم الموتور',unit.motor||unit.motorNumber||unit.engineNo||'—'],['النوع',type],['الموديل',model],['الفرع',unit.branch||unit.branchName||'—'],['اللون',unit.color||'—'],['تاريخ التوريد',dateLabel(purchase?.purchaseDate||purchase?.date||unit.receivedDate||unit.createdAt)],['الحالة',availability]];
+    host.innerHTML='<div class="sale-unit-lookup-details-grid">'+fields.map(([label,value])=>'<div class="sale-unit-lookup-detail"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></div>').join('')+'</div>';
+  }
+  function showLookupResults(query){
+    const host=document.getElementById('sale-unit-lookup-results');if(!host)return;const term=normalize(query);if(term.length<2){host.innerHTML='';return;}
+    const matches=units().filter(unit=>normalize(unit.chassis||unit.chassisNumber||unit.chassisNo).includes(term)||normalize(unit.motor||unit.motorNumber||unit.engineNo).includes(term)).sort((a,b)=>(a.status==='متاح'?0:1)-(b.status==='متاح'?0:1)).slice(0,20);
+    if(!matches.length){host.innerHTML='<div class="sale-unit-lookup-empty">لا توجد مركبات مطابقة لرقم الشاسيه أو الموتور.</div>';return;}
+    host.innerHTML=matches.map(unit=>{const product=getProduct(unit),available=String(unit.status||'').trim()==='متاح';const label=[product?.brand||product?.name||'مركبة',unit.chassis||unit.chassisNumber||'بدون شاسيه',unit.motor||unit.motorNumber||'بدون موتور',unit.branch||''].filter(Boolean).join(' · ');return '<button type="button" class="sale-unit-lookup-result '+(available?'is-available':'is-unavailable')+'" data-unit-id="'+Number(unit.id)+'"><span>'+esc(label)+'</span><strong>'+(available?'متاحة':'غير متاحة')+'</strong></button>';}).join('');
+    host.querySelectorAll('[data-unit-id]').forEach(button=>button.addEventListener('click',()=>selectLookupUnit(Number(button.dataset.unitId))));
+  }
+  function ensureOption(select,value,label){if(!select||value===undefined||value===null||value==='')return;if(!Array.from(select.options).some(option=>String(option.value)===String(value))){const option=document.createElement('option');option.value=String(value);option.textContent=String(label||value);select.appendChild(option);}}
+  async function selectLookupUnit(unitId){
+    await ensureLookupInventory();
+    const unit=getUnit(unitId);if(!unit)return;
+    if(String(unit.status||'').trim()!=='متاح'){lookupSelectedUnitId=null;await renderVehicleDetails(unit);return;}
+    lookupSelectedUnitId=Number(unit.id);
+    const product=getProduct(unit),branchSelect=document.getElementById('sale-branch-select'),productSelect=document.getElementById('sale-product-select'),unitSelect=document.getElementById('sale-unit-select');
+    const branchValue=unit.branchUuid||unit.branchId||unit.branch;ensureOption(branchSelect,branchValue,unit.branch);if(branchSelect&&branchValue)branchSelect.value=String(branchValue);
+    const productLabel=[product?.brand||product?.name||'الموديل',product?.year,product?.cc].filter(Boolean).join(' — ');ensureOption(productSelect,unit.productId,productLabel);if(productSelect)productSelect.value=String(unit.productId);
+    if(typeof App.Sales?.onProductChange==='function')await App.Sales.onProductChange(String(unit.productId));
+    ensureOption(unitSelect,unit.id,[unit.chassis||unit.chassisNumber||'بدون شاسيه',unit.motor||unit.motorNumber||'بدون موتور'].join(' — '));if(unitSelect)unitSelect.value=String(unit.id);
+    if(typeof App.Sales?.onUnitChange==='function')await App.Sales.onUnitChange(String(unit.id));
+    await renderVehicleDetails(unit);
+    const results=document.getElementById('sale-unit-lookup-results');if(results)results.innerHTML='';
+    const input=document.getElementById('sale-unit-lookup-search');if(input)input.value=unit.chassis||unit.chassisNumber||unit.motor||unit.motorNumber||'';
+  }
+  function clearVehicleLookup(){
+    const wasLookupSelected=lookupSelectedUnitId!==null;lookupSelectedUnitId=null;
+    const input=document.getElementById('sale-unit-lookup-search'),results=document.getElementById('sale-unit-lookup-results'),details=document.getElementById('sale-unit-lookup-details');
+    if(input)input.value='';if(results)results.innerHTML='';if(details)details.innerHTML='';
+    if(wasLookupSelected){const unitSelect=document.getElementById('sale-unit-select'),productSelect=document.getElementById('sale-product-select');if(unitSelect)unitSelect.value='';if(productSelect){productSelect.value='';if(typeof App.Sales?.onProductChange==='function')App.Sales.onProductChange('');}if(typeof App.Sales?.onUnitChange==='function')App.Sales.onUnitChange('');}
+  }
+  function initVehicleLookup(){
+    const container=document.getElementById('sale-unit-select-container');if(!container||container.dataset.hf59LookupReady==='1')return;container.dataset.hf59LookupReady='1';
+    let wrapper=document.getElementById('sale-unit-lookup');
+    if(!wrapper){wrapper=document.createElement('section');wrapper.className='sale-unit-lookup';wrapper.id='sale-unit-lookup';wrapper.innerHTML='<label for="sale-unit-lookup-search">بحث مباشر برقم الشاسيه أو رقم الموتور</label><input id="sale-unit-lookup-search" type="search" autocomplete="off" placeholder="اكتب رقم الشاسيه أو الموتور للبحث في المخزون…"><div id="sale-unit-lookup-results" class="sale-unit-lookup-results" role="listbox"></div><div id="sale-unit-lookup-details" class="sale-unit-lookup-details" aria-live="polite"></div>';const row=container.querySelector('.search-selection-row');container.insertBefore(wrapper,row||container.firstChild);}
+    wrapper.querySelector('#sale-unit-lookup-search')?.addEventListener('input',event=>{const value=event.target.value;void ensureLookupInventory().then(()=>showLookupResults(value)).catch(error=>{const results=document.getElementById('sale-unit-lookup-results');if(results)results.innerHTML='<div class="sale-unit-lookup-empty">تعذر تحميل بيانات المخزون للبحث.</div>';console.warn(error);});});
+    const page=document.getElementById('sales-page');if(page&&window.MutationObserver)new MutationObserver(()=>{if(!page.classList.contains('active'))clearVehicleLookup();}).observe(page,{attributes:true,attributeFilter:['class']});
+  }
+  const originalUnitChange=App.Sales?.onUnitChange;
+  if(typeof originalUnitChange==='function')App.Sales.onUnitChange=function(unitId){const result=originalUnitChange.call(this,unitId),unit=getUnit(unitId);if(unit)void renderVehicleDetails(unit);else{const host=document.getElementById('sale-unit-lookup-details');if(host)host.innerHTML='';}return result;};
+  function addModalLoader(modalId,message){
+    const modal=document.getElementById(modalId);if(!modal)return null;const target=modal.querySelector('.modal-body')||modal.querySelector('.modal-content')||modal;
+    const priorPosition=target.style.position;target.style.position='relative';const overlay=document.createElement('div');overlay.className='bakry-modal-loading-overlay';overlay.innerHTML='<span class="bakry-modal-loading-spinner" aria-hidden="true"></span><strong>'+esc(message)+'</strong>';target.appendChild(overlay);modal.classList.remove('hidden');modal.setAttribute('aria-busy','true');return {modal,overlay,target,priorPosition};
+  }
+  const modalSequences=new Map();
+  function wrapModalMethod(method,modalId,message){const original=App.Sales?.[method];if(typeof original!=='function')return;App.Sales[method]=async function(...args){const sequence=(modalSequences.get(modalId)||0)+1;modalSequences.set(modalId,sequence);const loading=addModalLoader(modalId,message);let closedByUser=false;const onModalClick=()=>{if(loading?.modal.classList.contains('hidden'))closedByUser=true;};loading?.modal.addEventListener('click',onModalClick);try{const result=await original.apply(this,args);if(closedByUser&&modalSequences.get(modalId)===sequence)loading?.modal.classList.add('hidden');return result;}finally{loading?.modal.removeEventListener('click',onModalClick);if(loading){loading.overlay.remove();loading.modal.removeAttribute('aria-busy');loading.target.style.position=loading.priorPosition;}}};}
+  wrapModalMethod('openEditSaleModal','edit-sale-modal','جارٍ تحميل بيانات الفاتورة…');
+  wrapModalMethod('viewInvoice','receipt-print-modal','جارٍ تجهيز الفاتورة التفصيلية…');
+  App.Sales.clearVehicleLookup=clearVehicleLookup;
+  window.addEventListener('bakry:sqlite-change',event=>{const stores=event?.detail?.stores||[];if(stores.some(name=>['units','products','suppliers','purchases','purchase_items'].includes(String(name)))){lookupInventoryPromise=null;purchaseLookupPromise=null;lookupUnitsCache=lookupProductsCache=lookupSuppliersCache=null;}});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initVehicleLookup,{once:true});else initVehicleLookup();
+})();
