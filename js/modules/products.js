@@ -372,7 +372,7 @@ App.Products = {
             const prodSelect = document.getElementById('unit-prod-id');
             prodSelect.innerHTML = '<option value="">-- اختر الموديل والنوع المرتبط بالشاسيه --</option>';
             allProducts.forEach(p => {
-                prodSelect.innerHTML += `<option value="${p.id}">${p.brand} (${p.year}) - ${p.cc}</option>`;
+                prodSelect.innerHTML += `<option value="${p.id}">${p.type ? p.type+' — ' : ''}${p.brand} (${p.year}) - ${p.cc}</option>`;
             });
 
             // Populate suppliers select dropdown
@@ -546,6 +546,7 @@ App.Products = {
             e.preventDefault();
 
             const productId = Number(document.getElementById('batch-prod-id').value);
+            const productType = allProducts.find(p => Number(p.id) === productId)?.type || '';
             const branch = document.getElementById('batch-branch').value;
             const cost = Number(document.getElementById('batch-cost').value);
             const count = Number(document.getElementById('batch-count').value) || 0;
@@ -585,6 +586,7 @@ App.Products = {
 
                 unitsToAdd.push({
                     productId,
+                    type: productType,
                     branch,
                     branchUuid: window.BakryBranchIdentity?.uuidForName(branch) || null,
                     chassis,
@@ -642,7 +644,7 @@ App.Products = {
             const prodSelect = document.getElementById('unified-prod-id');
             prodSelect.innerHTML = '<option value="">-- اختر موديل المنتج القائم --</option>';
             allProducts.forEach(p => {
-                prodSelect.innerHTML += `<option value="${p.id}">${p.brand} (${p.year}) - ${p.cc}</option>`;
+                prodSelect.innerHTML += `<option value="${p.id}">${p.type ? p.type+' — ' : ''}${p.brand} (${p.year}) - ${p.cc}</option>`;
             });
 
             // Populate branches
@@ -764,6 +766,7 @@ App.Products = {
 
             if (modelType === 'new') {
                 const brand = document.getElementById('unified-new-brand').value.trim();
+                const type = document.getElementById('unified-new-type').value;
                 const year = Number(document.getElementById('unified-new-year').value);
                 const cc = document.getElementById('unified-new-cc').value.trim();
                 const price = Number(document.getElementById('unified-new-price').value);
