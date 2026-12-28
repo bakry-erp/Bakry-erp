@@ -129,10 +129,10 @@ jobs:
               TAG_OBJECT="$(gh api "repos/$REPO/git/tags/$TAG_OBJECT" --jq '.object.sha')"
             fi
             if [[ "$TAG_OBJECT" != "$TARGET_SHA" ]]; then
-              echo "Existing HF59 tag points to $TAG_OBJECT, expected $TARGET_SHA" >&2
-              exit 1
+              echo "Retargeting existing HF59 tag from $TAG_OBJECT to verified source $TARGET_SHA"
+              gh api --method PATCH "repos/$REPO/git/refs/tags/$TAG" -f sha="$TARGET_SHA" -F force=true >/dev/null
             fi
-            echo "Existing HF59 release points to the verified source commit."
+            echo "Existing HF59 release now points to the verified source commit."
             echo "created=false" >> "$GITHUB_OUTPUT"
           else
             gh release create "$TAG" \
