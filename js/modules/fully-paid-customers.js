@@ -13,7 +13,7 @@
   App.FullyPaidCustomers={
     rows:[],filtered:[],page:1,pageSize:10,activeTab:'single',loading:false,_seq:0,
     async render(force=false){
-      const seq=++this._seq;if(this.loading&&!force)return;this.loading=true;
+      if(this.loading&&!force)return;const seq=++this._seq;this.loading=true;
       const body=document.getElementById('fully-paid-table-body');if(body)body.innerHTML='<tr><td colspan="11" class="text-center">جارٍ مراجعة العقود والأقساط…</td></tr>';
       try{
         await MotoDB.ensureReady();

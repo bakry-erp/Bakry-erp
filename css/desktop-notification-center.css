@@ -44,3 +44,15 @@ html[data-theme="bluegold"] .bakry-desktop-toast .bakry-desktop-toast-close { co
 html[data-theme="bluegold"] .bakry-desktop-toast .bakry-desktop-toast-icon { color:#ffe08a !important; }
 .desktop-notify-preview { min-width:58px; padding:5px 9px !important; }
 @media(max-width:760px) { .desktop-notify-category-row { grid-template-columns:minmax(0,1fr) minmax(90px,.5fr); } .desktop-notify-category-row select { grid-column:1/-1; } .desktop-notify-preview { grid-column:1/-1; justify-self:start; } }
+
+/* HF59 — stronger text hierarchy and contrast for Windows desktop notifications. */
+.bakry-desktop-toast{font-family:Tahoma,Arial,sans-serif;line-height:1.6;letter-spacing:0}
+.bakry-desktop-toast .bakry-desktop-toast-title{display:block;font-size:15px!important;font-weight:900!important;line-height:1.55!important;margin-bottom:6px;overflow-wrap:anywhere}
+.bakry-desktop-toast .bakry-desktop-toast-body{font-size:13px!important;font-weight:700!important;line-height:1.75!important;overflow-wrap:anywhere}
+.bakry-desktop-toast .bakry-desktop-toast-icon{font-size:20px!important;flex:0 0 auto}
+.bakry-desktop-toast .bakry-desktop-toast-close{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid currentColor!important;border-radius:9px;font-size:18px!important;font-weight:900!important}
+html[data-theme="dark"] .bakry-desktop-toast .bakry-desktop-toast-body{color:#f1f5f9!important}
+html[data-theme="bluegold"] .bakry-desktop-toast .bakry-desktop-toast-body{color:#ffffff!important}
+html[data-theme="dark"] .bakry-desktop-toast button{color:#ffffff!important;border-color:#94a3b8!important;background:rgba(255,255,255,.12)!important}
+html[data-theme="bluegold"] .bakry-desktop-toast button{color:#ffffff!important;border-color:#e8c66f!important;background:rgba(255,255,255,.14)!important}
+@media(max-width:520px){.bakry-desktop-toast .bakry-desktop-toast-title{font-size:14px!important}.bakry-desktop-toast .bakry-desktop-toast-body{font-size:12px!important}}
