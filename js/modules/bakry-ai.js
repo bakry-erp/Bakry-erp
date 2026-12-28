@@ -1223,10 +1223,12 @@
       }
       const pageHelpAnswer = !needsData ? localProgramHelpAnswer(question) : null;
       const detailedCustomerAnswer = needsData
-        ? (customerNameFollowUp ? formatLocalAnswerForQuestion(question, await queryLocalCustomerAnswer(question, true)) : await queryLocalProgramAnswer(question))
+        ? (customerNameFollowUp ? await queryLocalCustomerAnswer(question, true) : await queryLocalProgramAnswer(question))
         : null;
-      const summary = needsData && !detailedCustomerAnswer ? await loadDataSummary() : {};
-      const verifiedAnswer = needsData ? (detailedCustomerAnswer || localAnswer(question, summary)) : '';
+      const formattedDetailedCustomerAnswer = detailedCustomerAnswer
+        ? formatLocalAnswerForQuestion(question, detailedCustomerAnswer) : null;
+      const summary = needsData && !formattedDetailedCustomerAnswer ? await loadDataSummary() : {};
+      const verifiedAnswer = needsData ? (formattedDetailedCustomerAnswer || localAnswer(question, summary)) : '';
       let answer = needsData
         ? verifiedAnswer
         : (calculationAnswer || pageHelpAnswer || (engineStatus?.ready
