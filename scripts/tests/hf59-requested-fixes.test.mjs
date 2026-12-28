@@ -8,7 +8,7 @@ const read = path => readFileSync(new URL('../../' + path, import.meta.url), 'ut
 function loadBrowserScript(path) {
   const window = { addEventListener() {}, removeEventListener() {}, App: {} };
   const document = { addEventListener() {}, getElementById() { return null; }, querySelector() { return null; }, visibilityState: 'visible' };
-  const context = { window, document, console, Date, Math, Number, String, Object, Array, Map, Set, JSON, Intl, Promise, RegExp, parseInt };
+  const context = { window, App: window.App, document, console, Date, Math, Number, String, Object, Array, Map, Set, JSON, Intl, Promise, RegExp, parseInt };
   vm.createContext(context);
   vm.runInContext(read(path), context, { filename: path });
   return window;
