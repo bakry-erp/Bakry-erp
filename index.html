@@ -3389,7 +3389,7 @@
                     <div class="form-grid">
                         <div class="form-group col-span-2">
                             <label>اختر موديل المنتج المرتبط:</label>
-                            <select id="unit-prod-id" required="">
+                            <select id="unit-prod-id" required="" onchange="App.Products.onUnitProductChange(this.value)">
                                 <!-- Dynamic products options -->
                             </select>
                         </div>
