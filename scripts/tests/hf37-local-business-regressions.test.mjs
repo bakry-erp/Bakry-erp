@@ -671,7 +671,6 @@ test('single downpayment reversal atomically reallocates only unpaid installment
       saveAutoBackup: async () => {}
     },
     window: { addEventListener() {},
-    document: { readyState: 'loading', addEventListener() {}, getElementById() { return null; } },
       BakryInstallmentEngine: {
         toMinor: value => Math.round(Number(value) * 100),
         fromMinor: cents => cents / 100,
@@ -695,6 +694,7 @@ test('single downpayment reversal atomically reallocates only unpaid installment
         }
       }
     },
+    document: { readyState: 'loading', addEventListener() {}, getElementById() { return null; } },
     MotoDB: {
       _withUserMutationLock: async callback => { lockCalls++; return callback(); },
       _assertUserWriteAllowed: () => {},
@@ -767,6 +767,7 @@ test('downpayment reversal refuses collected installments or mismatched deposit 
           return { schedule: items.map(item => ({ ...item, amount: item.locked ? item.amount : (base + (remainder-- > 0 ? 1 : 0))/100 })) };
         }
       } },
+      document: { readyState: 'loading', addEventListener() {}, getElementById() { return null; } },
       MotoDB: {
         _withUserMutationLock: async callback => callback(),
         _assertUserWriteAllowed: () => {},
@@ -926,6 +927,7 @@ test('a later downpayment reversal excludes earlier reversal vouchers from the a
       saveAutoBackup: async () => {}
     },
     window: { addEventListener() {} },
+    document: { readyState: 'loading', addEventListener() {}, getElementById() { return null; } },
     MotoDB: {
       _withUserMutationLock: async callback => callback(),
       _assertUserWriteAllowed: () => {},
