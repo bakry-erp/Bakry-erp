@@ -139,6 +139,24 @@ test('AI source parses and keeps offline SQLite lookup independent of model read
   assert.match(source, /const detailedCustomerAnswer = needsData/);
 });
 
+test('offline installment calculator handles totals, division and arithmetic without a model', () => {
+  const source = read('js/modules/bakry-ai.js');
+  const start = source.indexOf('function localInstallmentCalculation(question)');
+  const end = source.indexOf('\n  const LOCAL_PAGE_GUIDE', start);
+  assert.ok(start >= 0 && end > start, 'local calculator function must be present');
+  const snippet = source.slice(start, end);
+  const context = {
+    normalizeIntentText: value => String(value).toLowerCase()
+      .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+      .replace(/[أإآ]/g, 'ا')
+  };
+  vm.runInNewContext(snippet + '\nthis.calculate = localInstallmentCalculation;', context);
+  const toLatin = value => String(value).replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));
+  assert.match(toLatin(context.calculate('لو عندي 6 اقساط كل قسط 500')), /3000/);
+  assert.match(toLatin(context.calculate('اقسم 12000 على 12 قسط')), /1000/);
+  assert.match(toLatin(context.calculate('احسب 10*500')), /5000/);
+});
+
 test('six-month report labels its real unpaid-installment start date', () => {
   const html = read('index.html');
   assert.match(html, /أول قسط غير مسدد/);
