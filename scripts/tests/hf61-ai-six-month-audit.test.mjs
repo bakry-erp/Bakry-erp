@@ -97,7 +97,7 @@ test('multiple qualifying contracts remain separate rows for one unique customer
     installment(1,1,1,'2026-06-28',1000,0),installment(2,2,1,'2026-05-28',2000,500,'partial')
   ],[customer],[{id:1,productId:1},{id:2,productId:1}],[{id:1,brand:'Test'}],new Date(2026,11,28));
   assert.equal(result.length,2);
-  assert.deepEqual(result.map(row=>row.invoiceNo).sort(),['INV-1','INV-2']);
+  assert.equal(result.map(row=>row.invoiceNo).sort().join(','),'INV-1,INV-2');
   assert.equal(result.reduce((sum,row)=>sum+row.remaining,0),2500);
   assert.equal(new Set(result.map(row=>row.customerId)).size,1);
 });
