@@ -99,9 +99,9 @@ test('HF55 manifest pins changed offline resources and preserves SQLite/runtime 
     'css/hf31-layout-alignment.css',
     'css/bakry-hf38-page-repair.css'
   ];
-  for (const path of changed) {
-    const expected = sha256(await read(path));
-    console.log('[HF61 resource digest]', path, expected);
+  const actualHashes = await Promise.all(changed.map(async path => ({path, hash: sha256(await read(path))})));
+  for (const item of actualHashes) console.log('[HF61 resource digest]', item.path, item.hash);
+  for (const {path, hash: expected} of actualHashes) {
     const entries = manifest.assets.resources.filter(item => item.url.split('?')[0] === './' + path);
     assert.ok(entries.length > 0, 'resource is missing from release manifest: ' + path);
     for (const entry of entries) assert.equal(entry.sha256, expected, 'stale resource digest: ' + entry.url);
