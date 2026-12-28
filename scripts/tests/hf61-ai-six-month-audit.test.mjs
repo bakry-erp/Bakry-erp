@@ -48,6 +48,18 @@ test('six-month cutoff is calendar-exact and excludes anything under six months'
   assert.equal(result[0].months, 6);
 });
 
+test('month-end six-month anniversary is calculated with calendar clamping', () => {
+  const audit = loadSixMonthAudit();
+  const result = audit.compute(
+    [sale(1)],
+    [installment(1, 1, 1, '2026-08-29', 1000, 0)],
+    [customer], [{id:1,productId:1}], [{id:1,brand:'Test'}],
+    new Date(2027, 1, 28)
+  );
+  assert.equal(result.length, 1);
+  assert.equal(result[0].months, 6);
+});
+
 test('delay starts from the oldest still-unpaid installment after actual paid installments', () => {
   const audit = loadSixMonthAudit();
   const result = audit.compute(
