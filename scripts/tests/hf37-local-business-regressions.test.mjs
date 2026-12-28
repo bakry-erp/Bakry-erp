@@ -117,7 +117,10 @@ test('Bakry AI can query supplier, stock, purchase and treasury records through 
   for (const store of ['suppliers','supplier_dues','purchases','purchase_items','units','products','transactions','branches']) {
     assert.ok(source.includes("readLocalStore('" + store + "')"), 'missing program data store: ' + store);
   }
-  assert.match(source, /Every showroom-data answer is deterministic and sourced from SQLite/);
+  assert.match(source, /verifiedLocalAnswer:verifiedAnswer/);
+  assert.match(source, /evidenceKind:'verified-local-records'/);
+  assert.match(source, /readOnly:true/);
+  assert.match(source, /verified SQLite answer instead of replacing it/);
 });
 
 test('Bakry AI classifies detail and guarantor questions as local showroom data requests', () => {
@@ -1693,7 +1696,9 @@ test('Bakry AI hides private contact numbers for non-admin users and keeps SQLit
   assert.match(source, /maskPlain\(address\)/);
   assert.match(source, /reveal\(row\.phone\)/);
   assert.match(source, /currentAiRole\(\)==='admin'.*الهاتف محجوب حسب الصلاحية/);
-  assert.match(source, /if \(result\.available && result\.answer && !needsData\)/);
+  assert.match(source, /if \(result\.available && result\.answer\)/);
+  assert.match(source, /dataContext:needsData/);
+  assert.match(source, /verifiedLocalAnswer:verifiedAnswer/);
   assert.doesNotMatch(source, /detailedCustomerAnswer \+ '\\\\n\\\\n'/);
 });
 

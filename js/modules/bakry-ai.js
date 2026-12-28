@@ -983,10 +983,7 @@
     const history = followUp ? messages.slice(-2).map(item => ({role:item.role,content:item.text})) : [];
     const priorDataQuestion = customerNameFollowUp || (followUp && history.some(item => item.role === 'user' && needsShowroomContext(item.content)));
     const needsData = !navigationIntent && !explicitlyGeneralQuestion(question) && (needsShowroomContext(question) || priorDataQuestion);
-    // Route verified showroom answers through the local language model as evidence.
-    // Previously every data question bypassed inference entirely, so Bakry AI could
-    // only return a canned/deterministic string and never explain or connect facts.
-    activeInference = desktopAvailable() && Boolean(engineStatus?.ready);
+    activeInference = desktopAvailable() && !needsData;
     messages.push({role:'user',text:question,at:new Date().toISOString()}); renderMessages();
     const send = $('bakry-ai-send'); if (send) send.disabled = true;
     const cancelButton = $('bakry-ai-cancel');
@@ -1007,41 +1004,32 @@
         ? (customerNameFollowUp ? await queryLocalCustomerAnswer(question, true) : await queryLocalProgramAnswer(question))
         : null;
       const summary = needsData && !detailedCustomerAnswer ? await loadDataSummary() : {};
-      const verifiedAnswer = needsData ? (detailedCustomerAnswer || localAnswer(question, summary)) : '';
       let answer = needsData
-        ? verifiedAnswer
+        ? (detailedCustomerAnswer || localAnswer(question, summary))
         : (engineStatus?.ready
           ? 'جارٍ استخدام المساعد المحلي للإجابة عن سؤالك.'
           : 'أقدر أراجع بيانات المعرض وتقاريره المحلية. المحادثة العامة المفتوحة تحتاج نموذجًا لغويًا محليًا جاهزًا على الجهاز.');
-      if (desktopAvailable() && engineStatus?.ready) {
+      if (desktopAvailable() && !needsData) {
         try {
           const result = await desktopRequest('chat',{
             prompt:question,
-            // Operational facts are fetched first from permission-aware local
-            // SQLite readers, then supplied to the model as read-only evidence.
-            // If inference is unavailable or unsafe, verifiedAnswer remains intact.
-            dataContext:needsData
-              ? {verifiedLocalAnswer:verifiedAnswer, readOnly:true, evidenceKind:'verified-local-records'}
-              : {},
+            dataContext:{},
             history
           }, {timeoutMs:160000});
           if (result.cancelled || cancelRequested) {
             answer = 'تم إلغاء الرد بناءً على طلبك.';
-          } else if (result.available && result.answer) {
+          } else if (result.available && result.answer && !needsData) {
             answer = result.answer;
           } else if (status) {
-            status.textContent = needsData
-              ? 'تمت الإجابة من بيانات SQLite المحلية مع احترام صلاحيات الحساب.'
-              : 'المساعدة المحلية الأساسية متاحة على هذا الجهاز.';
+            status.textContent = 'المساعدة المحلية الأساسية متاحة على هذا الجهاز.';
           }
         } catch (_) {
-          // Keep the verified SQLite answer instead of replacing it with a
-          // generic error or losing the data result when the model fails.
-          if (status) status.textContent = needsData
-            ? 'تمت الإجابة من بيانات SQLite المحلية؛ تعذر تحسين صياغة الرد بالنموذج.'
-            : 'حصلت مشكلة مؤقتة؛ جرّب سؤالًا أقصر.';
+          if (status) status.textContent = 'حصلت مشكلة مؤقتة؛ جرّب سؤالًا أقصر.';
         }
       } else if (needsData && status) {
+        // Every showroom-data answer is deterministic and sourced from SQLite.
+        // Operational answers come directly from the permission-aware query path;
+        // never ask a small language model to regenerate financial facts.
         status.textContent = 'تمت الإجابة من بيانات SQLite المحلية مع احترام صلاحيات الحساب.';
       }
       answer = sanitizeChatText(answer);
