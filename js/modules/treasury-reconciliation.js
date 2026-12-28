@@ -449,19 +449,20 @@
           ? App.PageData.get(store, forceRefresh === true ? { force: true } : {})
           : MotoDB.getAll(store);
         const adminAllowed = typeof currentRole !== 'undefined' && currentRole === 'admin';
-        const [transactions, sales, installments, customers, purchases, audits] = await Promise.all([
+        const [transactions, sales, installments, customers, purchases, audits, supplierDues] = await Promise.all([
           read('transactions'), read('sales'), read('installments'), read('customers'),
           adminAllowed ? read('purchases') : Promise.resolve([]),
-          adminAllowed ? read('audit_logs') : Promise.resolve([])
+          adminAllowed ? read('audit_logs') : Promise.resolve([]),
+          adminAllowed ? read('supplier_dues') : Promise.resolve([])
         ]);
         if (sequence !== this._request) return;
-        this._source = { transactions, sales, installments, customers, purchases, audits };
+        this._source = { transactions, sales, installments, customers, purchases, audits, supplierDues };
         this._report = Engine.analyze(this._source);
         const cutoverAnalyzer = window.BakryLiveMetrics?.analyzeLegacyReturnCutover;
         this._legacyReturnCutover = adminAllowed && typeof cutoverAnalyzer === 'function'
           ? cutoverAnalyzer(transactions, purchases, audits) : null;
         this._legacyReturnCutoverMetrics = adminAllowed && window.BakryLiveMetrics?.calculateTreasury
-          ? window.BakryLiveMetrics.calculateTreasury(transactions, purchases) : null;
+          ? window.BakryLiveMetrics.calculateTreasury(transactions, purchases, supplierDues) : null;
         this._page = 1;
         this.renderSummary();
         this.renderRows();
