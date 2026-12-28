@@ -1,5 +1,6 @@
 # HF60 release trigger: validated Windows x86/x64 and source ZIP.
 name: Publish Bakry ERP HF60 Direct Release
+# Release gate: source commit must pass Offline Validation before assets are treated as final.
 
 on:
   push:
