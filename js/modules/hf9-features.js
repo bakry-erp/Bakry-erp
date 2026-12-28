@@ -215,6 +215,7 @@
       for(const line of lineEls){
         const productId=Number(line.querySelector('.hf9-line-product')?.value), qty=Number(line.querySelector('.hf9-line-qty')?.value), cost=Number(line.querySelector('.hf9-line-cost')?.value), color=line.querySelector('.hf9-line-color')?.value?.trim()||'', type=line.querySelector('.hf9-line-type')?.value||data.products.find(p=>Number(p.id)===productId)?.type||'';
         if(!data.products.some(p=>Number(p.id)===productId)) fail('يوجد صنف غير محدد أو منتج غير صحيح.');
+        if(!type) fail('حدد نوع المركبة لكل بند مشتريات.');
         if(!Number.isSafeInteger(qty)||qty<1||qty>500) fail('الكمية يجب أن تكون عددًا صحيحًا من 1 إلى 500.');
         if(!Number.isFinite(cost)||cost<0) fail('سعر الشراء غير صحيح.');
         const split=el=>el.value.split(/[\n,؛;]+/).map(x=>x.trim()).filter(Boolean);
