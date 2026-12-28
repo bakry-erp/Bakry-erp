@@ -57,7 +57,7 @@ permissions:
 
 concurrency:
   group: bakry-windows-exe-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-windows:
