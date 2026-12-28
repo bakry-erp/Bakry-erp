@@ -7,35 +7,34 @@ import path from 'node:path';
 const root = process.cwd();
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('completed-contract page excludes customers who still have open installment contracts', () => {
-  const sandbox = {
-    App: {},
-    window: { BakryCollectionLedgerUtils: {} },
-    document: { getElementById: () => null },
-    MotoDB: {},
-    console
-  };
-  vm.runInNewContext(read('js/modules/fully-paid-customers.js'), sandbox);
-  const api = sandbox.App.FullyPaidCustomers;
-  assert.equal(api.summarizeCustomerContracts(
-    [{ saleId: 10, fullyPaid: true }, { saleId: 11, fullyPaid: false }, { saleId: 12, fullyPaid: false }],
-    [{ saleId: 10 }]
-  ), null);
-  assert.equal(api.summarizeCustomerContracts([{ fullyPaid: false }], []), null);
-  assert.equal(api.summarizeCustomerContracts([{ fullyPaid: true }, { fullyPaid: false }], []), null);
-  assert.deepEqual(
-    JSON.parse(JSON.stringify(api.summarizeCustomerContracts([{ fullyPaid: true }, { fullyPaid: true }], [{}, {}]))),
-    { completedContractsCount: 2, remainingContractsCount: 0, totalInstallmentContractsCount: 2 }
+test('completed-contract classification includes a customer with a completed contract and another open contract', () => {
+  const sandbox = { window: {} };
+  vm.runInNewContext(read('js/data/customer-installment-status.js'), sandbox);
+  const classifier = sandbox.window.BakryCustomerInstallmentStatus;
+  const result = classifier.summarizeCustomers(
+    [{ id: 1 }],
+    [
+      { id: 10, customerId: 1, type: 'installment', salePrice: 1000, downpayment: 0, remainingAmount: 0 },
+      { id: 11, customerId: 1, type: 'installment', salePrice: 1000, downpayment: 0, remainingAmount: 500 }
+    ],
+    [
+      { id: 100, saleId: 10, amount: 1000, paidAmount: 1000, status: 'paid' },
+      { id: 110, saleId: 11, amount: 1000, paidAmount: 500, status: 'partial' }
+    ]
   );
+  assert.deepEqual(JSON.parse(JSON.stringify(result.customersWithCompletedContractsIds)), [1]);
+  assert.equal(result.customersWithCompletedContracts, 1);
+  assert.equal(result.customersFullyPaid, 0);
 });
 
-test('completed-contract page keeps ten-row pagination and exports remaining contract count', () => {
+test('completed-contract page uses ten-row pagination and renders completed and outstanding contracts per customer', () => {
   const source = read('js/modules/fully-paid-customers.js');
   assert.match(source, /pageSize:\s*10/);
   assert.match(source, /MotoDB\.getSnapshot\(\['sales','installments','customers','units','products','transactions'\]\)/);
-  assert.match(source, /dashboardFullyPaidIds/);
-  assert.match(source, /جميع عقود التقسيط مكتملة/);
-  assert.doesNotMatch(source, /عملاء أتموا عقدًا واحدًا أو أكثر/);
+  assert.match(source, /stats\.customersWithCompletedContractsIds/);
+  assert.match(source, /contractsByCustomer/);
+  assert.match(source, /remainingAmount/);
+  assert.match(source, /عقود غير مكتملة/);
 });
 
 test('purchases page is linked as an ordinary menu page', () => {
@@ -351,7 +350,7 @@ test('supplier return debt offsets enter the returns KPI without touching treasu
   assert.equal(metrics.cashBalance, 0);
   assert.equal(metrics.cashOutflow, 0);
   const accounting = read('js/modules/accounting.js');
-  assert.match(accounting, /calculateTreasury\(txs, purchases\)/);
+  assert.match(accounting, /calculateTreasury\(txs, purchases, supplierDues\)/);
   assert.match(accounting, /get\('purchases'\)/);
 });
 
@@ -670,7 +669,7 @@ test('single downpayment reversal atomically reallocates only unpaid installment
       logActivity: () => {},
       saveAutoBackup: async () => {}
     },
-    window: {
+    window: { addEventListener() {},
       BakryInstallmentEngine: {
         toMinor: value => Math.round(Number(value) * 100),
         fromMinor: cents => cents / 100,
@@ -750,7 +749,7 @@ test('downpayment reversal refuses collected installments or mismatched deposit 
         Auth: { checkPasswordMatch: () => true },
         TreasuryReconciliation: { _createVerifiedCleanupBackup: async () => { backupCount++; return { sqlite_snapshot: { saved: true } }; } }
       },
-      window: { BakryInstallmentEngine: {
+      window: { addEventListener() {}, BakryInstallmentEngine: {
         toMinor: value => Math.round(Number(value) * 100),
         fromMinor: cents => cents / 100,
         redistributeKeepingLocked: (total,items) => {
@@ -924,7 +923,7 @@ test('a later downpayment reversal excludes earlier reversal vouchers from the a
       logActivity: () => {},
       saveAutoBackup: async () => {}
     },
-    window: {},
+    window: { addEventListener() {} },
     MotoDB: {
       _withUserMutationLock: async callback => callback(),
       _assertUserWriteAllowed: () => {},
@@ -976,7 +975,7 @@ test('historical orphan invoice return snapshots SQLite under the same mutation 
   assert.doesNotMatch(caller, /_createVerifiedCleanupBackup/);
 });
 
-test('full invoice return and cancellation require a verified SQLite snapshot inside the mutation lock', () => {
+test('full invoice return and cancellation remain atomic without forcing a backup', () => {
   const records = read('js/data/moto-db-records.js');
   const returnStart = records.indexOf('async returnSaleInvoice(...args)');
   const cancelStart = records.indexOf('async cancelSaleInvoiceCompletely(...args)', returnStart);
@@ -984,17 +983,15 @@ test('full invoice return and cancellation require a verified SQLite snapshot in
   assert.ok(returnStart >= 0 && cancelStart > returnStart && cleanupStart > cancelStart);
   const returnWrapper = records.slice(returnStart, cancelStart);
   const cancelWrapper = records.slice(cancelStart, cleanupStart);
-  for (const [wrapper, reason, target] of [
-    [returnWrapper, 'pre-sale-invoice-return', '_returnSaleInvoiceUnlocked(...args)'],
-    [cancelWrapper, 'pre-sale-invoice-full-cancel', '_cancelSaleInvoiceCompletelyUnlocked(...args)']
+  for (const [wrapper, target] of [
+    [returnWrapper, '_returnSaleInvoiceUnlocked(...args)'],
+    [cancelWrapper, '_cancelSaleInvoiceCompletelyUnlocked(...args)']
   ]) {
     const lockAt = wrapper.indexOf('this._withUserMutationLock(async () =>');
     const readyAt = wrapper.indexOf('await this.ensureReady()');
-    const backupAt = wrapper.indexOf('await settings.createLocalBackupSnapshot(true');
-    const verifiedAt = wrapper.indexOf('if (!backup?.sqlite_snapshot?.saved)');
     const commitAt = wrapper.indexOf(target);
-    assert.ok(lockAt >= 0 && readyAt > lockAt && backupAt > readyAt && verifiedAt > backupAt && commitAt > verifiedAt);
-    assert.ok(wrapper.includes(reason));
+    assert.ok(lockAt >= 0 && readyAt > lockAt && commitAt > readyAt);
+    assert.doesNotMatch(wrapper, /createLocalBackupSnapshot/);
   }
 });
 
@@ -1606,10 +1603,10 @@ test('historical cutover reports a committed settlement as successful even when 
 test('completed-contract page uses the same SQLite snapshot and exact customer IDs as dashboard', () => {
   const source = read('js/modules/fully-paid-customers.js');
   assert.match(source, /MotoDB\.getSnapshot\(\['sales','installments','customers','units','products','transactions'\]\)/);
-  assert.match(source, /summarizeCustomers\(customers, sales, installments\)/);
-  assert.match(source, /customerStats\.fullyPaidCustomerIds/);
-  assert.match(source, /for\(const customerId of dashboardFullyPaidIds\)/);
-  assert.match(source, /result\.length !== Number\(customerStats\.customersFullyPaid\)/);
+  assert.match(source, /classifier\.summarizeCustomers\(customers,sales,installments\)/);
+  assert.match(source, /stats\.customersWithCompletedContractsIds/);
+  assert.match(source, /new Set\(stats\.customersWithCompletedContractsIds\.map\(Number\)\)/);
+  assert.match(source, /for\(const sale of sales\)/);
   assert.doesNotMatch(source, /Promise\.all\(\[\s*MotoDB\.getAll\('sales'\)/);
 });
 
