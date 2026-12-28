@@ -930,6 +930,7 @@
     'outgoing-register': 'رقم الصادر: متابعة سجلات الصادر وبيانات المركبات والتجار.',
     cases: 'القضايا: ربط ملفات القضايا بالعملاء والضامنين ومتابعة مستنداتها.',
     'customer-credit': 'الملف الائتماني: عرض تاريخ العميل والتزاماته وعقوده.',
+    'unclassified-customers': 'العملاء غير المصنفين: مراجعة العملاء الذين لم يتم استكمال تصنيفهم وإدراجهم ضمن شرائح المتابعة المناسبة.',
     'guarantor-risk': 'مخاطر الضامنين: مراجعة العقود والمخاطر المرتبطة بالضمانات.',
     traffic: 'المرور: متابعة جوابات وإخطارات المرور المسجلة.',
     calculator: 'حاسبة التقسيط: حساب المقدم والزيادة وقيمة الأقساط ومدد السداد.',
@@ -1012,9 +1013,9 @@
   function localProgramHelpAnswer(question) {
     const q = normalizeIntentText(question);
     if (!/(?:اشرح|وضح|وظيفه|وظيفة|بتعمل ايه|بيعمل ايه|استخدم|ازاي|كيف|ما هي|ايه هي|معلومات عن)/.test(q)) return null;
-    const page = visibleNavigationItems().find(item => {
+    const page = visibleNavigationItems().sort((a,b) => b.label.length - a.label.length).find(item => {
       const label = item.label.replace(/^اداره /, '').trim();
-      return label && (q.includes(label) || label.split(' ').some(word => word.length >= 4 && q.includes(word)));
+      return label && (q.includes(item.label) || q.includes(label));
     });
     if (page && LOCAL_PAGE_GUIDE[page.route]) return LOCAL_PAGE_GUIDE[page.route];
     const guide = Object.entries(LOCAL_PAGE_GUIDE).find(([route]) => q.includes(normalizeIntentText(route.replace(/-/g,' '))));
