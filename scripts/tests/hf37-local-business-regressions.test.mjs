@@ -243,6 +243,7 @@ test('Bakry AI never guesses when supplier, product or purchase matches are tied
   const sandbox = {
     window: {},
     App: {},
+    document: { readyState: 'loading', addEventListener() {}, getElementById() { return null; } },
     MotoDB: {},
     document: { getElementById: () => null, readyState: 'loading', addEventListener: () => {} },
     sessionStorage: { getItem: () => '' },
@@ -670,6 +671,7 @@ test('single downpayment reversal atomically reallocates only unpaid installment
       saveAutoBackup: async () => {}
     },
     window: { addEventListener() {},
+    document: { readyState: 'loading', addEventListener() {}, getElementById() { return null; } },
       BakryInstallmentEngine: {
         toMinor: value => Math.round(Number(value) * 100),
         fromMinor: cents => cents / 100,
