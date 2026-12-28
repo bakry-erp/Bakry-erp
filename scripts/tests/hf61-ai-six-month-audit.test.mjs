@@ -157,6 +157,28 @@ test('offline installment calculator handles totals, division and arithmetic wit
   assert.match(toLatin(context.calculate('احسب 10*500')), /5000/);
 });
 
+test('customer phone and address questions are routed to local records and formatted narrowly', () => {
+  const source = read('js/modules/bakry-ai.js');
+  const start = source.indexOf('function needsShowroomContext(question)');
+  const end = source.indexOf('\n  function isFollowUpQuestion', start);
+  assert.ok(start >= 0 && end > start);
+  const needsData = new Function('explicitlyGeneralQuestion',
+    source.slice(start, end) + '\nreturn needsShowroomContext;')(() => false);
+  assert.equal(needsData('رقم موبايل محمود طارق'), true);
+  assert.equal(needsData('رقم هاتف محمود طارق'), true);
+  assert.equal(needsData('عنوان محمود طارق'), true);
+
+  const formatStart = source.indexOf('function formatLocalAnswerForQuestion(question, answer)');
+  const formatEnd = source.indexOf('\n  async function queryLocalUnitSupplierAnswer', formatStart);
+  assert.ok(formatStart >= 0 && formatEnd > formatStart);
+  const format = new Function(source.slice(formatStart, formatEnd) +
+    '\nreturn formatLocalAnswerForQuestion;')();
+  assert.equal(format('رقم موبايل محمود', 'كود العميل: 15 | الهاتف: 01012345678\nالعنوان: شارع النيل'),
+    'رقم الهاتف: 01012345678');
+  assert.equal(format('عنوان محمود', 'الرقم القومي: 123 | العنوان: شارع النيل'),
+    'العنوان: شارع النيل');
+});
+
 test('six-month report labels its real unpaid-installment start date', () => {
   const html = read('index.html');
   assert.match(html, /أول قسط غير مسدد/);
