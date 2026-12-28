@@ -1865,7 +1865,7 @@ App.Sales = {
                 const result=await MotoDB.cancelSaleInvoiceCompletely({sale,installments:saleInsts,transactions:directTransactions,legacyTransactions,collectionNotes:saleNotes,saleGuarantors:saleGuarantorRows,linkedCases,linkedTraffic,unit:unitForCancel,cancelToken,cancelledAt});
                 if(unitForCancel){const cached=allUnits.find(row=>Number(row.id)===Number(unitForCancel.id));if(cached)Object.assign(cached,unitForCancel);}
                 App.logActivity('إلغاء شامل للفاتورة',`تم إلغاء ${sale.invoiceNo} بالكامل وحذف ${result.deletedTransactions} حركة خزينة و${result.deletedInstallments} قسط و${result.deletedCollectionNotes} ملاحظة/وعد سداد. حُفظت بيانات العميل والضامنين والدراجة في سجل التدقيق.`);
-                await App.saveAutoBackup();
+                // Invoice cancellation no longer blocks on a forced automatic backup; backups remain user-managed.
                 await App.Accounting?.updateSafeMetrics?.();
                 alert(`تم الإلغاء الشامل بنجاح.\n\nحركات الخزينة المحذوفة: ${result.deletedTransactions}\nالأقساط المحذوفة: ${result.deletedInstallments}\nملاحظات ووعود السداد المحذوفة: ${result.deletedCollectionNotes}\nالدراجة: ${result.restoredUnitId?'أعيدت للمخزون ومتاحة':'لا توجد قطعة مرتبطة'}\nرقم الفاتورة ${sale.invoiceNo} محجوز ولن يُعاد استخدامه.\nتم حفظ سجل التدقيق والاحتفاظ بملف العميل والضامنين.`);
                 if(document.getElementById('sales-page')?.classList.contains('active')) await this.searchSalesLog();
@@ -2098,7 +2098,7 @@ App.Sales = {
                     'مرتجع فاتورة وإلغاء عقد',
                     `تم إلغاء الفاتورة (${sale.invoiceNo})، وتسجيل مرتجع خزينة بقيمة ${refundAmount.toLocaleString('ar-EG')} ج.م، وإعادة الدراجة ${unitForReturn?.chassis || unitForReturn?.chassisNumber || ''} إلى المخزون. تم الاحتفاظ بحركات القبض التاريخية وملفات العميل والضامنين.`
                 );
-                await App.saveAutoBackup();
+                // Invoice return no longer waits for an automatic backup after every deletion.
                 await App.Accounting?.updateSafeMetrics?.();
                 alert(
                     `تم مرتجع الفاتورة وإلغاء العقد بنجاح.\n\n` +
@@ -2128,8 +2128,7 @@ App.Sales = {
             const prod = unit ? allProducts.find(p => p.id === unit.productId) : null;
             const invoiceBranchName = await (window.BakryBranchIdentity?.resolveName(sale.branchUuid, sale.invoiceBranch, sale.branch)
                 || Promise.resolve(sale.invoiceBranch || sale.branch || 'الفرع الرئيسي'));
-            const installments = await MotoDB.getAll('installments');
-            const saleInsts = installments.filter(i => i.saleId === saleId).sort((a,b) => a.installmentNumber - b.installmentNumber);
+            const saleInsts = (await MotoDB.getAllByIndex('installments', 'bySaleId', Number(saleId))).sort((a,b) => a.installmentNumber - b.installmentNumber);
 
             const custPhone = cust ? (App.Security.decrypt(cust.phone) || cust.phone || '-') : '-';
             const custNid = cust ? (App.Security.decrypt(cust.nid) || cust.nid || '-') : '-';
@@ -2466,7 +2465,8 @@ App.Sales = {
             const editPaymentMethod = document.getElementById('edit-sale-payment-method');
             if (editPaymentMethod) {
                 const receiptCategory = sale.type === 'cash' ? 'مبيعات كاش' : 'مقدم قسط';
-                const receipt = (await MotoDB.getAll('transactions')).find(tx => tx.category === receiptCategory && Number(tx.refId) === Number(sale.id));
+                const transactionRows = App.PageData?.get ? await App.PageData.get('transactions') : await MotoDB.getAll('transactions');
+                const receipt = transactionRows.find(tx => tx.category === receiptCategory && Number(tx.refId) === Number(sale.id));
                 editPaymentMethod.value = receipt?.paymentMethod === 'بنك' ? 'بنك' : 'نقدي';
                 editPaymentMethod.disabled = !receipt;
                 editPaymentMethod.title = receipt ? '' : 'لا توجد حركة تحصيل أصلية مرتبطة يمكن تحديث وسيلة سدادها.';

@@ -16,7 +16,7 @@ App.Dashboard = {
                 const cashOnly = document.getElementById('dashboard-customer-cash-only');
                 if (total) total.textContent = formatCount(customerStats.totalCustomers);
                 if (remaining) remaining.textContent = formatCount(customerStats.customersWithRemaining);
-                if (paid) paid.textContent = formatCount(customerStats.customersFullyPaid);
+                if (paid) paid.textContent = formatCount(customerStats.customersWithCompletedContracts ?? customerStats.customersFullyPaid);
                 if (cashOnly) cashOnly.textContent = formatCount(customerStats.customersCashOnly);
                 const stamp = document.getElementById('dashboard-customer-stats-status');
                 if (stamp) {
