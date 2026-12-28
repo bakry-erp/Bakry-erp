@@ -1027,12 +1027,12 @@
       },
       {
         "url": "./js/modules/dashboard.js",
-        "sha256": "beb69415ed6a7e69e1586b9eed2b4f43bd2349fc4d5aac71948983449ea7abf7",
+        "sha256": "0b9d442e6361c7cae245f70b9e6835d0356a355dfd6acbfb5dee89161dedee93",
         "required": true
       },
       {
         "url": "./js/modules/defaults.js",
-        "sha256": "83cf242f9cd9ee79457d75b48887cc51624ca97081c808437e9464524abbed90",
+        "sha256": "cf60b408ad3529f8ba28622d8663df6915aaf5e7f061542436b4bca0f1ff9d23",
         "required": true
       },
       {
@@ -1062,7 +1062,7 @@
       },
       {
         "url": "./js/modules/products.js",
-        "sha256": "3c2b8fe80a8eae86ce1ae46f365611f8ddd7acceb9a35a4f17714e98ad8020af",
+        "sha256": "27f0415d5c65f9d4b839bc0037bcced16a00fb377525ec7bf7c3f32ed2a493b6",
         "required": true
       },
       {
@@ -1082,7 +1082,7 @@
       },
       {
         "url": "./js/modules/suppliers.js",
-        "sha256": "8da89bbf0a6f1d3845af881bf8cbcc55986754e233c02d36cdeee81b0ceb9a7a",
+        "sha256": "3d2b3924561a715b176c9decaada2fdd50eedabe0de09ec3ec337f0e2137d1ae",
         "required": true
       },
       {
