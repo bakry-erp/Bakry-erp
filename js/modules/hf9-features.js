@@ -550,8 +550,8 @@
     const rawNid=sale[`g${slot}_nid`],rawPhone=sale[`g${slot}_phone`];
     const nid=String(dec(rawNid)||rawNid||'').trim(),phone=String(dec(rawPhone)||rawPhone||'').trim(),name=String(sale[`g${slot}_name`]||'').trim();
     const identity=nid?`nid:${nid}`:phone?`phone:${phone}`:`sale:${Number(sale.id)}:slot:${slot}`;
-    let hash=2166136261;for(let i=0;i<identity.length;i++){hash^=identity.charCodeAt(i);hash=Math.imul(hash,16777619);}
-    return {nid,phone,name,riskKey:`g-${(hash>>>0).toString(16)}`};
+    let hashA=2166136261,hashB=2246822519;for(let i=0;i<identity.length;i++){const code=identity.charCodeAt(i);hashA=Math.imul(hashA^code,16777619);hashB=Math.imul(hashB^((code+i)&0xffff),3266489917);}
+    return {nid,phone,name,riskKey:`g-${(hashA>>>0).toString(16)}${(hashB>>>0).toString(16)}`};
   }
   function calculateGuarantorRisk(input={}) {
     const debt=Math.max(0,Number(input.debt)||0),limit=Math.max(0,Number(input.limit)||0),overdueBalance=Math.max(0,Number(input.overdueBalance)||0);
@@ -572,6 +572,7 @@
   }
   async function saveGuarantorRiskLimit(riskKey,rawValue){
     const key=String(riskKey||'').trim(),limit=Math.round((Number(rawValue)||0)*100)/100;
+    if(currentRole!=='admin'){await BakryDialogs.alert('تعديل حد التحمل متاح لمدير النظام فقط.');return;}
     if(!/^g-[a-f0-9]+$/.test(key)||!Number.isFinite(limit)||limit<=0){await BakryDialogs.alert('أدخل حد تحمل صحيحًا أكبر من صفر.');return;}
     const rows=await all('defaults'),current=rows.find(row=>row.type==='guarantor-risk-limit'&&row.riskKey===key);
     if(current)await MotoDB.update('defaults',{...current,limitAmount:limit,updatedAt:new Date().toISOString()});
