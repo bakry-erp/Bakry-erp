@@ -91,21 +91,15 @@ test('partial payment remains outstanding and only the unpaid balance is counted
   assert.equal(result[0].installmentCount, 1);
 });
 
-test('multiple qualifying contracts are aggregated into one unique customer row', () => {
-  const audit = loadSixMonthAudit();
-  const result = audit.compute(
-    [sale(1), sale(2)],
-    [
-      installment(1, 1, 1, '2026-06-28', 1000, 0),
-      installment(2, 2, 1, '2026-05-28', 2000, 500, 'partial')
-    ],
-    [customer], [{id:1,productId:1},{id:2,productId:1}], [{id:1,brand:'Test'}],
-    new Date(2026, 11, 28)
-  );
-  assert.equal(result.length, 1);
-  assert.equal(result[0].contractCount, 2);
-  assert.equal(result[0].invoiceNo, 'INV-2، INV-1');
-  assert.equal(result[0].remaining, 2500);
+test('multiple qualifying contracts remain separate rows for one unique customer', () => {
+  const audit=loadSixMonthAudit();
+  const result=audit.compute([sale(1),sale(2)],[
+    installment(1,1,1,'2026-06-28',1000,0),installment(2,2,1,'2026-05-28',2000,500,'partial')
+  ],[customer],[{id:1,productId:1},{id:2,productId:1}],[{id:1,brand:'Test'}],new Date(2026,11,28));
+  assert.equal(result.length,2);
+  assert.deepEqual(result.map(row=>row.invoiceNo).sort(),['INV-1','INV-2']);
+  assert.equal(result.reduce((sum,row)=>sum+row.remaining,0),2500);
+  assert.equal(new Set(result.map(row=>row.customerId)).size,1);
 });
 
 test('future installments, fully paid installments and under-six-month balances are excluded', () => {
@@ -121,6 +115,23 @@ test('future installments, fully paid installments and under-six-month balances 
     new Date(2026, 11, 28)
   );
   assert.equal(result.length, 0);
+});
+
+test('future installments add to debt but cannot start the six-month delay', () => {
+  const audit=loadSixMonthAudit();
+  const result=audit.compute([sale(1),sale(2)],[
+    installment(1,1,1,'2026-06-28',1000,0),installment(2,1,2,'2027-01-28',2000,0),installment(3,2,1,'2027-01-28',3000,0)
+  ],[customer],[{id:1,productId:1},{id:2,productId:1}],[{id:1,brand:'Test'}],new Date(2026,11,28));
+  assert.equal(result.length,1); assert.equal(result[0].firstDue,'2026-06-28');
+  assert.equal(result[0].remaining,3000); assert.equal(result[0].unpaidCount,2);
+});
+
+test('one customer only exposes individually eligible contracts', () => {
+  const audit=loadSixMonthAudit();
+  const result=audit.compute([sale(1),sale(2)],[
+    installment(1,1,1,'2026-06-28',1000,0),installment(2,2,1,'2026-10-28',2000,0)
+  ],[customer],[{id:1,productId:1},{id:2,productId:1}],[{id:1,brand:'Test'}],new Date(2026,11,28));
+  assert.equal(result.length,1); assert.equal(result[0].invoiceNo,'INV-1');
 });
 
 test('AI source parses and keeps offline SQLite lookup independent of model readiness', () => {
