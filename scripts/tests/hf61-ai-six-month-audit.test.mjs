@@ -119,7 +119,8 @@ test('AI source parses and keeps offline SQLite lookup independent of model read
   assert.match(source, /function formatLocalAnswerForQuestion\(question, answer\)/);
   assert.match(source, /const pageHelpAnswer = !needsData \? localProgramHelpAnswer\(question\) : null/);
   assert.match(source, /async function queryLocalProgramAnswer\(question\)/);
-  assert.match(source, /window\.BakrySQLiteBridge/);
+  assert.match(source, /MotoDB\.getAll\(name\)/);
+  assert.match(source, /const detailedCustomerAnswer = needsData/);
 });
 
 test('six-month report labels its real unpaid-installment start date', () => {
