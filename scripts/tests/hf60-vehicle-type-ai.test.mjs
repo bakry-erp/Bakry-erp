@@ -40,3 +40,5 @@ test('Bakry AI resolves type queries from local SQLite-backed stores', () => {
   assert.match(source, /p\.code,p\.brand,p\.type/);
   assert.match(source, /'النوع: '\+\(p\.type/);
 });
+
+// HF60 release contract: keep public V9.4.17 R6.1 and internal hotfix 60 aligned.
