@@ -1223,12 +1223,14 @@
         return false;
       }
       const pageHelpAnswer = !needsData ? localProgramHelpAnswer(question) : null;
-      const detailedCustomerAnswer = needsData
-        ? (customerNameFollowUp ? await queryLocalCustomerAnswer(question, true) : await queryLocalProgramAnswer(question))
-        : null;
-      const formattedDetailedCustomerAnswer = detailedCustomerAnswer
-        ? formatLocalAnswerForQuestion(question, detailedCustomerAnswer) : null;
-      const summary = needsData && !formattedDetailedCustomerAnswer ? await loadDataSummary() : {};
+      const detailedCustomerAnswer = needsData ? await queryLocalProgramAnswer(question) : null;
+      const customerFollowUpAnswer = needsData && customerNameFollowUp
+        ? await queryLocalCustomerAnswer(question, true) : null;
+      const selectedDetailedCustomerAnswer = customerFollowUpAnswer || detailedCustomerAnswer;
+      const formattedDetailedCustomerAnswer = selectedDetailedCustomerAnswer
+        ? formatLocalAnswerForQuestion(question, selectedDetailedCustomerAnswer) : null;
+      const summary = needsData && !detailedCustomerAnswer
+        ? (customerFollowUpAnswer ? {} : await loadDataSummary()) : {};
       const verifiedAnswer = needsData ? (formattedDetailedCustomerAnswer || localAnswer(question, summary)) : '';
       let answer = needsData
         ? verifiedAnswer
