@@ -150,6 +150,8 @@ jobs:
             "$RUNNER_TEMP/hf60-release-assets/RELEASE_NOTES_AR.md" \
             --repo "$REPO" --clobber
           echo "Published source package and notes to $TAG"
+          gh release edit "$TAG" --repo "$REPO" --title "$RELEASE_TITLE" --notes-file "$RUNNER_TEMP/hf60-release-assets/RELEASE_NOTES_AR.md" --latest
+          echo "Updated the GitHub Release page description from the verified HF60 release notes."
 
       - name: Dispatch modern Windows installer builds
         shell: bash
