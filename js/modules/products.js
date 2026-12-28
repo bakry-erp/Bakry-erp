@@ -86,6 +86,7 @@ App.Products = {
             document.getElementById('prod-id').value = product.id;
             document.getElementById('prod-code').value = product.code;
             document.getElementById('prod-brand').value = product.brand;
+            document.getElementById('prod-type').value = product.type || '';
             document.getElementById('prod-year').value = product.year;
             document.getElementById('prod-cc').value = product.cc;
             document.getElementById('prod-price').value = product.price;
@@ -110,13 +111,14 @@ App.Products = {
             const id = document.getElementById('prod-id').value;
             const code = document.getElementById('prod-code').value;
             const brand = document.getElementById('prod-brand').value.trim();
+            const type = document.getElementById('prod-type').value;
             const year = Number(document.getElementById('prod-year').value);
             const cc = document.getElementById('prod-cc').value.trim();
             const price = Number(document.getElementById('prod-price').value);
             const supplierId = Number(document.getElementById('prod-supplier-id').value) || null;
             const notes = document.getElementById('prod-notes').value.trim();
 
-            const prodObj = { code, brand, year, cc, price, supplierId, notes };
+            const prodObj = { code, brand, type, year, cc, price, supplierId, notes };
             if (id) prodObj.id = Number(id);
 
             try {
@@ -176,6 +178,7 @@ App.Products = {
                             <tr>
                                 <th>رقم الشاسيه</th>
                                 <th>رقم المحرك</th>
+                                <th>النوع</th>
                                 <th>الفرع</th>
                                 <th>اللون</th>
                                 <th>المورد</th>
@@ -195,6 +198,7 @@ App.Products = {
                         <tr>
                             <td><strong>${u.chassis}</strong></td>
                             <td>${u.motor}</td>
+                            <td>${u.type || product.type || 'غير محدد'}</td>
                             <td><span class="text-xs text-muted">${u.branch || '-'}</span></td>
                             <td>${u.color}</td>
                             <td><span class="text-xs text-muted">${supLabel}</span></td>
@@ -228,7 +232,8 @@ App.Products = {
                 </div>
                 <div class="details-info-table">
                     <div class="info-cell"><span>كود الموديل:</span><strong>${product.code}</strong></div>
-                    <div class="info-cell"><span>النوع / الماركة:</span><strong>${product.brand}</strong></div>
+                    <div class="info-cell"><span>النوع:</span><strong>${product.type || 'غير محدد'}</strong></div>
+                    <div class="info-cell"><span>الماركة:</span><strong>${product.brand}</strong></div>
                     <div class="info-cell"><span>سنة الصنع:</span><strong>${product.year}</strong></div>
                     <div class="info-cell"><span>سعة الماتور:</span><strong>${product.cc}</strong></div>
                     <div class="info-cell"><span>السعر الافتراضي للبيع:</span><strong>${product.price.toLocaleString('ar-EG')} ج.م</strong></div>
@@ -401,8 +406,11 @@ App.Products = {
 
             const savedLocalBranch = (window.BakryTenantStorage?.get('motomax_local_branch') || null) || '';
             if (savedLocalBranch && !BRANCHES.includes(savedLocalBranch)) window.BakryTenantStorage?.remove('motomax_local_branch');
+            const productType = allProducts.find(p => Number(p.id) === productId)?.type || '';
+            const type = document.getElementById('unit-type').value || productType;
             const unitObj = {
                 productId,
+                type,
                 branch,
                 branchUuid: window.BakryBranchIdentity?.uuidForName(branch) || null,
                 chassis,
@@ -769,7 +777,7 @@ App.Products = {
                 }
 
                 try {
-                    const prodObj = { code, brand, year, cc, price, supplierId, notes };
+                    const prodObj = { code, brand, type, year, cc, price, supplierId, notes };
                     productId = await MotoDB.add('products', prodObj);
                     App.logActivity("إضافة موديل", `إضافة موديل منتج جديد: ${brand} (كود: ${code})`);
                 } catch (err) {
@@ -914,6 +922,7 @@ App.Products = {
                 });
             }
 
+            document.getElementById('unit-type').value = unit.type || (allProducts.find(p => Number(p.id) === Number(unit.productId))?.type) || '';
             document.getElementById('unit-chassis').value = unit.chassis;
             document.getElementById('unit-motor').value = unit.motor;
             document.getElementById('unit-color').value = unit.color;
