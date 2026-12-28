@@ -1735,7 +1735,7 @@ test('Bakry AI resolves a bare Arabic customer name only after asking the user t
   assert.ok(source.includes('function isCustomerNameFollowUp'));
   assert.ok(source.includes('clarificationAsked'));
   assert.ok(source.includes('const customerFollowUpAnswer = needsData && customerNameFollowUp'));
-  assert.match(source, /customerFollowUpAnswer = needsData && customerNameFollowUp[\\s\\S]{0,100}queryLocalCustomerAnswer\\(question, true\\)/);
+  assert.match(source, /customerFollowUpAnswer = needsData && customerNameFollowUp[\s\S]{0,100}queryLocalCustomerAnswer\(question, true\)/);
   assert.ok(source.includes('allowBareName ||'));
   assert.ok(source.includes('return words.every(word => /^[\\u0600-\\u06FF]+$/.test(word))'));
 });
