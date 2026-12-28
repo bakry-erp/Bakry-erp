@@ -1,0 +1,129 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const read = path => fs.readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
+
+function loadSixMonthAudit() {
+  const source = read('js/modules/six-month-audit.js');
+  const context = {
+    App: { Security: { decrypt: value => value || '' } },
+    window: { BakryDateFields: { formatDate: value => value } },
+    console,
+    Date,
+    Map,
+    Set,
+    Number,
+    String,
+    Math
+  };
+  vm.runInNewContext(source, context, { filename: 'js/modules/six-month-audit.js' });
+  return context.App.SixMonthAudit;
+}
+
+const customer = { id: 7, code: 'C-7', name: 'محمود طارق', phone: '01000000000' };
+const sale = (id, customerId = 7) => ({
+  id, customerId, type: 'installment', invoiceNo: 'INV-' + id,
+  salePrice: 12000, remainingAmount: 12000, unitId: id
+});
+const installment = (id, saleId, number, dueDate, amount = 1000, paidAmount = 0, status = 'pending') => ({
+  id, saleId, installmentNumber: number, dueDate, amount, paidAmount, status
+});
+
+test('six-month cutoff is calendar-exact and excludes anything under six months', () => {
+  const audit = loadSixMonthAudit();
+  const result = audit.compute(
+    [sale(1), sale(2)],
+    [
+      installment(1, 1, 1, '2026-06-28'),
+      installment(2, 2, 1, '2026-06-29')
+    ],
+    [customer], [{id:1,productId:1},{id:2,productId:1}], [{id:1,brand:'Test'}],
+    new Date(2026, 11, 28)
+  );
+  assert.equal(result.length, 1);
+  assert.equal(result[0].invoiceNo, 'INV-1');
+  assert.equal(result[0].firstDue, '2026-06-28');
+  assert.equal(result[0].months, 6);
+});
+
+test('delay starts from the oldest still-unpaid installment after actual paid installments', () => {
+  const audit = loadSixMonthAudit();
+  const result = audit.compute(
+    [sale(1)],
+    [
+      installment(1, 1, 1, '2026-01-28', 1000, 1000, 'paid'),
+      installment(2, 1, 2, '2026-06-28', 1000, 0, 'pending'),
+      installment(3, 1, 3, '2026-07-28', 1000, 0, 'pending')
+    ],
+    [customer], [{id:1,productId:1}], [{id:1,brand:'Test'}],
+    new Date(2026, 11, 28)
+  );
+  assert.equal(result.length, 1);
+  assert.equal(result[0].firstDue, '2026-06-28');
+  assert.equal(result[0].installmentCount, 2);
+  assert.equal(result[0].remaining, 2000);
+});
+
+test('partial payment remains outstanding and only the unpaid balance is counted', () => {
+  const audit = loadSixMonthAudit();
+  const result = audit.compute(
+    [sale(1)],
+    [installment(1, 1, 1, '2026-06-28', 1000, 250, 'partial')],
+    [customer], [{id:1,productId:1}], [{id:1,brand:'Test'}],
+    new Date(2026, 11, 28)
+  );
+  assert.equal(result.length, 1);
+  assert.equal(result[0].remaining, 750);
+  assert.equal(result[0].installmentCount, 1);
+});
+
+test('multiple qualifying contracts are aggregated into one unique customer row', () => {
+  const audit = loadSixMonthAudit();
+  const result = audit.compute(
+    [sale(1), sale(2)],
+    [
+      installment(1, 1, 1, '2026-06-28', 1000, 0),
+      installment(2, 2, 1, '2026-05-28', 2000, 500, 'partial')
+    ],
+    [customer], [{id:1,productId:1},{id:2,productId:1}], [{id:1,brand:'Test'}],
+    new Date(2026, 11, 28)
+  );
+  assert.equal(result.length, 1);
+  assert.equal(result[0].contractCount, 2);
+  assert.equal(result[0].invoiceNo, 'INV-2، INV-1');
+  assert.equal(result[0].remaining, 2500);
+});
+
+test('future installments, fully paid installments and under-six-month balances are excluded', () => {
+  const audit = loadSixMonthAudit();
+  const result = audit.compute(
+    [sale(1), sale(2), sale(3)],
+    [
+      installment(1, 1, 1, '2026-06-28', 1000, 1000, 'paid'),
+      installment(2, 2, 1, '2026-07-01', 1000, 0),
+      installment(3, 3, 1, '2027-01-28', 1000, 0)
+    ],
+    [customer], [{id:1,productId:1},{id:2,productId:1},{id:3,productId:1}], [{id:1,brand:'Test'}],
+    new Date(2026, 11, 28)
+  );
+  assert.equal(result.length, 0);
+});
+
+test('AI source parses and keeps offline SQLite lookup independent of model readiness', () => {
+  const source = read('js/modules/bakry-ai.js');
+  assert.doesNotThrow(() => new vm.Script(source, { filename: 'js/modules/bakry-ai.js' }));
+  assert.match(source, /async function readLocalStore\(name\)/);
+  assert.match(source, /async function queryLocalUnitSupplierAnswer\(question\)/);
+  assert.match(source, /function formatLocalAnswerForQuestion\(question, answer\)/);
+  assert.match(source, /const pageHelpAnswer = !needsData \? localProgramHelpAnswer\(question\) : null/);
+  assert.match(source, /async function queryLocalProgramAnswer\(question\)/);
+  assert.match(source, /window\.BakrySQLiteBridge/);
+});
+
+test('six-month report labels its real unpaid-installment start date', () => {
+  const html = read('index.html');
+  assert.match(html, /أول قسط غير مسدد/);
+  assert.match(html, /بلغ تأخيره الفعلي ستة أشهر تقويمية أو أكثر/);
+});
