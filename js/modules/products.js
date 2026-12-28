@@ -387,6 +387,12 @@ App.Products = {
             document.getElementById('unit-modal').classList.remove('hidden');
         },
 
+        onUnitProductChange: function(productId) {
+            const product = allProducts.find(row => Number(row.id) === Number(productId));
+            const typeSelect = document.getElementById('unit-type');
+            if (typeSelect) typeSelect.value = product?.type || '';
+        },
+
         closeUnitModal: function() {
             document.getElementById('unit-modal').classList.add('hidden');
         },
