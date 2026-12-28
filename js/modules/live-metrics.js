@@ -349,7 +349,7 @@
   const movementType = tx => String(tx?.type || tx?.transactionType || '').trim();
   const paymentMethodIsBank = method => /بنك|بنكي|فيزا|visa|bank|card/i.test(String(method || ''));
 
-  function calculateTreasury(transactions = [], purchases = [], supplierDues = []) {
+  function calculateTreasury(transactions = [], purchases = []) {
     let income = 0;
     let cashOutflow = 0;
     let operatingOutflow = 0;
@@ -434,41 +434,6 @@
     historicalReversals += historicalSupplierReturnOffsets;
     historicalReversalCount += historicalSupplierReturnOffsetCount;
 
-    // Purchases are counted at their net invoice value. Supplier payments linked
-    // to those purchases are excluded here to prevent counting the same purchase twice.
-    const purchaseRows = Array.isArray(purchases) ? purchases : [];
-    const purchaseById = new Map(purchaseRows.map(row => [Number(row.id), row]));
-    const supplierDueById = new Map((Array.isArray(supplierDues) ? supplierDues : []).map(row => [Number(row.id), row]));
-    let purchaseExpense = 0;
-    for (const purchase of purchaseRows) {
-      if (String(purchase?.status || '').toLowerCase() === 'cancelled' || purchase?.deletedAt) continue;
-      const gross = Math.max(0, number(purchase?.totalAmount));
-      const returned = Math.min(gross, Math.max(0, number(purchase?.returnedAmount)));
-      purchaseExpense += Math.max(0, gross - returned);
-    }
-    let standaloneSupplierPayments = 0;
-    const countedSupplierPayments = new Set();
-    for (const tx of Array.isArray(transactions) ? transactions : []) {
-      if (movementType(tx) !== 'صرف') continue;
-      const category = String(tx?.category || '').trim();
-      const sourceKind = String(tx?.sourceKind || tx?.source_kind || '').trim();
-      const dueId = Number(tx?.supplierDueId ?? tx?.supplier_due_id ?? 0);
-      const due = dueId > 0 ? supplierDueById.get(dueId) : null;
-      const linkedPurchaseId = Number(tx?.purchaseId ?? tx?.purchase_id ?? due?.purchaseId ?? due?.purchase_id ?? 0);
-      const supplierPayment = sourceKind === 'supplier-due-payment' || dueId > 0 ||
-        hasPositiveId(tx?.supplierId ?? tx?.supplier_id) || /مورد/.test(category);
-      if (!supplierPayment || (linkedPurchaseId > 0 && purchaseById.has(linkedPurchaseId))) continue;
-      const uniqueKey = String(tx?.id ?? tx?.code ?? tx?.sourceId ?? (category + '|' + String(tx?.date || '') + '|' + String(number(tx?.amount))));
-      if (countedSupplierPayments.has(uniqueKey)) continue;
-      countedSupplierPayments.add(uniqueKey);
-      const amount = Math.max(0, number(tx?.amount));
-      const reversed = Math.min(amount, Math.max(0, number(tx?.reversedAmount)));
-      standaloneSupplierPayments += Math.max(0, amount - reversed);
-    }
-    purchaseExpense = roundMoney(purchaseExpense);
-    standaloneSupplierPayments = roundMoney(standaloneSupplierPayments);
-    const actualExpenseAndPurchases = roundMoney(operatingOutflow + purchaseExpense + standaloneSupplierPayments);
-
     income = roundMoney(income);
     cashOutflow = roundMoney(cashOutflow);
     supplierReturnOffsets = roundMoney(supplierReturnOffsets);
@@ -480,7 +445,7 @@
     bankBalance = roundMoney(bankBalance);
     const netMovement = roundMoney(income - cashOutflow);
     return Object.freeze({
-      income, cashOutflow, operatingOutflow, purchaseExpense, standaloneSupplierPayments, actualExpenseAndPurchases, reversals, reversalCount,
+      income, cashOutflow, operatingOutflow, reversals, reversalCount,
       historicalReversals, historicalReversalCount,
       supplierReturnOffsets, supplierReturnOffsetCount,
       historicalSupplierReturnOffsets, historicalSupplierReturnOffsetCount,

@@ -44,13 +44,12 @@ App.Accounting = {
         },
 
         updateSafeMetrics: async function() {
-            const [txs, purchases, supplierDues] = await Promise.all([
+            const [txs, purchases] = await Promise.all([
                 App.PageData?.get ? App.PageData.get('transactions') : MotoDB.getAll('transactions'),
-                App.PageData?.get ? App.PageData.get('purchases') : MotoDB.getAll('purchases'),
-                App.PageData?.get ? App.PageData.get('supplier_dues') : MotoDB.getAll('supplier_dues')
+                App.PageData?.get ? App.PageData.get('purchases') : MotoDB.getAll('purchases')
             ]);
             const metrics = window.BakryLiveMetrics?.calculateTreasury
-                ? window.BakryLiveMetrics.calculateTreasury(txs, purchases, supplierDues)
+                ? window.BakryLiveMetrics.calculateTreasury(txs, purchases)
                 : (() => {
                     let income = 0, outflow = 0, operatingOutflow = 0, reversals = 0, reversalCount = 0;
                     const reversalCategories = new Set(['عكس تحصيل قسط', 'عكس مقدم بيع', 'رد مقدم بيع', 'مرتجع تحصيل', 'استرداد عميل', 'مرتجع فاتورة']);
@@ -85,14 +84,14 @@ App.Accounting = {
             };
             if (nodes.balance) nodes.balance.textContent = money(metrics.safeBalance);
             if (nodes.count) nodes.count.textContent = `${Number(metrics.transactionCount || 0).toLocaleString('ar-EG')} عمليات مسجلة بالخزينة`;
-            if (nodes.income) nodes.income.textContent = money(metrics.safeBalance);
-            if (nodes.incomeNote) nodes.incomeNote.textContent = 'إجمالي الإيرادات المعروض مطابق لرصيد صندوق المعرض / الخزينة الرئيسية.';
-            if (nodes.expense) nodes.expense.textContent = money(metrics.actualExpenseAndPurchases ?? metrics.operatingOutflow);
-            if (nodes.expenseNote) nodes.expenseNote.textContent = 'يشمل المصروفات التشغيلية وصافي فواتير الشراء والمدفوعات المستقلة للموردين، دون تكرار دفعات فواتير الشراء.';
+            if (nodes.income) nodes.income.textContent = money(metrics.income);
+            if (nodes.incomeNote) nodes.incomeNote.textContent = `عدد سندات القبض: ${Number(metrics.receiptCount || 0).toLocaleString('ar-EG')}`;
+            if (nodes.expense) nodes.expense.textContent = money(metrics.operatingOutflow);
+            if (nodes.expenseNote) nodes.expenseNote.textContent = 'صافي المصروفات التشغيلية فقط بعد المبالغ المعادة؛ لا يشمل عكوسات الأقساط أو رد مقدم البيع أو مشتريات البضاعة.';
             if (nodes.reversals) nodes.reversals.textContent = money(metrics.reversals);
             if (nodes.reversalsNote) nodes.reversalsNote.textContent = `${Number(metrics.reversalCount || 0).toLocaleString('ar-EG')} حركة/تسوية منذ 25/12/2026 — تشمل تسويات الموردين غير النقدية؛ هذه التسويات لا تغير رصيد الخزنة. الحركات الأقدم محفوظة ضمن الصرف التاريخي.`;
-            if (nodes.net) nodes.net.textContent = money(metrics.safeBalance);
-            if (nodes.netNote) nodes.netNote.textContent = 'صافي حركات الخزينة مطابق لرصيد صندوق المعرض / الخزينة الرئيسية.';
+            if (nodes.net) nodes.net.textContent = money(metrics.netMovement);
+            if (nodes.netNote) nodes.netNote.textContent = `المقبوضات ${money(metrics.income)} − إجمالي الصرف ${money(metrics.cashOutflow)}`;
             this._expenseMetrics = { ...metrics };
             return metrics;
         },
