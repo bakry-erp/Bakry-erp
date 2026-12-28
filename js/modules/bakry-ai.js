@@ -757,10 +757,107 @@
     lines.push('البيانات قراءة فقط من قاعدة SQLite المحلية؛ لم يتم تنفيذ أي تعديل.');
     return lines.join('\n');
   }
+  function formatLocalAnswerForQuestion(question, answer) {
+    const raw = String(question || '');
+    const text = String(answer || '').trim();
+    if (!text || /(?:كل البيانات|البيانات الكاملة|كامل البيانات|تفاصيل كاملة|الملف كامل|كل التفاصيل)/.test(raw)) return text;
+    const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    const pick = patterns => lines.find(line => patterns.some(pattern => pattern.test(line))) || '';
+    const field = (line, label) => {
+      const match = String(line || '').match(new RegExp(label + '\\s*[:：]\\s*([^|]+)', 'i'));
+      return match ? match[1].trim() : '';
+    };
+    if (/(?:رقم الموبايل|رقم الهاتف|رقم التليفون|الموبايل|الهاتف|التليفون|تليفونه)/.test(raw)) {
+      const line = pick([/الهاتف|الموبايل|التليفون/]);
+      const value = field(line, '(?:رقم\\s*)?(?:هاتف|الهاتف|موبايل|الموبايل|التليفون)');
+      return value ? 'رقم الهاتف: ' + value : (line || 'لم أجد رقم هاتف مسجلًا لهذا السجل.');
+    }
+    if (/(?:عنوانه|عنوانها|العنوان|محل السكن|مكان السكن)/.test(raw)) {
+      const line = pick([/العنوان|السكن/]);
+      const value = field(line, '(?:محل\\s+)?(?:الإقامة|السكن|العنوان)');
+      return value ? 'العنوان: ' + value : (line || 'لم أجد عنوانًا مسجلًا لهذا السجل.');
+    }
+    if (/(?:الشاسيه|رقم الشاسيه|الموتور|رقم الموتور)/.test(raw) && !/(?:مورد|المورد)/.test(raw)) {
+      const line = pick([/الشاسيه|الموتور/]);
+      if (line) return line.replace(/^.*?(الشاسيه|الموتور)/, '$1');
+    }
+    if (/(?:عليه كام قسط|فاضل كام قسط|متبقي كام قسط|عدد الأقساط المتبقية|عدد الاقساط المتبقية)/.test(raw)) {
+      const line = pick([/عدد الأقساط|عدد الاقساط/]);
+      const match = line.match(/المتبقي\s*[:：]\s*(\d+)/);
+      return match ? 'عدد الأقساط المتبقية: ' + match[1] + ' قسط.' : (line || 'لم أجد جدول أقساط لهذا السجل.');
+    }
+    if (/(?:قيمة القسط|القسط الشهري|القسط كام|القسط بكام)/.test(raw)) {
+      const line = pick([/القسط|قيمة القسط/]);
+      return line || 'لم أجد قيمة القسط في البيانات المسجلة.';
+    }
+    if (/(?:المتبقي|فاضل|عليه كام|مديون|المديونية|المستحق)/.test(raw)) {
+      const line = pick([/إجمالي المتبقي|المتبقي المسجل|المتبقي المستحق|المتبقي على|المديونية المتبقية|المبلغ المستحق/]);
+      if (line) return line.replace(/^.*?(إجمالي المتبقي|المتبقي المسجل|المتبقي المستحق|المتبقي على|المديونية المتبقية|المبلغ المستحق)/, '$1');
+    }
+    if (/(?:آخر قسط|اخر قسط|تاريخ آخر سداد|اخر سداد)/.test(raw)) {
+      const line = pick([/آخر سداد|اخر سداد|تاريخ السداد|تاريخ التحصيل/]);
+      return line || 'لم أجد تاريخ سداد مسجلًا لهذا السجل.';
+    }
+    return text;
+  }
+
+  async function queryLocalUnitSupplierAnswer(question) {
+    const raw = String(question || '');
+    if (!/(?:مورد|المورد|الموردين)/.test(raw) || !/(?:شاسيه|الشاسيه|موتور|الموتور)/.test(raw)) return null;
+    await MotoDB.ensureReady();
+    const [units, products, purchases, purchaseItems, suppliers] = await Promise.all([
+      readLocalStore('units'), readLocalStore('products'), readLocalStore('purchases'),
+      readLocalStore('purchase_items'), readLocalStore('suppliers')
+    ]);
+    const q = normalizeCustomerLookup(raw);
+    const candidates = [];
+    for (const unit of units || []) {
+      const chassis = normalizeCustomerLookup(unit.chassis || unit.chassisNumber || '');
+      const motor = normalizeCustomerLookup(unit.motor || unit.motorNumber || '');
+      const matched = [chassis, motor].filter(value => value.length >= 4 && q.includes(value));
+      if (!matched.length) continue;
+      const product = (products || []).find(row => Number(row.id) === Number(unit.productId || unit.product_id)) || {};
+      const linkedItems = (purchaseItems || []).filter(item =>
+        Number(item.unitId || item.unit_id) === Number(unit.id) ||
+        (chassis && normalizeCustomerLookup(item.chassis || item.chassisNumber || '') === chassis) ||
+        (motor && normalizeCustomerLookup(item.motor || item.motorNumber || '') === motor)
+      );
+      const linkedPurchases = linkedItems.map(item =>
+        (purchases || []).find(purchase => Number(purchase.id) === Number(item.purchaseId || item.purchase_id))
+      ).filter(Boolean);
+      const supplierIds = new Set([
+        unit.supplierId, unit.supplier_id, product.supplierId, product.supplier_id,
+        ...linkedPurchases.map(purchase => purchase.supplierId || purchase.supplier_id)
+      ].map(Number).filter(value => Number.isFinite(value) && value > 0));
+      const supplierRows = [...supplierIds].map(id => (suppliers || []).find(row => Number(row.id) === id)).filter(Boolean);
+      candidates.push({unit, product, linkedPurchases, supplierRows, score: Math.max(...matched.map(value => value.length))});
+    }
+    candidates.sort((a,b) => b.score - a.score);
+    if (!candidates.length) return 'لم أجد رقم شاسيه أو موتور مطابقًا في سجلات المخزون المحلية.';
+    const best = candidates.filter(item => item.score === candidates[0].score);
+    if (best.length > 1) return 'وجدت أكثر من وحدة مطابقة. اكتب رقم الشاسيه أو الموتور كاملًا لتحديد المورد بدقة.';
+    const item = best[0];
+    const unique = new Map();
+    for (const supplier of item.supplierRows) unique.set(Number(supplier.id), supplier);
+    if (!unique.size) return 'وجدت الوحدة، لكن لم أجد ارتباط مورد موثقًا لها في بيانات الشراء أو المخزون.';
+    const rows = [...unique.values()];
+    if (rows.length === 1) {
+      const supplier = rows[0];
+      const invoices = item.linkedPurchases.map(purchase => purchase.invoiceNo || purchase.purchaseNumber || purchase.id).filter(Boolean);
+      return 'المورد: ' + (supplier.name || 'غير محدد') +
+        (invoices.length ? '\nفاتورة الشراء: ' + [...new Set(invoices)].join('، ') : '') +
+        '\nالشاسيه: ' + (item.unit.chassis || item.unit.chassisNumber || '—') +
+        ' | الموتور: ' + (item.unit.motor || item.unit.motorNumber || '—');
+    }
+    return 'الموردون المرتبطون بهذه الوحدة:\n' + rows.map(row => '• ' + (row.name || 'مورد غير محدد')).join('\n');
+  }
+
   async function queryLocalProgramAnswer(question) {
-    return await queryLocalGuarantorAnswer(question)
+    const rawAnswer = await queryLocalUnitSupplierAnswer(question)
+      || await queryLocalGuarantorAnswer(question)
       || await queryLocalCustomerAnswer(question)
       || await queryLocalProgramEntityAnswer(question);
+    return rawAnswer ? formatLocalAnswerForQuestion(question, rawAnswer) : null;
   }
   function explicitlyGeneralQuestion(question) {
     let q = String(question || '').normalize('NFKC').toLocaleLowerCase('ar-EG');
@@ -803,6 +900,42 @@
     if (words.length < 2 || words.length > 5) return false;
     return words.every(word => /^[\u0600-\u06FF]+$/.test(word))
       && !words.some(word => /^(?:العميل|عميل|بيانات|بياناته|حسابه|عقده|عاوز|عايز|محتاج)$/.test(word));
+  }
+
+  const LOCAL_PAGE_GUIDE = Object.freeze({
+    dashboard: 'لوحة التحكم: ملخص حركة المعرض ومؤشرات المبيعات والتحصيل والمخزون.',
+    customers: 'إدارة العملاء: البحث عن العملاء وبيانات الاتصال والعقود وسجل التعاملات.',
+    guarantors: 'إدارة الضامنين: بيانات الضامنين المرتبطين بعقود العملاء ومراجعة وسائل التواصل.',
+    suppliers: 'إدارة الموردين: بيانات الموردين وفواتير الشراء والمديونيات والمدفوعات.',
+    purchases: 'إدارة المشتريات: تسجيل فواتير الشراء وربط الموردين بالوحدات الداخلة للمخزون.',
+    products: 'المخزون والمنتجات: تعريف الموديلات والأنواع ومتابعة الوحدات وأرقام الشاسيه والموتور.',
+    sales: 'المبيعات: تسجيل البيع النقدي أو بالتقسيط ومراجعة الفواتير والعقود.',
+    installments: 'الأقساط والتحصيل: متابعة جداول الاستحقاق والتحصيل والمتأخرات ووعود السداد.',
+    accounting: 'الحسابات والخزينة: مراجعة سندات القبض والصرف وأرصدة النقدية والبنك ومستحقات الموردين.',
+    reports: 'التقارير: استخراج ملخصات وتقارير المبيعات والعملاء والموردين والأقساط والخزينة.',
+    'six-month-audit': 'جرد تجاوز 6 شهور: حصر العملاء والعقود التي لديها أقساط غير مسددة تأخر أولها ستة أشهر تقويمية أو أكثر.',
+    'fully-paid-customers': 'العملاء المنتهية أقساطهم: العملاء الذين أتموا سداد عقد تقسيط واحد على الأقل.',
+    'inventory-audit': 'الجرد الشامل: مراجعة الوحدات والموديلات والفروع وحالة المخزون.',
+    'outgoing-register': 'رقم الصادر: متابعة سجلات الصادر وبيانات المركبات والتجار.',
+    cases: 'القضايا: ربط ملفات القضايا بالعملاء والضامنين ومتابعة مستنداتها.',
+    'customer-credit': 'الملف الائتماني: عرض تاريخ العميل والتزاماته وعقوده.',
+    'guarantor-risk': 'مخاطر الضامنين: مراجعة العقود والمخاطر المرتبطة بالضمانات.',
+    traffic: 'المرور: متابعة جوابات وإخطارات المرور المسجلة.',
+    calculator: 'حاسبة التقسيط: حساب المقدم والزيادة وقيمة الأقساط ومدد السداد.',
+    defaults: 'تقرير التعثر: مراجعة حالات التعثر والمتأخرات.',
+    settings: 'الإعدادات: ضبط إعدادات التشغيل والنسخ الاحتياطي والربط المتاح.',
+    audit: 'سجل العمليات: مراجعة العمليات الإدارية المسجلة حسب صلاحية المستخدم.'
+  });
+  function localProgramHelpAnswer(question) {
+    const q = normalizeIntentText(question);
+    if (!/(?:اشرح|وضح|وظيفه|وظيفة|بتعمل ايه|بيعمل ايه|استخدم|ازاي|كيف|ما هي|ايه هي|معلومات عن)/.test(q)) return null;
+    const page = visibleNavigationItems().find(item => {
+      const label = item.label.replace(/^اداره /, '').trim();
+      return label && (q.includes(label) || label.split(' ').some(word => word.length >= 4 && q.includes(word)));
+    });
+    if (page && LOCAL_PAGE_GUIDE[page.route]) return LOCAL_PAGE_GUIDE[page.route];
+    const guide = Object.entries(LOCAL_PAGE_GUIDE).find(([route]) => q.includes(normalizeIntentText(route.replace(/-/g,' '))));
+    return guide ? guide[1] : null;
   }
 
   function shouldSendChatOnEnter(event) {
@@ -1004,16 +1137,17 @@
         await writePref(MEMORY,messages);
         return false;
       }
+      const pageHelpAnswer = !needsData ? localProgramHelpAnswer(question) : null;
       const detailedCustomerAnswer = needsData
-        ? (customerNameFollowUp ? await queryLocalCustomerAnswer(question, true) : await queryLocalProgramAnswer(question))
+        ? (customerNameFollowUp ? formatLocalAnswerForQuestion(question, await queryLocalCustomerAnswer(question, true)) : await queryLocalProgramAnswer(question))
         : null;
       const summary = needsData && !detailedCustomerAnswer ? await loadDataSummary() : {};
       const verifiedAnswer = needsData ? (detailedCustomerAnswer || localAnswer(question, summary)) : '';
       let answer = needsData
         ? verifiedAnswer
-        : (engineStatus?.ready
+        : (pageHelpAnswer || (engineStatus?.ready
           ? 'جارٍ استخدام المساعد المحلي للإجابة عن سؤالك.'
-          : 'أقدر أراجع بيانات المعرض وتقاريره المحلية. المحادثة العامة المفتوحة تحتاج نموذجًا لغويًا محليًا جاهزًا على الجهاز.');
+          : 'المساعدة المحلية الأساسية جاهزة لبيانات المعرض وشرح صفحات البرنامج. المحادثة العامة المفتوحة تحتاج نموذجًا لغويًا محليًا جاهزًا على الجهاز.'));
       if (desktopAvailable() && engineStatus?.ready) {
         try {
           const result = await desktopRequest('chat',{
