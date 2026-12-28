@@ -108,7 +108,7 @@ jobs:
           - نجاح اختبارات Offline Validation وبصمات الموارد.
           - نجاح اختبارات Python 3.8 الخاصة بتوافق Windows 7.
           - نجاح بناء واختبار ملفات EXE والمثبتات قبل النشر.
-          EOFF
+          EOF
           echo "asset_dir=$ASSET_DIR" >> "$GITHUB_OUTPUT"
 
       - name: Create or verify the HF59 GitHub Release
