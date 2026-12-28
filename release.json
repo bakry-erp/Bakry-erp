@@ -572,7 +572,7 @@
       },
       {
         "url": "./js/modules/products.js?v=9.4.17-r61",
-        "sha256": "5a83a6d1f49eba441edb561f61b00abc29b6c0d125bb9654e9e001e594d15b46",
+        "sha256": "c79109eeace47c9435d4aa4a277324f8cf2d95d0efac94368ec5cccca7303314",
         "required": true
       },
       {
@@ -1062,7 +1062,7 @@
       },
       {
         "url": "./js/modules/products.js",
-        "sha256": "5a83a6d1f49eba441edb561f61b00abc29b6c0d125bb9654e9e001e594d15b46",
+        "sha256": "c79109eeace47c9435d4aa4a277324f8cf2d95d0efac94368ec5cccca7303314",
         "required": true
       },
       {
