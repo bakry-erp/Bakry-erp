@@ -142,7 +142,7 @@ test('AI source parses and keeps offline SQLite lookup independent of model read
 test('offline installment calculator handles totals, division and arithmetic without a model', () => {
   const source = read('js/modules/bakry-ai.js');
   const start = source.indexOf('function localInstallmentCalculation(question)');
-  const end = source.indexOf('\n  const LOCAL_PAGE_GUIDE', start);
+  const end = source.indexOf('\n  function localProgramHelpAnswer', start);
   assert.ok(start >= 0 && end > start, 'local calculator function must be present');
   const snippet = source.slice(start, end);
   const context = {
