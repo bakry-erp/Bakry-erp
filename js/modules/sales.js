@@ -3087,7 +3087,7 @@ App.Sales = {
   const units=()=>{const rows=typeof allUnits!=='undefined'&&Array.isArray(allUnits)?allUnits:(Array.isArray(window.allUnits)?window.allUnits:[]);return rows.length?rows:(lookupUnitsCache||[]);};
   const products=()=>{const rows=typeof allProducts!=='undefined'&&Array.isArray(allProducts)?allProducts:(Array.isArray(window.allProducts)?window.allProducts:[]);return rows.length?rows:(lookupProductsCache||[]);};
   const suppliers=()=>{const rows=typeof allSuppliers!=='undefined'&&Array.isArray(allSuppliers)?allSuppliers:(Array.isArray(window.allSuppliers)?window.allSuppliers:[]);return rows.length?rows:(lookupSuppliersCache||[]);};
-  async function ensureLookupInventory(){if(units().length&&products().length)return;if(!lookupInventoryPromise)lookupInventoryPromise=Promise.all([App.PageData?.get?App.PageData.get('units'):MotoDB.getAll('units'),App.PageData?.get?App.PageData.get('products'):MotoDB.getAll('products'),App.PageData?.get?App.PageData.get('suppliers'):MotoDB.getAll('suppliers')]).then(([u,p,s])=>{lookupUnitsCache=u;lookupProductsCache=p;lookupSuppliersCache=s;return true;}).catch(error=>{lookupInventoryPromise=null;throw error;});return lookupInventoryPromise;}
+  async function ensureLookupInventory(){if(units().length&&products().length)return;if(!lookupInventoryPromise){const load=async store=>{let rows=App.PageData?.get?await App.PageData.get(store):[];if(!Array.isArray(rows)||!rows.length)rows=await MotoDB.getAll(store);return rows;};lookupInventoryPromise=Promise.all([load('units'),load('products'),load('suppliers')]).then(([u,p,s])=>{lookupUnitsCache=u;lookupProductsCache=p;lookupSuppliersCache=s;return true;}).catch(error=>{lookupInventoryPromise=null;throw error;});}return lookupInventoryPromise;}
   const getUnit=id=>units().find(row=>Number(row.id)===Number(id));
   const getProduct=unit=>products().find(row=>Number(row.id)===Number(unit?.productId));
   async function purchaseIndex(){if(!purchaseLookupPromise)purchaseLookupPromise=Promise.all([MotoDB.getAll('purchase_items'),MotoDB.getAll('purchases')]).then(([items,purchases])=>({items,purchases})).catch(error=>{purchaseLookupPromise=null;throw error;});return purchaseLookupPromise;}
@@ -3097,8 +3097,8 @@ App.Sales = {
     const product=getProduct(unit);let purchase=null;
     try{const index=await purchaseIndex();const item=index.items.find(row=>Number(row.unitId)===Number(unit.id));purchase=item?index.purchases.find(row=>Number(row.id)===Number(item.purchaseId)):null;}catch(error){console.warn('تعذر قراءة تاريخ توريد المركبة:',error);}
     const supplierId=Number(unit.supplierId||purchase?.supplierId||product?.supplierId||0),supplier=suppliers().find(row=>Number(row.id)===supplierId);
-    const model=[product?.brand||product?.name||product?.model,product?.year].filter(Boolean).join(' — ')||'غير محدد';
-    const type=product?.cc||product?.type||product?.category||unit.type||'غير محدد';
+    const model=[product?.brand||product?.name,product?.model,product?.year].filter(Boolean).join(' — ')||'غير محدد';
+    const type=product?.type||product?.category||unit.type||unit.category||'غير محدد';
     const availability=String(unit.status||'').trim()==='متاح'?'متاحة':'غير متاحة';
     const fields=[['المورد',supplier?.name||purchase?.supplierName||'غير مسجل'],['رقم الشاسيه',unit.chassis||unit.chassisNumber||unit.chassisNo||'—'],['رقم الموتور',unit.motor||unit.motorNumber||unit.engineNo||'—'],['النوع',type],['الموديل',model],['الفرع',unit.branch||unit.branchName||'—'],['اللون',unit.color||'—'],['تاريخ التوريد',dateLabel(purchase?.purchaseDate||purchase?.date||unit.receivedDate||unit.createdAt)],['الحالة',availability]];
     host.innerHTML='<div class="sale-unit-lookup-details-grid">'+fields.map(([label,value])=>'<div class="sale-unit-lookup-detail"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></div>').join('')+'</div>';
@@ -3119,7 +3119,6 @@ App.Sales = {
     const product=getProduct(unit),branchSelect=document.getElementById('sale-branch-select'),productSelect=document.getElementById('sale-product-select'),unitSelect=document.getElementById('sale-unit-select');
     const branchValue=unit.branchUuid||unit.branchId||unit.branch;ensureOption(branchSelect,branchValue,unit.branch);if(branchSelect&&branchValue)branchSelect.value=String(branchValue);
     const productLabel=[product?.brand||product?.name||'الموديل',product?.year,product?.cc].filter(Boolean).join(' — ');ensureOption(productSelect,unit.productId,productLabel);if(productSelect)productSelect.value=String(unit.productId);
-    if(typeof App.Sales?.onBranchChange==='function')await App.Sales.onBranchChange();
     if(typeof App.Sales?.onProductChange==='function')await App.Sales.onProductChange(String(unit.productId));
     ensureOption(unitSelect,unit.id,[unit.chassis||unit.chassisNumber||'بدون شاسيه',unit.motor||unit.motorNumber||'بدون موتور'].join(' — '));if(unitSelect)unitSelect.value=String(unit.id);
     if(typeof App.Sales?.onUnitChange==='function')await App.Sales.onUnitChange(String(unit.id));
