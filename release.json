@@ -639,7 +639,7 @@
       },
       {
         "url": "./js/modules/six-month-audit.js?v=9.4.17-r61",
-        "sha256": "9e98f6c2ed18e9c1bef6dbf74262e2c4b8efb2ad479990c42f539493f2a7756a",
+        "sha256": "9f3cad4801f0abc94c6a0213172614c32bac857bdece5460cd36d27cfac506e4",
         "required": true
       },
       {
@@ -1079,7 +1079,7 @@
       },
       {
         "url": "./js/modules/six-month-audit.js",
-        "sha256": "9e98f6c2ed18e9c1bef6dbf74262e2c4b8efb2ad479990c42f539493f2a7756a",
+        "sha256": "9f3cad4801f0abc94c6a0213172614c32bac857bdece5460cd36d27cfac506e4",
         "required": true
       },
       {
@@ -1474,7 +1474,7 @@
       },
       {
         "url": "./index.html?v=9.4.17-r61-hf60",
-        "sha256": "feeb684de8879630b38c9d13e611ad70c81be944357b72db954906f152a7937a",
+        "sha256": "9f64b2b3d6b45e77b734f8d5dde1f92877b06a60ae246548b3c76821c007ca99",
         "required": true
       },
       {
@@ -1844,7 +1844,7 @@
       },
       {
         "url": "./js/modules/bakry-ai.js?v=9.4.17-r61-hf60",
-        "sha256": "f5521555661c4e907d3b3cb33c726a8b96f10e003be5c0bb77efb2d5c2de8903",
+        "sha256": "2cf1811eb415e17824764b8b10fc1805a5f2b7697911c7543c7e5cea43d8c586",
         "required": true
       },
       {
