@@ -386,7 +386,7 @@
     const raw=String(question||'');
     const q=normalizeCustomerLookup(raw);
     const asksSupplier=/(?:مورد|المورد|الموردين|حساب المورد|بيانات المورد)/.test(raw)&&!/(?:مرتجع)/.test(raw);
-    const asksProduct=/(?:مخزون|المخزون|منتج|موديل|دراجة|موتور|شاسيه|قطعة|الوحدات المتاحة)/.test(raw)&&!/(?:فاتورة|عقد بيع|عقد تقسيط|مبيعات)/.test(raw);
+    const asksProduct=/(?:مخزون|المخزون|منتج|موديل|دراجة|موتور|شاسيه|قطعة|الوحدات المتاحة|موتوسيكل|اسكوتر|فيسبا|تروكسيل|توك توك|سيارة)/.test(raw)&&!/(?:فاتورة|عقد بيع|عقد تقسيط|مبيعات)/.test(raw);
     const asksPurchase=/(?:مشتريات|شراء|فاتورة شراء|المشتريات)/.test(raw)&&!/(?:مرتجع)/.test(raw);
     const asksSales=/(?:مبيعات|فاتورة بيع|فواتير البيع|رقم الفاتورة|تفاصيل الفاتورة|بيانات الفاتورة|عقد بيع|عقد تقسيط|بيع نقدي|بيع كاش|فاتورة\s*(?:رقم\s*)?(?:INV[-/]|[0-9]))/i.test(raw);
     const asksSupplierReturns=/(?:مرتجع مشتريات|مرتجع مورد|مرتجعات الموردين|مرتجع شراء|مرتجعات المشتريات)/.test(raw);
@@ -434,7 +434,7 @@
       const [products,units,suppliers]=await Promise.all([readLocalStore('products'),readLocalStore('units'),readLocalStore('suppliers')]);
       const matched=(products||[]).map(p=>{
         const productUnits=(units||[]).filter(u=>Number(u.productId)===Number(p.id));
-        const tokens=[p.code,p.brand,p.year,p.cc,...productUnits.flatMap(u=>[u.motor,u.chassis,u.model])].map(normalizeCustomerLookup).filter(v=>v.length>=3);
+        const tokens=[p.code,p.brand,p.type,p.year,p.cc,...productUnits.flatMap(u=>[u.type,u.motor,u.chassis,u.model])].map(normalizeCustomerLookup).filter(v=>v.length>=3);
         const score=tokens.reduce((best,v)=>q.includes(v)?Math.max(best,v.length):best,0);
         return {p,productUnits,score};
       }).filter(x=>x.score).sort((a,b)=>b.score-a.score);
