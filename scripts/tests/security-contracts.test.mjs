@@ -239,9 +239,9 @@ test('manual update signal advances internal hotfix without changing public rele
   assert.equal(manifest.version, '9.4.17');
   assert.equal(manifest.displayVersion, 'V9.4.17');
   assert.equal(manifest.release, 'R6.1');
-  assert.equal(manifest.hotfixRevision, 57);
-  assert.equal(manifest.cacheName, 'bakry-erp-local-v9417-r61-hf57');
-  assert.equal(manifest.assets.resourceSetVersion, '9.4.17-r61-hf57');
+  assert.equal(manifest.hotfixRevision, 58);
+  assert.equal(manifest.cacheName, 'bakry-erp-local-v9417-r61-hf58');
+  assert.equal(manifest.assets.resourceSetVersion, '9.4.17-r61-hf58');
   assert.ok(manifest.assets.resources.every(entry => {
     const parsed = new URL(entry.url, 'https://bakry.invalid/');
     const version = parsed.searchParams.get('v');
@@ -250,7 +250,7 @@ test('manual update signal advances internal hotfix without changing public rele
   assert.ok(!html.includes('9.4.17-r61-hf55'), 'entry-point cache keys must not retain the previous hotfix revision');
   assert.ok(html.includes('9.4.17-r61-hf57'), 'HF57 stylesheet and updated entry-point resources must use the current cache key');
   assert.ok(!html.includes('9.4.17-r61-hf54'));
-  assert.match(identity, /version: RELEASE_VERSION, build: 'R6.1', hotfixRevision: 57/);
+  assert.match(identity, /version: RELEASE_VERSION, build: 'R6.1', hotfixRevision: 58/);
 });
 
 
