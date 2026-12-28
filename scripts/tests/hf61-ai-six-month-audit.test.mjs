@@ -151,7 +151,7 @@ test('offline installment calculator handles totals, division and arithmetic wit
       .replace(/[أإآ]/g, 'ا')
   };
   vm.runInNewContext(snippet + '\nthis.calculate = localInstallmentCalculation;', context);
-  const toLatin = value => String(value).replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));
+  const toLatin = value => String(value).replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit))).replace(/[٬,]/g, '');
   assert.match(toLatin(context.calculate('لو عندي 6 اقساط كل قسط 500')), /3000/);
   assert.match(toLatin(context.calculate('اقسم 12000 على 12 قسط')), /1000/);
   assert.match(toLatin(context.calculate('احسب 10*500')), /5000/);
