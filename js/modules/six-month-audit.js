@@ -100,7 +100,7 @@
         motor:unit?.motor||unit?.motorNumber||'',firstDue:saleDateKey(firstUnpaid.due),
         months:monthAge(firstUnpaid.due,today),
         remaining:outstanding.reduce((sum,item)=>sum+item.balance,0)/100,
-        unpaidCount:outstanding.length,guarantors
+        unpaidCount:outstanding.length,installmentCount:outstanding.length,guarantors
       });
     }
     return rows.sort((a,b)=>String(a.customerName).localeCompare(String(b.customerName),'ar')||String(a.firstDue).localeCompare(String(b.firstDue)));
