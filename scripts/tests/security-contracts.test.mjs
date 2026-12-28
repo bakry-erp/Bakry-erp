@@ -248,7 +248,7 @@ test('manual update signal advances internal hotfix without changing public rele
     return version === null || version === '9.4.17-r61' || /^9\.4\.17-r61-hf\d+$/.test(version);
   }));
   assert.ok(!html.includes('9.4.17-r61-hf55'), 'entry-point cache keys must not retain the previous hotfix revision');
-  assert.ok(html.includes('9.4.17-r61-hf57'), 'HF57 stylesheet and updated entry-point resources must use the current cache key');
+  assert.ok(html.includes('9.4.17-r61-hf58'), 'HF58 stylesheet and updated entry-point resources must use the current cache key');
   assert.ok(!html.includes('9.4.17-r61-hf54'));
   assert.match(identity, /version: RELEASE_VERSION, build: 'R6.1', hotfixRevision: 58/);
 });
