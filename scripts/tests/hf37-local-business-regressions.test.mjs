@@ -160,7 +160,10 @@ test('Bakry AI resolves named records and report-style phrasing without a leadin
   assert.match(source, /const namedRecord =/);
   assert.match(source, /\(\?:العميل\|عميل\|الضامن\|ضامن\|المورد\|مورد/);
   assert.match(source, /تقرير\|ملخص\|حساب/);
-  assert.ok(source.indexOf('const detailedCustomerAnswer = needsData ? await queryLocalProgramAnswer(question)') < source.indexOf('const summary = needsData && !detailedCustomerAnswer'));
+  const detailedAnswerStart = source.indexOf('const detailedCustomerAnswer = needsData');
+  const localLookup = source.indexOf('await queryLocalProgramAnswer(question)', detailedAnswerStart);
+  const summaryFallback = source.indexOf('const summary = needsData && !formattedDetailedCustomerAnswer');
+  assert.ok(detailedAnswerStart >= 0 && localLookup > detailedAnswerStart && summaryFallback > localLookup);
 });
 
 test('monthly dues report defaults to current month on first open', () => {
