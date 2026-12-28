@@ -80,3 +80,27 @@
   #accounting-page .card-pnl-row .lbl { min-height: 0; }
   #accounting-page .card-pnl-row .val { font-size: clamp(18px, 5vw, 23px); }
 }
+
+/* HF59 — stock lookup, modal progress, and per-guarantor risk controls. */
+.sale-unit-lookup{display:grid;gap:9px;margin:0 0 14px;padding:13px;border:1px solid var(--border-color);border-radius:12px;background:var(--card-bg,var(--surface-1))}
+.sale-unit-lookup>label{font-weight:800;color:var(--text-primary);font-size:13px}
+.sale-unit-lookup>input{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--border-color);border-radius:9px;background:var(--input-bg,var(--surface-2));color:var(--text-primary)}
+.sale-unit-lookup-results{display:grid;gap:6px;max-height:250px;overflow:auto}
+.sale-unit-lookup-result{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 12px;border:1px solid var(--border-color);border-radius:9px;background:var(--surface-2);color:var(--text-primary);text-align:right}
+.sale-unit-lookup-result.is-available{border-color:var(--success-color,#16a34a)}
+.sale-unit-lookup-result.is-unavailable{opacity:.62;cursor:not-allowed}
+.sale-unit-lookup-result strong{white-space:nowrap;color:var(--success-color,#16a34a)}
+.sale-unit-lookup-result.is-unavailable strong{color:var(--danger-color,#dc2626)}
+.sale-unit-lookup-empty{padding:10px;color:var(--text-secondary);font-size:12px}
+.sale-unit-lookup-details{min-width:0}
+.sale-unit-lookup-details-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+.sale-unit-lookup-detail{display:grid;gap:4px;padding:9px;border:1px solid var(--border-color);border-radius:9px;background:var(--surface-2);min-width:0}
+.sale-unit-lookup-detail small{color:var(--text-secondary);font-size:11px}
+.sale-unit-lookup-detail strong{color:var(--text-primary);font-size:12px;overflow-wrap:anywhere}
+.bakry-modal-loading-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;padding:18px;background:rgba(15,23,42,.88);color:#fff;border-radius:10px;z-index:30}
+.bakry-modal-loading-spinner{width:20px;height:20px;border:3px solid rgba(255,255,255,.35);border-top-color:#fbbf24;border-radius:50%;animation:bakry-hf59-spin .8s linear infinite}
+@keyframes bakry-hf59-spin{to{transform:rotate(360deg)}}
+.hf9-risk-limit-control{display:grid;grid-template-columns:minmax(90px,1fr) auto;gap:5px;align-items:center;min-width:145px}
+.hf9-risk-limit-input{width:100%;min-width:0;padding:7px;border:1px solid var(--border-color);border-radius:7px;background:var(--input-bg,var(--surface-2));color:var(--text-primary)}
+.hf9-risk-limit-control small,.hf9-risk-meta{grid-column:1/-1;color:var(--text-secondary);font-size:10px;line-height:1.45}
+@media(max-width:700px){.sale-unit-lookup-result{align-items:flex-start;flex-direction:column}.hf9-risk-limit-control{min-width:120px}}

@@ -853,6 +853,12 @@
                                     <div class="card-body">
                                         <!-- Mode 1: Search Existing Units in Stock -->
                                         <div id="sale-unit-select-container">
+                                            <section class="sale-unit-lookup" id="sale-unit-lookup">
+                                                <label for="sale-unit-lookup-search">بحث مباشر برقم الشاسيه أو رقم الموتور</label>
+                                                <input id="sale-unit-lookup-search" type="search" autocomplete="off" placeholder="اكتب رقم الشاسيه أو الموتور للبحث في المخزون…">
+                                                <div id="sale-unit-lookup-results" class="sale-unit-lookup-results" role="listbox"></div>
+                                                <div id="sale-unit-lookup-details" class="sale-unit-lookup-details" aria-live="polite"></div>
+                                            </section>
                                             <div class="search-selection-row">
                                                 <div class="form-group flex-1">
                                                     <label>اختر فرع البيع المالي:</label>
@@ -1548,6 +1554,19 @@
                                   .bakry-monthly-dues .data-table td{vertical-align:middle}
                                   [data-theme="dark"] .bakry-monthly-dues .health-card{background:var(--card-bg,#151c2d)}
                                   [data-theme="light"] .bakry-monthly-dues .health-card{background:var(--card-bg,#fff);color:var(--text-primary,#172033)}
+                                  /* HF59: keep the white-theme report design in every app theme. */
+                                  #monthly-dues-subtab .bakry-monthly-dues{color-scheme:light!important;background:#fff!important;color:#172033!important}
+                                  #monthly-dues-subtab .bakry-monthly-dues .card,#monthly-dues-subtab .bakry-monthly-dues .glass-card{background:#fff!important;color:#172033!important;border:1px solid #dbe3ec!important;box-shadow:0 6px 22px rgba(15,23,42,.06)!important}
+                                  #monthly-dues-subtab .bakry-monthly-dues .card-header{background:#f8fafc!important;color:#172033!important;border-bottom:1px solid #dbe3ec!important}
+                                  #monthly-dues-subtab .bakry-monthly-dues .card-header h3,#monthly-dues-subtab .bakry-monthly-dues label{color:#172033!important}
+                                  #monthly-dues-subtab .bakry-monthly-dues .health-card{background:#f8fafc!important;color:#172033!important;border:1px solid #dbe3ec!important}
+                                  #monthly-dues-subtab .bakry-monthly-dues .health-label,#monthly-dues-subtab .bakry-monthly-dues .text-secondary{color:#64748b!important}
+                                  #monthly-dues-subtab .bakry-monthly-dues .health-val{color:#0f172a!important}
+                                  #monthly-dues-subtab .bakry-monthly-dues input,#monthly-dues-subtab .bakry-monthly-dues select{background:#fff!important;color:#172033!important;border:1px solid #cbd5e1!important}
+                                  #monthly-dues-subtab .bakry-monthly-dues .data-table thead th{background:#e9eef5!important;color:#172033!important;border-color:#cbd5e1!important}
+                                  #monthly-dues-subtab .bakry-monthly-dues .data-table tbody td{background:#fff!important;color:#1e293b!important;border-color:#e2e8f0!important}
+                                  #monthly-dues-subtab .bakry-monthly-dues .data-table tbody tr:nth-child(even) td{background:#f8fafc!important}
+                                  #monthly-dues-subtab .bakry-monthly-dues .pagination-row{color:#334155!important}
                                 </style>
                             </div>
                         </div>
