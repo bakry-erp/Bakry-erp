@@ -182,6 +182,17 @@
       ? { match: best[0], ambiguous: [] }
       : { match: null, ambiguous: best };
   }
+  function localInstallmentPaidAmount(row) {
+    const amount = Math.max(0, Number(row?.amount) || 0);
+    if (row?.paidAmount === null || row?.paidAmount === undefined) {
+      return String(row?.status || '').toLowerCase() === 'paid' ? amount : 0;
+    }
+    return Math.min(amount, Math.max(0, Number(row.paidAmount) || 0));
+  }
+  function localInstallmentBalance(row) {
+    return Math.max(0, (Number(row?.amount) || 0) - localInstallmentPaidAmount(row));
+  }
+
   async function queryLocalCustomerAnswer(question, allowBareName = false) {
     const rawQuestion = String(question || '');
     if (!allowBareName && !/(?:عميل|العميل|عملاء|اسم العميل|ملف العميل|بياناته|بياناتها|حسابه|حسابها|عقده|عقدها|اقساطه|أقساطه|مبيعاته|رصيده|دفع|دفعته|سدد|سدّد|اشترى|اشتري|عليه|عليها|عنده|عندها|متبقي|مدفوع|قسط|أقساط)/i.test(rawQuestion)) return null;
@@ -277,7 +288,7 @@
       lines.push('', 'العقد / الفاتورة '+(sale.invoiceNo||sale.id)+': '+(sale.type==='installment'?'تقسيط':'بيع نقدي'));
       lines.push('التاريخ: '+(sale.saleDate||'—')+' | المنتج: '+([product?.brand||product?.name,product?.model||unit?.model].filter(Boolean).join(' ')||'—'));
       lines.push('القيمة: '+money(sale.salePrice??sale.totalAmount)+' | المقدم: '+money(sale.downpayment)+' | المتبقي المسجل: '+money(sale.remainingAmount));
-      lines.push('عدد الأقساط: '+schedule.length+' | المكتمل: '+schedule.filter(row=>String(row.status||'').toLowerCase()==='paid'||Number(row.paidAmount)>=Number(row.amount)).length+' | المتبقي: '+schedule.filter(row=>Math.max(0,Number(row.amount)-Number(row.paidAmount||0))>0).length);
+      lines.push('عدد الأقساط: '+schedule.length+' | المكتمل: '+schedule.filter(row=>localInstallmentBalance(row)<=0.009).length+' | المتبقي: '+schedule.filter(row=>localInstallmentBalance(row)>0.009).length);
       const printedGuarantors = new Set();
       const linkedGuarantors=(saleGuarantors||[]).filter(link=>Number(link.saleId??link.sale_id)===Number(sale.id));
       for(const link of linkedGuarantors){
@@ -790,7 +801,7 @@
       const line = pick([/القسط|قيمة القسط/]);
       return line || 'لم أجد قيمة القسط في البيانات المسجلة.';
     }
-    if (/(?:المتبقي|فاضل|عليه كام|مديون|المديونية|المستحق)/.test(raw)) {
+    if (/(?:المتبقي|فاضل|باقي|عليه كام|مديون|المديونية|المستحق)/.test(raw)) {
       const line = pick([/إجمالي المتبقي|المتبقي المسجل|المتبقي المستحق|المتبقي على|المديونية المتبقية|المبلغ المستحق/]);
       if (line) return line.replace(/^.*?(إجمالي المتبقي|المتبقي المسجل|المتبقي المستحق|المتبقي على|المديونية المتبقية|المبلغ المستحق)/, '$1');
     }
@@ -926,6 +937,78 @@
     settings: 'الإعدادات: ضبط إعدادات التشغيل والنسخ الاحتياطي والربط المتاح.',
     audit: 'سجل العمليات: مراجعة العمليات الإدارية المسجلة حسب صلاحية المستخدم.'
   });
+  function localInstallmentCalculation(question) {
+    const raw = String(question || '');
+    const normalized = normalizeIntentText(raw)
+      .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+      .replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)));
+    const number = value => Number(String(value || '').replace(/,/g, ''));
+    const moneyText = value => Number(value).toLocaleString('ar-EG', {maximumFractionDigits:2});
+    const countFirst = normalized.match(/(\d+(?:\.\d+)?)\s*(?:قسط|اقساط|شهر|شهور)\s*(?:كل|و)?\s*(?:قيمة\s*)?(?:القسط|كل قسط)\s*([\d,.]+)/);
+    const amountFirst = normalized.match(/(?:كل قسط|القسط الواحد|قيمة القسط|القسط)\s*([\d,.]+).*?(?:عددهم|عدد|لمدة|على)\s*(\d+(?:\.\d+)?)\s*(?:قسط|اقساط|شهر|شهور)/);
+    const divideMatch = normalized.match(/(?:اقسم|قسم|وزع|توزيع|المبلغ|مبلغ)\s*([\d,.]+).*?(?:على|علي)\s*(\d+(?:\.\d+)?)\s*(?:قسط|اقساط|شهر|شهور)/);
+    if (/(?:قسط|اقساط|شهر|شهور)/.test(normalized)) {
+      if (countFirst) {
+        const count = number(countFirst[1]), each = number(countFirst[2]);
+        if (count > 0 && each >= 0) return 'إجمالي قيمة ' + count + ' قسط × ' + moneyText(each) + ' ج.م = ' + moneyText(count * each) + ' ج.م.';
+      }
+      if (amountFirst) {
+        const each = number(amountFirst[1]), count = number(amountFirst[2]);
+        if (count > 0 && each >= 0) return 'إجمالي قيمة ' + count + ' قسط × ' + moneyText(each) + ' ج.م = ' + moneyText(count * each) + ' ج.م.';
+      }
+      if (divideMatch) {
+        const total = number(divideMatch[1]), count = number(divideMatch[2]);
+        if (count > 0 && total >= 0) return 'قيمة القسط الواحد = ' + moneyText(total / count) + ' ج.م (' + moneyText(total) + ' ج.م ÷ ' + count + ').';
+      }
+    }
+    if (/(?:احسب|حساب|عملية حسابية|يساوي|ناتج)/.test(normalized)) {
+      const match = raw
+        .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+        .replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
+        .match(/[\d][\d\s,.]*\s*[+\-*/×÷]\s*[\d\s,.()+\-*/×÷]*/);
+      if (match) {
+        const tokens = match[0].replace(/,/g, '').replace(/[×]/g, '*').replace(/[÷]/g, '/')
+          .match(/\d+(?:\.\d+)?|[()+\-*/]/g) || [];
+        let cursor = 0;
+        const factor = () => {
+          const token = tokens[cursor++];
+          if (token === '(') {
+            const value = expression();
+            if (tokens[cursor++] !== ')') throw new Error('parenthesis');
+            return value;
+          }
+          if (token === '-') return -factor();
+          if (token === '+') return factor();
+          const value = Number(token);
+          if (!Number.isFinite(value)) throw new Error('number');
+          return value;
+        };
+        const term = () => {
+          let value = factor();
+          while (tokens[cursor] === '*' || tokens[cursor] === '/') {
+            const operator = tokens[cursor++], next = factor();
+            if (operator === '/' && next === 0) throw new Error('division');
+            value = operator === '*' ? value * next : value / next;
+          }
+          return value;
+        };
+        const expression = () => {
+          let value = term();
+          while (tokens[cursor] === '+' || tokens[cursor] === '-') {
+            const operator = tokens[cursor++], next = term();
+            value = operator === '+' ? value + next : value - next;
+          }
+          return value;
+        };
+        try {
+          const result = expression();
+          if (cursor === tokens.length && Number.isFinite(result)) return 'الناتج الحسابي: ' + moneyText(result) + '.';
+        } catch (_) { /* Invalid or incomplete expressions are not evaluated. */ }
+      }
+    }
+    return null;
+  }
+
   function localProgramHelpAnswer(question) {
     const q = normalizeIntentText(question);
     if (!/(?:اشرح|وضح|وظيفه|وظيفة|بتعمل ايه|بيعمل ايه|استخدم|ازاي|كيف|ما هي|ايه هي|معلومات عن)/.test(q)) return null;
@@ -1116,7 +1199,8 @@
     const followUp = isFollowUpQuestion(question) || customerNameFollowUp;
     const history = followUp ? messages.slice(-2).map(item => ({role:item.role,content:item.text})) : [];
     const priorDataQuestion = customerNameFollowUp || (followUp && history.some(item => item.role === 'user' && needsShowroomContext(item.content)));
-    const needsData = !navigationIntent && !explicitlyGeneralQuestion(question) && (needsShowroomContext(question) || priorDataQuestion);
+    const calculationAnswer = localInstallmentCalculation(question);
+    const needsData = !navigationIntent && !calculationAnswer && !explicitlyGeneralQuestion(question) && (needsShowroomContext(question) || priorDataQuestion);
     // Route verified showroom answers through the local language model as evidence.
     // Previously every data question bypassed inference entirely, so Bakry AI could
     // only return a canned/deterministic string and never explain or connect facts.
@@ -1145,9 +1229,9 @@
       const verifiedAnswer = needsData ? (detailedCustomerAnswer || localAnswer(question, summary)) : '';
       let answer = needsData
         ? verifiedAnswer
-        : (pageHelpAnswer || (engineStatus?.ready
+        : (calculationAnswer || pageHelpAnswer || (engineStatus?.ready
           ? 'جارٍ استخدام المساعد المحلي للإجابة عن سؤالك.'
-          : 'المساعدة المحلية الأساسية جاهزة لبيانات المعرض وشرح صفحات البرنامج. المحادثة العامة المفتوحة تحتاج نموذجًا لغويًا محليًا جاهزًا على الجهاز.'));
+          : 'المساعدة المحلية الأساسية جاهزة لبيانات المعرض وشرح صفحات البرنامج والحسابات البسيطة دون نموذج. المحادثة العامة المفتوحة تحتاج نموذجًا لغويًا محليًا جاهزًا على الجهاز.'));
       if (desktopAvailable() && engineStatus?.ready) {
         try {
           const result = await desktopRequest('chat',{
