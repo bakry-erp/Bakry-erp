@@ -838,6 +838,7 @@ App.Products = {
 
                 unitsToAdd.push({
                     productId,
+                    type: modelType === 'new' ? document.getElementById('unified-new-type').value : (allProducts.find(p => Number(p.id) === Number(productId))?.type || ''),
                     branch,
                     branchUuid: window.BakryBranchIdentity?.uuidForName(branch) || null,
                     chassis,
