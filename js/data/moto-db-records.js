@@ -2171,16 +2171,8 @@ async getById(name,id) { await this.ensureReady(); return (await this.getStorage
     return this._withUserMutationLock(async () => {
       await this.ensureReady();
       this._assertUserWriteAllowed();
-      const settings = window.App?.Settings;
-      if (typeof settings?.createLocalBackupSnapshot !== 'function') {
-        throw new Error('محرك النسخ الاحتياطي غير متاح؛ أوقفنا مرتجع الفاتورة قبل أي تغيير.');
-      }
-      const backup = await settings.createLocalBackupSnapshot(true, {
-        automatic: true, reason: 'pre-sale-invoice-return'
-      });
-      if (!backup?.sqlite_snapshot?.saved) {
-        throw new Error('لم يتم إنشاء نسخة SQLite احتياطية موثقة؛ لم نعتمد مرتجع الفاتورة أو نغير الخزنة والمخزون.');
-      }
+      // Backups are user-managed. The SQLite return remains atomic and fully audited,
+      // but invoice deletion/return never blocks on a forced full backup.
       return this._returnSaleInvoiceUnlocked(...args);
     });
   },
@@ -2188,16 +2180,7 @@ async getById(name,id) { await this.ensureReady(); return (await this.getStorage
     return this._withUserMutationLock(async () => {
       await this.ensureReady();
       this._assertUserWriteAllowed();
-      const settings = window.App?.Settings;
-      if (typeof settings?.createLocalBackupSnapshot !== 'function') {
-        throw new Error('محرك النسخ الاحتياطي غير متاح؛ أوقفنا الإلغاء الشامل للفاتورة قبل أي تغيير.');
-      }
-      const backup = await settings.createLocalBackupSnapshot(true, {
-        automatic: true, reason: 'pre-sale-invoice-full-cancel'
-      });
-      if (!backup?.sqlite_snapshot?.saved) {
-        throw new Error('لم يتم إنشاء نسخة SQLite احتياطية موثقة؛ لم نعتمد الإلغاء الشامل أو نغير الخزنة والمخزون.');
-      }
+      // Backups are user-managed. Preserve the existing atomic cancellation transaction.
       return this._cancelSaleInvoiceCompletelyUnlocked(...args);
     });
   },
