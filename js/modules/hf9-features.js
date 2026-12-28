@@ -170,7 +170,7 @@
 
   function renderPurchaseLine() {
     const products=window.__hf9Products||[];
-    return `<div class="hf9-purchase-line"><label>المنتج<select class="hf9-line-product"><option value="">اختر المنتج</option>${products.map(p=>`<option value="${Number(p.id)}">${esc(p.name||p.productName||p.brand||`منتج ${p.id}`)}</option>`).join('')}</select></label><label>الكمية<input class="hf9-line-qty" type="number" min="1" step="1" value="1"></label><label>سعر شراء القطعة<input class="hf9-line-cost" type="number" min="0" step="0.01" placeholder="0.00"></label><label>اللون<input class="hf9-line-color" type="text" placeholder="اللون"></label><label class="hf9-line-serials">أرقام الشاسيه (كل رقم في سطر)<textarea class="hf9-line-chassis" rows="2" placeholder="رقم لكل قطعة"></textarea></label><label class="hf9-line-serials">أرقام الموتور (كل رقم في سطر)<textarea class="hf9-line-motor" rows="2" placeholder="رقم لكل قطعة"></textarea></label><button class="btn btn-danger hf9-remove-line" type="button" onclick="this.closest('.hf9-purchase-line').remove()" title="حذف البند"><i class="fa-solid fa-trash"></i></button></div>`;
+    return `<div class="hf9-purchase-line"><label>المنتج<select class="hf9-line-product"><option value="">اختر المنتج</option>${products.map(p=>`<option value="${Number(p.id)}">${esc(p.name||p.productName||p.brand||`منتج ${p.id}`)}</option>`).join('')}</select></label><label>الكمية<input class="hf9-line-qty" type="number" min="1" step="1" value="1"></label><label>سعر شراء القطعة<input class="hf9-line-cost" type="number" min="0" step="0.01" placeholder="0.00"></label><label>النوع<select class="hf9-line-type" required><option value="">اختر النوع</option><option value="موتوسيكل">موتوسيكل</option><option value="اسكوتر">اسكوتر</option><option value="اسكوتر كهرباء">اسكوتر كهرباء</option><option value="تروكسيل">تروكسيل</option><option value="فيسبا">فيسبا</option><option value="توك توك">توك توك</option><option value="سيارة">سيارة</option></select></label><label>اللون<input class="hf9-line-color" type="text" placeholder="اللون"></label><label class="hf9-line-serials">أرقام الشاسيه (كل رقم في سطر)<textarea class="hf9-line-chassis" rows="2" placeholder="رقم لكل قطعة"></textarea></label><label class="hf9-line-serials">أرقام الموتور (كل رقم في سطر)<textarea class="hf9-line-motor" rows="2" placeholder="رقم لكل قطعة"></textarea></label><button class="btn btn-danger hf9-remove-line" type="button" onclick="this.closest('.hf9-purchase-line').remove()" title="حذف البند"><i class="fa-solid fa-trash"></i></button></div>`;
   }
 
   function renderPurchaseForm(data) {
@@ -213,7 +213,7 @@
       const chassisKnown=new Set(data.units.map(u=>String(u.chassis||'').trim().toLowerCase()).filter(Boolean));
       const motorKnown=new Set(data.units.map(u=>String(u.motor||'').trim().toLowerCase()).filter(Boolean));
       for(const line of lineEls){
-        const productId=Number(line.querySelector('.hf9-line-product')?.value), qty=Number(line.querySelector('.hf9-line-qty')?.value), cost=Number(line.querySelector('.hf9-line-cost')?.value), color=line.querySelector('.hf9-line-color')?.value?.trim()||'';
+        const productId=Number(line.querySelector('.hf9-line-product')?.value), qty=Number(line.querySelector('.hf9-line-qty')?.value), cost=Number(line.querySelector('.hf9-line-cost')?.value), color=line.querySelector('.hf9-line-color')?.value?.trim()||'', type=line.querySelector('.hf9-line-type')?.value||data.products.find(p=>Number(p.id)===productId)?.type||'';
         if(!data.products.some(p=>Number(p.id)===productId)) fail('يوجد صنف غير محدد أو منتج غير صحيح.');
         if(!Number.isSafeInteger(qty)||qty<1||qty>500) fail('الكمية يجب أن تكون عددًا صحيحًا من 1 إلى 500.');
         if(!Number.isFinite(cost)||cost<0) fail('سعر الشراء غير صحيح.');
@@ -225,7 +225,7 @@
           if(chassisKnown.has(c)||motorKnown.has(m)) fail('يوجد رقم شاسيه أو موتور مكرر في المخزون أو الفاتورة.');
           chassisKnown.add(c);motorKnown.add(m);
           const unitId=id();
-          const unit={id:unitId,productId,branch:branchRow.name,branchId,branchUuid:branchRow.branchUuid||branchRow._cloudUuid||'',chassis:chassis[i],motor:motors[i],color,cost,supplierId,status:'متاح',_cloudUuid:uuid(),_cloudRevision:0};
+          const unit={id:unitId,productId,type,branch:branchRow.name,branchId,branchUuid:branchRow.branchUuid||branchRow._cloudUuid||'',chassis:chassis[i],motor:motors[i],color,cost,supplierId,status:'متاح',_cloudUuid:uuid(),_cloudRevision:0};
           units.push(unit); lineNo++;
           items.push({id:id(),productId,unitId,lineNumber:lineNo,quantity:1,unitCost:cost,lineTotal:cost,_cloudUuid:uuid(),_cloudRevision:0});
         }
