@@ -219,7 +219,7 @@ App.Products = {
             const contentHtml = `
                 <div class="details-summary-header" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
                     <div>
-                        <h2>كرت المنتج ومخزون الموديل: ${product.brand}</h2>
+                        <h2>كارت المنتج ومخزون الموديل: ${product.brand}</h2>
                         <span class="badge-status success">${product.cc}</span>
                     </div>
                     <button class="btn btn-secondary btn-xs btn-edit-row" onclick="App.closeDetailsViewer(); App.Products.openEditProductModal(${product.id});" style="padding: 6px 12px; font-size: 11px; margin-left: 10px; border-radius: 6px;" data-permission="edit">
@@ -240,7 +240,7 @@ App.Products = {
                 ${unitsListHtml}
             `;
 
-            App.openDetailsViewer("كرت موديل المنتج وتفاصيل المخزون", contentHtml);
+            App.openDetailsViewer("كارت موديل المنتج وتفاصيل المخزون", contentHtml);
         },
 
         unitsCurrentPage: 1,
