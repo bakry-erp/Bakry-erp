@@ -572,7 +572,7 @@
       },
       {
         "url": "./js/modules/products.js?v=9.4.17-r61",
-        "sha256": "c79109eeace47c9435d4aa4a277324f8cf2d95d0efac94368ec5cccca7303314",
+        "sha256": "c45ab72efc418a80e59bd329121cffad4ca9e87927fef06e29973ad145bcc2cf",
         "required": true
       },
       {
@@ -1062,7 +1062,7 @@
       },
       {
         "url": "./js/modules/products.js",
-        "sha256": "c79109eeace47c9435d4aa4a277324f8cf2d95d0efac94368ec5cccca7303314",
+        "sha256": "c45ab72efc418a80e59bd329121cffad4ca9e87927fef06e29973ad145bcc2cf",
         "required": true
       },
       {
@@ -1472,7 +1472,7 @@
       },
       {
         "url": "./index.html?v=9.4.17-r61-hf59",
-        "sha256": "6ec2408f0e355bce078c8b4da7c9c1c3edd049d4923a2de49495102061074998",
+        "sha256": "f50985dc150ee8581d6595e2b98957345b79ecfed0c5260379bf8d6fd81a0060",
         "required": true
       },
       {
@@ -1682,7 +1682,7 @@
       },
       {
         "url": "./js/modules/hf9-features.js?v=9.4.17-r61-hf59",
-        "sha256": "095ab2fa25fb1997ac63a2d81f00b298f3fc07ce0609950f6855895a5c6b68db",
+        "sha256": "45ccad7cdb594cf0210787ff44bc4e8033d831dff0bf5be8a60c10a997ae19dc",
         "required": true
       },
       {
