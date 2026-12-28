@@ -104,3 +104,16 @@
 .hf9-risk-limit-input{width:100%;min-width:0;padding:7px;border:1px solid var(--border-color);border-radius:7px;background:var(--input-bg,var(--surface-2));color:var(--text-primary)}
 .hf9-risk-limit-control small,.hf9-risk-meta{grid-column:1/-1;color:var(--text-secondary);font-size:10px;line-height:1.45}
 @media(max-width:700px){.sale-unit-lookup-result{align-items:flex-start;flex-direction:column}.hf9-risk-limit-control{min-width:120px}}
+
+/* HF59 — two-tab completed-contract customer register. */
+.fully-paid-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.fully-paid-tab{padding:10px 14px;border:1px solid var(--border-color);border-radius:10px;background:var(--surface-2);color:var(--text-primary);font-weight:800;cursor:pointer}
+.fully-paid-tab[aria-selected="true"]{background:var(--primary-color,#f59e0b);border-color:var(--primary-color,#f59e0b);color:#172033}
+.fully-paid-contracts-cell{min-width:260px}
+.fully-paid-contract-state{display:grid;gap:4px;padding:8px 9px;margin:3px 0;border:1px solid var(--border-color);border-radius:8px;background:var(--surface-2)}
+.fully-paid-contract-state>div{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.fully-paid-contract-state small{font-size:11px;color:var(--text-secondary);line-height:1.5}
+.fully-paid-contract-done,.fully-paid-contract-open,.fully-paid-contract-review{display:inline-flex;align-items:center;padding:3px 7px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap}
+.fully-paid-contract-done{background:#dcfce7;color:#166534;border:1px solid #86efac}
+.fully-paid-contract-open{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.fully-paid-contract-review{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}

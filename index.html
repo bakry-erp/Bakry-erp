@@ -407,7 +407,7 @@
                                 <span class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></span><span class="stat-copy"><span class="stat-label">أقساط متبقية</span><strong id="dashboard-customer-remaining">—</strong><small>عليهم التزام تقسيط قائم</small></span>
                             </button>
                             <button type="button" class="dashboard-customer-stat paid" onclick="App.switchTab('fully-paid-customers');" aria-label="عرض العملاء الذين أتموا سداد الأقساط">
-                                <span class="stat-icon"><i class="fa-solid fa-circle-check"></i></span><span class="stat-copy"><span class="stat-label">أتموا سداد الأقساط</span><strong id="dashboard-customer-paid">—</strong><small>كل عقود التقسيط مكتملة</small></span>
+                                <span class="stat-icon"><i class="fa-solid fa-circle-check"></i></span><span class="stat-copy"><span class="stat-label">أتموا سداد الأقساط</span><strong id="dashboard-customer-paid">—</strong><small>عملاء لديهم عقد مكتمل على الأقل</small></span>
                             </button>
                             <button type="button" class="dashboard-customer-stat cash-only" onclick="App.switchTab('customers').then(() => { document.getElementById('cust-filter-type').value='cash-only-purchases'; App.Customers.search(); });" aria-label="عرض العملاء الذين اشتروا نقداً فقط">
                                 <span class="stat-icon"><i class="fa-solid fa-money-bill-wave"></i></span><span class="stat-copy"><span class="stat-label">عملاء الكاش فقط</span><strong id="dashboard-customer-cash-only">—</strong><small>شراء نقدي دون عقود تقسيط</small></span>
@@ -2866,12 +2866,16 @@
                 <!-- Fully paid contracts — derived from live SQLite customers/sales/installments/units. -->
                 <div id="fully-paid-customers-page" class="page">
                     <div class="page-title-row">
-                        <div><h1><i class="fa-solid fa-circle-check text-green"></i> العملاء المنتهية أقساطهم</h1><p class="subtitle">العملاء الذين اكتمل سداد جميع عقود التقسيط الخاصة بهم، ويُعرض كل عميل مرة واحدة.</p></div>
+                        <div><h1><i class="fa-solid fa-circle-check text-green"></i> العملاء المنتهية أقساطهم</h1><p class="subtitle">كل عميل لديه عقد تقسيط واحد على الأقل انتهى سداده، حتى لو كانت له عقود أخرى مستمرة.</p></div>
                         <div class="pager-actions"><button class="btn btn-secondary" type="button" onclick="App.FullyPaidCustomers.render(true)"><i class="fa-solid fa-rotate"></i> تحديث</button><button class="btn btn-secondary" type="button" onclick="App.FullyPaidCustomers.exportExcel()"><i class="fa-solid fa-file-excel"></i> Excel</button><button class="btn btn-secondary" type="button" onclick="App.FullyPaidCustomers.exportWord()"><i class="fa-solid fa-file-word"></i> Word</button><button class="btn btn-secondary" type="button" onclick="App.FullyPaidCustomers.exportPdf()"><i class="fa-solid fa-file-pdf"></i> PDF</button></div>
                     </div>
                     <div class="inventory-audit-summary" id="fully-paid-summary"></div>
-                    <div class="search-filter-card mt-3"><div class="search-inputs"><div class="form-group flex-1"><input id="fully-paid-search" type="search" autocomplete="off" placeholder="بحث داخل الصفحة: اسم العميل أو الهاتف أو الفاتورة أو الشاسيه أو الرقم القومي أو الموتور..." oninput="App.FullyPaidCustomers.search()"></div><span id="fully-paid-count" class="text-secondary text-xs">0 عميل</span><span id="fully-paid-status" class="text-secondary text-xs"></span></div></div>
-                    <div class="card glass-card mt-4"><div class="table-responsive"><table class="data-table"><thead><tr><th>العميل</th><th>الهاتف</th><th>الرقم القومي</th><th>الفواتير</th><th>تواريخ البيع</th><th>الفروع</th><th>المركبات</th><th>الشاسيهات</th><th>المواتير</th><th>إجمالي قيمة العقود</th><th>إجمالي المسدد</th><th>آخر سداد</th><th>الملف</th></tr></thead><tbody id="fully-paid-table-body"><tr><td colspan="13" class="text-center text-muted">لم يتم تحميل البيانات بعد.</td></tr></tbody></table></div><div class="pagination-row"><span id="fully-paid-pagination-info" class="text-secondary text-xs">عرض 0 من 0</span><div class="pager-actions"><button class="btn btn-secondary" id="fully-paid-prev" type="button" onclick="App.FullyPaidCustomers.prevPage()">السابق</button><button class="btn btn-secondary" id="fully-paid-next" type="button" onclick="App.FullyPaidCustomers.nextPage()">التالي</button></div></div></div>
+                    <div class="fully-paid-tabs" role="tablist" aria-label="تصنيف العملاء حسب عدد العقود">
+                        <button id="fully-paid-tab-single" class="fully-paid-tab" type="button" role="tab" aria-selected="true" onclick="App.FullyPaidCustomers.switchTab('single')">عملاء لديهم عقد واحد مكتمل</button>
+                        <button id="fully-paid-tab-multiple" class="fully-paid-tab" type="button" role="tab" aria-selected="false" onclick="App.FullyPaidCustomers.switchTab('multiple')">عملاء لديهم عقود متعددة وأنهوا عقدًا أو أكثر</button>
+                    </div>
+                    <div class="search-filter-card mt-3"><div class="search-inputs"><div class="form-group flex-1"><input id="fully-paid-search" type="search" autocomplete="off" placeholder="بحث باسم العميل أو الهاتف أو الفاتورة أو الشاسيه أو الموتور أو الرقم القومي..." oninput="App.FullyPaidCustomers.search()"></div><span id="fully-paid-count" class="text-secondary text-xs">0 عميل</span><span id="fully-paid-status" class="text-secondary text-xs" role="status" aria-live="polite"></span></div></div>
+                    <div class="card glass-card mt-4"><div class="table-responsive"><table class="data-table"><thead><tr><th>العميل</th><th>الهاتف</th><th>الرقم القومي</th><th>عدد العقود</th><th>عقود مكتملة</th><th>عقود مستمرة</th><th>تفاصيل كل عقد وحالته</th><th>إجمالي قيمة العقود</th><th>إجمالي المسدد</th><th>آخر سداد</th><th>الملف</th></tr></thead><tbody id="fully-paid-table-body"><tr><td colspan="11" class="text-center text-muted">لم يتم تحميل البيانات بعد.</td></tr></tbody></table></div><div class="pagination-row"><span id="fully-paid-pagination-info" class="text-secondary text-xs">عرض 0 من 0</span><div class="pager-actions"><button class="btn btn-secondary" id="fully-paid-prev" type="button" onclick="App.FullyPaidCustomers.prevPage()">السابق</button><button class="btn btn-secondary" id="fully-paid-next" type="button" onclick="App.FullyPaidCustomers.nextPage()">التالي</button></div></div></div>
                 </div>
 
                 <!-- EXE-only Legal Cases page; uses the independent cases_records SQLite module. -->
@@ -4064,7 +4068,7 @@
             </div>
             <div class="modal-body scroll-y" id="viewer-modal-body"><div class="empty-state">اختر سجلًا لعرض تفاصيله.</div></div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" onclick="App.closeDetailsViewer()">إغلاق الكرت</button>
+                <button type="button" class="btn btn-secondary" onclick="App.closeDetailsViewer()">إغلاق الكارت</button>
             </div>
         </div>
     </div>
