@@ -117,6 +117,8 @@ test('AI source parses and keeps offline SQLite lookup independent of model read
   assert.match(source, /async function readLocalStore\(name\)/);
   assert.match(source, /async function queryLocalUnitSupplierAnswer\(question\)/);
   assert.match(source, /function formatLocalAnswerForQuestion\(question, answer\)/);
+  assert.match(source, /رقم الهاتف\|رقم الموبايل/);
+  assert.match(source, /العنوان\|عنوان/);
   assert.match(source, /function localInstallmentCalculation\(question\)/);
   assert.match(source, /function localInstallmentBalance\(row\)/);
   assert.match(source, /const pageHelpAnswer = !needsData \? localProgramHelpAnswer\(question\) : null/);
