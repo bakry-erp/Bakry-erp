@@ -944,7 +944,7 @@
       .replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)));
     const number = value => Number(String(value || '').replace(/,/g, ''));
     const moneyText = value => Number(value).toLocaleString('ar-EG', {maximumFractionDigits:2});
-    const countFirst = normalized.match(/(\d+(?:\.\d+)?)\s*(?:قسط|اقساط|شهر|شهور)\s*(?:كل|و)?\s*(?:قيمة\s*)?(?:القسط|كل قسط)\s*([\d,.]+)/);
+    const countFirst = normalized.match(/(\d+(?:\.\d+)?)\s*(?:قسط|اقساط|شهر|شهور).*?(?:كل قسط|القسط الواحد|قيمة القسط)\s*([\d,.]+)/);
     const amountFirst = normalized.match(/(?:كل قسط|القسط الواحد|قيمة القسط|القسط)\s*([\d,.]+).*?(?:عددهم|عدد|لمدة|على)\s*(\d+(?:\.\d+)?)\s*(?:قسط|اقساط|شهر|شهور)/);
     const divideMatch = normalized.match(/(?:اقسم|قسم|وزع|توزيع|المبلغ|مبلغ)\s*([\d,.]+).*?(?:على|علي)\s*(\d+(?:\.\d+)?)\s*(?:قسط|اقساط|شهر|شهور)/);
     if (/(?:قسط|اقساط|شهر|شهور)/.test(normalized)) {
