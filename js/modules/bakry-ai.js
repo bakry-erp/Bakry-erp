@@ -445,6 +445,7 @@
       }else if(selection.match){
         const {p,productUnits}=selection.match,supplier=(suppliers||[]).find(s=>Number(s.id)===Number(p.supplierId));
         lines.push('بيانات الصنف: '+(p.brand||'—')+' '+(p.year||'')+' '+(p.cc||''),
+          'النوع: '+(p.type||productUnits.find(u=>u.type)?.type||'غير محدد'),
           'الكود: '+(p.code||'—')+' | السعر المسجل: '+money(p.price)+' | المورد: '+(supplier?.name||'—'),
           'إجمالي الوحدات: '+productUnits.length+' | المتاح: '+productUnits.filter(u=>u.status==='متاح').length+' | المباع/غير المتاح: '+productUnits.filter(u=>u.status!=='متاح').length);
         for(const unit of productUnits.slice(0,20))
