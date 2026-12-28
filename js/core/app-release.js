@@ -10,7 +10,8 @@
     node.textContent = RELEASE_VERSION;
     node.setAttribute('aria-label', `إصدار البرنامج ${RELEASE_VERSION}`);
   });
-  window.BakryAppRelease = Object.freeze({ version: RELEASE_VERSION, build: 'R6.1', hotfixRevision: 59, notes: [
+  window.BakryAppRelease = Object.freeze({ version: RELEASE_VERSION, build: 'R6.1', hotfixRevision: 60, notes: [
+    'HF60: إضافة حقل النوع الموحد للموتوسيكل والاسكوتر والاسكوتر الكهرباء والتروكسيل والفيسبا والتوك توك والسيارات في تعريف الموديل والوحدة والمخزون والمشتريات، مع حفظ النوع وربطه بالوحدة تلقائيًا. توسيع Bakry AI للبحث بالتصنيف وعرض النوع من بيانات SQLite المحلية، مع احترام صلاحيات العرض وعدم تعديل السجلات. تم فحص صياغة ملف الإصدار لمنع خطأ Unexpected string. لا تغيير في V9.4.17 R6.1 أو SQLite schema 8 أو Worker protocol 13 أو نظام PyInstaller وتوافق Windows 7 وWindows 10/11.',
     'HF59: توحيد إجمالي الإيرادات المقبوضة وصافي حركات الخزينة مع رصيد صندوق المعرض، وتفعيل إجمالي المصروفات والمشتريات الفعلية مع منع ازدواج فواتير الشراء ومدفوعات الموردين.',
     'HF59: تسريع كارت بيانات العملاء والضامنين، وتوحيد كتابة كارت بدل كارت في واجهة البرنامج.',
     'HF59: تطوير مؤشر مخاطر الضامنين بمستويات متدرجة وحد تحمل مستقل قابل للضبط وأسباب واضحة للتقييم.',
