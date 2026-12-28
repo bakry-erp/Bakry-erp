@@ -1,0 +1,39 @@
+name: Prepare HF60 Manifest Once
+
+on:
+  push:
+    branches:
+      - feature/hf60-showroom-type-ai
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    if: contains(github.event.head_commit.message, '[prepare-hf60-manifest]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout HF60 source
+        uses: actions/checkout@v4
+        with:
+          ref: feature/hf60-showroom-type-ai
+          fetch-depth: 0
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Generate canonical resource hashes
+        run: node scripts/release/prepare-release-manifest.mjs --write
+      - name: Commit canonical manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add release.json
+          if git diff --cached --quiet; then
+            echo "Manifest hashes already canonical."
+            exit 0
+          fi
+          git commit -m "chore: regenerate canonical HF60 resource hashes"
+          git push origin HEAD:feature/hf60-showroom-type-ai
