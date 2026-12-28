@@ -27,7 +27,8 @@
   };
   const monthAge = (from, to) => {
     let months = (to.getFullYear() - from.getFullYear()) * 12 + to.getMonth() - from.getMonth();
-    if (to.getDate() < from.getDate()) months -= 1;
+    while (months > 0 && addMonths(from, months) > to) months -= 1;
+    while (addMonths(from, months + 1) <= to) months += 1;
     return Math.max(0, months);
   };
   const amountMinor = value => {
@@ -53,7 +54,6 @@
   };
   const computeSixMonthAudit = (sales, installments, customers, units, products, asOf = new Date()) => {
     const today = new Date(asOf.getFullYear(), asOf.getMonth(), asOf.getDate());
-    const cutoff = addMonths(today, -6);
     const customersById = new Map((customers || []).map(row => [Number(row.id), row]));
     const unitsById = new Map((units || []).map(row => [Number(row.id), row]));
     const productsById = new Map((products || []).map(row => [Number(row.id), row]));
@@ -81,7 +81,7 @@
       // The clock starts at the oldest installment that still has an unpaid balance,
       // not at contract creation or the first installment of the original schedule.
       const firstUnpaid = outstanding[0];
-      if (firstUnpaid.due > cutoff) continue;
+      if (addMonths(firstUnpaid.due, 6) > today) continue;
       const customer = customersById.get(Number(sale.customerId ?? sale.customer_id));
       if (!customer) continue;
       const unit = unitsById.get(Number(sale.unitId ?? sale.unit_id));
