@@ -377,7 +377,7 @@
       },
       {
         "url": "./js/data/moto-db-records.js?v=9.4.17-r61-hf59",
-        "sha256": "ce0a120615a4f68960a1c2fc2296b58405f93d6734bdf72c29277abf4efb3536",
+        "sha256": "1b8150e573c81190c7369cbe1fef54b074278640359f12408d0562cc7d8e68d2",
         "required": true
       },
       {
@@ -552,32 +552,32 @@
       },
       {
         "url": "./js/modules/dashboard.js?v=9.4.17-r61-hf59",
-        "sha256": "87c73f88cfcdd82849dd0877b9f6aea3e11f7a3e4a70df9f71934e5d4a0d32fd",
+        "sha256": "0b9d442e6361c7cae245f70b9e6835d0356a355dfd6acbfb5dee89161dedee93",
         "required": true
       },
       {
         "url": "./js/modules/customers.js?v=9.4.17-r61-hf59",
-        "sha256": "f85916315f1e6afbd58ea5c1bf08b253c67a08570f76b63a3a69368754858940",
+        "sha256": "318f9e5e6e5d0b49dafbe83fc482ab3d2d93ef30d5712d87fac86204b9c948ba",
         "required": true
       },
       {
         "url": "./js/modules/guarantors.js?v=9.4.17-r61-hf59",
-        "sha256": "4c8e4d5592855553b338b5c41e4713a8e044624ece94277a7934741c2147179c",
+        "sha256": "8a275835e9723bc9132cd1aefd3d9375a2de482a0a47d2c7551c9dce42886fee",
         "required": true
       },
       {
         "url": "./js/modules/suppliers.js?v=9.4.17-r61",
-        "sha256": "d4b2d0b5ccda208d1ac273d9d6ecf1cd186a172266ba63a5515aa57d76c9fcb3",
+        "sha256": "3d2b3924561a715b176c9decaada2fdd50eedabe0de09ec3ec337f0e2137d1ae",
         "required": true
       },
       {
         "url": "./js/modules/products.js?v=9.4.17-r61",
-        "sha256": "1f6125d0bb668d8bc6acf04ded44f1bdc7b1cb7891a5d16a3059456e03d7c688",
+        "sha256": "27f0415d5c65f9d4b839bc0037bcced16a00fb377525ec7bf7c3f32ed2a493b6",
         "required": true
       },
       {
         "url": "./js/modules/sales.js?v=9.4.17-r61-hf59",
-        "sha256": "f30a56cf0b5cbc84f3b1dc48148392d993372b5f6a7e1f037307bfc733994321",
+        "sha256": "aec4912014414e5f02a082346c2176967d913722edd80c284f7c3bf84efbb11b",
         "required": true
       },
       {
@@ -587,12 +587,12 @@
       },
       {
         "url": "./js/modules/accounting.js?v=9.4.17-r61-hf59",
-        "sha256": "c032daa4db2c0e57fa1da70c85463e7af5a5f1dd089b5f4bf63adb47bd1da12f",
+        "sha256": "92145d387e5bcc3f8c28706794d59656d10825a89cea70418f893412510627fa",
         "required": true
       },
       {
         "url": "./js/modules/defaults.js?v=9.4.17-r61",
-        "sha256": "5cd1aa0369584836daebdd0c4cbf78f88d23204c590f176ab3c61b3d67aaeddd",
+        "sha256": "cf60b408ad3529f8ba28622d8663df6915aaf5e7f061542436b4bca0f1ff9d23",
         "required": true
       },
       {
@@ -682,7 +682,7 @@
       },
       {
         "url": "./js/core/app-release.js?v=9.4.17-r61-hf59",
-        "sha256": "9e338bc6d677b021d7020d1d0fdf1f3b2b01459274201d6e5db91f36609c463f",
+        "sha256": "7f068989941074ce5cfa2902eecc7e320d7549619b32a2f076028c4eeca13822",
         "required": true
       },
       {
@@ -1472,7 +1472,7 @@
       },
       {
         "url": "./index.html?v=9.4.17-r61-hf59",
-        "sha256": "0c0c41ec3d8136e4a57d7af44e36ddbfce57815b766f424ad6f0045df7f70a7c",
+        "sha256": "15747817b1c7056582baf17bf0e9bb393b2f2da70e736afa3e39f6b8b615abd9",
         "required": true
       },
       {
@@ -1642,7 +1642,7 @@
       },
       {
         "url": "./js/modules/fully-paid-customers.js?v=9.4.17-r61-hf59",
-        "sha256": "444b0d331de7891b6b622323bc4dbc3bf8c86db8a7d8b8015684371c5d85ce7f",
+        "sha256": "6ab6fa14089b16fbe5d01d5739628204e5371852ef7f9a3f5f3e6013d207c08d",
         "required": true
       },
       {
@@ -1662,7 +1662,7 @@
       },
       {
         "url": "./js/data/customer-installment-status.js?v=9.4.17-r61-hf59",
-        "sha256": "7a67da2fd8313b189a6d0aba625407bba6ab93ef5ef10b1abaf222e32e13f265",
+        "sha256": "7442f7e20759a7d8870ca78a137bc393ca7283d775223106d671d830f812b375",
         "required": true
       },
       {
@@ -1682,7 +1682,7 @@
       },
       {
         "url": "./js/modules/hf9-features.js?v=9.4.17-r61-hf59",
-        "sha256": "a895eaab020a3ecc90d3bf16fd21e1da299eef38055ccec03990b1cdef2ee97e",
+        "sha256": "b0c6f54dc8b7676cdd16e231d6c006b6afd6aeebafdf956b7a1306ffd12ef840",
         "required": true
       },
       {
@@ -1722,7 +1722,7 @@
       },
       {
         "url": "./js/modules/treasury-reconciliation.js?v=9.4.17-r61-hf59",
-        "sha256": "e1aebbeb13a64dff4767ad7c5b9d46c6d08751efee2a76181f6b5edfbcf1c6a7",
+        "sha256": "ac6be41fc483a659c8a5bcb4955b9c6f49393f60fc8b1388b82091bda0a8747f",
         "required": true
       },
       {
@@ -1732,7 +1732,7 @@
       },
       {
         "url": "./css/hf21-finance-layout.css?v=9.4.17-r61-hf59",
-        "sha256": "1e4dc0794ed9d3cf6a5776c4ebab25ffa165650ed0e090cc33899c623a1c3b1e",
+        "sha256": "6e03995c40719c06f657f1294d1b43d930bfff93691715fa8b61020a1ac2c249",
         "required": true
       },
       {
@@ -1742,7 +1742,7 @@
       },
       {
         "url": "./js/modules/live-metrics.js?v=9.4.17-r61-hf59",
-        "sha256": "a8b251e9197170b5c1d4c1677dedafb17a55dd24ed7d6955c2913ebd9f4fe76e",
+        "sha256": "c4fbd4a0ecefae7edd5c0ebc24b92f98d42d505499f5ff8e7d13ce5e623569fd",
         "required": true
       },
       {
@@ -1752,7 +1752,7 @@
       },
       {
         "url": "./css/desktop-notification-center.css?v=9.4.17-r61-hf59",
-        "sha256": "f368c308a8bfe7249b1925ca2c93e80375ea3f8c75a0e1f7f56f990f56042466",
+        "sha256": "7ae15a0f8baa60ee1c1346f8485afd652ce9cb9508778c74a3089ed19a1128e5",
         "required": true
       },
       {
