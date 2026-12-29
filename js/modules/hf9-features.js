@@ -194,7 +194,7 @@
   }
   function purchaseLineValues(line){
     const product=line.querySelector('.hf9-line-product'),productRow=(window.__hf9Products||[]).find(row=>Number(row.id)===Number(product?.value));
-    const split=selector=>String(line.querySelector(selector)?.value||'').split(/[\\n,؛;]+/).map(value=>value.trim()).filter(Boolean);
+    const split=selector=>String(line.querySelector(selector)?.value||'').split(/[\n,؛;]+/).map(value=>value.trim()).filter(Boolean);
     return {productName:productRow?.name||productRow?.productName||productRow?.brand||'منتج غير محدد',qty:Number(line.querySelector('.hf9-line-qty')?.value),cost:Number(line.querySelector('.hf9-line-cost')?.value),type:line.querySelector('.hf9-line-type')?.value||'',color:line.querySelector('.hf9-line-color')?.value?.trim()||'',chassis:split('.hf9-line-chassis'),motors:split('.hf9-line-motor')};
   }
   function commitPurchaseLine(){
