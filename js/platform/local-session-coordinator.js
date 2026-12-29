@@ -1,4 +1,4 @@
-/* Bakry ERP V9.4.17 — Local-only shared session with a one-hour idle timeout. */
+/* Bakry ERP V9.4.18 R6.2 HF62 — Local-only shared session with a one-hour idle timeout. */
 (() => {
   'use strict';
   const KEY = 'bakry_local_shared_session_v1';

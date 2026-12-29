@@ -1,4 +1,4 @@
-/* Bakry ERP V9.4.17 R6.1 — HF19 audit; HF26 indexed matching and cached reads. */
+/* Bakry ERP V9.4.18 R6.2 HF62 — HF19 audit; HF26 indexed matching and cached reads. */
 (function () {
   'use strict';
 

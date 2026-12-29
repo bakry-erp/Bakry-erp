@@ -2420,7 +2420,7 @@ body {
         print-color-adjust: exact !important;
     }
 
-    body > :not(#receipt-print-modal) {
+    body:not(.bakry-a4-print-isolated):not(.bakry-a4-print-page):not(.bakry-printing-monthly-dues) > :not(#receipt-print-modal) {
         display: none !important;
     }
 

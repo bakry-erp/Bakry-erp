@@ -725,7 +725,8 @@ App.Reports = {
             const rows=this.monthlyDuesExportRows();if(!rows.length){alert('لا توجد بيانات لتصديرها.');return;}
             const keys=Object.keys(rows[0]);
             const table='<table><thead><tr>'+keys.map(k=>'<th>'+REPORT_HTML_ESCAPE(k)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+keys.map(k=>'<td>'+REPORT_HTML_ESCAPE(row[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
-            const html='<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><style>body{font-family:Arial;direction:rtl}h1,h2{text-align:center}table{border-collapse:collapse;width:100%;font-size:9pt}th,td{border:1px solid #cbd5e1;padding:5px;text-align:right}th{background:#e8eef5}</style><h1>معرض البكري</h1><h2>كشف التحصيل الشهري والمستحقات</h2><p>الشهر: '+REPORT_HTML_ESCAPE(document.getElementById('rep-monthly-dues-period')?.value||'')+'</p>'+table+'</html>';
+            const html='<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>كشف التحصيل الشهري والمستحقات</title></head><body><h1>معرض البكري</h1><h2>كشف التحصيل الشهري والمستحقات</h2><p>الشهر: '+REPORT_HTML_ESCAPE(document.getElementById('rep-monthly-dues-period')?.value||'')+'</p>'+table+'</body></html>';
+            if(window.BakryDocumentExport?.downloadWord){window.BakryDocumentExport.downloadWord({html,filename:'كشف_التحصيل_والمستحقات.doc',orientation:'landscape'});return;}
             const blob=new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
             a.href=url;a.download='كشف_التحصيل_والمستحقات.doc';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
         },

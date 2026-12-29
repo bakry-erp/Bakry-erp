@@ -1,4 +1,4 @@
-/* Bakry ERP V9.4.17 R6.1 — customers with at least one completed installment contract. Read-only SQLite view. */
+/* Bakry ERP V9.4.18 R6.2 HF62 — customers with at least one completed installment contract. Read-only SQLite view. */
 (() => {
   'use strict';
   const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -110,7 +110,13 @@
     nextPage(){const count=this.filtered.filter(row=>this.activeTab==='multiple'?!row.singleContract:row.singleContract).length;this.page=Math.min(Math.max(1,Math.ceil(count/this.pageSize)),this.page+1);this.renderPage();},
     exportRows(){return this.filtered.filter(row=>this.activeTab==='multiple'?!row.singleContract:row.singleContract).map(row=>[row.customerName,row.phone,row.nid,row.contractsCount,row.completedContractsCount,row.remainingContractsCount,row.contracts.map(c=>c.invoiceNo+': '+c.status+' (متبقي '+money(c.remainingAmount)+' ج.م)').join(' | '),row.saleAmount,row.paidAmount,dateValue(row.lastPaidDate)]);},
     exportExcel(){if(!window.XLSX){alert('مكتبة Excel غير متاحة.');return;}const rows=[['العميل','الهاتف','الرقم القومي','عدد العقود','عقود مكتملة','عقود غير مكتملة','تفاصيل العقود','إجمالي قيمة العقود','إجمالي المسدد','آخر سداد'],...this.exportRows()];const sheet=XLSX.utils.aoa_to_sheet(rows),book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,sheet,'العملاء المنتهية أقساطهم');XLSX.writeFile(book,'Bakry_Completed_Installment_Customers.xlsx');},
-    exportWord(){const rows=this.exportRows();if(!rows.length){alert('لا توجد بيانات للتصدير.');return;}const html='<html><head><meta charset="utf-8"></head><body dir="rtl"><h2>العملاء المنتهية أقساطهم</h2><table border="1"><tr><th>العميل</th><th>الهاتف</th><th>الرقم القومي</th><th>عدد العقود</th><th>المكتملة</th><th>غير المكتملة</th><th>تفاصيل العقود</th><th>إجمالي العقود</th><th>المسدد</th><th>آخر سداد</th></tr>'+rows.map(row=>'<tr>'+row.map(value=>'<td>'+esc(value)+'</td>').join('')+'</tr>').join('')+'</table></body></html>';const blob=new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Bakry_Completed_Installment_Customers.doc';a.click();URL.revokeObjectURL(url);},
+    exportWord(){
+      const rows=this.exportRows();if(!rows.length){alert('لا توجد بيانات للتصدير.');return;}
+      const headers=['العميل','الهاتف','الرقم القومي','عدد العقود','عقود مكتملة','عقود غير مكتملة','تفاصيل العقود','إجمالي قيمة العقود','إجمالي المسدد','آخر سداد'];
+      const html='<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>العملاء المنتهية أقساطهم</title></head><body><h1>معرض البكري</h1><h2>العملاء المنتهية أقساطهم</h2><table><thead><tr>'+headers.map(key=>'<th>'+esc(key)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(value=>'<td>'+esc(value)+'</td>').join('')+'</tr>').join('')+'</tbody></table></body></html>';
+      if(window.BakryDocumentExport?.downloadWord){window.BakryDocumentExport.downloadWord({html,filename:'Bakry_Completed_Installment_Customers.doc',orientation:'landscape'});return;}
+      const blob=new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Bakry_Completed_Installment_Customers.doc';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+    },
     exportPdf(){const rows=this.exportRows();if(!rows.length){alert('لا توجد بيانات للتصدير.');return;}if(window.BakryInventoryAuditPDF?.exportRows){window.BakryInventoryAuditPDF.exportRows({title:'العملاء المنتهية أقساطهم',headers:['العميل','الهاتف','الرقم القومي','عدد العقود','المكتملة','غير المكتملة','تفاصيل العقود','إجمالي العقود','المسدد','آخر سداد'],rows,filename:'Bakry_Completed_Installment_Customers.pdf'});return;}window.print();}
   };
   document.addEventListener('DOMContentLoaded',()=>{const page=document.getElementById('fully-paid-customers-page');if(page&&page.classList.contains('active'))App.FullyPaidCustomers.render();});

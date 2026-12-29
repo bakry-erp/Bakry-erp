@@ -1,4 +1,4 @@
-/* Bakry ERP V9.4.17 R6.1 — additive HF9 follow-up UX and pagination. */
+/* Bakry ERP V9.4.18 R6.2 HF62 — additive HF9 follow-up UX and pagination. */
 (() => {
   'use strict';
   const PAGE_SIZE = 10;

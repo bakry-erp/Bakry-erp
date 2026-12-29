@@ -1,4 +1,4 @@
-/* Bakry ERP V9.4.17 R6.1 — Read-only showroom-wide inventory and operations audit. */
+/* Bakry ERP V9.4.18 R6.2 HF62 — Read-only showroom-wide inventory and operations audit. */
 App.InventoryAudit = {
   currentReport: null,
   _sourceSnapshot: null,
@@ -630,7 +630,9 @@ App.InventoryAudit = {
     try {
       await this.ensureAllSections();
       const html = await this._reportHtmlAsync();
-      this._download(new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'}),`تقرير_الجرد_الشامل_معرض_البكري_${new Date().toISOString().slice(0,10)}.doc`);
+      const filename=`تقرير_الجرد_الشامل_معرض_البكري_${new Date().toISOString().slice(0,10)}.doc`;
+      if(window.BakryDocumentExport?.downloadWord)window.BakryDocumentExport.downloadWord({html,filename,orientation:'landscape'});
+      else this._download(new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'}),filename);
     } catch (error) { alert('تعذر تجهيز ملف Word: ' + (error?.message || error)); }
   },
   async exportPdf() {

@@ -1,4 +1,4 @@
-/* Bakry ERP manual-only updater — V9.4.17 R6.1 with native Windows installer flow. */
+/* Bakry ERP manual-only updater — V9.4.18 R6.2 with native Windows installer flow. */
 (() => {
   'use strict';
   const MANIFEST_URL = new URL('./release.json', document.baseURI || location.href);

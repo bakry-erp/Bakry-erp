@@ -8,7 +8,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_NAME = "BakryERP-V9.4.17-R6.1-Full-Project.zip"
+DEFAULT_NAME = "BakryERP-V9.4.18-R6.2-Full-Project.zip"
 
 def build_archive(output=None):
     destination = Path(output) if output else ROOT / DEFAULT_NAME

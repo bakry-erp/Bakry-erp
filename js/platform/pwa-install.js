@@ -1,4 +1,4 @@
-/* Desktop/mobile install UX for the Bakry ERP PWA — V9.4.17 R6.1.
+/* Desktop/mobile install UX for the Bakry ERP PWA — V9.4.18 R6.2 HF62.
  * Does not share state with the license-manager app.
  */
 (() => {

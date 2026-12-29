@@ -1,4 +1,4 @@
-/* Bakry ERP SQLite Extension Registration SDK — V9.4.17 R6.1.
+/* Bakry ERP SQLite Extension Registration SDK — V9.4.18 R6.2 HF62.
  * New screens/domains register through this additive API; existing ERP modules remain untouched.
  * Extension stores stay pending until a versioned SQL migration is added and deployed.
  */
@@ -117,7 +117,7 @@
   function list() { return Object.freeze([...featureMap.values()]); }
 
   window.BakrySQLiteFeatureRegistration = Object.freeze({
-    version: '9.4.17-r61',
+    version: '9.4.18-r62-hf62',
     registerFeature,
     registerPage,
     get,

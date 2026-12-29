@@ -1,5 +1,5 @@
 /*
- * MotoDB storage-driver contract — V9.4.17 R6.1.
+ * MotoDB storage-driver contract — V9.4.18 R6.2 HF62.
  * SQLite is the only business-data driver: browser OPFS for web/PWA and native SQLite/Python for Windows. IndexedDB is not a database fallback.
  */
 (function installMotoDBStorageAdapter(global) {
