@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const RELEASE = window.BakryAppRelease?.version || 'V9.3.89';
+  const RELEASE = window.BakryAppRelease?.version || 'V9.4.18';
   const DATABASE_NAME = 'bakry_erp_stage_b5_core_probe.sqlite';
   const button = document.getElementById('stage-b52-run');
   const status = document.getElementById('stage-b52-status');

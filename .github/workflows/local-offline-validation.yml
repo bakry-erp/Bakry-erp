@@ -187,25 +187,13 @@ jobs:
         run: python tools/build_frontend_bundle.py
       - name: Package complete tracked project and offline bundle
         shell: pwsh
-        run: python tools/build_project_archive.py --output BakryERP-V9.4.17-R6.1-Full-Project.zip
-      - name: Publish complete source ZIP to HF40 release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-hf40]')
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: V9.4.17-R6.1-HF40
-          name: Bakry ERP V9.4.17 R6.1 HF40
-          body: |
-            Verified offline release containing the integrated DigitalAhmed local AI model.
-            Windows installers and the complete source project are attached by the verified build workflows.
-          files: BakryERP-V9.4.17-R6.1-Full-Project.zip
-          overwrite_files: true
-
+        run: python tools/build_project_archive.py --output BakryERP-V9.4.18-R6.2-Full-Project.zip
       - name: Upload complete project ZIP
         # The release workflow publishes the source ZIP directly; debug artifacts are opt-in only.
         if: vars.BAKRY_KEEP_DEBUG_ARTIFACTS == 'true' && inputs.keep_artifact == true
         uses: actions/upload-artifact@v4
         with:
-          name: BakryERP-V9.4.17-R6.1-Full-Project
-          path: BakryERP-V9.4.17-R6.1-Full-Project.zip
+          name: BakryERP-V9.4.18-R6.2-Full-Project
+          path: BakryERP-V9.4.18-R6.2-Full-Project.zip
           if-no-files-found: error
           retention-days: 1

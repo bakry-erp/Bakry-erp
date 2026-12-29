@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const RELEASE = window.BakryAppRelease?.version || 'V9.3.82';
+  const RELEASE = window.BakryAppRelease?.version || 'V9.4.18';
   const DB_NAME = 'bakry_erp_stage3g_multitab_probe.sqlite';
   const PERSISTENCE_KEY = 'page-reload-persistence-v1';
   const PERSISTENCE_MARKER = 'bakry-stage3g-persistence-v2';

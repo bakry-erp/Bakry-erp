@@ -1,4 +1,4 @@
-/* V9.4.17 R6.1 — HF28 atomic supplier purchase returns over existing SQLite stores. */
+/* V9.4.18 R6.2 HF62 — HF28 atomic supplier purchase returns over existing SQLite stores. */
 (() => {
   'use strict';
   const App = window.App;

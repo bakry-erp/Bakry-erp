@@ -1,4 +1,4 @@
-/* Bakry ERP runtime policy — V9.4.17 R6.1.
+/* Bakry ERP runtime policy — V9.4.18 R6.2 HF62.
  * The current project phase is local-only. Cloud code remains isolated for a future
  * explicitly authorized phase, but no startup, login, backup, or data operation may
  * silently restore or contact a cloud session in this build.

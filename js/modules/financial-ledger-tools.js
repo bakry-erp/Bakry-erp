@@ -1,4 +1,4 @@
-/* V9.4.17 R6.1 — HF28+HF29 expense ledger, legacy review and safe financial reversals. */
+/* V9.4.18 R6.2 HF62 — HF28+HF29 expense ledger, legacy review and safe financial reversals. */
 (() => {
   'use strict';
   const App = window.App;

@@ -88,7 +88,7 @@ def build(output=None):
             raise RuntimeError("HF24.1 authorized treasury cleanup cascade missing from frontend bundle")
         if "للقسط" not in bundled_reconciliation or "!saleInstallments.length" not in bundled_reconciliation:
             raise RuntimeError("HF22 legacy receipt matching fixes missing from frontend bundle")
-        if "9.4.17-r61-hf32" not in bundled_worker or "-hf32" not in bundled_bridge:
+        if "9.4.18-r62-hf62" not in bundled_worker or "9.4.18-r62" not in bundled_bridge or "-hf62" not in bundled_bridge:
             raise RuntimeError("HF30 SQLite worker/bridge cache-busting references missing from frontend bundle")
         bundled_sales_full = archive.read("js/modules/sales.js").decode("utf-8")
         bundled_full_cancel_storage = archive.read("js/data/sqlite-storage-engine.js").decode("utf-8")
@@ -102,6 +102,17 @@ def build(output=None):
             raise RuntimeError("HF30 payment promises fourth-tab integration or cache invalidation is missing")
         if "plansPageSize: 10" not in bundled_installments or "PAGE_SIZE = 10" not in bundled_promises:
             raise RuntimeError("HF30 ten-row pagination defaults are missing from frontend bundle")
+        for required in ("js/platform/document-export.js", "css/document-export.css", "css/hf9-customer-statement.css"):
+            if required not in names:
+                raise RuntimeError("HF62 customer statement/A4 export resource missing from frontend bundle: " + required)
+        bundled_statement = archive.read("js/modules/hf9-features.js").decode("utf-8")
+        bundled_document_export = archive.read("js/platform/document-export.js").decode("utf-8")
+        if "getCustomerStatementData" not in bundled_statement or "كشف الحساب الشامل للعميل" not in bundled_statement or "printCustomerStatement" not in bundled_statement:
+            raise RuntimeError("HF62 comprehensive customer statement or in-tab print action missing from frontend bundle")
+        if "BakryPrintManager" not in bundled_document_export or "downloadWord" not in bundled_document_export:
+            raise RuntimeError("HF62 shared A4 print/Word export runtime missing from frontend bundle")
+        if "getCustomerStatementData" not in archive.read("js/modules/hf9-features.js").decode("utf-8"):
+            raise RuntimeError("HF62 customer statement calculation module missing from frontend bundle")
         if "js/platform/desktop-notification-center.js" not in names or "css/desktop-notification-center.css" not in names:
             raise RuntimeError("HF27 local desktop notification center assets missing from frontend bundle")
         for required in ("js/modules/financial-ledger-tools.js", "js/modules/purchase-returns.js", "css/financial-ledger-tools.css"):

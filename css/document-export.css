@@ -1,0 +1,68 @@
+/* Bakry ERP V9.4.18 — cross-page A4 printing and export layout. */
+.bakry-a4-print-root { display: none; }
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 11mm 10mm 14mm;
+    @bottom-center { content: "صفحة " counter(page) " من " counter(pages); font: 9pt Tahoma, Arial, sans-serif; color: #64748b; }
+  }
+  @page bakryLandscape {
+    size: A4 landscape;
+    margin: 10mm 9mm 13mm;
+    @bottom-center { content: "صفحة " counter(page) " من " counter(pages); font: 9pt Tahoma, Arial, sans-serif; color: #64748b; }
+  }
+  html, body { background: #fff !important; color: #172033 !important; overflow: visible !important; height: auto !important; min-height: 0 !important; }
+  body.bakry-a4-print-isolated > :not(.bakry-a4-print-root) { display: none !important; }
+  body.bakry-a4-print-isolated > .bakry-a4-print-root { display: block !important; position: static !important; inset: auto !important; width: 100% !important; max-width: none !important; max-height: none !important; height: auto !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; color: #172033 !important; box-shadow: none !important; border: 0 !important; page: auto; }
+  body.bakry-a4-print-isolated > .bakry-a4-print-root.is-landscape { page: bakryLandscape; }
+  body.bakry-a4-print-page > :not(#app-wrapper):not(#receipt-print-modal) { display: none !important; }
+  body.bakry-a4-print-page > #app-wrapper { display: block !important; position: static !important; width: 100% !important; max-width: none !important; height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; }
+  body.bakry-a4-print-page #app-wrapper > #bakry-sidebar,
+  body.bakry-a4-print-page #app-wrapper > .sidebar,
+  body.bakry-a4-print-page .top-header,
+  body.bakry-a4-print-page #bakry-breadcrumbs,
+  body.bakry-a4-print-page #local-license-readonly-banner,
+  body.bakry-a4-print-page #trial-mode-banner { display: none !important; }
+  body.bakry-a4-print-page #app-wrapper > .main-content { display: block !important; width: 100% !important; min-width: 0 !important; height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; }
+  body.bakry-a4-print-page .content-wrapper { display: block !important; width: 100% !important; height: auto !important; min-height: 0 !important; max-height: none !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; }
+  body.bakry-a4-print-page .content-wrapper > .page { display: none !important; }
+  body.bakry-a4-print-page .content-wrapper > .page.active { display: block !important; position: static !important; width: 100% !important; height: auto !important; min-height: 0 !important; max-height: none !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; color: #172033 !important; animation: none !important; }
+  body.bakry-a4-print-page .page-title-row button,
+  body.bakry-a4-print-page .no-print,
+  body.bakry-a4-print-page [data-bakry-print-control],
+  body.bakry-a4-print-isolated .no-print,
+  body.bakry-a4-print-isolated [data-bakry-print-control] { display: none !important; }
+  body.bakry-a4-print-page .table-responsive,
+  body.bakry-a4-print-page .scroll-y,
+  body.bakry-a4-print-page .content-scroll,
+  body.bakry-a4-print-isolated .table-responsive { display: block !important; max-height: none !important; height: auto !important; overflow: visible !important; }
+  body.bakry-a4-print-page table,
+  body.bakry-a4-print-isolated table { width: 100% !important; border-collapse: collapse !important; page-break-inside: auto !important; break-inside: auto !important; table-layout: auto; }
+  body.bakry-a4-print-page thead,
+  body.bakry-a4-print-isolated thead { display: table-header-group !important; }
+  body.bakry-a4-print-page tfoot,
+  body.bakry-a4-print-isolated tfoot { display: table-footer-group !important; }
+  body.bakry-a4-print-page tr,
+  body.bakry-a4-print-isolated tr { page-break-inside: avoid !important; break-inside: avoid !important; }
+  body.bakry-a4-print-page h1,
+  body.bakry-a4-print-page h2,
+  body.bakry-a4-print-page h3,
+  body.bakry-a4-print-isolated h1,
+  body.bakry-a4-print-isolated h2,
+  body.bakry-a4-print-isolated h3 { page-break-after: avoid !important; break-after: avoid !important; }
+  body.bakry-a4-print-page .card,
+  body.bakry-a4-print-page .hf9-panel,
+  body.bakry-a4-print-page .hf31-credit-section,
+  body.bakry-a4-print-isolated .a4-keep-together { box-shadow: none !important; background: #fff !important; color: #172033 !important; }
+  body.bakry-a4-print-page .receipt-wrapper,
+  body.bakry-a4-print-isolated .receipt-wrapper { page-break-inside: auto !important; break-inside: auto !important; page-break-after: auto !important; }
+  body.bakry-a4-print-page .receipt-wrapper table tr,
+  body.bakry-a4-print-isolated .receipt-wrapper table tr { page-break-inside: avoid !important; break-inside: avoid !important; }
+  body.bakry-a4-print-page .hf9-credit-tabs-nav,
+  body.bakry-a4-print-page .hf9-credit-tabs-nav button { display: none !important; }
+  body.bakry-a4-print-page .hf9-credit-tab-panel[hidden] { display: none !important; }
+  body.bakry-a4-print-page .hf9-credit-tab-panel:not([hidden]) { display: block !important; }
+  body.bakry-a4-print-isolated .bakry-a4-print-root,
+  body.bakry-a4-print-page .page.active { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+}

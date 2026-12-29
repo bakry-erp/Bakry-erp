@@ -1,4 +1,4 @@
-/* Bakry ERP SQLite license repository — V9.4.17 R6.1.
+/* Bakry ERP SQLite license repository — V9.4.18 R6.2 HF62.
  * License and business databases share one Dedicated Worker/OPFS lease.
  * Closing the license database must never terminate the shared worker or business database.
  */

@@ -233,13 +233,11 @@
       const keys = Object.keys(rows[0] || {'اسم العميل':''});
       const header = keys.map(key => '<th>' + esc(key) + '</th>').join('');
       const body = rows.map(row => '<tr>' + keys.map(key => '<td>' + esc(row[key]) + '</td>').join('') + '</tr>').join('');
-      const html = '<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><style>' +
-        'body{font-family:Arial;direction:rtl}h1{text-align:center;color:#17365d}' +
-        'table{border-collapse:collapse;width:100%;font-size:10pt}th,td{border:1px solid #ccd5df;padding:6px;text-align:right}' +
-        'th{background:#17365d;color:white}</style><h1>' + esc(BRANDING.name || 'معرض البكري') +
+      const html = '<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>جرد تجاوز 6 شهور</title></head><body><h1>' + esc(BRANDING.name || 'معرض البكري') +
         '</h1><h2>تقرير العملاء المتجاوزين 6 شهور دون سداد</h2><p>تاريخ التقرير: ' +
-        esc(new Date().toLocaleDateString('ar-EG')) + ' — عدد العملاء: ' + rows.length +
-        '</p><table><thead><tr>' + header + '</tr></thead><tbody>' + body + '</tbody></table></html>';
+        esc(new Date().toLocaleDateString('ar-EG')) + ' — عدد العقود المؤهلة: ' + rows.length +
+        '</p><table><thead><tr>' + header + '</tr></thead><tbody>' + body + '</tbody></table></body></html>';
+      if(window.BakryDocumentExport?.downloadWord){window.BakryDocumentExport.downloadWord({html,filename:'جرد_تجاوز_6_شهور.doc',orientation:'landscape'});return;}
       const blob = new Blob(['\ufeff', html], {type:'application/msword;charset=utf-8'});
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a'); link.href = url; link.download = 'جرد_تجاوز_6_شهور.doc'; link.click();

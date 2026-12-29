@@ -1,4 +1,4 @@
-/* Bakry ERP V9.3.46 — Offline, direct-download Arabic PDF renderer. */
+/* Bakry ERP V9.4.18 R6.2 HF62 — Offline, direct-download Arabic PDF renderer. */
 (() => {
   'use strict';
 
@@ -30,7 +30,7 @@
     return canvas;
   }
 
-  function drawBase(ctx, report, pageNumber, pageLabel) {
+  function drawBase(ctx, report, pageNumber, pageLabel, totalPages = 0) {
     ctx.fillStyle = COLORS.white;
     ctx.fillRect(0, 0, PAGE_W, PAGE_H);
     ctx.fillStyle = COLORS.gold;
@@ -61,7 +61,7 @@
     ctx.textAlign = 'right';
     ctx.fillText('معرض البكري — تقرير مُنشأ آلياً من Bakry ERP', PAGE_W - 72, PAGE_H - 28);
     ctx.textAlign = 'left';
-    ctx.fillText(`${pageLabel || 'تقرير الجرد'}  |  صفحة ${pageNumber.toLocaleString('ar-EG')}`, 72, PAGE_H - 28);
+    ctx.fillText(`${pageLabel || 'تقرير الجرد'}  |  صفحة ${pageNumber.toLocaleString('ar-EG')}${totalPages>0?` من ${totalPages.toLocaleString('ar-EG')}`:''}`, 72, PAGE_H - 28);
   }
 
   function drawSummary(ctx, report) {
@@ -129,6 +129,46 @@
     ctx.fillText(fitText(ctx, report.note || 'تقرير قراءة فقط.', PAGE_W - 190), PAGE_W - 95, 1102);
   }
 
+  function wrapCellText(ctx, value, maxWidth, maxLines) {
+    const raw = text(value);
+    if (!raw) return [''];
+    const words = raw.split(' ');
+    const lines = [];
+    let line = '';
+    for (const word of words) {
+      const candidate = line ? `${line} ${word}` : word;
+      if (ctx.measureText(candidate).width <= maxWidth) { line = candidate; continue; }
+      if (line) lines.push(line);
+      line = ctx.measureText(word).width <= maxWidth ? word : fitText(ctx, word, maxWidth);
+      if (lines.length >= maxLines) break;
+    }
+    if (lines.length < maxLines && line) lines.push(line);
+    const consumed = lines.join(' ');
+    if (consumed.length < raw.length && lines.length) lines[lines.length - 1] = fitText(ctx, `${lines[lines.length - 1]}…`, maxWidth);
+    return lines.slice(0, maxLines);
+  }
+
+  function paginateTableRows(rows, columns) {
+    const left=72,right=PAGE_W-72,width=right-left,colW=width/Math.max(1,columns.length);
+    const fontSize=columns.length>10?15:18, maxLines=columns.length>10?2:3, lineHeight=fontSize+7;
+    const measuringCanvas=createCanvas();
+    const ctx=measuringCanvas.getContext('2d');
+    ctx.font=`${fontSize}px Cairo, Tahoma, Arial, sans-serif`;
+    const prepared=(rows||[]).map(row=>{
+      const lines={}; let maxLineCount=1;
+      columns.forEach(column=>{const value=row[column] instanceof Date?row[column].toLocaleDateString('ar-EG'):row[column];lines[column]=wrapCellText(ctx,value,colW-18,maxLines);maxLineCount=Math.max(maxLineCount,lines[column].length);});
+      return {...row,__bakryLines:lines,__bakryHeight:Math.max(50,Math.min(92,maxLineCount*lineHeight+18))};
+    });
+    const pages=[];let current=[],height=0;const available=1140-(292+58);
+    for(const row of prepared){
+      if(current.length&&height+row.__bakryHeight>available){pages.push(current);current=[];height=0;}
+      current.push(row);height+=row.__bakryHeight;
+    }
+    if(current.length||!pages.length)pages.push(current);
+    measuringCanvas.width=1;measuringCanvas.height=1;
+    return pages;
+  }
+
   function drawTablePage(ctx, report, table, pageRows, pageIndex, totalPages) {
     ctx.direction = 'rtl';
     ctx.textAlign = 'right';
@@ -139,37 +179,24 @@
     ctx.font = '19px Cairo, Tahoma, Arial, sans-serif';
     ctx.fillText(`عدد السجلات: ${Number(table.rows.length).toLocaleString('ar-EG')}  |  الجزء ${pageIndex.toLocaleString('ar-EG')} من ${totalPages.toLocaleString('ar-EG')}`, PAGE_W - 72, 262);
 
-    const columns = table.columns || [];
-    const left = 72, right = PAGE_W - 72, top = 292, width = right - left;
-    const colW = width / Math.max(1, columns.length);
-    const headerH = 58, rowH = columns.length > 10 ? 45 : 53;
-    ctx.fillStyle = COLORS.navy2;
-    ctx.fillRect(left, top, width, headerH);
-    ctx.font = `bold ${columns.length > 10 ? 16 : 19}px Cairo, Tahoma, Arial, sans-serif`;
-    ctx.fillStyle = COLORS.white;
-    columns.forEach((column, index) => {
-      const x = right - (index + 1) * colW;
-      ctx.textAlign = 'right';
-      ctx.fillText(fitText(ctx, column, colW - 16), x + colW - 9, top + 36);
-    });
-    pageRows.forEach((row, rowIndex) => {
-      const y = top + headerH + rowIndex * rowH;
-      ctx.fillStyle = rowIndex % 2 ? COLORS.row : COLORS.white;
-      ctx.fillRect(left, y, width, rowH);
-      ctx.strokeStyle = COLORS.line;
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(left, y + rowH); ctx.lineTo(right, y + rowH); ctx.stroke();
-      ctx.font = ` ${columns.length > 10 ? 15 : 18}px Cairo, Tahoma, Arial, sans-serif`;
-      ctx.fillStyle = COLORS.ink;
-      columns.forEach((column, index) => {
-        const x = right - (index + 1) * colW;
-        const value = row[column] instanceof Date ? row[column].toLocaleDateString('ar-EG') : row[column];
-        ctx.textAlign = 'right';
-        ctx.fillText(fitText(ctx, value, colW - 16), x + colW - 9, y + Math.round(rowH * 0.64));
+    const columns=table.columns||[],left=72,right=PAGE_W-72,width=right-left,colW=width/Math.max(1,columns.length);
+    const top=292,headerH=58,fontSize=columns.length>10?15:18,lineHeight=fontSize+7;
+    ctx.fillStyle=COLORS.navy2;ctx.fillRect(left,top,width,headerH);
+    ctx.font=`bold ${columns.length>10?16:19}px Cairo, Tahoma, Arial, sans-serif`;ctx.fillStyle=COLORS.white;
+    columns.forEach((column,index)=>{const x=right-(index+1)*colW;ctx.textAlign='right';ctx.fillText(fitText(ctx,column,colW-16),x+colW-9,top+36);});
+    let y=top+headerH;
+    pageRows.forEach((row,rowIndex)=>{
+      const rowH=Number(row.__bakryHeight)||50;
+      ctx.fillStyle=rowIndex%2?COLORS.row:COLORS.white;ctx.fillRect(left,y,width,rowH);
+      ctx.strokeStyle=COLORS.line;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,y+rowH);ctx.lineTo(right,y+rowH);ctx.stroke();
+      ctx.font=`${fontSize}px Cairo, Tahoma, Arial, sans-serif`;ctx.fillStyle=COLORS.ink;ctx.textBaseline='middle';
+      columns.forEach((column,index)=>{
+        const x=right-(index+1)*colW,lines=row.__bakryLines?.[column]||wrapCellText(ctx,row[column],colW-18,columns.length>10?2:3);
+        lines.forEach((line,lineIndex)=>{ctx.textAlign='right';ctx.fillText(line,x+colW-9,y+Math.min(rowH-10,14+lineIndex*lineHeight));});
       });
+      y+=rowH;
     });
-    ctx.strokeStyle = COLORS.line;
-    ctx.strokeRect(left, top, width, headerH + pageRows.length * rowH);
+    ctx.strokeStyle=COLORS.line;ctx.strokeRect(left,top,width,y-top);ctx.textBaseline='alphabetic';
   }
 
   function canvasToJpeg(canvas) {
@@ -229,26 +256,29 @@
 
   async function renderReport(report, status) {
     const pages = [];
+    const tables = Object.entries(report.tables || {});
+    const tablePageGroups = tables.map(([,table])=>paginateTableRows(Array.isArray(table.rows)?table.rows:[],table.columns||[]));
+    const totalDocumentPages = 1 + tablePageGroups.reduce((sum,group)=>sum+group.length,0);
     let pageNumber = 1;
     let canvas = createCanvas();
     let ctx = canvas.getContext('2d', { alpha: false });
-    drawBase(ctx, report, pageNumber, 'الملخص التنفيذي');
+    drawBase(ctx, report, pageNumber, 'الملخص التنفيذي', totalDocumentPages);
     drawSummary(ctx, report);
     pages.push({ blob: await canvasToJpeg(canvas), width: canvas.width, height: canvas.height });
     canvas.width = 1; canvas.height = 1;
     await waitFrame();
 
-    const tables = Object.entries(report.tables || {});
-    for (const [key, table] of tables) {
+    for (let tableIndex=0;tableIndex<tables.length;tableIndex++) {
+      const [key,table]=tables[tableIndex];
       const rows = Array.isArray(table.rows) ? table.rows : [];
-      const perPage = table.columns.length > 10 ? 16 : table.columns.length > 6 ? 18 : 20;
-      const pageTotal = Math.max(1, Math.ceil(rows.length / perPage));
+      const tablePages = tablePageGroups[tableIndex];
+      const pageTotal = tablePages.length;
       for (let pageIndex = 0; pageIndex < pageTotal; pageIndex++) {
         canvas = createCanvas();
         ctx = canvas.getContext('2d', { alpha: false });
         pageNumber += 1;
-        drawBase(ctx, report, pageNumber, table.title);
-        drawTablePage(ctx, report, table, rows.slice(pageIndex * perPage, (pageIndex + 1) * perPage), pageIndex + 1, pageTotal);
+        drawBase(ctx, report, pageNumber, table.title, totalDocumentPages);
+        drawTablePage(ctx, report, table, tablePages[pageIndex], pageIndex + 1, pageTotal);
         pages.push({ blob: await canvasToJpeg(canvas), width: canvas.width, height: canvas.height });
         canvas.width = 1; canvas.height = 1;
         if (status) status.textContent = `جارٍ تجهيز ملف PDF — ${table.title} (${pageIndex + 1}/${pageTotal})`;
@@ -258,14 +288,14 @@
     return pages;
   }
 
-  async function download(report, status) {
+  async function download(report, status, filename) {
     if (!report?.tables) throw new Error('لا توجد بيانات جرد جاهزة للتصدير.');
     const pages = await renderReport(report, status);
     const blob = await buildPdf(pages);
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `تقرير_الجرد_الشامل_${new Date().toISOString().slice(0,10)}.pdf`;
+    link.download = filename || `تقرير_الجرد_الشامل_${new Date().toISOString().slice(0,10)}.pdf`;
     link.style.display = 'none';
     document.body.appendChild(link);
     link.click();
@@ -275,18 +305,27 @@
   }
 
   async function downloadTableReport(report, table, filename) {
-    if (!table || !Array.isArray(table.columns) || !Array.isArray(table.rows)) throw new Error('بيانات التقرير غير مكتملة.');
-    const pages=[]; const rowsPerPage=table.columns.length>10?16:20; const totalPages=Math.max(1,Math.ceil(table.rows.length/rowsPerPage));
-    for(let index=0;index<totalPages;index++){
+    if(!table||!Array.isArray(table.columns)||!Array.isArray(table.rows))throw new Error('بيانات التقرير غير مكتملة.');
+    const tablePages=paginateTableRows(table.rows,table.columns),pages=[];
+    for(let index=0;index<tablePages.length;index++){
       const canvas=createCanvas(),ctx=canvas.getContext('2d',{alpha:false});
-      drawBase(ctx,{...report,title:report.title||table.title},index+1,table.title);
-      drawTablePage(ctx,report,table,table.rows.slice(index*rowsPerPage,(index+1)*rowsPerPage),index+1,totalPages);
+      drawBase(ctx,{...report,title:report.title||table.title},index+1,table.title,tablePages.length);
+      drawTablePage(ctx,report,table,tablePages[index],index+1,tablePages.length);
       pages.push({blob:await canvasToJpeg(canvas),width:canvas.width,height:canvas.height});
-      canvas.width=1;canvas.height=1; await waitFrame();
+      canvas.width=1;canvas.height=1;await waitFrame();
     }
-    const blob=await buildPdf(pages); const url=URL.createObjectURL(blob); const link=document.createElement('a');
+    const blob=await buildPdf(pages),url=URL.createObjectURL(blob),link=document.createElement('a');
     link.href=url;link.download=filename||'تقرير.pdf';link.style.display='none';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
     return {pages:pages.length,bytes:blob.size};
   }
-  window.BakryInventoryAuditPDF = Object.freeze({ download, downloadTableReport });
+
+  async function exportRows({title='تقرير معرض البكري',headers=[],rows=[],filename='تقرير.pdf',showroom='معرض البكري'}={}) {
+    if(!Array.isArray(headers)||!Array.isArray(rows)||!headers.length)throw new Error('بيانات التقرير غير مكتملة.');
+    const normalizedRows=rows.map(row=>{
+      const values=Array.isArray(row)?row:headers.map(key=>row?.[key]);
+      return Object.fromEntries(headers.map((key,index)=>[key,values[index]??'—']));
+    });
+    return downloadTableReport({showroom,title,createdAt:new Date().toLocaleDateString('ar-EG'),branchFilter:'كل البيانات'}, {title,columns:headers,rows:normalizedRows}, filename);
+  }
+  window.BakryInventoryAuditPDF = Object.freeze({ download, downloadTableReport, exportRows });
 })();

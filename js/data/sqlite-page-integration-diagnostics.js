@@ -20,7 +20,7 @@
         : 'اكتمل الفحص مع وجود عناصر تحتاج مراجعة. أرسل التقرير كما هو.';
     } catch (error) {
       const report = {
-        release: window.BakryAppRelease?.version || 'V9.3.91',
+        release: window.BakryAppRelease?.version || 'V9.4.18',
         stage: 'B4-page-repository-bindings',
         status: 'blocked',
         error: error?.message || String(error),

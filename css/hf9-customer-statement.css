@@ -1,0 +1,72 @@
+/* Bakry ERP V9.4.18 — credit tabs and comprehensive customer statement. */
+.hf9-credit-tabs-shell { --credit-tab-bg: #edf3f9; --credit-tab-panel: #f8fbff; --credit-tab-border: #c9d6e4; --credit-tab-ink: #17365d; --credit-tab-muted: #5f7188; color: var(--credit-tab-ink); }
+html[data-theme="light"] .hf9-credit-tabs-shell { --credit-tab-bg: #f3f6fa; --credit-tab-panel: #ffffff; --credit-tab-border: #d7e0ea; --credit-tab-ink: #172033; --credit-tab-muted: #64748b; }
+html[data-theme="dark"] .hf9-credit-tabs-shell { --credit-tab-bg: #172338; --credit-tab-panel: #101a2b; --credit-tab-border: #40516a; --credit-tab-ink: #e8eef8; --credit-tab-muted: #b0bfd2; }
+html[data-theme="bluegold"] .hf9-credit-tabs-shell { --credit-tab-bg: #102b40; --credit-tab-panel: #0c2235; --credit-tab-border: #b99b55; --credit-tab-ink: #f5e7bd; --credit-tab-muted: #c8b981; }
+.hf9-credit-tabs-nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 9px; margin: 0 0 14px; border: 1px solid var(--credit-tab-border); border-radius: 14px; background: var(--credit-tab-bg); }
+.hf9-credit-tabs-nav button { appearance: none; border: 1px solid var(--credit-tab-border); background: transparent; color: var(--credit-tab-ink); border-radius: 10px; padding: 10px 16px; font: inherit; font-weight: 800; cursor: pointer; transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease; }
+.hf9-credit-tabs-nav button:hover { transform: translateY(-1px); }
+.hf9-credit-tabs-nav button.is-active { background: #d58b1f; color: #fff; border-color: #d58b1f; box-shadow: 0 4px 12px rgba(140,92,22,.18); }
+.hf9-credit-tab-panel[hidden] { display: none !important; }
+#hf9-credit-profile { opacity: 1; max-height: 200000px; overflow: hidden; transition: opacity .18s ease, max-height .18s ease, transform .18s ease; transform-origin: top; }
+#hf9-credit-profile.is-opening { opacity: 0; transform: translateY(-7px); }
+#hf9-credit-profile.is-collapsing { opacity: 0; max-height: 0; transform: translateY(-7px); pointer-events: none; }
+.hf9-customer-option { transition: background .16s ease, border-color .16s ease, transform .16s ease; }
+.hf9-customer-option:hover { transform: translateX(-2px); }
+.hf9-customer-statement { color: #172033; background: #fff; padding: 18px; border: 1px solid #d6dee8; border-radius: 15px; direction: rtl; }
+.hf9-statement-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; padding: 4px 0 15px; border-bottom: 2px solid #17365d; margin-bottom: 14px; }
+.hf9-statement-header small { color: #64748b; font-weight: 800; }
+.hf9-statement-header h2 { margin: 5px 0; color: #17365d; font-size: 23px; font-weight: 900; }
+.hf9-statement-header p { margin: 3px 0; color: #475569; font-size: 13px; }
+.hf9-statement-print-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+.hf9-statement-summary { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; margin: 12px 0; }
+.hf9-statement-summary article { min-width: 0; padding: 12px; border: 1px solid #d9e2ec; border-radius: 11px; background: #f5f8fc; display: flex; flex-direction: column; gap: 5px; }
+.hf9-statement-summary small, .hf9-statement-contract-metrics small { color: #64748b; font-size: 12px; font-weight: 700; }
+.hf9-statement-summary b { color: #17365d; font-size: 17px; font-weight: 900; overflow-wrap: anywhere; }
+.hf9-statement-note { border-right: 4px solid #d6a446; background: #fff9eb; color: #475569; padding: 10px 12px; margin: 12px 0 16px; border-radius: 8px; font-size: 12px; line-height: 1.8; }
+.hf9-statement-section { margin-top: 18px; }
+.hf9-statement-section > h3 { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid #d7e0ea; color: #17365d; font-size: 17px; font-weight: 900; }
+.hf9-statement-contract { margin: 0 0 16px; padding: 14px; border: 1px solid #d7e0ea; border-radius: 12px; background: #fff; break-inside: auto; page-break-inside: auto; }
+.hf9-statement-contract > header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 9px; border-bottom: 1px solid #e2e8f0; }
+.hf9-statement-contract > header small { color: #64748b; font-weight: 800; }
+.hf9-statement-contract > header h3 { margin: 3px 0; color: #17365d; font-size: 16px; font-weight: 900; }
+.hf9-statement-contract > header p { margin: 0; color: #64748b; font-size: 12px; }
+.hf9-statement-contract-total { color: #b7791f; font-size: 17px; white-space: nowrap; }
+.hf9-statement-contract-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; margin: 10px 0 14px; }
+.hf9-statement-contract-metrics > div { display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 8px; background: #f4f7fb; min-width: 0; }
+.hf9-statement-contract-metrics b { color: #17365d; font-size: 13px; overflow-wrap: anywhere; }
+.hf9-statement-contract h4 { margin: 12px 0 7px; color: #334155; font-size: 13px; font-weight: 900; }
+.hf9-statement-table { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff; }
+.hf9-statement-table th, .hf9-statement-table td { border: 1px solid #d7e0ea; padding: 7px 8px; text-align: right; vertical-align: top; overflow-wrap: anywhere; }
+.hf9-statement-table thead th { background: #eaf0f7; color: #172033; font-weight: 900; }
+.hf9-statement-table tbody tr:nth-child(even) { background: #f8fafc; }
+.hf9-statement-table tbody tr.is-historical-movement { color: #64748b; background: #f1f5f9; font-style: italic; }
+.hf9-statement-guarantors { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.hf9-statement-guarantor { border: 1px solid #d9e2ec; border-radius: 8px; background: #f8fafc; padding: 9px; display: flex; flex-wrap: wrap; gap: 5px 12px; font-size: 12px; }
+.hf9-statement-guarantor strong { flex-basis: 100%; color: #17365d; font-size: 13px; }
+.hf9-statement-guarantor span { color: #475569; }
+.hf9-statement-muted { color: #64748b; font-size: 12px; }
+.hf9-statement-signatures { display: flex; justify-content: space-between; gap: 18px; margin-top: 25px; padding-top: 12px; border-top: 1px solid #cbd5e1; color: #475569; font-size: 12px; }
+
+@media (max-width: 700px) {
+  .hf9-statement-header { flex-direction: column; }
+  .hf9-statement-summary { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .hf9-statement-contract-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .hf9-statement-guarantors { grid-template-columns: 1fr; }
+  .hf9-credit-tabs-nav button { flex: 1 1 100%; }
+}
+
+@media print {
+  .hf9-customer-statement { display: block !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: #fff !important; color: #172033 !important; }
+  .hf9-statement-header { break-after: avoid; page-break-after: avoid; }
+  .hf9-statement-summary { break-inside: avoid; page-break-inside: avoid; }
+  .hf9-statement-contract { break-inside: auto; page-break-inside: auto; box-shadow: none !important; }
+  .hf9-statement-contract > header, .hf9-statement-contract h4 { break-after: avoid; page-break-after: avoid; }
+  .hf9-statement-table { page-break-inside: auto; break-inside: auto; font-size: 8.5pt !important; }
+  .hf9-statement-table thead { display: table-header-group !important; }
+  .hf9-statement-table tr { page-break-inside: avoid !important; break-inside: avoid !important; }
+  .hf9-statement-summary article, .hf9-statement-contract-metrics > div, .hf9-statement-guarantor { background: #fff !important; color: #172033 !important; border-color: #cbd5e1 !important; box-shadow: none !important; }
+  .hf9-statement-summary small, .hf9-statement-contract-metrics small, .hf9-statement-guarantor span, .hf9-statement-header p { color: #475569 !important; }
+  .hf9-statement-summary b, .hf9-statement-contract-metrics b, .hf9-statement-contract > header h3, .hf9-statement-section > h3, .hf9-statement-header h2 { color: #172033 !important; }
+  .hf9-statement-note { background: #fff !important; color: #334155 !important; }
+}

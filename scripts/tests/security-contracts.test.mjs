@@ -29,9 +29,9 @@ test('local desktop boundary and repository remain explicit', async () => {
 
 test('release preserves version, SQLite schema and worker protocol', async () => {
   const release = JSON.parse(await read('release.json'));
-  assert.equal(release.version, '9.4.17');
-  assert.equal(release.displayVersion, 'V9.4.17');
-  assert.equal(release.release, 'R6.1');
+  assert.equal(release.version, '9.4.18');
+  assert.equal(release.displayVersion, 'V9.4.18');
+  assert.equal(release.release, 'R6.2');
   assert.equal(release.schemaVersion, 8);
   assert.equal(release.workerProtocol, 13);
 });
@@ -236,21 +236,20 @@ test('manual update signal advances internal hotfix without changing public rele
     read('index.html')
   ]);
   const manifest = JSON.parse(rawManifest);
-  assert.equal(manifest.version, '9.4.17');
-  assert.equal(manifest.displayVersion, 'V9.4.17');
-  assert.equal(manifest.release, 'R6.1');
-  assert.equal(manifest.hotfixRevision, 61);
-  assert.equal(manifest.cacheName, 'bakry-erp-local-v9417-r61-hf61');
-  assert.equal(manifest.assets.resourceSetVersion, '9.4.17-r61-hf61');
+  assert.equal(manifest.version, '9.4.18');
+  assert.equal(manifest.displayVersion, 'V9.4.18');
+  assert.equal(manifest.release, 'R6.2');
+  assert.equal(manifest.hotfixRevision, 62);
+  assert.equal(manifest.cacheName, 'bakry-erp-local-v9418-r62-hf62');
+  assert.equal(manifest.assets.resourceSetVersion, '9.4.18-r62-hf62');
   assert.ok(manifest.assets.resources.every(entry => {
     const parsed = new URL(entry.url, 'https://bakry.invalid/');
     const version = parsed.searchParams.get('v');
-    return version === null || version === '9.4.17-r61' || /^9\.4\.17-r61-hf\d+$/.test(version);
+    return version === null || version === '9.4.18-r62-hf62';
   }));
-  assert.ok(!html.includes('9.4.17-r61-hf55'), 'entry-point cache keys must not retain the previous hotfix revision');
-  assert.ok(html.includes('9.4.17-r61-hf61'), 'HF61 stylesheet and updated entry-point resources must use the current cache key');
-  assert.ok(!html.includes('9.4.17-r61-hf54'));
-  assert.match(identity, /version: RELEASE_VERSION, build: 'R6.1', hotfixRevision: 61/);
+  assert.ok(html.includes('9.4.18-r62-hf62'), 'entry-point cache keys must use the current hotfix revision');
+  assert.doesNotMatch(html, /9\.4\.17-r61/, 'entry-point resources must not retain the retired cache key');
+  assert.match(identity, /version: RELEASE_VERSION, build: 'R6.2', hotfixRevision: 62/);
 });
 
 

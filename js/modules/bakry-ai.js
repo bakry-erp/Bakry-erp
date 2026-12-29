@@ -1,4 +1,4 @@
-/* Bakry AI — adaptive local assistant UI for V9.4.17 R6.1. */
+/* Bakry AI — adaptive local assistant UI for V9.4.18 R6.2 HF62. */
 (() => {
   'use strict';
   const PREF = 'bakry-ai-settings-v2';

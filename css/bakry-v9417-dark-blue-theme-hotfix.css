@@ -1,4 +1,4 @@
-/* V9.4.17 R6.1 internal hotfix 3 — dark/blue themes only. */
+/* V9.4.18 R6.2 internal hotfix 3 — dark/blue themes only. */
 @media screen {
   html[data-theme="dark"] :is(
     input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),

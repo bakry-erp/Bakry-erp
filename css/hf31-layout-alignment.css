@@ -603,3 +603,23 @@ body input:is(
   text-align: right !important;
   unicode-bidi: isolate;
 }
+
+/* HF62 follow-up: center only date entry controls and date display cells. */
+.main-content .page .bakry-date-field {
+  justify-content: center;
+}
+.main-content .page .bakry-date-field > .bakry-date-control {
+  text-align: center !important;
+}
+.main-content .page :is(
+  .date-value,
+  td[data-field*="date" i],
+  td[data-key*="date" i],
+  th[data-field*="date" i],
+  th[data-key*="date" i]
+) {
+  direction: ltr !important;
+  text-align: center !important;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
