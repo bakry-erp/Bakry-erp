@@ -106,7 +106,7 @@ jobs:
           - تشغيل مجموعة اختبارات Offline Validation واختبارات الانحدار في CI.
           - التحقق من بصمات موارد الواجهة وحزمة Offline.
           - بناء مثبتات Windows 7 وWindows 10/11 والتحقق من أصول الإصدار قبل نشره.
-          EOFF
+          EOF
           echo "asset_dir=$ASSET_DIR" >> "$GITHUB_OUTPUT"
 
       - name: Create or verify the HF61 GitHub Release
