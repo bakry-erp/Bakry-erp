@@ -1,0 +1,55 @@
+/* HF61: purchase item editor and monthly collection report theme system. */
+.hf61-modal-overlay{position:fixed;inset:0;z-index:25000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(3,10,22,.72);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.hf61-purchase-modal{width:min(980px,calc(100vw - 32px));max-height:min(92vh,900px);overflow:auto;border:1px solid var(--hf9-border,#64748b);border-radius:20px;background:var(--hf9-card,#fff);color:var(--hf9-text,#172033);box-shadow:0 28px 90px rgba(0,0,0,.42);direction:rtl}
+.hf61-purchase-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:22px 24px;border-bottom:1px solid var(--hf9-border,#d7e0eb);background:var(--hf9-soft,#f3f6fa)}
+.hf61-purchase-modal-head h3{margin:0 0 7px;font-size:21px;font-weight:900;color:var(--hf9-heading,#172033)}
+.hf61-purchase-modal-head p{margin:0;color:var(--hf9-muted,#64748b);font-size:13px;line-height:1.7}
+.hf61-modal-close{width:38px;height:38px;flex:0 0 38px;border:1px solid var(--hf9-border,#cbd5e1);border-radius:11px;background:transparent;color:inherit;font-size:25px;line-height:1;cursor:pointer}
+.hf61-purchase-modal-body{padding:22px 24px}
+.hf61-purchase-modal .hf9-purchase-line{display:block;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+.hf61-purchase-modal .hf9-purchase-line-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.hf61-purchase-modal .hf9-purchase-line-fields label{display:flex;flex-direction:column;gap:8px;min-width:0;color:var(--hf9-label,var(--hf9-text));font-size:13px;font-weight:800}
+.hf61-purchase-modal .hf9-purchase-line-fields input,.hf61-purchase-modal .hf9-purchase-line-fields select,.hf61-purchase-modal .hf9-purchase-line-fields textarea{width:100%;min-height:46px;box-sizing:border-box;padding:11px 13px;border:1px solid var(--hf9-border,#cbd5e1);border-radius:11px;background:var(--hf9-input,#fff);color:var(--hf9-text,#172033);font:inherit;font-size:14px;outline:none}
+.hf61-purchase-modal .hf9-purchase-line-fields textarea{min-height:170px;resize:vertical;line-height:1.8;direction:ltr;text-align:left;font-family:Consolas,monospace;font-size:15px;letter-spacing:.3px}
+.hf61-purchase-modal .hf9-purchase-line-fields input:focus,.hf61-purchase-modal .hf9-purchase-line-fields select:focus,.hf61-purchase-modal .hf9-purchase-line-fields textarea:focus{border-color:var(--hf9-accent,#0e7490);box-shadow:0 0 0 3px var(--hf9-focus,rgba(14,116,144,.18))}
+.hf61-purchase-modal .hf9-line-serials{grid-column:span 1}
+.hf61-purchase-modal-error{min-height:22px;padding:0 24px;color:#dc2626;font-size:13px;font-weight:700}
+.hf61-purchase-modal-actions{display:flex;justify-content:flex-start;gap:10px;padding:16px 24px 22px;border-top:1px solid var(--hf9-border,#d7e0eb)}
+.hf61-empty-lines{padding:18px;border:1px dashed var(--hf9-border,#94a3b8);border-radius:13px;color:var(--hf9-muted,#64748b);text-align:center;font-size:13px}
+.hf9-purchase-line.is-committed{display:block;padding:13px 15px;margin:10px 0;border:1px solid var(--hf9-border);border-radius:13px;background:var(--hf9-soft);box-shadow:0 3px 12px rgba(0,0,0,.06)}
+.hf9-line-summary{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.hf9-line-summary-text{min-width:0;color:var(--hf9-text);font-size:13px;font-weight:800;line-height:1.8;overflow-wrap:anywhere}
+.hf9-line-summary-actions{display:flex;flex:0 0 auto;gap:7px}
+.hf9-line-summary-actions .btn{white-space:nowrap}
+.hf9-purchase-line-fields[hidden],.hf9-line-summary[hidden],.hf61-empty-lines[hidden]{display:none!important}
+#monthly-dues-subtab .bakry-monthly-dues{--md-bg:#fff;--md-card:#fff;--md-header:#f3f6fb;--md-text:#172033;--md-muted:#64748b;--md-border:#d8e1ec;--md-input:#fff;--md-table-head:#eaf0f7;--md-row:#fff;--md-row-alt:#f7f9fc;--md-accent:#0e7490;--md-shadow:0 8px 26px rgba(15,23,42,.07);color-scheme:light;background:var(--md-bg);color:var(--md-text);border-radius:16px}
+html[data-theme="light"] #monthly-dues-subtab .bakry-monthly-dues{--md-bg:#fff;--md-card:#fff;--md-header:#f3f6fb;--md-text:#172033;--md-muted:#64748b;--md-border:#d8e1ec;--md-input:#fff;--md-table-head:#eaf0f7;--md-row:#fff;--md-row-alt:#f7f9fc;--md-accent:#0e7490;--md-shadow:0 8px 26px rgba(15,23,42,.07);color-scheme:light}
+html[data-theme="dark"] #monthly-dues-subtab .bakry-monthly-dues{--md-bg:#101827;--md-card:#182438;--md-header:#202f46;--md-text:#f1f5fb;--md-muted:#b2bfd1;--md-border:#34465f;--md-input:#111d2e;--md-table-head:#263951;--md-row:#182438;--md-row-alt:#1d2b40;--md-accent:#38bdf8;--md-shadow:0 10px 30px rgba(0,0,0,.24);color-scheme:dark}
+html[data-theme="bluegold"] #monthly-dues-subtab .bakry-monthly-dues{--md-bg:#0a2441;--md-card:#10365d;--md-header:#174875;--md-text:#f8f3e5;--md-muted:#d2d8e1;--md-border:#41658a;--md-input:#0b2b4d;--md-table-head:#1c4d78;--md-row:#10365d;--md-row-alt:#143d66;--md-accent:#f3c969;--md-shadow:0 12px 32px rgba(0,10,28,.3);color-scheme:dark}
+#monthly-dues-subtab .bakry-monthly-dues .card,#monthly-dues-subtab .bakry-monthly-dues .glass-card{background:var(--md-card)!important;color:var(--md-text)!important;border:1px solid var(--md-border)!important;border-radius:16px;box-shadow:var(--md-shadow)!important}
+#monthly-dues-subtab .bakry-monthly-dues .card-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 20px;background:var(--md-header)!important;color:var(--md-text)!important;border-bottom:1px solid var(--md-border)!important}
+#monthly-dues-subtab .bakry-monthly-dues .card-header h3,#monthly-dues-subtab .bakry-monthly-dues label{color:var(--md-text)!important;font-family:"Cairo",Tahoma,sans-serif;font-weight:800}
+#monthly-dues-subtab .bakry-monthly-dues .card-body{padding:18px 20px;background:var(--md-card)!important;color:var(--md-text)!important}
+#monthly-dues-subtab .bakry-monthly-dues .health-card{min-height:92px;display:flex;flex-direction:column;justify-content:center;gap:7px;background:var(--md-header)!important;color:var(--md-text)!important;border:1px solid var(--md-border)!important;border-radius:14px;padding:15px;box-shadow:0 3px 12px rgba(0,0,0,.05)}
+#monthly-dues-subtab .bakry-monthly-dues .health-label{color:var(--md-muted)!important;font-size:12px;font-weight:700;line-height:1.6}
+#monthly-dues-subtab .bakry-monthly-dues .health-val{color:var(--md-text)!important;font-size:clamp(17px,2vw,23px);font-weight:900;line-height:1.5;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#monthly-dues-subtab .bakry-monthly-dues input,#monthly-dues-subtab .bakry-monthly-dues select{min-height:42px;padding:9px 12px;background:var(--md-input)!important;color:var(--md-text)!important;border:1px solid var(--md-border)!important;border-radius:10px!important;font:inherit;font-size:13px}
+#monthly-dues-subtab .bakry-monthly-dues input::placeholder{color:var(--md-muted)!important;opacity:.85}
+#monthly-dues-subtab .bakry-monthly-dues input:focus,#monthly-dues-subtab .bakry-monthly-dues select:focus{outline:2px solid var(--md-accent);outline-offset:1px}
+#monthly-dues-subtab .bakry-monthly-dues .btn.btn-secondary{background:var(--md-header)!important;color:var(--md-text)!important;border:1px solid var(--md-border)!important;border-radius:10px;font-weight:800}
+#monthly-dues-subtab .bakry-monthly-dues .btn.btn-secondary:hover{border-color:var(--md-accent)!important;filter:brightness(1.06)}
+#monthly-dues-subtab .bakry-monthly-dues .data-table{background:var(--md-card)!important;color:var(--md-text)!important;border-color:var(--md-border)!important}
+#monthly-dues-subtab .bakry-monthly-dues .data-table thead th{position:sticky;top:0;z-index:1;background:var(--md-table-head)!important;color:var(--md-text)!important;border-color:var(--md-border)!important;font-size:12px;font-weight:900;white-space:nowrap}
+#monthly-dues-subtab .bakry-monthly-dues .data-table tbody td{background:var(--md-row)!important;color:var(--md-text)!important;border-color:var(--md-border)!important;font-size:12px;line-height:1.7;vertical-align:middle}
+#monthly-dues-subtab .bakry-monthly-dues .data-table tbody tr:nth-child(even) td{background:var(--md-row-alt)!important}
+#monthly-dues-subtab .bakry-monthly-dues .data-table tbody tr:hover td{filter:brightness(1.05)}
+#monthly-dues-subtab .bakry-monthly-dues .text-secondary,#monthly-dues-subtab .bakry-monthly-dues .pagination-row{color:var(--md-muted)!important}
+#monthly-dues-subtab .bakry-monthly-dues .text-emerald{color:#16a36a!important}
+#monthly-dues-subtab .bakry-monthly-dues .text-crimson{color:#ef6262!important}
+#monthly-dues-subtab .bakry-monthly-dues .text-orange{color:#e69a35!important}
+#monthly-dues-subtab .bakry-monthly-dues .text-cyan{color:var(--md-accent)!important}
+#monthly-dues-subtab .bakry-monthly-dues .pagination-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:14px}
+#monthly-dues-subtab .bakry-monthly-dues #rep-monthly-dues-status{display:block;margin-top:12px;color:var(--md-muted)!important}
+#monthly-dues-subtab .bakry-monthly-dues .table-responsive{border:1px solid var(--md-border);border-radius:12px}
+@media(max-width:760px){.hf61-modal-overlay{padding:10px}.hf61-purchase-modal{width:100%;max-height:94vh;border-radius:15px}.hf61-purchase-modal-head,.hf61-purchase-modal-body{padding:16px}.hf61-purchase-modal .hf9-purchase-line-fields{grid-template-columns:1fr 1fr;gap:12px}.hf61-purchase-modal .hf9-line-serials{grid-column:1/-1}.hf61-purchase-modal .hf9-purchase-line-fields textarea{min-height:140px}.hf9-line-summary{align-items:flex-start;flex-direction:column}.hf9-line-summary-actions{width:100%}#monthly-dues-subtab .bakry-monthly-dues .card-body{padding:12px}#monthly-dues-subtab .bakry-monthly-dues .card-header{padding:14px}}
+@media(max-width:460px){.hf61-purchase-modal .hf9-purchase-line-fields{grid-template-columns:1fr}.hf61-purchase-modal .hf9-line-serials{grid-column:auto}}

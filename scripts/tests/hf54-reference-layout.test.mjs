@@ -56,10 +56,10 @@ test('HF54 applies the Customers reference page canvas to all 14 affected pages'
   assert.equal(manifest.version, '9.4.17');
   assert.equal(manifest.displayVersion, 'V9.4.17');
   assert.equal(manifest.release, 'R6.1');
-  assert.equal(manifest.hotfixRevision, 60);
+  assert.equal(manifest.hotfixRevision, 61);
   assert.equal(manifest.schemaVersion, 8);
   assert.equal(manifest.workerProtocol, 13);
-  assert.equal(manifest.cacheName, 'bakry-erp-local-v9417-r61-hf60');
+  assert.equal(manifest.cacheName, 'bakry-erp-local-v9417-r61-hf61');
 });
 
 test('HF54 constrains page children without rewriting global sidebar or business behavior', async () => {

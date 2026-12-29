@@ -1,9 +1,9 @@
-# HF60 release trigger: validated Windows x86/x64 and source ZIP.
-name: Publish Bakry ERP HF60 Direct Release
+# HF61 release trigger: validated Windows x86/x64 and source ZIP.
+name: Publish Bakry ERP HF61 Direct Release
 # Release gate: source commit must pass Offline Validation before assets are treated as final.
 # Existing releases must have their visible page notes refreshed, not only the notes attachment.
-# HF60 release-page refresh trigger.
-# Refresh the existing release's visible notes from the current HF60 manifest.
+# HF61 release-page refresh trigger.
+# Refresh the existing release's visible notes from the current HF61 manifest.
 
 on:
   push:
@@ -14,19 +14,19 @@ permissions:
   actions: write
 
 concurrency:
-  group: bakry-hf60-direct-release
+  group: bakry-hf61-direct-release
   cancel-in-progress: false
 
 jobs:
   publish:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-hf60]'))
-    name: Build source package and publish HF60
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-hf61]'))
+    name: Build source package and publish HF61
     runs-on: ubuntu-latest
     timeout-minutes: 100
     env:
       GH_TOKEN: ${{ github.token }}
-      RELEASE_TAG: V9.4.17-R6.1-HF60
-      RELEASE_TITLE: "معرض البكري ERP V9.4.17 R6.1 (HF60)"
+      RELEASE_TAG: V9.4.17-R6.1-HF61
+      RELEASE_TITLE: "معرض البكري ERP V9.4.17 R6.1 (HF61)"
     steps:
       - name: Checkout the current main source
         uses: actions/checkout@v4
@@ -34,7 +34,7 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Verify the HF60 source identity
+      - name: Verify the HF61 source identity
         id: preflight
         shell: bash
         run: |
@@ -48,13 +48,13 @@ jobs:
           assert manifest.get("version") == "9.4.17", "Unexpected public version"
           assert manifest.get("displayVersion") == "V9.4.17", "Unexpected display version"
           assert manifest.get("release") == "R6.1", "Unexpected release build"
-          assert manifest.get("hotfixRevision") == 60, "HF60 manifest revision is missing"
+          assert manifest.get("hotfixRevision") == 61, "HF61 manifest revision is missing"
           assert manifest.get("schemaVersion") == 8, "SQLite schema must stay at version 8"
           assert manifest.get("workerProtocol") == 13, "Worker protocol must stay at version 13"
-          assert manifest.get("cacheName") == "bakry-erp-local-v9417-r61-hf60", "HF60 cache identity mismatch"
-          assert manifest.get("assets", {}).get("resourceSetVersion") == "9.4.17-r61-hf60", "HF60 resource version mismatch"
-          assert "hotfixRevision: 60" in app_release, "Application runtime identity is not HF60"
-          print("HF60 source identity verified")
+          assert manifest.get("cacheName") == "bakry-erp-local-v9417-r61-hf61", "HF61 cache identity mismatch"
+          assert manifest.get("assets", {}).get("resourceSetVersion") == "9.4.17-r61-hf61", "HF61 resource version mismatch"
+          assert "hotfixRevision: 61" in app_release, "Application runtime identity is not HF61"
+          print("HF61 source identity verified")
           PY
           echo "target_sha=$TARGET_SHA" >> "$GITHUB_OUTPUT"
           echo "target_sha=$TARGET_SHA"
@@ -67,7 +67,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ASSET_DIR="$RUNNER_TEMP/hf60-release-assets"
+          ASSET_DIR="$RUNNER_TEMP/hf61-release-assets"
           mkdir -p "$ASSET_DIR"
           PROJECT_ZIP="$ASSET_DIR/BakryERP-V9.4.17-R6.1-Full-Project.zip"
           python tools/build_project_archive.py --output "$PROJECT_ZIP"
@@ -87,34 +87,29 @@ jobs:
           (cd "$ASSET_DIR" && sha256sum BakryERP-V9.4.17-R6.1-Full-Project.zip > BakryERP-V9.4.17-R6.1-Full-Project.zip.sha256)
           (cd "$ASSET_DIR" && sha256sum BakryERP-V9.4.17-R6.1-Full-Project.zip > SHA256SUMS.txt)
           cat > "$ASSET_DIR/RELEASE_NOTES_AR.md" <<'EOF'
-          # معرض البكري ERP — V9.4.17 R6.1 (HF60)
+          # معرض البكري ERP — V9.4.17 R6.1 (HF61)
 
-          ## تعديلات HF60
-          1. إضافة حقل «النوع» بقيم موتوسيكل، اسكوتر، اسكوتر كهرباء، تروكسيل، فيسبا، توك توك، سيارة إلى تعريف الموديل والوحدة.
-          2. ربط النوع بإضافة المخزون الفردية والجماعية وبنود المشتريات، مع الحفظ التلقائي من نوع الموديل والتحقق من النوع قبل اعتماد فاتورة الشراء.
-          3. تطوير بحث Bakry AI المحلي عن المخزون حسب النوع وعرض التصنيف في النتيجة، بالاعتماد على بيانات SQLite المحلية بعد استيراد ملفات JSON عبر مسار الاستيراد الآمن.
-          4. إضافة اختبارات صياغة app-release.js واختبارات حقول النوع والحفظ والبحث المحلي.
-          5. تطوير Bakry AI المحلي للإجابة حسب المطلوب فقط، والبحث عن المورد من رقم الشاسيه أو الموتور، وشرح صفحات البرنامج وإجراء الحسابات البسيطة دون اشتراط نموذج لغوي للمساعدة الأساسية، مع استخدام البيانات المحلية المستوردة من JSON والمحفوظة في SQLite.
-          6. إصلاح جرد تجاوز 6 شهور ليبدأ الحساب من أقدم قسط ما زال غير مسدد، مع مراعاة السداد الجزئي وتعدد العقود وتجميع العميل مرة واحدة والحساب بالتقويم الفعلي بما يشمل نهايات الشهور.
+          ## تعديلات HF61
+          1. تحويل «إضافة صنف» في المشتريات من مورد إلى نافذة منبثقة حقيقية مستقلة، مع ترتيب الحقول وتوسيع مساحات إدخال أرقام الشاسيه والموتور.
+          2. إضافة مراجعة واعتماد للصنف داخل النافذة، مع ملخص مختصر لكل بند بعد اعتماده وإمكانية تعديله أو حذفه قبل حفظ الفاتورة. تظل قواعد التحقق والحفظ والحسابات المالية الحالية كما هي.
+          3. إعادة تصميم كشف التحصيل الشهري والمستحقات بثلاث لوحات ألوان مستقلة للثيم الأبيض والأسود والأزرق/الذهبي، وتحسين تباين الخلفيات والخطوط والبطاقات والجداول والحقول وأزرار البحث والتصدير والطباعة.
+          4. إضافة اختبارات انحدار مخصصة لنافذة المشتريات ولوحات الثيمات وتوافق هوية الإصدار وبصمات الموارد.
 
           ## الثوابت والتوافق
-          - الإصدار العام V9.4.17 R6.1؛ HF60 رقم تحديث داخلي فقط.
+          - الإصدار العام V9.4.17 R6.1؛ إصدار الفاتورة V9.4.17؛ HF61 رقم التحديث الداخلي.
           - SQLite schema 8 وWorker protocol 13 دون تغيير.
-          - التشغيل المحلي Offline كما هو، دون تغيير نظام PyInstaller أو منافذ EXE.
-          - الحفاظ على توافق Windows 7 وWindows 10/11 x86/x64.
-          - لا تعديل تلقائي للعقود أو الأقساط أو الحركات التاريخية.
+          - التشغيل المحلي Offline كما هو، والتحديث اليدوي فقط.
+          - لا تغيير في نظام PyInstaller أو منافذ EXE أو متطلبات Windows 7 وWindows 10/11 x86/x64.
+          - لا تعديل في أرصدة أو فواتير أو أقساط أو بيانات تاريخية.
 
           ## التحقق
-          - اختبارات الانحدار المالية ومؤشر مخاطر الضامنين وإحصائية العملاء المكتملة.
-          - نجاح اختبارات Offline Validation وبصمات الموارد.
-          - نجاح اختبارات Python 3.8 الخاصة بتوافق Windows 7.
-          - اختبارات Bakry AI للإجابات المحددة، بيانات الاتصال، حسابات الأقساط والبحث عن المورد.
-          - اختبارات جرد التأخير الفعلي والسداد الجزئي وتعدد العقود وحدود الستة أشهر ونهايات الشهور.
-          - نجاح بناء واختبار ملفات EXE والمثبتات قبل النشر.
+          - تشغيل مجموعة اختبارات Offline Validation واختبارات الانحدار في CI.
+          - التحقق من بصمات موارد الواجهة وحزمة Offline.
+          - بناء مثبتات Windows 7 وWindows 10/11 والتحقق من أصول الإصدار قبل نشره.
           EOF
           echo "asset_dir=$ASSET_DIR" >> "$GITHUB_OUTPUT"
 
-      - name: Create or verify the HF60 GitHub Release
+      - name: Create or verify the HF61 GitHub Release
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -133,31 +128,31 @@ jobs:
             fi
             if [[ "$TAG_OBJECT" != "$TARGET_SHA" ]]; then
               if ! git merge-base --is-ancestor "$TAG_OBJECT" "$TARGET_SHA"; then
-                echo "Existing HF60 tag does not identify an ancestor of the verified source." >&2
+                echo "Existing HF61 tag does not identify an ancestor of the verified source." >&2
                 exit 1
               fi
-              echo "Keeping the existing verified HF60 tag at $TAG_OBJECT; subsequent commits contain release-workflow metadata only."
+              echo "Keeping the existing verified HF61 tag at $TAG_OBJECT; subsequent commits contain release-workflow metadata only."
             fi
-            echo "Existing HF60 release tag verified."
+            echo "Existing HF61 release tag verified."
             echo "created=false" >> "$GITHUB_OUTPUT"
           else
             gh release create "$TAG" \
               --repo "$REPO" \
               --target "$TARGET_SHA" \
               --title "$RELEASE_TITLE" \
-              --notes-file "$RUNNER_TEMP/hf60-release-assets/RELEASE_NOTES_AR.md" \
+              --notes-file "$RUNNER_TEMP/hf61-release-assets/RELEASE_NOTES_AR.md" \
               --latest
             echo "created=true" >> "$GITHUB_OUTPUT"
           fi
           gh release upload "$TAG" \
-            "$RUNNER_TEMP/hf60-release-assets/BakryERP-V9.4.17-R6.1-Full-Project.zip" \
-            "$RUNNER_TEMP/hf60-release-assets/BakryERP-V9.4.17-R6.1-Full-Project.zip.sha256" \
-            "$RUNNER_TEMP/hf60-release-assets/SHA256SUMS.txt" \
-            "$RUNNER_TEMP/hf60-release-assets/RELEASE_NOTES_AR.md" \
+            "$RUNNER_TEMP/hf61-release-assets/BakryERP-V9.4.17-R6.1-Full-Project.zip" \
+            "$RUNNER_TEMP/hf61-release-assets/BakryERP-V9.4.17-R6.1-Full-Project.zip.sha256" \
+            "$RUNNER_TEMP/hf61-release-assets/SHA256SUMS.txt" \
+            "$RUNNER_TEMP/hf61-release-assets/RELEASE_NOTES_AR.md" \
             --repo "$REPO" --clobber
           echo "Published source package and notes to $TAG"
-          gh release edit "$TAG" --repo "$REPO" --title "$RELEASE_TITLE" --notes-file "$RUNNER_TEMP/hf60-release-assets/RELEASE_NOTES_AR.md" --latest
-          echo "Updated the GitHub Release page description from the verified HF60 release notes."
+          gh release edit "$TAG" --repo "$REPO" --title "$RELEASE_TITLE" --notes-file "$RUNNER_TEMP/hf61-release-assets/RELEASE_NOTES_AR.md" --latest
+          echo "Updated the GitHub Release page description from the verified HF61 release notes."
 
       - name: Dispatch modern Windows installer builds
         shell: bash
@@ -211,7 +206,7 @@ jobs:
           gh run watch "$WIN7_RUN" --repo "$GITHUB_REPOSITORY" --exit-status
           echo "Both Windows build matrices completed successfully."
 
-      - name: Verify the HF60 release contains all official assets
+      - name: Verify the HF61 release contains all official assets
         shell: bash
         run: |
           set -euo pipefail
@@ -236,8 +231,8 @@ jobs:
           )
           for asset in "${EXPECTED[@]}"; do
             if ! grep -Fxq "$asset" <<<"$ASSET_NAMES"; then
-              echo "Missing required HF60 release asset: $asset" >&2
+              echo "Missing required HF61 release asset: $asset" >&2
               exit 1
             fi
           done
-          echo "HF60 release contains all 16 expected assets."
+          echo "HF61 release contains all 16 expected assets."
