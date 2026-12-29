@@ -1,4 +1,4 @@
-/* Central release identity — V9.4.17 R6.1 / HF59 (internal hotfix 59). */
+/* Central release identity — V9.4.17 R6.1 / HF61 (internal hotfix 61). */
 (() => {
   'use strict';
   const RELEASE_VERSION = 'V9.4.17';
@@ -10,7 +10,8 @@
     node.textContent = RELEASE_VERSION;
     node.setAttribute('aria-label', `إصدار البرنامج ${RELEASE_VERSION}`);
   });
-  window.BakryAppRelease = Object.freeze({ version: RELEASE_VERSION, build: 'R6.1', hotfixRevision: 60, notes: [
+  window.BakryAppRelease = Object.freeze({ version: RELEASE_VERSION, build: 'R6.1', hotfixRevision: 61, notes: [
+    'HF61: نافذة منبثقة احترافية لإضافة أصناف المشتريات من مورد مع تكبير حقول أرقام الشاسيه والموتور واعتماد ملخص قابل للتعديل قبل حفظ الفاتورة. إعادة تصميم كشف التحصيل الشهري والمستحقات بثلاث لوحات ألوان مستقلة للثيم الأبيض والأسود والأزرق، مع تحسين وضوح البطاقات والجداول والحقول وأزرار التصدير والطباعة. لا تغيير في الحسابات أو بيانات SQLite أو schema 8 أو Worker protocol 13 أو الإصدار العام V9.4.17 R6.1 أو نظام بناء EXE وتوافق Windows 7 وWindows 10/11.',
     'HF60: إضافة حقل النوع الموحد للموتوسيكل والاسكوتر والاسكوتر الكهرباء والتروكسيل والفيسبا والتوك توك والسيارات في تعريف الموديل والوحدة والمخزون والمشتريات، مع حفظ النوع وربطه بالوحدة تلقائيًا. توسيع Bakry AI للبحث بالتصنيف وعرض النوع من بيانات SQLite المحلية، مع احترام صلاحيات العرض وعدم تعديل السجلات. تم فحص صياغة ملف الإصدار لمنع خطأ Unexpected string. لا تغيير في V9.4.17 R6.1 أو SQLite schema 8 أو Worker protocol 13 أو نظام PyInstaller وتوافق Windows 7 وWindows 10/11.',
     'HF59: توحيد إجمالي الإيرادات المقبوضة وصافي حركات الخزينة مع رصيد صندوق المعرض، وتفعيل إجمالي المصروفات والمشتريات الفعلية مع منع ازدواج فواتير الشراء ومدفوعات الموردين.',
     'HF59: تسريع كارت بيانات العملاء والضامنين، وتوحيد كتابة كارت بدل كارت في واجهة البرنامج.',
