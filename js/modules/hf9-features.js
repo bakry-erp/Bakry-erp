@@ -170,25 +170,25 @@
 
   function renderPurchaseLine() {
     const products=window.__hf9Products||[];
-    return \`<div class="hf9-purchase-line"><div class="hf9-purchase-line-fields">
-      <label>المنتج<select class="hf9-line-product" onchange="App.HF9Features.onPurchaseProductChange(this)"><option value="">اختر المنتج</option>\${products.map(p=>\`<option value="\${Number(p.id)}">\${esc(p.name||p.productName||p.brand||\`منتج \${p.id}\`)}</option>\`).join('')}</select></label>
+    return `<div class="hf9-purchase-line"><div class="hf9-purchase-line-fields">
+      <label>المنتج<select class="hf9-line-product" onchange="App.HF9Features.onPurchaseProductChange(this)"><option value="">اختر المنتج</option>${products.map(p=>`<option value="${Number(p.id)}">${esc(p.name||p.productName||p.brand||`منتج ${p.id}`)}</option>`).join('')}</select></label>
       <label>الكمية<input class="hf9-line-qty" type="number" min="1" max="500" step="1" value="1"></label>
       <label>سعر شراء القطعة<input class="hf9-line-cost" type="number" min="0" step="0.01" placeholder="0.00"></label>
       <label>النوع<select class="hf9-line-type" required><option value="">اختر النوع</option><option value="موتوسيكل">موتوسيكل</option><option value="اسكوتر">اسكوتر</option><option value="اسكوتر كهرباء">اسكوتر كهرباء</option><option value="تروكسيل">تروكسيل</option><option value="فيسبا">فيسبا</option><option value="توك توك">توك توك</option><option value="سيارة">سيارة</option></select></label>
       <label>اللون<input class="hf9-line-color" type="text" placeholder="اللون"></label>
       <label class="hf9-line-serials">أرقام الشاسيه (كل رقم في سطر)<textarea class="hf9-line-chassis" rows="5" placeholder="أدخل رقم شاسيه لكل قطعة"></textarea></label>
       <label class="hf9-line-serials">أرقام الموتور (كل رقم في سطر)<textarea class="hf9-line-motor" rows="5" placeholder="أدخل رقم موتور لكل قطعة"></textarea></label>
-    </div><div class="hf9-line-summary" hidden><div class="hf9-line-summary-text"></div><div class="hf9-line-summary-actions"><button class="btn btn-secondary btn-xs" type="button" onclick="App.HF9Features.editPurchaseLine(this)">تعديل</button><button class="btn btn-danger btn-xs" type="button" onclick="App.HF9Features.removePurchaseLine(this)" title="حذف البند"><i class="fa-solid fa-trash"></i></button></div></div></div>\`;
+    </div><div class="hf9-line-summary" hidden><div class="hf9-line-summary-text"></div><div class="hf9-line-summary-actions"><button class="btn btn-secondary btn-xs" type="button" onclick="App.HF9Features.editPurchaseLine(this)">تعديل</button><button class="btn btn-danger btn-xs" type="button" onclick="App.HF9Features.removePurchaseLine(this)" title="حذف البند"><i class="fa-solid fa-trash"></i></button></div></div></div>`;
   }
   function updatePurchaseLinesEmptyState(){const host=$('hf9-purchase-lines'),empty=$('hf9-purchase-lines-empty');if(empty)empty.hidden=Boolean(host?.querySelector('.hf9-purchase-line'));}
   function openPurchaseLineEditor(line=null){
     const isNew=!line,original=line?line.cloneNode(true):null;
     if(!line){const holder=document.createElement('div');holder.innerHTML=renderPurchaseLine();line=holder.firstElementChild;}
     $('hf9-purchase-line-modal')?.remove();const overlay=document.createElement('div');overlay.id='hf9-purchase-line-modal';overlay.className='hf61-modal-overlay';
-    overlay.innerHTML=\`<section class="hf61-purchase-modal" role="dialog" aria-modal="true" aria-labelledby="hf61-purchase-modal-title" dir="rtl">
-      <header class="hf61-purchase-modal-head"><div><h3 id="hf61-purchase-modal-title">\${isNew?'إضافة صنف للمشتريات':'تعديل صنف المشتريات'}</h3><p>أدخل بيانات القطعة وأرقام الشاسيه والموتور بوضوح قبل اعتمادها في الفاتورة.</p></div><button type="button" class="hf61-modal-close" aria-label="إغلاق" onclick="App.HF9Features.cancelPurchaseLine()">×</button></header>
+    overlay.innerHTML=`<section class="hf61-purchase-modal" role="dialog" aria-modal="true" aria-labelledby="hf61-purchase-modal-title" dir="rtl">
+      <header class="hf61-purchase-modal-head"><div><h3 id="hf61-purchase-modal-title">${isNew?'إضافة صنف للمشتريات':'تعديل صنف المشتريات'}</h3><p>أدخل بيانات القطعة وأرقام الشاسيه والموتور بوضوح قبل اعتمادها في الفاتورة.</p></div><button type="button" class="hf61-modal-close" aria-label="إغلاق" onclick="App.HF9Features.cancelPurchaseLine()">×</button></header>
       <div class="hf61-purchase-modal-body" id="hf61-purchase-modal-body"></div><div class="hf61-purchase-modal-error" id="hf61-purchase-modal-error" role="alert" aria-live="polite"></div>
-      <footer class="hf61-purchase-modal-actions"><button type="button" class="btn btn-secondary" onclick="App.HF9Features.cancelPurchaseLine()">إلغاء</button><button type="button" class="btn btn-primary" onclick="App.HF9Features.commitPurchaseLine()"><i class="fa-solid fa-check"></i> اعتماد الصنف</button></footer></section>\`;
+      <footer class="hf61-purchase-modal-actions"><button type="button" class="btn btn-secondary" onclick="App.HF9Features.cancelPurchaseLine()">إلغاء</button><button type="button" class="btn btn-primary" onclick="App.HF9Features.commitPurchaseLine()"><i class="fa-solid fa-check"></i> اعتماد الصنف</button></footer></section>`;
     overlay._line=line;overlay._original=original;overlay._isNew=isNew;line.classList.remove('is-committed');line.querySelector('.hf9-purchase-line-fields').hidden=false;line.querySelector('.hf9-line-summary').hidden=true;overlay.querySelector('#hf61-purchase-modal-body').appendChild(line);
     overlay.addEventListener('click',event=>{if(event.target===overlay)cancelPurchaseLine();});document.body.appendChild(overlay);setTimeout(()=>line.querySelector('.hf9-line-product')?.focus(),0);
   }
@@ -203,8 +203,8 @@
     if(!Number.isSafeInteger(value.qty)||value.qty<1||value.qty>500)return fail('الكمية يجب أن تكون عددًا صحيحًا من 1 إلى 500.');
     if(!Number.isFinite(value.cost)||value.cost<0)return fail('أدخل سعر شراء صحيحًا.');
     if(!value.type)return fail('حدد نوع المركبة.');
-    if(value.chassis.length!==value.qty||value.motors.length!==value.qty)return fail(\`يجب إدخال \${value.qty} رقم شاسيه و\${value.qty} رقم موتور.\`);
-    const summary=line.querySelector('.hf9-line-summary-text');if(summary)summary.textContent=\`\${value.productName} · \${value.type} · الكمية \${value.qty} · سعر القطعة \${value.cost.toLocaleString('ar-EG')} ج.م · اللون \${value.color||'غير محدد'} · شاسيه \${value.chassis.length} · موتور \${value.motors.length}\`;
+    if(value.chassis.length!==value.qty||value.motors.length!==value.qty)return fail(`يجب إدخال ${value.qty} رقم شاسيه و${value.qty} رقم موتور.`);
+    const summary=line.querySelector('.hf9-line-summary-text');if(summary)summary.textContent=`${value.productName} · ${value.type} · الكمية ${value.qty} · سعر القطعة ${value.cost.toLocaleString('ar-EG')} ج.م · اللون ${value.color||'غير محدد'} · شاسيه ${value.chassis.length} · موتور ${value.motors.length}`;
     line.classList.add('is-committed');line.querySelector('.hf9-purchase-line-fields').hidden=true;line.querySelector('.hf9-line-summary').hidden=false;$('hf9-purchase-lines')?.appendChild(line);overlay.remove();updatePurchaseLinesEmptyState();
   }
   function cancelPurchaseLine(){const overlay=$('hf9-purchase-line-modal');if(!overlay)return;if(overlay._isNew)overlay._line?.remove();else if(overlay._original)$('hf9-purchase-lines')?.appendChild(overlay._original);overlay.remove();updatePurchaseLinesEmptyState();}
