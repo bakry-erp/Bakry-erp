@@ -1,4 +1,4 @@
-/* Bakry ERP V9.4.19 R6.3 HF63 — Reports business module. Load after js/app.js. */
+/* Bakry ERP V9.4.20 R6.4 HF64 — Reports business module. Load after js/app.js. */
 const BakryCollectionUtils = window.BakryCollectionLedgerUtils || null;
 const REPORT_HTML_ESCAPE = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 App.Reports = {
@@ -747,17 +747,14 @@ App.Reports = {
 
             const keys = Object.keys(rows[0]);
             const escape = value => REPORT_HTML_ESCAPE(value == null ? '' : value);
-            const table = '<div class="bakry-monthly-dues-print-table-wrap"><table><thead><tr>' +
-                keys.map(key => '<th>' + escape(key) + '</th>').join('') +
-                '</tr></thead><tbody>' +
-                rows.map(row => '<tr>' + keys.map(key => '<td>' + escape(row[key]) + '</td>').join('') + '</tr>').join('') +
-                '</tbody></table></div>';
-
             const scheduled = rows.reduce((sum, row) => sum + (Number(row['قيمة القسط']) || 0), 0);
             const collected = rows.reduce((sum, row) => sum + (Number(row['المبلغ المحصل']) || 0), 0);
             const remaining = rows.reduce((sum, row) => sum + (Number(row['المتبقي']) || 0), 0);
             const rate = scheduled > 0 ? Math.max(0, Math.min(100, collected / scheduled * 100)) : 0;
             const period = String(document.getElementById('rep-monthly-dues-period')?.value || '');
+            const pageSize = Math.max(1, Number(this.monthlyDuesPageSize) || 10);
+            const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
+            let selectedPage = Math.max(1, Math.min(totalPages, Number(this.monthlyDuesPage) || 1));
             const money = value => (Number(value) || 0).toLocaleString('ar-EG') + ' ج.م';
 
             const root = document.createElement('div');
@@ -772,7 +769,13 @@ App.Reports = {
                   '<header class="bakry-monthly-dues-preview-head">' +
                     '<div><strong>معرض البكري</strong><span>معاينة كشف التحصيل الشهري والمستحقات</span></div>' +
                     '<div class="bakry-monthly-dues-preview-actions no-print">' +
-                      '<button type="button" class="btn btn-primary" data-action="print"><i class="fa-solid fa-print"></i> طباعة</button>' +
+                      '<div class="bakry-monthly-dues-print-page-picker" aria-label="اختيار صفحة الطباعة">' +
+                        '<button type="button" class="btn btn-secondary" data-action="prev-page">السابق</button>' +
+                        '<label>صفحة <select data-page-select aria-label="رقم الصفحة"></select></label>' +
+                        '<span data-page-total></span>' +
+                        '<button type="button" class="btn btn-secondary" data-action="next-page">التالي</button>' +
+                      '</div>' +
+                      '<button type="button" class="btn btn-primary" data-action="print"><i class="fa-solid fa-print"></i> طباعة الصفحة المحددة</button>' +
                       '<button type="button" class="btn btn-secondary" data-action="close">إغلاق</button>' +
                     '</div>' +
                   '</header>' +
@@ -785,11 +788,43 @@ App.Reports = {
                       '<div><span>المتبقي / المتأخر</span><strong class="is-remaining">' + money(remaining) + '</strong></div>' +
                       '<div><span>نسبة التحصيل</span><strong class="is-rate">' + rate.toFixed(1) + '٪</strong></div>' +
                     '</div>' +
-                    '<p class="bakry-monthly-dues-print-count">عدد السجلات: ' + rows.length.toLocaleString('ar-EG') + '</p>' +
-                    table +
+                    '<p class="bakry-monthly-dues-print-count" data-page-count></p>' +
+                    '<div class="bakry-monthly-dues-print-table-wrap" data-page-table></div>' +
                     '<footer class="bakry-monthly-dues-print-footer"><span>تاريخ الطباعة: ' + escape(new Date().toLocaleString('ar-EG')) + '</span><span>توقيع المسؤول: ........................</span></footer>' +
                   '</main>' +
                 '</section>';
+
+            const paper = root.querySelector('.bakry-monthly-dues-preview-paper');
+            const pageSelect = root.querySelector('[data-page-select]');
+            const pageTotal = root.querySelector('[data-page-total]');
+            const pageCount = root.querySelector('[data-page-count]');
+            const tableHost = root.querySelector('[data-page-table]');
+            const previousButton = root.querySelector('[data-action="prev-page"]');
+            const nextButton = root.querySelector('[data-action="next-page"]');
+
+            pageSelect.innerHTML = Array.from({ length: totalPages }, (_, index) =>
+                '<option value="' + (index + 1) + '">' + (index + 1).toLocaleString('ar-EG') + '</option>'
+            ).join('');
+            pageTotal.textContent = 'من ' + totalPages.toLocaleString('ar-EG');
+
+            const renderSelectedPage = () => {
+                const firstIndex = (selectedPage - 1) * pageSize;
+                const pageRows = rows.slice(firstIndex, firstIndex + pageSize);
+                const table = '<table><thead><tr>' +
+                    keys.map(key => '<th>' + escape(key) + '</th>').join('') +
+                    '</tr></thead><tbody>' +
+                    pageRows.map(row => '<tr>' + keys.map(key => '<td>' + escape(row[key]) + '</td>').join('') + '</tr>').join('') +
+                    '</tbody></table>';
+                tableHost.innerHTML = table;
+                pageCount.textContent = 'صفحة ' + selectedPage.toLocaleString('ar-EG') + ' من ' +
+                    totalPages.toLocaleString('ar-EG') + ' — السجلات ' +
+                    (firstIndex + 1).toLocaleString('ar-EG') + '–' +
+                    (firstIndex + pageRows.length).toLocaleString('ar-EG') + ' من ' +
+                    rows.length.toLocaleString('ar-EG');
+                pageSelect.value = String(selectedPage);
+                previousButton.disabled = selectedPage <= 1;
+                nextButton.disabled = selectedPage >= totalPages;
+            };
 
             const close = () => {
                 root.remove();
@@ -798,9 +833,19 @@ App.Reports = {
             const onEscape = event => {
                 if (event.key === 'Escape' && root.isConnected) { event.preventDefault(); close(); }
             };
+            const setPage = nextPage => {
+                const numericPage = Number(nextPage);
+                if (!Number.isInteger(numericPage)) return;
+                selectedPage = Math.max(1, Math.min(totalPages, numericPage));
+                renderSelectedPage();
+            };
+            previousButton.addEventListener('click', () => setPage(selectedPage - 1));
+            nextButton.addEventListener('click', () => setPage(selectedPage + 1));
+            pageSelect.addEventListener('change', () => setPage(pageSelect.value));
+            renderSelectedPage();
+
             root.querySelector('[data-action="close"]')?.addEventListener('click', close);
             root.querySelector('[data-action="print"]')?.addEventListener('click', () => {
-                const paper = root.querySelector('.bakry-monthly-dues-preview-paper');
                 const cleanup = () => {
                     close();
                     window.removeEventListener('afterprint', cleanup);
@@ -810,7 +855,7 @@ App.Reports = {
                     if (window.BakryPrintManager?.printElement) {
                         window.BakryPrintManager.printElement(paper, {
                             orientation: 'landscape',
-                            title: 'كشف التحصيل الشهري والمستحقات'
+                            title: 'كشف التحصيل الشهري والمستحقات — صفحة ' + selectedPage + ' من ' + totalPages
                         });
                     } else {
                         document.body.classList.add('bakry-printing-monthly-dues');
