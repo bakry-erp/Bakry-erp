@@ -79,6 +79,9 @@ test('HF63 release, invoice, cache, manifest and installer identities agree', ()
   assert.equal(release.workerBuild, '9.4.19-r63');
   assert.equal(release.cacheName, 'bakry-erp-local-v9419-r63-hf63');
   assert.equal(release.sqliteRuntimeCache, 'bakry-sqlite-runtime-3.55.0-r63');
+  assert.equal(release.desktopInstallers.windows10_x64.assetName, 'BakryERP-Setup-x64-V9.4.19-R6.3.exe');
+  assert.equal(release.desktopInstallers.windows7_x64.assetName, 'BakryERP-Setup-Windows7-x64-V9.4.19-R6.3.exe');
+  assert.equal(release.desktopInstallers.windows7_x86.assetName, 'BakryERP-Setup-Windows7-x86-V9.4.19-R6.3.exe');
   assert.equal(release.assets.resourceSetVersion, '9.4.19-r63-hf63');
   assert.equal(release.assets.resourceCount, release.assets.resources.length);
   const versionedResources = release.assets.resources.filter(row => String(row.url).includes('?v='));

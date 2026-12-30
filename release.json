@@ -1900,13 +1900,13 @@
   "desktopDownloadUrl": "https://github.com/bakry-erp/Bakry-erp/releases/latest",
   "desktopInstallers": {
     "windows10_x64": {
-      "assetName": "BakryERP-Setup-x64-V9.4.18-R6.2.exe"
+      "assetName": "BakryERP-Setup-x64-V9.4.19-R6.3.exe"
     },
     "windows7_x64": {
-      "assetName": "BakryERP-Setup-Windows7-x64-V9.4.18-R6.2.exe"
+      "assetName": "BakryERP-Setup-Windows7-x64-V9.4.19-R6.3.exe"
     },
     "windows7_x86": {
-      "assetName": "BakryERP-Setup-Windows7-x86-V9.4.18-R6.2.exe"
+      "assetName": "BakryERP-Setup-Windows7-x86-V9.4.19-R6.3.exe"
     }
   },
   "hotfixRevision": 63
