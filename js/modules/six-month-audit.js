@@ -220,6 +220,7 @@
     },
     exportExcel() {
       const rows = this.exportRows();
+      if (!rows.length) { alert('لا توجد عقود مؤهلة لتصديرها حاليًا.'); return; }
       if (!window.XLSX) { alert('مكتبة Excel غير متاحة.'); return; }
       const ws = XLSX.utils.json_to_sheet(rows);
       ws['!views'] = [{ rightToLeft: true }];
@@ -230,7 +231,8 @@
     },
     exportWord() {
       const rows = this.exportRows();
-      const keys = Object.keys(rows[0] || {'اسم العميل':''});
+      if (!rows.length) { alert('لا توجد عقود مؤهلة لتصديرها حاليًا.'); return; }
+      const keys = Object.keys(rows[0]);
       const header = keys.map(key => '<th>' + esc(key) + '</th>').join('');
       const body = rows.map(row => '<tr>' + keys.map(key => '<td>' + esc(row[key]) + '</td>').join('') + '</tr>').join('');
       const html = '<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>جرد تجاوز 6 شهور</title></head><body><h1>' + esc(BRANDING.name || 'معرض البكري') +
@@ -245,7 +247,8 @@
     },
     async exportPdf() {
       const rows = this.exportRows();
-      const columns = Object.keys(rows[0] || {'اسم العميل':''});
+      if (!rows.length) { alert('لا توجد عقود مؤهلة لتصديرها حاليًا.'); return; }
+      const columns = Object.keys(rows[0]);
       try {
         await window.BakryInventoryAuditPDF.downloadTableReport({
           showroom: BRANDING.name || 'معرض البكري',

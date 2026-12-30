@@ -1,7 +1,7 @@
-/* Central release identity — V9.4.18 R6.2 / HF62 (internal hotfix 62). */
+/* Central release identity — V9.4.19 R6.3 / HF63 (internal hotfix 63). */
 (() => {
   'use strict';
-  const RELEASE_VERSION = 'V9.4.18';
+  const RELEASE_VERSION = 'V9.4.19';
   const meta = document.querySelector('meta[name="bakry-app-version"]');
   if (meta) meta.content = RELEASE_VERSION.slice(1);
   const root = document.documentElement;
@@ -10,7 +10,8 @@
     node.textContent = RELEASE_VERSION;
     node.setAttribute('aria-label', `إصدار البرنامج ${RELEASE_VERSION}`);
   });
-  window.BakryAppRelease = Object.freeze({ version: RELEASE_VERSION, build: 'R6.2', hotfixRevision: 62, notes: [
+  window.BakryAppRelease = Object.freeze({ version: RELEASE_VERSION, build: 'R6.3', hotfixRevision: 63, notes: [
+    'HF63: إصلاح هوية الفرع عند اختيار وحدة بالشاسيه أو الموتور، وتحويل معرف الفرع UUID/ID إلى الاسم الفعلي مع مطابقة وحدات المخزون بالهوية الثابتة. تصغير حقول الشاسيه والموتور في نافذة المشتريات مع الحفاظ على إدخال عدة أرقام. توحيد كشف الحساب الشامل على ورقة بيضاء واضحة في الثيمات الثلاثة. تعميم طباعة A4 متعددة الصفحات عبر مدير الطباعة المشترك. تدقيق Excel/Word/PDF ومنع إنشاء ملفات فارغة والتحقق من بنية أوراق Excel بعد التوليد. لا تغيير في SQLite schema 8 أو Worker protocol 13 أو نظام EXE وتوافق Windows 7/10/11؛ Offline والتحديث اليدوي كما هما.',
     'HF62: إصلاح البحث في الملف الائتماني بحيث تختفي البطاقة بسلاسة عند مسح البحث، مع الحفاظ على قائمة العملاء بعد إخفاء الملف. إضافة كشف حساب شامل يجمع جميع عقود العميل والأقساط والمقدم والضامنين وسندات القبض والمرتجعات والحركات التاريخية دون احتساب الحركة المحفوظة مرتين. توحيد الطباعة وPDF وWord على أوراق A4 متعددة الصفحات مع الترقيم وتكرار رؤوس الجداول، ودعم الثيمات الثلاثة مع ورقة طباعة بيضاء. لا تغيير في SQLite schema 8 أو Worker protocol 13 أو بنية EXE والتوافق مع Windows 7 وWindows 10/11.',
     'HF61: نافذة منبثقة احترافية لإضافة أصناف المشتريات من مورد مع تكبير حقول أرقام الشاسيه والموتور واعتماد ملخص قابل للتعديل قبل حفظ الفاتورة. إعادة تصميم كشف التحصيل الشهري والمستحقات بثلاث لوحات ألوان مستقلة للثيم الأبيض والأسود والأزرق، مع تحسين وضوح البطاقات والجداول والحقول وأزرار التصدير والطباعة. لا تغيير في الحسابات أو بيانات SQLite أو schema 8 أو Worker protocol 13 أو نظام بناء EXE وتوافق Windows 7 وWindows 10/11.',
     'HF60: إضافة حقل النوع الموحد للموتوسيكل والاسكوتر والاسكوتر الكهرباء والتروكسيل والفيسبا والتوك توك والسيارات في تعريف الموديل والوحدة والمخزون والمشتريات، مع حفظ النوع وربطه بالوحدة تلقائيًا. توسيع Bakry AI للبحث بالتصنيف وعرض النوع من بيانات SQLite المحلية، مع احترام صلاحيات العرض وعدم تعديل السجلات. تم فحص صياغة ملف الإصدار لمنع خطأ Unexpected string. لا تغيير في V9.4.17 R6.1 أو SQLite schema 8 أو Worker protocol 13 أو نظام PyInstaller وتوافق Windows 7 وWindows 10/11.',

@@ -1,4 +1,4 @@
-/* Bakry ERP V9.4.18 R6.2 HF62 — Read-only showroom-wide inventory and operations audit. */
+/* Bakry ERP V9.4.19 R6.3 HF63 — Read-only showroom-wide inventory and operations audit. */
 App.InventoryAudit = {
   currentReport: null,
   _sourceSnapshot: null,

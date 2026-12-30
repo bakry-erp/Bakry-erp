@@ -157,6 +157,22 @@
     return row?.branchUuid || null;
   }
 
+  function matchesBranch(record, branchName) {
+    const targetName = cleanName(branchName).toLocaleLowerCase();
+    if (!targetName) return false;
+    const target = cache.find(item => item.active !== false &&
+      cleanName(item.name).toLocaleLowerCase() === targetName);
+    if (!target) return cleanName(record?.branch).toLocaleLowerCase() === targetName ||
+      cleanName(record?.branchName).toLocaleLowerCase() === targetName;
+    const aliases = new Set([cleanName(target.name), ...(target.previousNames || []).map(cleanName)].filter(Boolean)
+      .map(value => value.toLocaleLowerCase()));
+    const identifiers = [record?.branchUuid, record?.branch_uuid, record?.branchId, record?.branch_id,
+      record?.branch, record?.branchName].map(value => cleanName(value).toLocaleLowerCase()).filter(Boolean);
+    return identifiers.some(value => aliases.has(value) || value === String(target.id).toLocaleLowerCase() ||
+      value === String(target.branchUuid || '').toLocaleLowerCase() ||
+      value === String(target._cloudUuid || '').toLocaleLowerCase());
+  }
+
   async function add(name) {
     const branchName = cleanName(name);
     if (!branchName) throw new Error('يرجى إدخال اسم الفرع الجديد.');
@@ -277,11 +293,12 @@
     // If the invoice label is missing or cannot be mapped, the permanent UUID
     // identifies the current configured branch without rewriting sales history.
     if (key) {
-      const byId = cache.find(row => String(row.branchUuid || '') === key || String(row._cloudUuid || '') === key);
+      const byId = cache.find(row => String(row.branchUuid || '') === key ||
+        String(row._cloudUuid || '') === key || String(row.id) === key);
       if (byId && cleanName(byId.name)) return cleanName(byId.name);
     }
     return names[0] || '';
   }
 
-  window.BakryBranchIdentity = Object.freeze({ load, add, rename, deactivate, reactivate, ensureNames, uuidForName, resolveName, refreshCache });
+  window.BakryBranchIdentity = Object.freeze({ load, add, rename, deactivate, reactivate, ensureNames, uuidForName, matchesBranch, resolveName, refreshCache });
 })();

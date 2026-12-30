@@ -1,0 +1,100 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const read = path => fs.readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
+
+test('HF63 branch identity never places UUIDs into the visible sales branch selector', () => {
+  const identity = read('js/core/branch-identity.js');
+  const sales = read('js/modules/sales.js');
+  assert.match(identity, /function matchesBranch\(record, branchName\)/);
+  assert.match(identity, /String\(row\.id\) === key/);
+  assert.match(identity, /branchUuid, record\?\.branch_uuid, record\?\.branchId/);
+  assert.match(sales, /resolveName\(branchIdentifier,unit\.branchName,unit\.branch,unit\.branchLabel\)/);
+  assert.match(sales, /branchSelect\.value=branchName/);
+  assert.match(sales, /matchesBranch\?\.\(u, activeBranch\)/);
+  assert.doesNotMatch(sales, /const branchValue=unit\.branchUuid\|\|unit\.branchId\|\|unit\.branch/);
+});
+
+test('HF63 purchase serial fields are compact while retaining multiline entry', () => {
+  const features = read('js/modules/hf9-features.js');
+  const css = read('css/hf61-purchase-monthly-ui.css');
+  assert.match(features, /hf9-line-chassis" rows="4"/);
+  assert.match(features, /hf9-line-motor" rows="4"/);
+  assert.match(css, /textarea\{min-height:116px;max-height:220px/);
+  assert.match(features, /split\('\.hf9-line-chassis'\)/);
+  assert.match(features, /split\('\.hf9-line-motor'\)/);
+});
+
+test('HF63 customer statement remains white and legible in every theme and print mode', () => {
+  const css = read('css/hf9-customer-statement.css');
+  assert.match(css, /color-scheme:\s*light\s*!important/);
+  assert.match(css, /background:\s*#fff\s*!important/);
+  assert.match(css, /\.hf9-statement-table thead th/);
+  assert.match(css, /@media print/);
+  assert.match(css, /print-color-adjust:\s*exact/);
+});
+
+test('HF63 printing uses shared A4 rules and the monthly report uses the shared print manager', () => {
+  const css = read('css/document-export.css');
+  const reports = read('js/modules/reports.js');
+  assert.match(css, /@page[\s\S]*?size:\s*A4 portrait/);
+  assert.match(css, /@page bakryLandscape[\s\S]*?size:\s*A4 landscape/);
+  assert.match(css, /display:\s*table-header-group/);
+  assert.match(css, /break-inside:\s*avoid/);
+  assert.match(reports, /BakryPrintManager\?\.printElement\(paper/);
+});
+
+test('HF63 Excel and PDF exports reject empty data and validate the generated workbook', () => {
+  const worker = read('js/excel-export-worker.js');
+  const settings = read('js/modules/settings.js');
+  const sixMonth = read('js/modules/six-month-audit.js');
+  const fullyPaid = read('js/modules/fully-paid-customers.js');
+  const pdf = read('js/modules/inventory-audit-pdf.js');
+  assert.match(worker, /totalRecords === 0/);
+  assert.match(worker, /XLSX\.read\(arrayBuffer/);
+  assert.match(worker, /requiredSheets = \['العملاء'/);
+  assert.match(settings, /if \(!totalRecords\) throw new Error/);
+  assert.match(sixMonth, /if \(!rows\.length\).*لا توجد عقود مؤهلة/);
+  assert.match(fullyPaid, /if\(!dataRows\.length\)/);
+  assert.match(pdf, /!table\.rows\.length/);
+  assert.match(pdf, /!rows\.length/);
+});
+
+test('HF63 release, invoice, cache, manifest and installer identities agree', () => {
+  const release = JSON.parse(read('release.json'));
+  const app = read('js/core/app-release.js');
+  const index = read('index.html');
+  const sw = read('sw.js');
+  const installer = read('setup/BakryERP.iss');
+  const sqliteWorker = read('js/data/sqlite-db.dedicated-worker.js');
+  const sqliteBridge = read('js/data/sqlite-runtime-bridge.js');
+  const desktopSqlite = read('desktop/backend/native_sqlite.py');
+  const bundleBuilder = read('tools/build_frontend_bundle.py');
+  assert.equal(release.version, '9.4.19');
+  assert.equal(release.displayVersion, 'V9.4.19');
+  assert.equal(release.invoiceVersion, 'V9.4.19');
+  assert.equal(release.release, 'R6.3');
+  assert.equal(release.hotfixRevision, 63);
+  assert.equal(release.workerBuild, '9.4.19-r63');
+  assert.equal(release.cacheName, 'bakry-erp-local-v9419-r63-hf63');
+  assert.equal(release.sqliteRuntimeCache, 'bakry-sqlite-runtime-3.55.0-r63');
+  assert.equal(release.assets.resourceSetVersion, '9.4.19-r63-hf63');
+  assert.equal(release.assets.resourceCount, release.assets.resources.length);
+  const versionedResources = release.assets.resources.filter(row => String(row.url).includes('?v='));
+  assert.ok(versionedResources.length > 0);
+  assert.ok(versionedResources.every(row => row.url.includes('9.4.19-r63-hf63')));
+  assert.ok(!JSON.stringify(release.assets.resources).includes('9.4.18-r62-hf62'));
+  assert.match(app, /RELEASE_VERSION = 'V9\.4\.19'/);
+  assert.match(app, /hotfixRevision: 63/);
+  assert.match(index, /meta name="bakry-app-version" content="9\.4\.19"/);
+  assert.doesNotMatch(index, /9\.4\.18-r62-hf62/);
+  assert.match(sw, /MIGRATION_RELEASE = 'V9\.4\.19'/);
+  assert.match(installer, /AppVersion "9\.4\.19\.63"/);
+  assert.match(sqliteWorker, /WORKER_BUILD_VERSION = '9\.4\.19-r63'/);
+  assert.match(sqliteWorker, /CACHE_NAME = 'bakry-sqlite-runtime-3\.55\.0-r63'/);
+  assert.match(sqliteBridge, /VERSION = '9\.4\.19-r63'/);
+  assert.match(sqliteBridge, /-hf63/);
+  assert.match(desktopSqlite, /9\.4\.19-r63-native/);
+  assert.match(bundleBuilder, /9\.4\.19-r63-hf63/);
+});

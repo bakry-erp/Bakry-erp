@@ -1,4 +1,4 @@
-/* Bakry ERP V9.4.18 R6.2 HF62 — HF9 additive business pages. */
+/* Bakry ERP V9.4.19 R6.3 HF63 — HF9 additive business pages. */
 (() => {
   'use strict';
   const App = window.App;
@@ -176,8 +176,8 @@
       <label>سعر شراء القطعة<input class="hf9-line-cost" type="number" min="0" step="0.01" placeholder="0.00"></label>
       <label>النوع<select class="hf9-line-type" required><option value="">اختر النوع</option><option value="موتوسيكل">موتوسيكل</option><option value="اسكوتر">اسكوتر</option><option value="اسكوتر كهرباء">اسكوتر كهرباء</option><option value="تروكسيل">تروكسيل</option><option value="فيسبا">فيسبا</option><option value="توك توك">توك توك</option><option value="سيارة">سيارة</option></select></label>
       <label>اللون<input class="hf9-line-color" type="text" placeholder="اللون"></label>
-      <label class="hf9-line-serials">أرقام الشاسيه (كل رقم في سطر)<textarea class="hf9-line-chassis" rows="5" placeholder="أدخل رقم شاسيه لكل قطعة"></textarea></label>
-      <label class="hf9-line-serials">أرقام الموتور (كل رقم في سطر)<textarea class="hf9-line-motor" rows="5" placeholder="أدخل رقم موتور لكل قطعة"></textarea></label>
+      <label class="hf9-line-serials">أرقام الشاسيه (كل رقم في سطر)<textarea class="hf9-line-chassis" rows="4" placeholder="أدخل رقم شاسيه لكل قطعة"></textarea></label>
+      <label class="hf9-line-serials">أرقام الموتور (كل رقم في سطر)<textarea class="hf9-line-motor" rows="4" placeholder="أدخل رقم موتور لكل قطعة"></textarea></label>
     </div><div class="hf9-line-summary" hidden><div class="hf9-line-summary-text"></div><div class="hf9-line-summary-actions"><button class="btn btn-secondary btn-xs" type="button" onclick="App.HF9Features.editPurchaseLine(this)">تعديل</button><button class="btn btn-danger btn-xs" type="button" onclick="App.HF9Features.removePurchaseLine(this)" title="حذف البند"><i class="fa-solid fa-trash"></i></button></div></div></div>`;
   }
   function updatePurchaseLinesEmptyState(){const host=$('hf9-purchase-lines'),empty=$('hf9-purchase-lines-empty');if(empty)empty.hidden=Boolean(host?.querySelector('.hf9-purchase-line'));}
