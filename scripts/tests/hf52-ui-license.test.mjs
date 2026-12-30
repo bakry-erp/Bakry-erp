@@ -97,7 +97,24 @@ test('HF55 manifest pins changed offline resources and preserves SQLite/runtime 
     'css/hf31-credit-ai.css',
     'css/bakry-scanner-and-print.css',
     'css/hf31-layout-alignment.css',
-    'css/bakry-hf38-page-repair.css'
+    'css/bakry-hf38-page-repair.css',
+    'js/core/branch-identity.js',
+    'js/modules/sales.js',
+    'js/modules/hf9-features.js',
+    'css/hf61-purchase-monthly-ui.css',
+    'css/hf9-customer-statement.css',
+    'css/document-export.css',
+    'js/excel-export-worker.js',
+    'js/modules/settings.js',
+    'js/modules/fully-paid-customers.js',
+    'js/modules/inventory-audit-pdf.js',
+    'js/modules/inventory-audit.js',
+    'js/data/sqlite-runtime-bridge.js',
+    'js/data/sqlite-desktop-runtime-bridge.js',
+    'js/data/sqlite-db.dedicated-worker.js',
+    'js/platform/release-updater.js',
+    'js/platform/service-worker-registration.js',
+    'js/platform/document-export.js'
   ];
   const actualHashes = await Promise.all(changed.map(async path => ({path, hash: sha256(await read(path))})));
   for (const item of actualHashes) console.log('[HF61 resource digest]', item.path, item.hash);
