@@ -73,7 +73,7 @@ test('HF62 new statement/export resources are registered in the page and offline
   }
   assert.equal(manifest.assets.resourceCount, manifest.assets.resources.length);
   assert.equal(manifest.invoiceVersion, manifest.displayVersion, 'invoice version must match the public release');
-  assert.equal(manifest.displayVersion, 'V9.4.19');
+  assert.equal(manifest.displayVersion, 'V9.4.20');
 });
 
 test('HF62 date entry and date display fields are centered without affecting other LTR inputs', () => {
