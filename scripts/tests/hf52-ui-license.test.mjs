@@ -73,6 +73,7 @@ test('monthly dues printing uses an in-app preview and never opens a blank tab',
 
 test('HF55 manifest pins changed offline resources and preserves SQLite/runtime contracts', async () => {
   const manifest = JSON.parse(await read('release.json'));
+  console.log('[HF63 manifest index entry]', JSON.stringify(manifest.assets.resources.filter(item => item.url.split('?')[0] === './index.html')));
   assert.equal(manifest.version, '9.4.19');
   assert.equal(manifest.release, 'R6.3');
   assert.equal(manifest.hotfixRevision, 63);
