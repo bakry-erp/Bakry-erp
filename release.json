@@ -153,7 +153,7 @@
       },
       {
         "url": "./manifest.webmanifest?v=9.4.20-r64-hf64",
-        "sha256": "8e3b44aedb553ad54dffcc9a652699ea8d1d6fbaea95a633eb1d622c298c0a18",
+        "sha256": "f93c8e267cd65e91f86e45c6a96f6eb26a5be589e871d0a3e2682a0874dfcad2",
         "required": true
       },
       {
@@ -583,7 +583,7 @@
       },
       {
         "url": "./js/modules/sales.js?v=9.4.20-r64-hf64",
-        "sha256": "b9c41e5539ab8b3fd5b003e064d4afe17f88d40a06cb4ed0fd74fae68e3608d0",
+        "sha256": "a5bb721a9092648260b108a295ebe7ab0e189d35ef1e8b21d0385eb03ee6cf93",
         "required": true
       },
       {
@@ -613,17 +613,17 @@
       },
       {
         "url": "./js/modules/inventory-audit.js?v=9.4.20-r64-hf64",
-        "sha256": "c30ceed18779dcb62f66445674f9b284ea52b6eada84b5a6fc3a9d82ebacd76c",
+        "sha256": "714d9bb135897fcc88ec104ecb270a67e3825fa9952b26a0f0dd5adc932817dd",
         "required": true
       },
       {
         "url": "./js/modules/inventory-audit-pdf.js?v=9.4.20-r64-hf64",
-        "sha256": "2fc7dfe1d28c4e202cb4414a7e2d887e28a26e671bfd6aae27849d3cd65fc1b2",
+        "sha256": "4092e88b425b064694658f7dfd519664bd9c09bbd0daea97fc6a09c8f000f368",
         "required": true
       },
       {
         "url": "./js/modules/settings.js?v=9.4.20-r64-hf64",
-        "sha256": "4c918011dd4ac04f7819e62c597ba57a72e66e3f90afc228a4682f7cdec654d0",
+        "sha256": "2a3b0b5236ec0f1c00729c5397350c0471f6b90ad814e46263af3923be8b1e7d",
         "required": true
       },
       {
@@ -693,12 +693,12 @@
       },
       {
         "url": "./js/platform/service-worker-registration.js?v=9.4.20-r64-hf64",
-        "sha256": "51b81d4e6ff9f398446a05da7a351cf987f0c7b6ac6442a145c98e93a5e29651",
+        "sha256": "9701c2e74ae893d5f9df1c7d7be498ac63506cf56051ea93fa7ed84bf2c64e65",
         "required": true
       },
       {
         "url": "./js/platform/release-updater.js?v=9.4.20-r64-hf64",
-        "sha256": "21baf8f62bbb11c0b7f2a77caded0dbbe3f7b52f375031ed0927b54fe050272b",
+        "sha256": "1cd80e1d8a78689930083a85ae2e13d2c91d457dc5a8c134fa4cfdf09a1d7425",
         "required": true
       },
       {
@@ -853,7 +853,7 @@
       },
       {
         "url": "./js/data/sqlite-db.dedicated-worker.js?v=9.4.20-r64-hf64",
-        "sha256": "bd68937689ef85677f1c8198e0ad766d25066c16a021d44c057bf7ffe8c26259",
+        "sha256": "326817f9fcd87fc66608b82420660bca72984eb51a2d5f8a60eefe892d2660d5",
         "required": true
       },
       {
@@ -993,7 +993,7 @@
       },
       {
         "url": "./js/excel-export-worker.js",
-        "sha256": "5f9126b538f4ac18e102b2faa29355c70ac13ee6894a685f2ed67201ec54cd0a",
+        "sha256": "cecc4c082a1c0f7b1d4536a2ae5d138f38d4a2ee86b03e8e581b8cd707733e53",
         "required": true
       },
       {
@@ -1048,12 +1048,12 @@
       },
       {
         "url": "./js/modules/inventory-audit-pdf.js",
-        "sha256": "2fc7dfe1d28c4e202cb4414a7e2d887e28a26e671bfd6aae27849d3cd65fc1b2",
+        "sha256": "4092e88b425b064694658f7dfd519664bd9c09bbd0daea97fc6a09c8f000f368",
         "required": true
       },
       {
         "url": "./js/modules/inventory-audit.js",
-        "sha256": "c30ceed18779dcb62f66445674f9b284ea52b6eada84b5a6fc3a9d82ebacd76c",
+        "sha256": "714d9bb135897fcc88ec104ecb270a67e3825fa9952b26a0f0dd5adc932817dd",
         "required": true
       },
       {
@@ -1078,7 +1078,7 @@
       },
       {
         "url": "./js/modules/settings.js",
-        "sha256": "4c918011dd4ac04f7819e62c597ba57a72e66e3f90afc228a4682f7cdec654d0",
+        "sha256": "2a3b0b5236ec0f1c00729c5397350c0471f6b90ad814e46263af3923be8b1e7d",
         "required": true
       },
       {
@@ -1203,7 +1203,7 @@
       },
       {
         "url": "./js/platform/release-updater.js",
-        "sha256": "21baf8f62bbb11c0b7f2a77caded0dbbe3f7b52f375031ed0927b54fe050272b",
+        "sha256": "1cd80e1d8a78689930083a85ae2e13d2c91d457dc5a8c134fa4cfdf09a1d7425",
         "required": true
       },
       {
@@ -1213,7 +1213,7 @@
       },
       {
         "url": "./js/platform/service-worker-registration.js",
-        "sha256": "51b81d4e6ff9f398446a05da7a351cf987f0c7b6ac6442a145c98e93a5e29651",
+        "sha256": "9701c2e74ae893d5f9df1c7d7be498ac63506cf56051ea93fa7ed84bf2c64e65",
         "required": true
       },
       {
@@ -1408,7 +1408,7 @@
       },
       {
         "url": "./js/excel-export-worker.js?v=9.4.20-r64-hf64",
-        "sha256": "5f9126b538f4ac18e102b2faa29355c70ac13ee6894a685f2ed67201ec54cd0a",
+        "sha256": "cecc4c082a1c0f7b1d4536a2ae5d138f38d4a2ee86b03e8e581b8cd707733e53",
         "required": true
       },
       {
@@ -1593,7 +1593,7 @@
       },
       {
         "url": "./js/data/sqlite-desktop-runtime-bridge.js?v=9.4.20-r64-hf64",
-        "sha256": "e175b31a6ef1f34136408a55150254c5a5c4cda60a0896463339a2e96fbb1771",
+        "sha256": "189e98a7f42a9d6339757e80aa5dee9e02a529a18289205d9e9c7de57b979d64",
         "required": true
       },
       {
@@ -1688,7 +1688,7 @@
       },
       {
         "url": "./js/modules/hf9-features.js?v=9.4.20-r64-hf64",
-        "sha256": "a1b167ba1a9a49e5f6995242ba45fe7fc4b58d0646c639557d635530f52f217f",
+        "sha256": "90619301d2b62c04f03f7d1dbad4e856710b10e8a4e201d8b26820489dffc74f",
         "required": true
       },
       {
@@ -1873,17 +1873,17 @@
       },
       {
         "url": "./css/hf9-customer-statement.css?v=9.4.20-r64-hf64",
-        "sha256": "11d1d9459de211fb975dd53da1765167198651e95ba5df520327d51f981a9aa6",
+        "sha256": "be916d62af33f548df933e6e89ad98de4076c3adb86def1960b676cc0c904aa3",
         "required": true
       },
       {
         "url": "./css/document-export.css?v=9.4.20-r64-hf64",
-        "sha256": "0293cfd8aef053c52461a8cc3a2c7022c81d203a4325e2445822a6c830e51f76",
+        "sha256": "f7502850f9d22b7e9f91cb94c696a987b3f77f13f1f8006e4d211461d0d406c0",
         "required": true
       },
       {
         "url": "./js/platform/document-export.js?v=9.4.20-r64-hf64",
-        "sha256": "0f22e07bd78b31080ec65a8295198dfe7f495c17840fa57cb4b7c33fd2b8e70b",
+        "sha256": "70c3c538d48197d797cfeb45d606ac5a0c09cfb02832914ef5004ab762290c1c",
         "required": true
       },
       {
