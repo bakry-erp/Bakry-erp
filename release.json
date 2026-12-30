@@ -583,7 +583,7 @@
       },
       {
         "url": "./js/modules/sales.js?v=9.4.20-r64-hf64",
-        "sha256": "a53255c33e06046ea7270ab0f9e969ac603ee894c7a5f8c41da74e68e63f0d84",
+        "sha256": "b9c41e5539ab8b3fd5b003e064d4afe17f88d40a06cb4ed0fd74fae68e3608d0",
         "required": true
       },
       {
@@ -623,7 +623,7 @@
       },
       {
         "url": "./js/modules/settings.js?v=9.4.20-r64-hf64",
-        "sha256": "cf19c36bef3a2e11dc3427ed68da3483bac0c350e2976bc50e6f17f7fc3a88b7",
+        "sha256": "4c918011dd4ac04f7819e62c597ba57a72e66e3f90afc228a4682f7cdec654d0",
         "required": true
       },
       {
@@ -693,12 +693,12 @@
       },
       {
         "url": "./js/platform/service-worker-registration.js?v=9.4.20-r64-hf64",
-        "sha256": "ceb256965c89576bf5de8b7781cf3cb162b54f1c8ef0f93d2445567b0a555449",
+        "sha256": "51b81d4e6ff9f398446a05da7a351cf987f0c7b6ac6442a145c98e93a5e29651",
         "required": true
       },
       {
         "url": "./js/platform/release-updater.js?v=9.4.20-r64-hf64",
-        "sha256": "f5643aec6983e8508be2efbce5f6a28249f58f815d55171d2cc0f76a073ff828",
+        "sha256": "21baf8f62bbb11c0b7f2a77caded0dbbe3f7b52f375031ed0927b54fe050272b",
         "required": true
       },
       {
@@ -1078,7 +1078,7 @@
       },
       {
         "url": "./js/modules/settings.js",
-        "sha256": "cf19c36bef3a2e11dc3427ed68da3483bac0c350e2976bc50e6f17f7fc3a88b7",
+        "sha256": "4c918011dd4ac04f7819e62c597ba57a72e66e3f90afc228a4682f7cdec654d0",
         "required": true
       },
       {
@@ -1203,7 +1203,7 @@
       },
       {
         "url": "./js/platform/release-updater.js",
-        "sha256": "f5643aec6983e8508be2efbce5f6a28249f58f815d55171d2cc0f76a073ff828",
+        "sha256": "21baf8f62bbb11c0b7f2a77caded0dbbe3f7b52f375031ed0927b54fe050272b",
         "required": true
       },
       {
@@ -1213,7 +1213,7 @@
       },
       {
         "url": "./js/platform/service-worker-registration.js",
-        "sha256": "ceb256965c89576bf5de8b7781cf3cb162b54f1c8ef0f93d2445567b0a555449",
+        "sha256": "51b81d4e6ff9f398446a05da7a351cf987f0c7b6ac6442a145c98e93a5e29651",
         "required": true
       },
       {
