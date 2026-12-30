@@ -1,4 +1,4 @@
-/* Bakry ERP V9.4.19 R6.3 HF63 — Offline, direct-download Arabic PDF renderer. */
+/* Bakry ERP V9.4.20 R6.4 HF64 — Offline, direct-download Arabic PDF renderer. */
 (() => {
   'use strict';
 
