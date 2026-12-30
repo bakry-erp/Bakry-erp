@@ -42,7 +42,7 @@ test('HF63 printing uses shared A4 rules and the monthly report uses the shared 
   assert.match(css, /@page bakryLandscape[\s\S]*?size:\s*A4 landscape/);
   assert.match(css, /display:\s*table-header-group/);
   assert.match(css, /break-inside:\s*avoid/);
-  assert.match(reports, /BakryPrintManager\?\.printElement\(paper/);
+  assert.match(reports, /window\.BakryPrintManager\?\.printElement\(paper/);
 });
 
 test('HF63 Excel and PDF exports reject empty data and validate the generated workbook', () => {
