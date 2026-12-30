@@ -3123,9 +3123,13 @@ App.Sales = {
     try {
       branchName=await (window.BakryBranchIdentity?.resolveName(branchIdentifier,unit.branchName,unit.branch,unit.branchLabel)||Promise.resolve(''));
     } catch (_) {}
-    if(!branchName){
+    const isBranchIdentifier=value=>/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(value||'').trim())||/^\d+$/.test(String(value||'').trim());
+    if(!branchName||isBranchIdentifier(branchName)){
       const known=[unit.branchName,unit.branch,unit.branchLabel].map(value=>String(value||'').trim()).find(value=>
-        value && !/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(value) && (Array.isArray(BRANCHES)?BRANCHES.includes(value):true));
+        value&&!isBranchIdentifier(value)&&(
+          (typeof BRANCHES==='undefined'||!Array.isArray(BRANCHES)||BRANCHES.includes(value))||
+          Array.from(branchSelect?.options||[]).some(option=>String(option.value)===value)
+        ));
       branchName=known||'';
     }
     if(branchSelect&&branchName){ensureOption(branchSelect,branchName,branchName);branchSelect.value=branchName;}
