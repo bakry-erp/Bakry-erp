@@ -1,5 +1,5 @@
 #define AppName "Bakry ERP"
-#define AppVersion "9.4.20.4"
+#define AppVersion "9.4.20.64"
 #define AppPublisher "Bakry ERP"
 #define AppExeName "BakryERP.exe"
 #ifndef TargetArch
