@@ -1,8 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
 
 const read = path => fs.readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
+
+test('HF63 branch resolver maps stable UUIDs and numeric IDs back to configured branch names', async () => {
+  const branchUuid = '123e4567-e89b-12d3-a456-426614174000';
+  const branch = { id: 17, configType: 'operating_branch', name: 'فرع إمبابة', branchUuid,
+    _cloudUuid: branchUuid, active: true, previousNames: ['فرع إمبابة القديم'] };
+  const db = {
+    makeRecordUuid: () => '223e4567-e89b-12d3-a456-426614174000',
+    getAll: async store => store === 'branches' ? [branch] : [],
+    getMeta: async key => key === 'branch_identity_migration_v1' ? 'done' : 'no',
+    update: async () => {}, updateBatch: async () => {}, putMeta: async () => {}
+  };
+  const window = { MotoDB: db, BakryTenantStorage: {
+    isTenantPartition: () => false, get: () => '', set: () => {}, remove: () => {}
+  } };
+  const context = { window, MotoDB: db, Promise, Map, Set, Date, JSON, String, Number, Object, Math, console };
+  vm.runInNewContext(read('js/core/branch-identity.js'), context);
+  const api = window.BakryBranchIdentity;
+  await api.load();
+  assert.equal(await api.resolveName(branchUuid), 'فرع إمبابة');
+  assert.equal(await api.resolveName('17'), 'فرع إمبابة');
+  assert.equal(api.matchesBranch({ branchUuid }, 'فرع إمبابة'), true);
+  assert.equal(api.matchesBranch({ branchId: 17 }, 'فرع إمبابة'), true);
+  assert.equal(api.matchesBranch({ branch: 'فرع إمبابة القديم' }, 'فرع إمبابة'), true);
+  assert.equal(api.matchesBranch({ branchUuid: '323e4567-e89b-12d3-a456-426614174000' }, 'فرع إمبابة'), false);
+});
 
 test('HF63 branch identity never places UUIDs into the visible sales branch selector', () => {
   const identity = read('js/core/branch-identity.js');
