@@ -1593,7 +1593,7 @@
       },
       {
         "url": "./js/data/sqlite-desktop-runtime-bridge.js?v=9.4.20-r64-hf64",
-        "sha256": "14a27901e75bf90e9c754e17a731987b0e1592a8f6fc0b620bebd1253ff57acf",
+        "sha256": "e175b31a6ef1f34136408a55150254c5a5c4cda60a0896463339a2e96fbb1771",
         "required": true
       },
       {
