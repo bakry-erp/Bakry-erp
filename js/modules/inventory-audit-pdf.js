@@ -1,4 +1,4 @@
-/* Bakry ERP V9.4.18 R6.2 HF62 — Offline, direct-download Arabic PDF renderer. */
+/* Bakry ERP V9.4.19 R6.3 HF63 — Offline, direct-download Arabic PDF renderer. */
 (() => {
   'use strict';
 
@@ -306,6 +306,7 @@
 
   async function downloadTableReport(report, table, filename) {
     if(!table||!Array.isArray(table.columns)||!Array.isArray(table.rows))throw new Error('بيانات التقرير غير مكتملة.');
+    if(!table.columns.length||!table.rows.length)throw new Error('لا توجد سجلات فعلية في التقرير لإنشاء ملف PDF فارغ.');
     const tablePages=paginateTableRows(table.rows,table.columns),pages=[];
     for(let index=0;index<tablePages.length;index++){
       const canvas=createCanvas(),ctx=canvas.getContext('2d',{alpha:false});
@@ -321,6 +322,7 @@
 
   async function exportRows({title='تقرير معرض البكري',headers=[],rows=[],filename='تقرير.pdf',showroom='معرض البكري'}={}) {
     if(!Array.isArray(headers)||!Array.isArray(rows)||!headers.length)throw new Error('بيانات التقرير غير مكتملة.');
+    if(!rows.length)throw new Error('لا توجد بيانات فعلية في التقرير لتصديرها إلى PDF.');
     const normalizedRows=rows.map(row=>{
       const values=Array.isArray(row)?row:headers.map(key=>row?.[key]);
       return Object.fromEntries(headers.map((key,index)=>[key,values[index]??'—']));

@@ -491,7 +491,7 @@ jobs:
           if (-not (Test-Path -LiteralPath "$distDir/BakryERP.exe" -PathType Leaf)) { throw "Windows 7 executable is missing from $distDir" }
           & $compiler /DTargetArch=${{ matrix.arch }} /DTargetOS=win7 "setup/BakryERP.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed with exit code $LASTEXITCODE" }
-          $setup = "setup/output/BakryERP-Setup-Windows7-${{ matrix.arch }}-V9.4.18-R6.2.exe"
+          $setup = "setup/output/BakryERP-Setup-Windows7-${{ matrix.arch }}-V9.4.19-R6.3.exe"
           if (-not (Test-Path -LiteralPath $setup) -or (Get-Item $setup).Length -lt 1000000) { throw "The Windows 7 offline Setup.exe was not produced correctly." }
           $installerName = Split-Path -Leaf $setup
           $installerHash = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -508,10 +508,10 @@ jobs:
           if ($file.Length -lt 100000) {
             throw "Windows 7 executable is unexpectedly small ($($file.Length) bytes)."
           }
-          $zip = "BakryERP-Windows7-${{ matrix.arch }}-V9.4.18-R6.2.zip"
+          $zip = "BakryERP-Windows7-${{ matrix.arch }}-V9.4.19-R6.3.zip"
           Compress-Archive -Path "dist/BakryERP-Windows7" -DestinationPath $zip -Force
           Get-FileHash $zip -Algorithm SHA256 | Format-List
-          Get-FileHash "setup/output/BakryERP-Setup-Windows7-${{ matrix.arch }}-V9.4.18-R6.2.exe" -Algorithm SHA256 | Format-List
+          Get-FileHash "setup/output/BakryERP-Setup-Windows7-${{ matrix.arch }}-V9.4.19-R6.3.exe" -Algorithm SHA256 | Format-List
 
       - name: Upload Windows 7 package
         # Release builds upload the installer directly to GitHub Releases.
@@ -519,11 +519,11 @@ jobs:
         if: github.event_name == 'push' || (vars.BAKRY_KEEP_DEBUG_ARTIFACTS == 'true' && inputs.keep_artifact == true && inputs.release_tag == '')
         uses: actions/upload-artifact@v4
         with:
-          name: BakryERP-Windows7-${{ matrix.arch }}-V9.4.18-R6.2
+          name: BakryERP-Windows7-${{ matrix.arch }}-V9.4.19-R6.3
           path: |
-            BakryERP-Windows7-${{ matrix.arch }}-V9.4.18-R6.2.zip
-            setup/output/BakryERP-Setup-Windows7-${{ matrix.arch }}-V9.4.18-R6.2.exe
-            setup/output/BakryERP-Setup-Windows7-${{ matrix.arch }}-V9.4.18-R6.2.exe.sha256
+            BakryERP-Windows7-${{ matrix.arch }}-V9.4.19-R6.3.zip
+            setup/output/BakryERP-Setup-Windows7-${{ matrix.arch }}-V9.4.19-R6.3.exe
+            setup/output/BakryERP-Setup-Windows7-${{ matrix.arch }}-V9.4.19-R6.3.exe.sha256
           if-no-files-found: error
           retention-days: 1
 
@@ -531,9 +531,9 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ inputs.release_tag || github.event.release.tag_name || 'V9.4.18-R6.2-HF62' }}
+          tag_name: ${{ inputs.release_tag || github.event.release.tag_name || 'V9.4.19-R6.3-HF63' }}
           files: |
-            setup/output/BakryERP-Setup-Windows7-${{ matrix.arch }}-V9.4.18-R6.2.exe
-            setup/output/BakryERP-Setup-Windows7-${{ matrix.arch }}-V9.4.18-R6.2.exe.sha256
-            BakryERP-Windows7-${{ matrix.arch }}-V9.4.18-R6.2.zip
+            setup/output/BakryERP-Setup-Windows7-${{ matrix.arch }}-V9.4.19-R6.3.exe
+            setup/output/BakryERP-Setup-Windows7-${{ matrix.arch }}-V9.4.19-R6.3.exe.sha256
+            BakryERP-Windows7-${{ matrix.arch }}-V9.4.19-R6.3.zip
           overwrite_files: true

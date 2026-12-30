@@ -568,7 +568,7 @@ App.Settings = {
                 let worker;
                 let settled = false;
                 try {
-                    worker = new Worker(new URL('js/excel-export-worker.js?v=9.4.18-r62-hf62', document.baseURI));
+                    worker = new Worker(new URL('js/excel-export-worker.js?v=9.4.19-r63-hf63', document.baseURI));
                 } catch (error) {
                     reject(new Error('متصفحك لا يدعم تشغيل التصدير في عملية مستقلة: ' + (error.message || error)));
                     return;
@@ -1233,6 +1233,8 @@ App.Settings = {
                 const required = ['customers','sales','suppliers','products','units','installments','transactions'];
                 const snapshot = await MotoDB.getSnapshot(required);
                 const counts = Object.fromEntries(required.map(name => [name, (snapshot[name] || []).length]));
+                const totalRecords = Object.values(counts).reduce((sum, count) => sum + Number(count || 0), 0);
+                if (!totalRecords) throw new Error('لا توجد بيانات تشغيلية مسجلة في SQLite لتصديرها. لم يتم إنشاء ملف فارغ.');
                 const payload = await this._runExportWorker('xlsx', { branding: BRANDING, snapshot, counts });
                 if (!(payload.arrayBuffer instanceof ArrayBuffer) || payload.arrayBuffer.byteLength < 100) {
                     throw new Error('الملف الناتج غير مكتمل أو فارغ. لم يتم تنزيله.');
@@ -2426,7 +2428,7 @@ App.Settings = {
         },
 
         _serializeLocalBackupPayload: async function(payload) {
-            const workerUrl = new URL('js/backup/local-backup-hash-worker.js?v=9.4.18-r62-hf62', document.baseURI);
+            const workerUrl = new URL('js/backup/local-backup-hash-worker.js?v=9.4.19-r63-hf63', document.baseURI);
             if (typeof Worker === 'function') {
                 try {
                     return await new Promise((resolve, reject) => {

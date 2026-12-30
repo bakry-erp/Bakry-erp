@@ -1,4 +1,4 @@
-/* Bakry ERP V9.4.18 — cross-page A4 printing and export layout. */
+/* Bakry ERP V9.4.19 R6.3 HF63 — cross-page A4 printing and export layout. */
 .bakry-a4-print-root { display: none; }
 
 @media print {
@@ -13,6 +13,8 @@
     @bottom-center { content: "صفحة " counter(page) " من " counter(pages); font: 9pt Tahoma, Arial, sans-serif; color: #64748b; }
   }
   html, body { background: #fff !important; color: #172033 !important; overflow: visible !important; height: auto !important; min-height: 0 !important; }
+  body.bakry-a4-print-page, body.bakry-a4-print-isolated { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body.bakry-a4-print-page .content-wrapper, body.bakry-a4-print-isolated .bakry-a4-print-root { orphans: 3; widows: 3; }
   body.bakry-a4-print-isolated > :not(.bakry-a4-print-root) { display: none !important; }
   body.bakry-a4-print-isolated > .bakry-a4-print-root { display: block !important; position: static !important; inset: auto !important; width: 100% !important; max-width: none !important; max-height: none !important; height: auto !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; color: #172033 !important; box-shadow: none !important; border: 0 !important; page: auto; }
   body.bakry-a4-print-isolated > .bakry-a4-print-root.is-landscape { page: bakryLandscape; }
@@ -65,4 +67,21 @@
   body.bakry-a4-print-page .hf9-credit-tab-panel:not([hidden]) { display: block !important; }
   body.bakry-a4-print-isolated .bakry-a4-print-root,
   body.bakry-a4-print-page .page.active { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+}
+
+
+@media print {
+  body.bakry-a4-print-isolated .bakry-monthly-dues-preview-paper {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #172033 !important;
+  }
 }

@@ -1,4 +1,4 @@
-/* Bakry ERP V9.3.8 — Reports business module. Load after js/app.js. */
+/* Bakry ERP V9.4.19 R6.3 HF63 — Reports business module. Load after js/app.js. */
 const BakryCollectionUtils = window.BakryCollectionLedgerUtils || null;
 const REPORT_HTML_ESCAPE = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 App.Reports = {
@@ -800,16 +800,28 @@ App.Reports = {
             };
             root.querySelector('[data-action="close"]')?.addEventListener('click', close);
             root.querySelector('[data-action="print"]')?.addEventListener('click', () => {
-                document.body.classList.add('bakry-printing-monthly-dues');
+                const paper = root.querySelector('.bakry-monthly-dues-preview-paper');
                 const cleanup = () => {
-                    document.body.classList.remove('bakry-printing-monthly-dues');
                     close();
                     window.removeEventListener('afterprint', cleanup);
                 };
-                window.addEventListener('afterprint', cleanup);
-                try { window.print(); }
-                catch (_) { cleanup(); alert('تعذر فتح معاينة الطباعة. حاول مرة أخرى.'); return; }
-                window.setTimeout(cleanup, 60000);
+                window.addEventListener('afterprint', cleanup, { once: true });
+                try {
+                    if (window.BakryPrintManager?.printElement) {
+                        window.BakryPrintManager.printElement(paper, {
+                            orientation: 'landscape',
+                            title: 'كشف التحصيل الشهري والمستحقات'
+                        });
+                    } else {
+                        document.body.classList.add('bakry-printing-monthly-dues');
+                        window.print();
+                        window.setTimeout(() => document.body.classList.remove('bakry-printing-monthly-dues'), 60000);
+                    }
+                } catch (error) {
+                    cleanup();
+                    document.body.classList.remove('bakry-printing-monthly-dues');
+                    alert('تعذر فتح معاينة الطباعة: ' + (error?.message || error));
+                }
             });
             document.addEventListener('keydown', onEscape, true);
             document.body.appendChild(root);

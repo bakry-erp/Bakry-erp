@@ -3,7 +3,7 @@
 
 // Share MotoDB's storage contract with the export worker instead of opening
 // ad-hoc SQLite transactions inside the worker.
-importScripts('./data/moto-db-storage-adapter.js?v=9.4.18-r62-hf62');
+importScripts('./data/moto-db-storage-adapter.js?v=9.4.19-r63-hf63');
 
 const DB_NAME = 'bakry_erp_local';
 const ALL_STORES = [
@@ -180,7 +180,20 @@ async function createExcel(data, metadata = {}) {
   const arrayBuffer = output instanceof ArrayBuffer
     ? output
     : output.buffer.slice(output.byteOffset, output.byteOffset + output.byteLength);
-  progress(98, 'اكتمل بناء الملف. جارٍ تسليم الملف للتنزيل...');
+  if (!(arrayBuffer instanceof ArrayBuffer) || arrayBuffer.byteLength < 100) {
+    throw new Error('ملف Excel الناتج فارغ أو غير مكتمل؛ تم إيقاف التنزيل.');
+  }
+  const verified = XLSX.read(arrayBuffer, { type: 'array' });
+  const requiredSheets = ['العملاء', 'الضامنين', 'الموردين', 'الموديلات', 'المخزون', 'المبيعات', 'الأقساط', 'الحركات', 'الملخص'];
+  for (const sheetName of requiredSheets) {
+    const sheet = verified.Sheets?.[sheetName];
+    if (!sheet || !sheet['!ref']) throw new Error(`ورقة Excel مفقودة أو فارغة بنيويًا: ${sheetName}`);
+    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, blankrows: false });
+    if (!rows.length || !Array.isArray(rows[0]) || !rows[0].some(cell => String(cell ?? '').trim())) {
+      throw new Error(`تعذر التحقق من عناوين ورقة Excel: ${sheetName}`);
+    }
+  }
+  progress(98, 'تم التحقق من أوراق Excel وبياناتها. جارٍ تسليم الملف للتنزيل...');
   return arrayBuffer;
 }
 
@@ -190,11 +203,16 @@ async function runExport(mode, metadata) {
   const data = metadata?.snapshot;
   if (!data || typeof data !== 'object') throw new Error('لم تصل لقطة SQLite إلى عامل Excel.');
   const counts = metadata?.counts || {};
+  let totalRecords = 0;
   for (const name of EXCEL_STORES) {
     if (!Array.isArray(data[name])) throw new Error(`لم يصل جدول ${name} من SQLite؛ أوقفنا التصدير.`);
-    if (Number(counts[name]) !== data[name].length) throw new Error(`عدد سجلات ${name} غير متطابق بعد القراءة من SQLite.`);
+    if (!Number.isSafeInteger(Number(counts[name])) || Number(counts[name]) !== data[name].length) {
+      throw new Error(`عدد سجلات ${name} غير متطابق بعد القراءة من SQLite.`);
+    }
+    totalRecords += data[name].length;
   }
-  progress(12, 'تم استلام لقطة SQLite. جارٍ تجهيز أوراق Excel...');
+  if (totalRecords === 0) throw new Error('لا توجد سجلات تشغيلية في قاعدة البيانات لإنشاء ملف Excel يحتوي على بيانات.');
+  progress(12, 'تم استلام لقطة SQLite والتحقق من أعداد السجلات. جارٍ تجهيز أوراق Excel...');
   data._counts = { ...counts };
   const arrayBuffer = await createExcel(data, metadata);
   self.postMessage({ type: 'done', mode: 'xlsx', arrayBuffer, counts }, [arrayBuffer]);

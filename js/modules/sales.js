@@ -1,4 +1,4 @@
-/* Bakry ERP V9.3.90 — Sales business module. Load after js/app.js. */
+/* Bakry ERP V9.4.19 R6.3 HF63 — Sales business module. Load after js/app.js. */
 App.Sales = {
         activeSubTab: 'checkout',
         salesLogPage: 1, salesLogPageSize: 10, _salesLogRows: [], _salesLogMaps: null,
@@ -538,7 +538,8 @@ App.Sales = {
 
             // Filter available units ONLY in the currently selected Branch!
             const activeBranch = document.getElementById('sale-branch-select').value;
-            const availUnits = allUnits.filter(u => u.productId === this.selectedProductId && u.status === 'متاح' && u.branch === activeBranch);
+            const availUnits = allUnits.filter(u => u.productId === this.selectedProductId && u.status === 'متاح' &&
+                (window.BakryBranchIdentity?.matchesBranch?.(u, activeBranch) || String(u.branch || '').trim() === activeBranch));
             
             if (availUnits.length === 0) {
                 unitSelect.innerHTML = '<option value="">⚠️ لا يوجد شاسيهات متاحة حالياً بهذا الفرع!</option>';
@@ -3117,7 +3118,21 @@ App.Sales = {
     if(String(unit.status||'').trim()!=='متاح'){lookupSelectedUnitId=null;await renderVehicleDetails(unit);return;}
     lookupSelectedUnitId=Number(unit.id);
     const product=getProduct(unit),branchSelect=document.getElementById('sale-branch-select'),productSelect=document.getElementById('sale-product-select'),unitSelect=document.getElementById('sale-unit-select');
-    const branchValue=unit.branchUuid||unit.branchId||unit.branch;ensureOption(branchSelect,branchValue,unit.branch);if(branchSelect&&branchValue)branchSelect.value=String(branchValue);
+    const branchIdentifier=unit.branchUuid||unit.branchId||unit.branch_id||unit.branch||unit.branchName;
+    let branchName='';
+    try {
+      branchName=await (window.BakryBranchIdentity?.resolveName(branchIdentifier,unit.branchName,unit.branch,unit.branchLabel)||Promise.resolve(''));
+    } catch (_) {}
+    const isBranchIdentifier=value=>/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(value||'').trim())||/^\d+$/.test(String(value||'').trim());
+    if(!branchName||isBranchIdentifier(branchName)){
+      const known=[unit.branchName,unit.branch,unit.branchLabel].map(value=>String(value||'').trim()).find(value=>
+        value&&!isBranchIdentifier(value)&&(
+          (typeof BRANCHES==='undefined'||!Array.isArray(BRANCHES)||BRANCHES.includes(value))||
+          Array.from(branchSelect?.options||[]).some(option=>String(option.value)===value)
+        ));
+      branchName=known||'';
+    }
+    if(branchSelect&&branchName){ensureOption(branchSelect,branchName,branchName);branchSelect.value=branchName;}
     const productLabel=[product?.brand||product?.name||'الموديل',product?.year,product?.cc].filter(Boolean).join(' — ');ensureOption(productSelect,unit.productId,productLabel);if(productSelect)productSelect.value=String(unit.productId);
     if(typeof App.Sales?.onProductChange==='function')await App.Sales.onProductChange(String(unit.productId));
     ensureOption(unitSelect,unit.id,[unit.chassis||unit.chassisNumber||'بدون شاسيه',unit.motor||unit.motorNumber||'بدون موتور'].join(' — '));if(unitSelect)unitSelect.value=String(unit.id);

@@ -1,4 +1,4 @@
-/* Bakry ERP V9.4.18 — credit tabs and comprehensive customer statement. */
+/* Bakry ERP V9.4.19 R6.3 HF63 — credit tabs and comprehensive customer statement. */
 .hf9-credit-tabs-shell { --credit-tab-bg: #edf3f9; --credit-tab-panel: #f8fbff; --credit-tab-border: #c9d6e4; --credit-tab-ink: #17365d; --credit-tab-muted: #5f7188; color: var(--credit-tab-ink); }
 html[data-theme="light"] .hf9-credit-tabs-shell { --credit-tab-bg: #f3f6fa; --credit-tab-panel: #ffffff; --credit-tab-border: #d7e0ea; --credit-tab-ink: #172033; --credit-tab-muted: #64748b; }
 html[data-theme="dark"] .hf9-credit-tabs-shell { --credit-tab-bg: #172338; --credit-tab-panel: #101a2b; --credit-tab-border: #40516a; --credit-tab-ink: #e8eef8; --credit-tab-muted: #b0bfd2; }
@@ -69,4 +69,38 @@ html[data-theme="bluegold"] .hf9-credit-tabs-shell { --credit-tab-bg: #102b40; -
   .hf9-statement-summary small, .hf9-statement-contract-metrics small, .hf9-statement-guarantor span, .hf9-statement-header p { color: #475569 !important; }
   .hf9-statement-summary b, .hf9-statement-contract-metrics b, .hf9-statement-contract > header h3, .hf9-statement-section > h3, .hf9-statement-header h2 { color: #172033 !important; }
   .hf9-statement-note { background: #fff !important; color: #334155 !important; }
+}
+
+
+/* HF63: the comprehensive customer statement stays white and legible
+   independently of the selected application theme. */
+.hf9-customer-statement { color-scheme: light !important; background: #fff !important; color: #172033 !important; isolation: isolate; }
+.hf9-customer-statement .table-responsive,
+.hf9-customer-statement .hf9-statement-contract,
+.hf9-customer-statement .hf9-statement-guarantor { background: #fff !important; color: #172033 !important; }
+.hf9-customer-statement .hf9-statement-header h2,
+.hf9-customer-statement .hf9-statement-section > h3,
+.hf9-customer-statement .hf9-statement-contract > header h3,
+.hf9-customer-statement .hf9-statement-contract-metrics b,
+.hf9-customer-statement .hf9-statement-summary b,
+.hf9-customer-statement .hf9-statement-guarantor strong { color: #17365d !important; }
+.hf9-customer-statement .hf9-statement-header p,
+.hf9-customer-statement .hf9-statement-contract > header p,
+.hf9-customer-statement .hf9-statement-contract > header small,
+.hf9-customer-statement .hf9-statement-summary small,
+.hf9-customer-statement .hf9-statement-contract-metrics small,
+.hf9-customer-statement .hf9-statement-guarantor span,
+.hf9-customer-statement .hf9-statement-muted { color: #475569 !important; }
+.hf9-customer-statement .hf9-statement-summary article,
+.hf9-customer-statement .hf9-statement-contract-metrics > div { background: #f5f8fc !important; color: #172033 !important; }
+.hf9-customer-statement .hf9-statement-note { background: #fff9eb !important; color: #475569 !important; }
+.hf9-customer-statement .hf9-statement-table,
+.hf9-customer-statement .hf9-statement-table tbody,
+.hf9-customer-statement .hf9-statement-table td { background-color: #fff !important; color: #172033 !important; }
+.hf9-customer-statement .hf9-statement-table thead th { background: #eaf0f7 !important; color: #172033 !important; }
+.hf9-customer-statement .hf9-statement-table tbody tr:nth-child(even) td { background: #f8fafc !important; }
+.hf9-customer-statement .hf9-statement-table tbody tr.is-historical-movement td { background: #f1f5f9 !important; color: #64748b !important; }
+@media print {
+  .hf9-customer-statement, .hf9-customer-statement * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  .hf9-customer-statement .table-responsive { overflow: visible !important; max-height: none !important; }
 }
