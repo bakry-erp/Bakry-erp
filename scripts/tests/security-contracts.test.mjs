@@ -29,7 +29,7 @@ test('local desktop boundary and repository remain explicit', async () => {
 
 test('release preserves version, SQLite schema and worker protocol', async () => {
   const release = JSON.parse(await read('release.json'));
-  assert.equal(release.version, '9.4.18');
+  assert.equal(release.version, '9.4.19');
   assert.equal(release.displayVersion, 'V9.4.19');
   assert.equal(release.release, 'R6.3');
   assert.equal(release.schemaVersion, 8);
@@ -236,7 +236,7 @@ test('manual update signal advances internal hotfix without changing public rele
     read('index.html')
   ]);
   const manifest = JSON.parse(rawManifest);
-  assert.equal(manifest.version, '9.4.18');
+  assert.equal(manifest.version, '9.4.19');
   assert.equal(manifest.displayVersion, 'V9.4.19');
   assert.equal(manifest.release, 'R6.3');
   assert.equal(manifest.hotfixRevision, 63);
