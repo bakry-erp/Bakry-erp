@@ -1,4 +1,4 @@
-/* Bakry ERP V9.4.19 R6.3 HF63 — HF9 additive business pages. */
+/* Bakry ERP V9.4.20 R6.4 HF64 — HF9 additive business pages. */
 (() => {
   'use strict';
   const App = window.App;
