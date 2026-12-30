@@ -76,7 +76,7 @@ test('HF55 manifest pins changed offline resources and preserves SQLite/runtime 
   console.log('[HF63 manifest index entry]', JSON.stringify(manifest.assets.resources.filter(item => item.url.split('?')[0] === './index.html')));
   assert.equal(manifest.version, '9.4.20');
   assert.equal(manifest.release, 'R6.4');
-  assert.equal(manifest.hotfixRevision, 63);
+  assert.equal(manifest.hotfixRevision, 64);
   assert.equal(manifest.cacheName, 'bakry-erp-local-v9420-r64-hf64');
   assert.equal(manifest.assets.resourceSetVersion, '9.4.20-r64-hf64');
   assert.equal(manifest.assets.resourceCount, manifest.assets.resources.length);
