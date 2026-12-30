@@ -120,7 +120,7 @@ test('HF64 release, invoice, cache, manifest and installer identities agree', ()
   assert.match(index, /meta name="bakry-app-version" content="9\.4\.20"/);
   assert.doesNotMatch(index, /9\.4\.18-r62-hf62/);
   assert.match(sw, /MIGRATION_RELEASE = 'V9\.4\.20'/);
-  assert.match(installer, /AppVersion "9\.4\.20\.4"/);
+  assert.match(installer, /AppVersion "9\.4\.20\.64"/);
   assert.match(sqliteWorker, /WORKER_BUILD_VERSION = '9\.4\.20-r64'/);
   assert.match(sqliteWorker, /CACHE_NAME = 'bakry-sqlite-runtime-3\.55\.0-r64'/);
   assert.match(sqliteBridge, /VERSION = '9\.4\.20-r64'/);
