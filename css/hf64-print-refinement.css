@@ -1,0 +1,473 @@
+/* HF64 — white-theme print surfaces and selected-page A4 reporting. */
+@page bakryA4CleanPortrait { size: A4 portrait; margin: 0; }
+@page bakryA4CleanLandscape { size: A4 landscape; margin: 0; }
+
+.bakry-monthly-dues-print-page-picker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.bakry-monthly-dues-print-page-picker label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 800;
+}
+.bakry-monthly-dues-print-page-picker select {
+  min-width: 66px;
+  min-height: 36px;
+  padding: 5px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #172033;
+  font: inherit;
+}
+.bakry-monthly-dues-print-page-picker button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+@media print {
+  html, body {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+    background-image: none !important;
+    color: #172033 !important;
+    color-scheme: light !important;
+  }
+  body.bakry-a4-print-isolated > .bakry-a4-print-root {
+    page: bakryA4CleanPortrait;
+    display: block !important;
+    position: static !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 10mm !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    background-image: none !important;
+    color: #172033 !important;
+    color-scheme: light !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body.bakry-a4-print-isolated > .bakry-a4-print-root.is-landscape {
+    page: bakryA4CleanLandscape;
+    padding: 9mm !important;
+  }
+  body.bakry-a4-print-isolated > :not(.bakry-a4-print-root) {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  body.bakry-a4-print-isolated .bakry-a4-print-root,
+  body.bakry-a4-print-isolated .bakry-a4-print-root * {
+    box-sizing: border-box !important;
+    text-shadow: none !important;
+    filter: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Customer statement: preserve all existing content while using a clean A4 landscape paper. */
+  body.bakry-a4-print-isolated .hf9-customer-statement {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    background-image: none !important;
+    color: #172033 !important;
+    color-scheme: light !important;
+    direction: rtl !important;
+    font-family: Tahoma, Arial, sans-serif !important;
+    font-size: 9pt !important;
+    line-height: 1.55 !important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement :is(
+    section, article, header, footer, div, p, h2, h3, h4, small, strong, span
+  ) {
+    background-color: transparent !important;
+    background-image: none !important;
+    color: #172033 !important;
+    box-shadow: none !important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-header {
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    gap: 8mm !important;
+    margin: 0 0 5mm !important;
+    padding: 0 0 4mm !important;
+    border-bottom: 1.2pt solid #17365d !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-header h2,
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-section > h3,
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-contract > header h3 {
+    color: #17365d !important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-header p,
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-header small,
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-muted {
+    color: #475569 !important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-summary {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 2.5mm !important;
+    margin: 3mm 0 4mm !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-summary article,
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-contract-metrics > div,
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-guarantor {
+    min-width: 0 !important;
+    padding: 2.2mm !important;
+    border: .6pt solid #cbd5e1 !important;
+    border-radius: 2mm !important;
+    background: #f7f9fc !important;
+    color: #172033 !important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-summary small,
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-contract-metrics small,
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-guarantor span {
+    color: #475569 !important;
+    font-size: 7.5pt !important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-summary b,
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-contract-metrics b,
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-guarantor strong {
+    color: #17365d !important;
+    font-size: 9pt !important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-note {
+    margin: 3mm 0 4mm !important;
+    padding: 2.5mm 3mm !important;
+    border: .6pt solid #e6d5aa !important;
+    border-right: 3pt solid #d6a446 !important;
+    background: #fffaf0 !important;
+    color: #475569 !important;
+    font-size: 7.5pt !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-section {
+    margin-top: 5mm !important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-section > h3 {
+    margin: 0 0 2.5mm !important;
+    padding-bottom: 2mm !important;
+    border-bottom: .7pt solid #cbd5e1 !important;
+    font-size: 11pt !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-contract {
+    margin: 0 0 4mm !important;
+    padding: 3mm !important;
+    border: .7pt solid #cbd5e1 !important;
+    border-radius: 2mm !important;
+    background: #fff !important;
+    color: #172033 !important;
+    box-shadow: none !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-contract > header {
+    display: flex !important;
+    justify-content: space-between !important;
+    gap: 4mm !important;
+    padding-bottom: 2mm !important;
+    border-bottom: .6pt solid #dbe2ea !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-contract-metrics {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 2mm !important;
+    margin: 2.5mm 0 !important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-contract h4 {
+    margin: 2.5mm 0 1.5mm !important;
+    color: #334155 !important;
+    font-size: 8.5pt !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .table-responsive {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-table {
+    display: table !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    border-collapse: collapse !important;
+    table-layout: auto !important;
+    background: #fff !important;
+    color: #172033 !important;
+    font-size: 7.2pt !important;
+    page-break-inside: auto !important;
+    break-inside: auto !important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-table thead {
+    display: table-header-group !important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-table th,
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-table td {
+    padding: 1.5mm 1.3mm !important;
+    border: .55pt solid #aeb9c7 !important;
+    background: #fff !important;
+    background-image: none !important;
+    color: #172033 !important;
+    text-align: right !important;
+    vertical-align: middle !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-table thead th {
+    background: #eaf0f7 !important;
+    color: #17365d !important;
+    font-weight: 900 !important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-table tbody tr:nth-child(even) td {
+    background: #f7f9fc !important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-table tbody tr.is-historical-movement td {
+    background: #f1f5f9 !important;
+    color: #64748b !important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-table tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-guarantors {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 2mm !important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-signatures {
+    display: flex !important;
+    justify-content: space-between !important;
+    gap: 8mm !important;
+    margin-top: 6mm !important;
+    padding-top: 2.5mm !important;
+    border-top: .6pt solid #cbd5e1 !important;
+    color: #475569 !important;
+    font-size: 8pt !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  body.bakry-a4-print-isolated .hf9-statement-print-actions { display: none !important; }
+
+  /* Monthly dues: preview and fallback paths both print the selected page on clean A4 landscape paper. */
+  body.bakry-a4-print-isolated .bakry-monthly-dues-preview-paper,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-preview-paper {
+    page: bakryA4CleanLandscape;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    background-image: none !important;
+    color: #172033 !important;
+    color-scheme: light !important;
+    font-family: Tahoma, Arial, sans-serif !important;
+    font-size: 8pt !important;
+    line-height: 1.4 !important;
+  }
+  body.bakry-a4-print-isolated .bakry-monthly-dues-preview-paper :is(h1, h2, h3, p, span, strong, div, footer, label),
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-preview-paper :is(h1, h2, h3, p, span, strong, div, footer, label) {
+    background: transparent !important;
+    background-image: none !important;
+    color: #172033 !important;
+    box-shadow: none !important;
+  }
+  body.bakry-a4-print-isolated .bakry-monthly-dues-preview-paper h1,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-preview-paper h1 {
+    margin: 0 0 1mm !important;
+    color: #17365d !important;
+    font-size: 15pt !important;
+    text-align: center !important;
+  }
+  body.bakry-a4-print-isolated .bakry-monthly-dues-print-period,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-period {
+    margin: 0 0 2mm !important;
+    color: #475569 !important;
+    text-align: center !important;
+    font-size: 8pt !important;
+  }
+  body.bakry-a4-print-isolated .bakry-monthly-dues-print-summary,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-summary {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 2mm !important;
+    margin: 0 0 2mm !important;
+  }
+  body.bakry-a4-print-isolated .bakry-monthly-dues-print-summary > div,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-summary > div {
+    padding: 2mm !important;
+    border: .6pt solid #cbd5e1 !important;
+    border-radius: 1.5mm !important;
+    background: #f7f9fc !important;
+    break-inside: avoid !important;
+  }
+  body.bakry-a4-print-isolated .bakry-monthly-dues-print-summary span,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-summary span {
+    display: block !important;
+    margin-bottom: .5mm !important;
+    color: #475569 !important;
+    font-size: 7pt !important;
+  }
+  body.bakry-a4-print-isolated .bakry-monthly-dues-print-summary strong,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-summary strong {
+    color: #17365d !important;
+    font-size: 9pt !important;
+  }
+  body.bakry-a4-print-isolated .bakry-monthly-dues-print-count,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-count {
+    margin: 0 0 1.5mm !important;
+    color: #475569 !important;
+    font-size: 7pt !important;
+    font-weight: 800 !important;
+    text-align: left !important;
+  }
+  body.bakry-a4-print-isolated .bakry-monthly-dues-print-table-wrap,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-table-wrap {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  body.bakry-a4-print-isolated .bakry-monthly-dues-print-table-wrap table,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-table-wrap table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    table-layout: fixed !important;
+    background: #fff !important;
+    color: #172033 !important;
+    font-size: 6.7pt !important;
+    page-break-inside: auto !important;
+    break-inside: auto !important;
+  }
+  body.bakry-a4-print-isolated .bakry-monthly-dues-print-table-wrap thead,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-table-wrap thead {
+    display: table-header-group !important;
+  }
+  body.bakry-a4-print-isolated .bakry-monthly-dues-print-table-wrap th,
+  body.bakry-a4-print-isolated .bakry-monthly-dues-print-table-wrap td,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-table-wrap th,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-table-wrap td {
+    padding: 1.1mm .8mm !important;
+    border: .5pt solid #9aa8b8 !important;
+    background: #fff !important;
+    color: #172033 !important;
+    text-align: right !important;
+    vertical-align: middle !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+    white-space: normal !important;
+  }
+  body.bakry-a4-print-isolated .bakry-monthly-dues-print-table-wrap th,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-table-wrap th {
+    background: #eaf0f7 !important;
+    color: #17365d !important;
+    font-weight: 900 !important;
+  }
+  body.bakry-a4-print-isolated .bakry-monthly-dues-print-table-wrap tbody tr:nth-child(even) td,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-table-wrap tbody tr:nth-child(even) td {
+    background: #f7f9fc !important;
+  }
+  body.bakry-a4-print-isolated .bakry-monthly-dues-print-table-wrap tbody tr,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-table-wrap tbody tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  body.bakry-a4-print-isolated .bakry-monthly-dues-print-footer,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-footer {
+    display: flex !important;
+    justify-content: space-between !important;
+    gap: 5mm !important;
+    margin-top: 2.5mm !important;
+    padding-top: 1.5mm !important;
+    border-top: .6pt solid #cbd5e1 !important;
+    color: #475569 !important;
+    font-size: 7pt !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  body.bakry-a4-print-isolated .bakry-monthly-dues-preview-head,
+  body.bakry-a4-print-isolated .bakry-monthly-dues-preview-actions,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-preview-head,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-preview-actions,
+  body.bakry-printing-monthly-dues .no-print {
+    display: none !important;
+  }
+  body.bakry-printing-monthly-dues > :not(#bakry-monthly-dues-print-root) {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  body.bakry-printing-monthly-dues #bakry-monthly-dues-print-root {
+    page: bakryA4CleanLandscape;
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 9mm !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #172033 !important;
+  }
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-preview-dialog {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    color: #172033 !important;
+  }
+}
+
