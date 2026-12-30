@@ -613,12 +613,12 @@
       },
       {
         "url": "./js/modules/inventory-audit.js?v=9.4.20-r64-hf64",
-        "sha256": "f0cbf61a8ad4a9b84261403acfc5ec2bcb9cb65b0d820aec15bdbbad27c1a477",
+        "sha256": "c30ceed18779dcb62f66445674f9b284ea52b6eada84b5a6fc3a9d82ebacd76c",
         "required": true
       },
       {
         "url": "./js/modules/inventory-audit-pdf.js?v=9.4.20-r64-hf64",
-        "sha256": "6233189fe558e37500ed4cf3e36445978b3e0ee98773d034f2638a5cb092e929",
+        "sha256": "2fc7dfe1d28c4e202cb4414a7e2d887e28a26e671bfd6aae27849d3cd65fc1b2",
         "required": true
       },
       {
@@ -993,7 +993,7 @@
       },
       {
         "url": "./js/excel-export-worker.js",
-        "sha256": "6dd2e67b1282aed68e47168bbfde19ac1de7e42b1ea3e7b2d0b74b91cf151854",
+        "sha256": "5f9126b538f4ac18e102b2faa29355c70ac13ee6894a685f2ed67201ec54cd0a",
         "required": true
       },
       {
@@ -1048,12 +1048,12 @@
       },
       {
         "url": "./js/modules/inventory-audit-pdf.js",
-        "sha256": "6233189fe558e37500ed4cf3e36445978b3e0ee98773d034f2638a5cb092e929",
+        "sha256": "2fc7dfe1d28c4e202cb4414a7e2d887e28a26e671bfd6aae27849d3cd65fc1b2",
         "required": true
       },
       {
         "url": "./js/modules/inventory-audit.js",
-        "sha256": "f0cbf61a8ad4a9b84261403acfc5ec2bcb9cb65b0d820aec15bdbbad27c1a477",
+        "sha256": "c30ceed18779dcb62f66445674f9b284ea52b6eada84b5a6fc3a9d82ebacd76c",
         "required": true
       },
       {
@@ -1408,7 +1408,7 @@
       },
       {
         "url": "./js/excel-export-worker.js?v=9.4.20-r64-hf64",
-        "sha256": "6dd2e67b1282aed68e47168bbfde19ac1de7e42b1ea3e7b2d0b74b91cf151854",
+        "sha256": "5f9126b538f4ac18e102b2faa29355c70ac13ee6894a685f2ed67201ec54cd0a",
         "required": true
       },
       {
@@ -1688,7 +1688,7 @@
       },
       {
         "url": "./js/modules/hf9-features.js?v=9.4.20-r64-hf64",
-        "sha256": "3aba37eeb088d680fd4ce3fda56fb997f8cd31780cc6d03c58b94bb8dfd8b275",
+        "sha256": "a1b167ba1a9a49e5f6995242ba45fe7fc4b58d0646c639557d635530f52f217f",
         "required": true
       },
       {
@@ -1873,17 +1873,17 @@
       },
       {
         "url": "./css/hf9-customer-statement.css?v=9.4.20-r64-hf64",
-        "sha256": "b98fc67b743a8f97b29b8c0095b302dd06ab352576b4d5658f1380a3ad5dae08",
+        "sha256": "11d1d9459de211fb975dd53da1765167198651e95ba5df520327d51f981a9aa6",
         "required": true
       },
       {
         "url": "./css/document-export.css?v=9.4.20-r64-hf64",
-        "sha256": "ccf1a8daae2b250effa2332011903693b20ae37b4e1e718128e05cba5f269571",
+        "sha256": "0293cfd8aef053c52461a8cc3a2c7022c81d203a4325e2445822a6c830e51f76",
         "required": true
       },
       {
         "url": "./js/platform/document-export.js?v=9.4.20-r64-hf64",
-        "sha256": "43058fec415a08b200e29dfe6d43bcad8bc4dcd0cca7a2949ca38c525950d19f",
+        "sha256": "0f22e07bd78b31080ec65a8295198dfe7f495c17840fa57cb4b7c33fd2b8e70b",
         "required": true
       },
       {
