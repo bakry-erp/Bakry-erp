@@ -49,12 +49,12 @@ jobs:
           assert manifest.get("displayVersion") == "V9.4.20", "Unexpected display version"
           assert manifest.get("invoiceVersion") == "V9.4.20", "Invoice version does not match the release"
           assert manifest.get("release") == "R6.4", "Unexpected release build"
-          assert manifest.get("hotfixRevision") == 63, "HF64 manifest revision is missing"
+          assert manifest.get("hotfixRevision") == 64, "HF64 manifest revision is missing"
           assert manifest.get("schemaVersion") == 8, "SQLite schema must stay at version 8"
           assert manifest.get("workerProtocol") == 13, "Worker protocol must stay at version 13"
-          assert manifest.get("cacheName") == "bakry-erp-local-v9419-r64-hf64", "HF64 cache identity mismatch"
+          assert manifest.get("cacheName") == "bakry-erp-local-v9420-r64-hf64", "HF64 cache identity mismatch"
           assert manifest.get("assets", {}).get("resourceSetVersion") == "9.4.20-r64-hf64", "HF64 resource version mismatch"
-          assert "hotfixRevision: 63" in app_release, "Application runtime identity is not HF64"
+          assert "hotfixRevision: 64" in app_release, "Application runtime identity is not HF64"
           print("HF64 source identity verified")
           PY
           echo "target_sha=$TARGET_SHA" >> "$GITHUB_OUTPUT"
