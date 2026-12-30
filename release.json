@@ -688,7 +688,7 @@
       },
       {
         "url": "./js/core/app-release.js?v=9.4.20-r64-hf64",
-        "sha256": "74c0cdc337b67497f535fedc20b626c7826d26c77dcd947e55dc529b8125381d",
+        "sha256": "d031670ff685ad9902d118fed25bdc00696b4db65b8bcfe6d24d236c38f8a63b",
         "required": true
       },
       {
