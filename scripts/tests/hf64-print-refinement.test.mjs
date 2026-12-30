@@ -83,7 +83,7 @@ test('HF64 release, invoice, cache, worker and Windows installer identities are 
   assert.match(bridge, /-hf64/);
   assert.match(desktopBridge, /9\.4\.20-r64-native/);
   assert.match(nativeSqlite, /9\.4\.20-r64-native/);
-  assert.match(installer, /AppVersion "9\.4\.20\.4"/);
+  assert.match(installer, /AppVersion "9\.4\.20\.64"/);
   for (const workflow of [modernWorkflow, legacyWorkflow]) {
     assert.match(workflow, /V9\.4\.20-R6\.4/);
     assert.match(workflow, /V9\.4\.20-R6\.4-HF64/);
