@@ -1,4 +1,4 @@
-/* Bakry ERP V9.3.8 — Defaults business module. Load after js/app.js. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — Defaults business module. Load after js/app.js. */
 App.Defaults = {
         page: 1, pageSize: 10, _rows: [],
         render: async function() {
