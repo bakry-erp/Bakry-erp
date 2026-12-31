@@ -8,6 +8,17 @@
     -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
   }
 
+  /* Outrank the active theme's html[data-theme] and body background rules. */
+  html[data-theme], html[data-theme] body {
+    background:#fff!important;
+    background-color:#fff!important;
+    background-image:none!important;
+    color:#172033!important;
+    color-scheme:light!important;
+    -webkit-print-color-adjust:exact!important;
+    print-color-adjust:exact!important;
+  }
+
   /* Shared isolated A4 sheet used by the customer statement and monthly report. */
   body.bakry-a4-print-isolated {
     display:block!important;position:static!important;flex:none!important;flex-direction:initial!important;
