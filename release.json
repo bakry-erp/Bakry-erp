@@ -844,7 +844,7 @@
       },
       {
         "url": "./js/data/sqlite-browser-vfs-adapter.js",
-        "sha256": "fe510ca26159fac193b1fe5d8d8a0a943c43b0bc28a94d6354e2ff5f41b8b26f",
+        "sha256": "091cf325db1cf2fc78183e0ec532e931e5e15b9883e25cd4526e86555bfddc31",
         "required": true
       },
       {
@@ -1389,7 +1389,7 @@
       },
       {
         "url": "./js/data/sqlite-browser-vfs-adapter.js?v=9.4.21-r65-hf65",
-        "sha256": "fe510ca26159fac193b1fe5d8d8a0a943c43b0bc28a94d6354e2ff5f41b8b26f",
+        "sha256": "091cf325db1cf2fc78183e0ec532e931e5e15b9883e25cd4526e86555bfddc31",
         "required": true
       },
       {
