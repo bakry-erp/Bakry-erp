@@ -42,14 +42,18 @@ test('HF63 branch identity never places UUIDs into the visible sales branch sele
   assert.doesNotMatch(sales, /const branchValue=unit\.branchUuid\|\|unit\.branchId\|\|unit\.branch/);
 });
 
-test('HF63 purchase serial fields are compact while retaining multiline entry', () => {
+test('HF65 purchase serial inputs render one paired chassis/motor row per quantity', () => {
   const features = read('js/modules/hf9-features.js');
   const css = read('css/hf61-purchase-monthly-ui.css');
-  assert.match(features, /hf9-line-chassis" rows="4"/);
-  assert.match(features, /hf9-line-motor" rows="4"/);
-  assert.match(css, /textarea\{min-height:116px;max-height:220px/);
-  assert.match(features, /split\('\.hf9-line-chassis'\)/);
-  assert.match(features, /split\('\.hf9-line-motor'\)/);
+  assert.match(features, /function makePurchaseSerialField\(kind,index\)/);
+  assert.match(features, /function syncPurchaseSerialRows\(target\)/);
+  assert.match(features, /row\.append\(makePurchaseSerialField\('chassis',index\),makePurchaseSerialField\('motor',index\)\)/);
+  assert.match(features, /function readPurchaseSerials\(line,selector\)/);
+  assert.match(features, /value\.chassis\.length!==value\.qty/);
+  assert.match(features, /chassis\.length!==qty\|\|motors\.length!==qty/);
+  assert.match(css, /\.hf9-serial-row\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.hf9-serial-row\[hidden\]\{display:none!important\}/);
+  assert.doesNotMatch(features, /<textarea[^>]+hf9-line-(?:chassis|motor)/);
 });
 
 test('HF63 customer statement remains white and legible in every theme and print mode', () => {
@@ -88,7 +92,7 @@ test('HF63 Excel and PDF exports reject empty data and validate the generated wo
   assert.match(pdf, /!rows\.length/);
 });
 
-test('HF64 release, invoice, cache, manifest and installer identities agree', () => {
+test('HF65 release, invoice, cache, manifest and installer identities agree', () => {
   const release = JSON.parse(read('release.json'));
   const app = read('js/core/app-release.js');
   const index = read('index.html');
@@ -98,25 +102,25 @@ test('HF64 release, invoice, cache, manifest and installer identities agree', ()
   const sqliteBridge = read('js/data/sqlite-runtime-bridge.js');
   const desktopSqlite = read('desktop/backend/native_sqlite.py');
   const bundleBuilder = read('tools/build_frontend_bundle.py');
-  assert.equal(release.version, '9.4.20');
-  assert.equal(release.displayVersion, 'V9.4.20');
-  assert.equal(release.invoiceVersion, 'V9.4.20');
-  assert.equal(release.release, 'R6.4');
+  assert.equal(release.version, '9.4.21');
+  assert.equal(release.displayVersion, 'V9.4.21');
+  assert.equal(release.invoiceVersion, 'V9.4.21');
+  assert.equal(release.release, 'R6.5');
   assert.equal(release.hotfixRevision, 64);
-  assert.equal(release.workerBuild, '9.4.20-r64');
-  assert.equal(release.cacheName, 'bakry-erp-local-v9420-r64-hf64');
-  assert.equal(release.sqliteRuntimeCache, 'bakry-sqlite-runtime-3.55.0-r64');
-  assert.equal(release.desktopInstallers.windows10_x64.assetName, 'BakryERP-Setup-x64-V9.4.20-R6.4.exe');
-  assert.equal(release.desktopInstallers.windows7_x64.assetName, 'BakryERP-Setup-Windows7-x64-V9.4.20-R6.4.exe');
-  assert.equal(release.desktopInstallers.windows7_x86.assetName, 'BakryERP-Setup-Windows7-x86-V9.4.20-R6.4.exe');
-  assert.equal(release.assets.resourceSetVersion, '9.4.20-r64-hf64');
+  assert.equal(release.workerBuild, '9.4.21-r65');
+  assert.equal(release.cacheName, 'bakry-erp-local-v9421-r65-hf65');
+  assert.equal(release.sqliteRuntimeCache, 'bakry-sqlite-runtime-3.55.0-r65');
+  assert.equal(release.desktopInstallers.windows10_x64.assetName, 'BakryERP-Setup-x64-V9.4.21-R6.5.exe');
+  assert.equal(release.desktopInstallers.windows7_x64.assetName, 'BakryERP-Setup-Windows7-x64-V9.4.21-R6.5.exe');
+  assert.equal(release.desktopInstallers.windows7_x86.assetName, 'BakryERP-Setup-Windows7-x86-V9.4.21-R6.5.exe');
+  assert.equal(release.assets.resourceSetVersion, '9.4.21-r65-hf65');
   assert.equal(release.assets.resourceCount, release.assets.resources.length);
   const versionedResources = release.assets.resources.filter(row => String(row.url).includes('?v='));
   assert.ok(versionedResources.length > 0);
-  assert.ok(versionedResources.every(row => row.url.includes('9.4.20-r64-hf64')));
+  assert.ok(versionedResources.every(row => row.url.includes('9.4.21-r65-hf65')));
   assert.ok(!JSON.stringify(release.assets.resources).includes('9.4.18-r62-hf62'));
   assert.match(app, /RELEASE_VERSION = 'V9\.4\.20'/);
-  assert.match(app, /hotfixRevision: 64/);
+  assert.match(app, /hotfixRevision: 65/);
   assert.match(index, /meta name="bakry-app-version" content="9\.4\.20"/);
   assert.doesNotMatch(index, /9\.4\.18-r62-hf62/);
   assert.match(sw, /MIGRATION_RELEASE = 'V9\.4\.20'/);
@@ -124,7 +128,7 @@ test('HF64 release, invoice, cache, manifest and installer identities agree', ()
   assert.match(sqliteWorker, /WORKER_BUILD_VERSION = '9\.4\.20-r64'/);
   assert.match(sqliteWorker, /CACHE_NAME = 'bakry-sqlite-runtime-3\.55\.0-r64'/);
   assert.match(sqliteBridge, /VERSION = '9\.4\.20-r64'/);
-  assert.match(sqliteBridge, /-hf64/);
-  assert.match(desktopSqlite, /9\.4\.20-r64-native/);
-  assert.match(bundleBuilder, /9\.4\.20-r64-hf64/);
+  assert.match(sqliteBridge, /-hf65/);
+  assert.match(desktopSqlite, /9\.4\.20-r65-native/);
+  assert.match(bundleBuilder, /9\.4\.20-r64-hf65/);
 });

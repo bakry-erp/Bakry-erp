@@ -4,7 +4,7 @@ import fs from 'node:fs';
 
 const read = path => fs.readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
 
-test('HF64 monthly print preview selects a single page and renders only that page rows', () => {
+test('HF65 monthly print preview selects a single page and renders only that page rows', () => {
   const reports = read('js/modules/reports.js');
   const start = reports.indexOf('        printMonthlyDues() {');
   const end = reports.indexOf('        calculateCollectorReport', start);
@@ -21,8 +21,8 @@ test('HF64 monthly print preview selects a single page and renders only that pag
   assert.doesNotMatch(method, /rows\.map\(row => '<tr>'/);
 });
 
-test('HF64 print surfaces use white A4 paper across all application themes', () => {
-  const css = read('css/hf64-print-refinement.css');
+test('HF65 print surfaces use white A4 paper across all application themes', () => {
+  const css = read('css/hf65-print-refinement.css');
   assert.match(css, /@page bakryA4CleanLandscape\s*\{\s*size:\s*A4 landscape;\s*margin:\s*0;/);
   assert.match(css, /@page bakryA4CleanPortrait\s*\{\s*size:\s*A4 portrait;\s*margin:\s*0;/);
   assert.match(css, /body\.bakry-a4-print-isolated > \.bakry-a4-print-root\.is-landscape/);
@@ -35,19 +35,23 @@ test('HF64 print surfaces use white A4 paper across all application themes', () 
   assert.match(css, /body\.bakry-printing-monthly-dues/);
   assert.match(css, /body\.bakry-a4-print-isolated\s*\{[\s\S]*?display:\s*block\s*!important/);
   assert.match(css, /flex:\s*none\s*!important/);
+  assert.match(css, /bakry-monthly-dues-print-table-wrap tbody tr[\s\S]*?background:\s*#fff\s*!important/);
+  assert.match(css, /bakry-monthly-dues-print-table-wrap tbody tr:nth-child\(even\) td[\s\S]*?background:\s*#f7f9fc\s*!important/);
+  assert.match(css, /body\.bakry-a4-print-isolated\s*\{[\s\S]*?display:\s*block\s*!important/);
+  assert.match(css, /flex:\s*none\s*!important/);
 });
 
-test('HF64 entry point and offline manifest load the isolated print stylesheet', () => {
+test('HF65 entry point and offline manifest load the isolated print stylesheet', () => {
   const html = read('index.html');
   const manifest = JSON.parse(read('release.json'));
   assert.match(html, /css\/hf64-print-refinement\.css\?v=9\.4\.20-r64-hf64-p1/);
   assert.ok(manifest.assets.resources.some(row =>
-    row.url === './css/hf64-print-refinement.css?v=9.4.20-r64-hf64-p1' && row.required === true
+    row.url === './css/hf65-print-refinement.css?v=9.4.21-r65-hf65-p1' && row.required === true
   ));
   assert.equal(manifest.assets.resourceCount, manifest.assets.resources.length);
 });
 
-test('HF64 release, invoice, cache, worker and Windows installer identities are aligned', () => {
+test('HF65 release, invoice, cache, worker and Windows installer identities are aligned', () => {
   const release = JSON.parse(read('release.json'));
   const app = read('js/core/app-release.js');
   const index = read('index.html');
@@ -71,7 +75,7 @@ test('HF64 release, invoice, cache, worker and Windows installer identities are 
   assert.equal(release.cacheName, 'bakry-erp-local-v9420-r64-hf64');
   assert.equal(release.schemaVersion, 8);
   assert.equal(release.workerProtocol, 13);
-  assert.equal(release.assets.resourceSetVersion, '9.4.20-r64-hf64');
+  assert.equal(release.assets.resourceSetVersion, '9.4.21-r65-hf65');
   assert.equal(release.desktopInstallers.windows10_x64.assetName, 'BakryERP-Setup-x64-V9.4.20-R6.4.exe');
   assert.equal(release.desktopInstallers.windows7_x64.assetName, 'BakryERP-Setup-Windows7-x64-V9.4.20-R6.4.exe');
   assert.equal(release.desktopInstallers.windows7_x86.assetName, 'BakryERP-Setup-Windows7-x86-V9.4.20-R6.4.exe');
@@ -88,8 +92,8 @@ test('HF64 release, invoice, cache, worker and Windows installer identities are 
   assert.match(installer, /AppVersion "9\.4\.20\.64"/);
   for (const workflow of [modernWorkflow, legacyWorkflow]) {
     assert.match(workflow, /V9\.4\.20-R6\.4/);
-    assert.match(workflow, /V9\.4\.20-R6\.4-HF64/);
+    assert.match(workflow, /V9\.4\.20-R6\.4-HF65/);
   }
   assert.match(publishWorkflow, /\[publish-hf64\]/);
-  assert.match(publishWorkflow, /V9\.4\.20-R6\.4-HF64/);
+  assert.match(publishWorkflow, /V9\.4\.20-R6\.4-HF65/);
 });
