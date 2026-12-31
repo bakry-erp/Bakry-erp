@@ -304,7 +304,7 @@
       },
       {
         "url": "./js/data/moto-db-storage-adapter.js?v=9.4.21-r65-hf65",
-        "sha256": "addaba2fea0a9e659a624a73ab4d7855cb700fa9454f393275ff84317f036374",
+        "sha256": "0e1e50cba6880c6220c650d2f82102d54b03595fa1c48d7a2f8b00b61bb6f6b2",
         "required": true
       },
       {
@@ -649,7 +649,7 @@
       },
       {
         "url": "./js/data/sqlite-page-repository-bindings.js?v=9.4.21-r65-hf65",
-        "sha256": "80b086cb0d607353687022cde52ebc5f47951538b5adcc20febf87cad60c851d",
+        "sha256": "a9e78063e5ee103cca84aed1fd3c0bc196ff787af1394af9a2cbf70c5f75b671",
         "required": true
       },
       {
@@ -919,7 +919,7 @@
       },
       {
         "url": "./js/data/sqlite-page-integration-diagnostics.js",
-        "sha256": "cdfc950551ba467472bb3c393ad435b509894001c2c52659528654d1cf342276",
+        "sha256": "f8aa453e288ecb2162bb5e23303659b4724350b79c582dcafa8ed70c28caa9b5",
         "required": true
       },
       {
