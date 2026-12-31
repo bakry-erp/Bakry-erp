@@ -539,7 +539,7 @@
       },
       {
         "url": "./js/modules/calculator.js?v=9.4.21-r65-hf65",
-        "sha256": "6d08594633a7f4db7345a675d5fcb0172e1dde2ef3d7fb5858d9a91e871782ea",
+        "sha256": "b3f7a1c01b0f52cce2287e5d7e5ba70f956f6b34c533e4b15c3c0c1b9eb1ad52",
         "required": true
       },
       {
@@ -554,7 +554,7 @@
       },
       {
         "url": "./js/modules/auth.js?v=9.4.21-r65-hf65",
-        "sha256": "2f262cd815acd02ac9b852753dfc2354dd0a8bf59783cc3fe689f44d6adfb64c",
+        "sha256": "97a7d35a37cfef0fc0fdb35357c605f3f7499e57c7a776ed65b19b1a0199aec0",
         "required": true
       },
       {
@@ -634,7 +634,7 @@
       },
       {
         "url": "./js/modules/audit.js?v=9.4.21-r65-hf65",
-        "sha256": "c29403b68746103aff916c94e36c6c49e73ad8b61f22634f73c40b7d954ac11d",
+        "sha256": "e33de695564d0397aaff3498151a1414a60418579023f27c0046e2600bf57c4c",
         "required": true
       },
       {
