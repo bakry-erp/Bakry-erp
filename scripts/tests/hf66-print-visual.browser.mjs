@@ -114,6 +114,7 @@ try {
   assert.equal(directPage.background, 'rgb(255, 255, 255)', 'direct report page printing must use white paper');
   assert.equal(directPage.title, 'rgb(23, 32, 51)', 'direct report title must remain readable');
 
+  await page.evaluate(() => { document.body.className = ''; });
   await page.locator('#receipt-print-modal').evaluate(node => node.classList.remove('hidden'));
   const visibleReceipt = await page.locator('#receipt-print-modal').evaluate(node => getComputedStyle(node).backgroundColor);
   assert.equal(visibleReceipt, 'rgb(255, 255, 255)', 'visible receipt printing must use white paper');
