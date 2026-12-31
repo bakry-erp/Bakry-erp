@@ -579,7 +579,7 @@
       },
       {
         "url": "./js/modules/products.js?v=9.4.21-r65-hf65",
-        "sha256": "c45ab72efc418a80e59bd329121cffad4ca9e87927fef06e29973ad145bcc2cf",
+        "sha256": "cd12f15d33d8178ad1760d15e70098623a6acff5626adc59cf895a3ad89bff84",
         "required": true
       },
       {
@@ -639,7 +639,7 @@
       },
       {
         "url": "./js/modules/outgoing-register.js?v=9.4.21-r65-hf65",
-        "sha256": "6dde0b84184d5a4a6f548095b5fddf5e1f764030dc5ea4b8ef9fb3bea856fca7",
+        "sha256": "29afdffa10a73736aadbad662e54a207b3ef7f244577d9de3908d87ddd8a0120",
         "required": true
       },
       {
@@ -1749,7 +1749,7 @@
       },
       {
         "url": "./js/modules/live-metrics.js?v=9.4.21-r65-hf65",
-        "sha256": "d2a3ca01ab98006d06b539cfb3e9b6869297a5d72affedb64533769227ca90fc",
+        "sha256": "841b176bcfda63ab865d2d10cef7912f360894b44133e9f5890c629a0931a62d",
         "required": true
       },
       {
