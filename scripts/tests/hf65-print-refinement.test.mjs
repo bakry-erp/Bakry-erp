@@ -97,4 +97,7 @@ test('HF65 release, invoice, cache, worker and Windows installer identities are 
   }
   assert.ok(publishWorkflow.includes('[publish-hf65]'));
   assert.ok(publishWorkflow.includes('V9.4.21-R6.5-HF65'));
+  assert.ok(publishWorkflow.includes('assert manifest.get("hotfixRevision") == 65'));
+  assert.ok(publishWorkflow.includes('bakry-erp-local-v9421-r65-hf65'));
+  assert.ok(publishWorkflow.includes('hotfixRevision: 65'));
 });
