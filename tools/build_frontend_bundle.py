@@ -88,7 +88,7 @@ def build(output=None):
             raise RuntimeError("HF24.1 authorized treasury cleanup cascade missing from frontend bundle")
         if "للقسط" not in bundled_reconciliation or "!saleInstallments.length" not in bundled_reconciliation:
             raise RuntimeError("HF22 legacy receipt matching fixes missing from frontend bundle")
-        if "9.4.21-r65-hf65" not in bundled_worker or "9.4.21-r65" not in bundled_bridge or "-hf64" not in bundled_bridge:
+        if "9.4.21-r65-hf65" not in bundled_worker or "9.4.21-r65" not in bundled_bridge or "-hf65" not in bundled_bridge:
             raise RuntimeError("HF30 SQLite worker/bridge cache-busting references missing from frontend bundle")
         bundled_sales_full = archive.read("js/modules/sales.js").decode("utf-8")
         bundled_full_cancel_storage = archive.read("js/data/sqlite-storage-engine.js").decode("utf-8")

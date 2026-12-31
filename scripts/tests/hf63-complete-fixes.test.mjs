@@ -130,5 +130,7 @@ test('HF65 release, invoice, cache, manifest and installer identities agree', ()
   assert.match(sqliteBridge, /-hf65/);
   assert.match(desktopSqlite, /9\.4\.21-r65-native/);
   assert.match(bundleBuilder, /9\.4\.21-r65-hf65/);
+  assert.ok(bundleBuilder.includes('\"-hf65\" not in bundled_bridge'));
+  assert.ok(!bundleBuilder.includes('\"-hf64\" not in bundled_bridge'));
 });
 
