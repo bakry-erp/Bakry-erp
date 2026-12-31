@@ -57,10 +57,15 @@ loadAllData: async function() {
         const installments = dataSnapshot.installments;
         // Prime the read cache from the single startup SQLite snapshot so first
         // navigation to Sales/Installments/Search does not immediately reread it.
+        this.PageData?.set?.('products', dataSnapshot.products);
+        this.PageData?.set?.('suppliers', dataSnapshot.suppliers);
         this.PageData?.set?.('customers', rawCustomers);
         this.PageData?.set?.('units', healedUnits);
         this.PageData?.set?.('installments', installments);
         this.PageData?.set?.('sales', dataSnapshot.sales);
+        // Warm the remaining stores used by first-entry business pages without
+        // blocking the initial dashboard paint. Navigation joins this same promise.
+        this.preloadBusinessPageData().catch(error=>console.warn('تعذر تجهيز بيانات الصفحات مسبقًا:',error));
         const todayStr = getLocalDateISO();
         
         let overdueCount = 0;
@@ -116,6 +121,16 @@ loadAllData: async function() {
         finally { if (this._dataLoadPromise === loadTask) this._dataLoadPromise = null; }
     },
 
+
+    preloadBusinessPageData: function() {
+        const stores = ['transactions','collection_notes','sale_guarantors','guarantors','branches','purchases','purchase_items','supplier_dues','defaults'];
+        if (stores.every(name=>this.PageData?.has?.(name))) return Promise.resolve();
+        if (this._businessPageWarmupPromise) return this._businessPageWarmupPromise;
+        const task = Promise.all(stores.map(async name => [name, await this.PageData.get(name)]))
+            .then(entries => Object.fromEntries(entries));
+        this._businessPageWarmupPromise = task;
+        return task.finally(() => { if (this._businessPageWarmupPromise === task) this._businessPageWarmupPromise = null; });
+    },
 
     loadSalesPageData: async function() {
         if (this._salesPageDataPromise) return this._salesPageDataPromise;
@@ -249,5 +264,16 @@ App.PageData = App.PageData || (() => {
       try { (JSON.parse(event.newValue).stores || []).forEach(invalidate); } catch (_) { invalidate(); }
     }
   });
-  return Object.freeze({ get, set, invalidate, clear: () => invalidate(), has: store => cache.has(String(store)), version: store => revisions.get(String(store || '').trim()) || 0 });
+  async function getSnapshot(names, options = {}) {
+    const selected = [...new Set((Array.isArray(names) ? names : []).map(String).filter(Boolean))];
+    if (!selected.length) return Object.create(null);
+    if (!options.force && selected.every(name => cache.has(name))) {
+      const entries = await Promise.all(selected.map(async name => [name, await get(name)]));
+      return Object.fromEntries(entries);
+    }
+    const snapshot = await MotoDB.getSnapshot(selected);
+    for (const name of selected) set(name, Array.isArray(snapshot?.[name]) ? snapshot[name] : []);
+    return snapshot;
+  }
+  return Object.freeze({ get, getSnapshot, set, invalidate, clear: () => invalidate(), has: store => cache.has(String(store)), version: store => revisions.get(String(store || '').trim()) || 0 });
 })();
