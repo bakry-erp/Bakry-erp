@@ -17,7 +17,11 @@ App.Guarantors = {
             const tableBody = document.getElementById('guarantors-table-body');
             if (!tableBody) return;
             if (this._sourceRevision !== (Number(App._dataRevision) || 0)) {
-                const [sales, installments, units] = await Promise.all([MotoDB.getAll('sales'), MotoDB.getAll('installments'), MotoDB.getAll('units')]);
+                const [sales, installments, units] = await Promise.all([
+                    App.PageData?.get?.('sales') || MotoDB.getAll('sales'),
+                    App.PageData?.get?.('installments') || MotoDB.getAll('installments'),
+                    App.PageData?.get?.('units') || MotoDB.getAll('units')
+                ]);
                 if (sequence !== this._searchSequence) return;
                 const customersById = new Map(allCustomers.map(customer => [Number(customer.id), customer]));
                 const unitsById = new Map(units.map(unit => [Number(unit.id), unit]));
