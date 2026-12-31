@@ -1,4 +1,4 @@
-/* Bakry ERP V9.3.8 — Security business module. Load after js/app.js. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — Security business module. Load after js/app.js. */
 App.Security = {
         key: 'MotoMaxSecureKey2026',
         encrypt: function(text) {
