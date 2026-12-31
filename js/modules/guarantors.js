@@ -1,4 +1,4 @@
-/* Bakry ERP V9.3.8 — Guarantors business module. Load after js/app.js. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — Guarantors business module. Load after js/app.js. */
 App.Guarantors = {
         render: async function() {
             this.search();

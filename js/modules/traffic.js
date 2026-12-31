@@ -1,4 +1,4 @@
-/* Bakry ERP V9.3.8 — Traffic business module. Load after js/app.js. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — Traffic business module. Load after js/app.js. */
 App.Traffic = {
         currentFilter: 'all',
         _allRows: [],

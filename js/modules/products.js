@@ -1,4 +1,4 @@
-/* Bakry ERP V9.3.8 — Products business module. Load after js/app.js. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — Products business module. Load after js/app.js. */
 App.Products = {
         activeSubTab: 'models',
         modelsCurrentPage: 1, modelsPageSize: 10,

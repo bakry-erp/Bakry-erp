@@ -29,7 +29,7 @@
       throw new Error('المتصفح لا يدعم فحص سلامة النسخة SHA-256؛ احتفظنا بالنسخة السابقة دون استبدالها.');
     }
     const workerUrl = globalThis.document?.baseURI
-      ? new URL('js/backup/local-backup-hash-worker.js?v=9.4.18-r62-hf62', globalThis.document.baseURI)
+      ? new URL('js/backup/local-backup-hash-worker.js?v=9.4.21-r65-hf65', globalThis.document.baseURI)
       : null;
     if (typeof globalThis.Worker === 'function' && workerUrl) {
       try {

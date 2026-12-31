@@ -1,4 +1,4 @@
-/* Bakry ERP V9.3.8 — Settings business module. Load after js/app.js. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — Settings business module. Load after js/app.js. */
 App.Settings = {
 
         /* ─────────── THEME ENGINE ─────────────────────────────────────── */
@@ -568,7 +568,7 @@ App.Settings = {
                 let worker;
                 let settled = false;
                 try {
-                    worker = new Worker(new URL('js/excel-export-worker.js?v=9.4.20-r64-hf64', document.baseURI));
+                    worker = new Worker(new URL('js/excel-export-worker.js?v=9.4.21-r65-hf65', document.baseURI));
                 } catch (error) {
                     reject(new Error('متصفحك لا يدعم تشغيل التصدير في عملية مستقلة: ' + (error.message || error)));
                     return;
@@ -2428,7 +2428,7 @@ App.Settings = {
         },
 
         _serializeLocalBackupPayload: async function(payload) {
-            const workerUrl = new URL('js/backup/local-backup-hash-worker.js?v=9.4.20-r64-hf64', document.baseURI);
+            const workerUrl = new URL('js/backup/local-backup-hash-worker.js?v=9.4.21-r65-hf65', document.baseURI);
             if (typeof Worker === 'function') {
                 try {
                     return await new Promise((resolve, reject) => {
@@ -2460,7 +2460,7 @@ App.Settings = {
                 ...(snapshot.stores || {}),
                 _meta: {
                     app: 'Bakry_ERP',
-                    version: window.BakryAppRelease?.version || 'V9.4.18',
+                    version: window.BakryAppRelease?.version || 'V9.4.21',
                     exportDate: createdAt,
                     branding: snapshot.branding || { ...BRANDING },
                     branches: Array.isArray(snapshot.branches) ? snapshot.branches : [...(BRANCHES || [])],

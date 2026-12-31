@@ -1,4 +1,4 @@
-/* Bakry ERP — authoritative SQLite page-data router, V9.4.18 R6.2 HF62. */
+/* Bakry ERP — authoritative SQLite page-data router, V9.4.21 R6.5 HF65. */
 (() => {
   'use strict';
   const db = window.MotoDB;
@@ -37,5 +37,5 @@
       storageBackend:bridge.storageBackend || null, desktopNative:nativeDesktop,
       note:nativeDesktop ? 'جميع عمليات بيانات المعرض تمر عبر SQLite الأصلية في Windows.' : 'جميع قراءات وكتابات بيانات المعرض تمر عبر SQLite المحلية فقط.'});
   }
-  window.BakrySQLitePageDataRouter = Object.freeze({version:'9.4.18-r62-hf62',selectProvider,status,repositoryForStore,readAll,readOne,readByIndex,readSnapshot,writesBlocked:false,writesEnabled:true});
+  window.BakrySQLitePageDataRouter = Object.freeze({version:'9.4.21-r65-hf65',selectProvider,status,repositoryForStore,readAll,readOne,readByIndex,readSnapshot,writesBlocked:false,writesEnabled:true});
 })();

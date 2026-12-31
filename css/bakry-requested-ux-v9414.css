@@ -1,4 +1,4 @@
-/* Targeted UI refinement pack for Bakry ERP V9.4.14 R5.8. */
+/* Targeted UI refinement pack for Bakry ERP V9.4.21 R6.5 HF65. */
 /* Legal cases search and centered evidence preview. */
 #cases-page .cases-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center}
 #cases-page .cases-search{width:100%;min-width:0;min-height:52px;padding:12px 18px;font-size:15px;line-height:1.5;border-radius:13px;box-sizing:border-box}

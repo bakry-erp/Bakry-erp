@@ -1,4 +1,4 @@
-/* Bakry ERP V9.4.18 R6.2 HF62 — customers with at least one completed installment contract. Read-only SQLite view. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — customers with at least one completed installment contract. Read-only SQLite view. */
 (() => {
   'use strict';
   const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));

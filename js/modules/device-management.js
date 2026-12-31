@@ -1,4 +1,4 @@
-/* Bakry ERP V9.3.31 — explicit Primary device management UI. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — explicit Primary device management UI. */
 (function () {
   const AppRef = window.App = window.App || {};
   AppRef.DeviceManagement = {

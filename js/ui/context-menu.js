@@ -1,4 +1,4 @@
-/* Bakry ERP V9.3.44 — branded, compact right-click actions for the app surface. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — branded, compact right-click actions for the app surface. */
 (() => {
   'use strict';
   const ACTIONS = [

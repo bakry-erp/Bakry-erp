@@ -1,4 +1,4 @@
-/* Local-only signed subscription licensing — V9.4.18 R6.2 HF62.
+/* Local-only signed subscription licensing — V9.4.21 R6.5 HF65.
  * SQLite OPFS is authoritative for active licenses and the monotonic usage clock.
  * A non-extractable WebCrypto HMAC key in a separate IndexedDB vault detects
  * offline edits/rollback of the SQLite clock record. No private signing key ships here.

@@ -1,4 +1,4 @@
-/* Bakry ERP V9.4.20 R6.4 HF64 — credit tabs and comprehensive customer statement. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — credit tabs and comprehensive customer statement. */
 .hf9-credit-tabs-shell { --credit-tab-bg: #edf3f9; --credit-tab-panel: #f8fbff; --credit-tab-border: #c9d6e4; --credit-tab-ink: #17365d; --credit-tab-muted: #5f7188; color: var(--credit-tab-ink); }
 html[data-theme="light"] .hf9-credit-tabs-shell { --credit-tab-bg: #f3f6fa; --credit-tab-panel: #ffffff; --credit-tab-border: #d7e0ea; --credit-tab-ink: #172033; --credit-tab-muted: #64748b; }
 html[data-theme="dark"] .hf9-credit-tabs-shell { --credit-tab-bg: #172338; --credit-tab-panel: #101a2b; --credit-tab-border: #40516a; --credit-tab-ink: #e8eef8; --credit-tab-muted: #b0bfd2; }

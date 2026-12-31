@@ -1,4 +1,4 @@
-/* Bakry ERP V9.3.8 — Calculator business module. Load after js/app.js. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — Calculator business module. Load after js/app.js. */
 App.Calculator = {
         openModal: function(initialCash, initialDown, initialMonths, initialRate) {
             const brandName = (typeof BRANDING !== 'undefined' && BRANDING.name) ? BRANDING.name : 'معرض جديد';

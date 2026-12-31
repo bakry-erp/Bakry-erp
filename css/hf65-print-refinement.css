@@ -1,4 +1,4 @@
-/* HF64 — white-theme print surfaces and selected-page A4 reporting. */
+/* HF65 — white-theme print surfaces and selected-page A4 reporting. */
 @page bakryA4CleanPortrait { size: A4 portrait; margin: 0; }
 @page bakryA4CleanLandscape { size: A4 landscape; margin: 0; }
 
@@ -491,6 +491,60 @@
     box-shadow: none !important;
     background: #fff !important;
     color: #172033 !important;
+  }
+  /* Prevent theme-painted table row backgrounds from leaking into print gaps. */
+  body.bakry-a4-print-isolated .bakry-monthly-dues-preview-paper,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-preview-paper {
+    color-scheme: light !important;
+    background: #fff !important;
+    background-color: #fff !important;
+    color: #172033 !important;
+  }
+  body.bakry-a4-print-isolated .bakry-monthly-dues-preview-paper table,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-preview-paper table,
+  body.bakry-a4-print-isolated .bakry-monthly-dues-print-table-wrap tbody,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-table-wrap tbody {
+    background: #fff !important;
+    background-color: #fff !important;
+    color: #172033 !important;
+  }
+  body.bakry-a4-print-isolated .bakry-monthly-dues-print-table-wrap tbody tr,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-table-wrap tbody tr {
+    background: #fff !important;
+    background-color: #fff !important;
+    color: #172033 !important;
+  }
+  body.bakry-a4-print-isolated .bakry-monthly-dues-print-table-wrap tbody tr:nth-child(even),
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-table-wrap tbody tr:nth-child(even) {
+    background: #f7f9fc !important;
+    background-color: #f7f9fc !important;
+  }
+  body.bakry-a4-print-isolated .bakry-monthly-dues-print-table-wrap tbody td,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-table-wrap tbody td {
+    background: #fff !important;
+    background-color: #fff !important;
+    color: #172033 !important;
+    border-color: #aeb9c7 !important;
+  }
+  body.bakry-a4-print-isolated .bakry-monthly-dues-print-table-wrap tbody tr:nth-child(even) td,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-table-wrap tbody tr:nth-child(even) td {
+    background: #f7f9fc !important;
+    background-color: #f7f9fc !important;
+  }
+  body.bakry-a4-print-isolated .bakry-monthly-dues-print-table-wrap thead tr,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-table-wrap thead tr {
+    background: #eaf0f7 !important;
+    background-color: #eaf0f7 !important;
+  }
+  body.bakry-a4-print-isolated .bakry-monthly-dues-print-table-wrap thead th,
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-print-table-wrap thead th {
+    background: #eaf0f7 !important;
+    background-color: #eaf0f7 !important;
+    color: #17365d !important;
+  }
+  body.bakry-a4-print-isolated .bakry-monthly-dues-preview-paper :is(h1,h2,h3,p,span,strong,div,footer,label,td,th),
+  body.bakry-printing-monthly-dues .bakry-monthly-dues-preview-paper :is(h1,h2,h3,p,span,strong,div,footer,label,td,th) {
+    text-shadow: none !important;
   }
 }
 

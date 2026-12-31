@@ -1,4 +1,4 @@
-/* Bakry ERP V9.3.49 — independent outgoing register with license lookup. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — independent outgoing register with license lookup. */
 (() => {
   'use strict';
 

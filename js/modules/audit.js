@@ -1,4 +1,4 @@
-/* Bakry ERP V9.3.47 — resilient, paginated activity history. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — resilient, paginated activity history. */
 App.Audit = {
   currentPage: 1, pageSize: 10, _rows: [], _filtered: [], _loading: false, _request: 0, _liveBound: false, _liveTimer: null, _pollTimer: null, _viewCleared: false,
   prevPage() { if (this.currentPage > 1) { this.currentPage--; this._renderPage(); } },

@@ -1,4 +1,4 @@
-/* V9.4.18 R6.2 HF8 — compact four-card customer statistics; desktop surface. */
+/* V9.4.21 R6.5 HF65 HF8 — compact four-card customer statistics; desktop surface. */
 .dashboard-customer-stats{margin:20px 0 22px;padding:16px 18px;border:1px solid var(--border-color,#dbe3ed);border-radius:16px;background:var(--card-bg,#fff);box-shadow:0 5px 18px rgba(17,24,39,.06);min-width:0}
 .dashboard-customer-stats-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px;min-width:0}
 .dashboard-customer-stats-heading>div{min-width:0;width:100%}

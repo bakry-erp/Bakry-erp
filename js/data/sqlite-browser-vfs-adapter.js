@@ -1,4 +1,4 @@
-/* Bakry ERP V9.3.88 — deterministic browser-specific SQLite OPFS backend selection. */
+/* Bakry ERP V9.4.21 — deterministic browser-specific SQLite OPFS backend selection. */
 export const SQLITE_VFS_PROFILE_VERSION = 1;
 export const SQLITE_VFS_PROFILE_FILE = 'bakry-erp-sqlite-vfs-profile-v1.json';
 
