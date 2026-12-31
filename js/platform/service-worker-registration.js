@@ -1,4 +1,4 @@
-/* ERP-only service worker registration — V9.4.20 R6.4 HF64.
+/* ERP-only service worker registration — V9.4.21 R6.5 HF65.
  * Existing active workers are reused offline; first-time installation still requires
  * a secure online visit so the complete application shell can be cached.
  */

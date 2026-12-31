@@ -1,4 +1,4 @@
-/* Bakry ERP V9.4.20 R6.4 HF64 — shared A4 print and Word export services. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — shared A4 print and Word export services. */
 (() => {
   'use strict';
 
