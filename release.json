@@ -329,7 +329,7 @@
       },
       {
         "url": "./js/data/sqlite-domain-schema-catalog.js?v=9.4.21-r65-hf65",
-        "sha256": "1e80e628d1fdfbdb522eef6c5e5e06e933f955980878e700c89496d2e9e8cc3d",
+        "sha256": "4b154b56f0f4e72a9f912ebcbbfd7d334210c96a665ddfb8187150afad9f2e77",
         "required": true
       },
       {
@@ -864,12 +864,12 @@
       },
       {
         "url": "./js/data/sqlite-desktop-surface-diagnostics.js",
-        "sha256": "a51232de24a62051d3e655edff03258f98d774ce362f706b0ed3748a96945c3f",
+        "sha256": "58572a9781bf13a62924e9fa7ebe7fda977daa7fa88a0a256667613ab2b18db3",
         "required": true
       },
       {
         "url": "./js/data/sqlite-diagnostics-page.js",
-        "sha256": "2f4413f07ee6aee5cc8a66cc2d24dd7ad03af4f54777a6416e8aad5bfaf8524a",
+        "sha256": "4189162b2cc2ddd3b560de9e4631f4ec4adecaa11aeb1656c2e7c8655584cb65",
         "required": true
       },
       {
