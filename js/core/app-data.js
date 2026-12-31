@@ -123,7 +123,7 @@ loadAllData: async function() {
 
 
     preloadBusinessPageData: function() {
-        const stores = ['transactions','collection_notes','sale_guarantors','guarantors','branches','purchases','purchase_items','supplier_dues','defaults'];
+        const stores = ['transactions','collection_notes','sale_guarantors','guarantors','branches','purchases','purchase_items','supplier_dues'];
         if (stores.every(name=>this.PageData?.has?.(name))) return Promise.resolve();
         if (this._businessPageWarmupPromise) return this._businessPageWarmupPromise;
         const task = Promise.all(stores.map(async name => [name, await this.PageData.get(name)]))
