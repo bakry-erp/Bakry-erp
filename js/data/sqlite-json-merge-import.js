@@ -1,4 +1,4 @@
-/* Lossless open-world JSON importer — V9.4.18 R6.2 HF62.
+/* Lossless open-world JSON importer — V9.4.21 R6.5 HF65.
  * Every parsed source record is committed to bakry_import_preserved_records.
  * Only records that validate against a registered business store are projected
  * into operational tables. Missing stores, malformed records, and unresolved
