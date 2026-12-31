@@ -52,7 +52,7 @@ jobs:
           assert manifest.get("hotfixRevision") == 66, "HF66 manifest revision is missing"
           assert manifest.get("schemaVersion") == 8, "SQLite schema must stay at version 8"
           assert manifest.get("workerProtocol") == 13, "Worker protocol must stay at version 13"
-          assert manifest.get("cacheName") == "bakry-erp-local-v9421-r66-hf66", "HF66 cache identity mismatch"
+          assert manifest.get("cacheName") == "bakry-erp-local-v9422-r66-hf66", "HF66 cache identity mismatch"
           assert manifest.get("assets", {}).get("resourceSetVersion") == "9.4.22-r66-hf66", "HF66 resource version mismatch"
           assert "hotfixRevision: 66" in app_release, "Application runtime identity is not HF66"
           print("HF66 source identity verified")
