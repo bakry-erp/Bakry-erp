@@ -1,4 +1,4 @@
-/* Bakry ERP V9.3.8 — Settings business module. Load after js/app.js. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — Settings business module. Load after js/app.js. */
 App.Settings = {
 
         /* ─────────── THEME ENGINE ─────────────────────────────────────── */
@@ -2460,7 +2460,7 @@ App.Settings = {
                 ...(snapshot.stores || {}),
                 _meta: {
                     app: 'Bakry_ERP',
-                    version: window.BakryAppRelease?.version || 'V9.4.18',
+                    version: window.BakryAppRelease?.version || 'V9.4.21',
                     exportDate: createdAt,
                     branding: snapshot.branding || { ...BRANDING },
                     branches: Array.isArray(snapshot.branches) ? snapshot.branches : [...(BRANCHES || [])],
