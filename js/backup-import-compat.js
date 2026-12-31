@@ -1,4 +1,4 @@
-/* Lossless backup compatibility layer — V9.4.18 R6.2 HF62.
+/* Lossless backup compatibility layer — V9.4.21 R6.5 HF65.
  * Every source row is retained in sourceEntries. Known business stores are mapped
  * for operational projection; protected, unknown and malformed rows remain
  * first-class source rows for the SQLite preservation store.
