@@ -1887,8 +1887,8 @@
         "required": true
       },
       {
-        "url": "./css/hf64-print-refinement.css?v=9.4.20-r64-hf64",
-        "sha256": "6a1c200876762b2495e42663e6726a2850446927bd8a32f5a3e9c8029d5b8e8f",
+        "url": "./css/hf64-print-refinement.css?v=9.4.20-r64-hf64-p1",
+        "sha256": "3828ee0fb7e11d22f7913b2ab77eef28faae59d42a9b37ba9d4acf87084e98a2",
         "required": true
       }
     ]

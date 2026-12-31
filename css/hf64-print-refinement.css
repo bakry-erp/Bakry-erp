@@ -34,6 +34,27 @@
 }
 
 @media print {
+  /* Reset the screen-mode flex row before rendering the isolated A4 sheet. */
+  html {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body.bakry-a4-print-isolated {
+    display: block !important;
+    flex: none !important;
+    flex-direction: initial !important;
+    align-items: initial !important;
+    justify-content: initial !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    position: static !important;
+  }
   html, body {
     height: auto !important;
     min-height: 0 !important;
@@ -46,6 +67,8 @@
   body.bakry-a4-print-isolated > .bakry-a4-print-root {
     page: bakryA4CleanPortrait;
     display: block !important;
+    flex: none !important;
+    float: none !important;
     position: static !important;
     box-sizing: border-box !important;
     width: 100% !important;
