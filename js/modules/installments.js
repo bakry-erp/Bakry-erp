@@ -1,4 +1,4 @@
-/* Bakry ERP V9.3.20 — Installments business module. Load after js/app.js. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — Installments business module. Load after js/app.js. */
 App.Installments = {
         receiptInstallmentId: tx => window.BakryCollectionLedgerUtils?.receiptInstallmentId?.(tx) ?? Number(tx?.installmentId ?? tx?.installment_id),
         activeSubTab: 'plans',
