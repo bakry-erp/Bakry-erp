@@ -232,7 +232,7 @@
     if(!Number.isSafeInteger(value.qty)||value.qty<1||value.qty>500)return fail('الكمية يجب أن تكون عددًا صحيحًا من 1 إلى 500.');
     if(!Number.isFinite(value.cost)||value.cost<0)return fail('أدخل سعر شراء صحيحًا.');
     if(!value.type)return fail('حدد نوع المركبة.');
-    if(value.chassis.length!==value.qty||value.motors.length!==value.qty||value.chassis.some(value=>!value)||value.motors.some(value=>!value))return fail('يجب إدخال رقم شاسيه ورقم موتور لكل قطعة قبل اعتماد الصنف.');
+    if(value.chassis.length!==value.qty||value.motors.length!==value.qty||value.chassis.some(value=>!value)||value.motors.some(value=>!value))return fail(`أكمل رقم الشاسيه ورقم الموتور في كل صف من الصفوف الـ ${value.qty} قبل اعتماد الصنف.`);
     const summary=line.querySelector('.hf9-line-summary-text');if(summary)summary.textContent=`${value.productName} · ${value.type} · الكمية ${value.qty} · سعر القطعة ${value.cost.toLocaleString('ar-EG')} ج.م · اللون ${value.color||'غير محدد'} · شاسيه ${value.chassis.length} · موتور ${value.motors.length}`;
     line.classList.add('is-committed');line.querySelector('.hf9-purchase-line-fields').hidden=true;line.querySelector('.hf9-line-summary').hidden=false;$('hf9-purchase-lines')?.appendChild(line);overlay.remove();updatePurchaseLinesEmptyState();
   }
@@ -285,7 +285,7 @@
         if(!Number.isSafeInteger(qty)||qty<1||qty>500) fail('الكمية يجب أن تكون عددًا صحيحًا من 1 إلى 500.');
         if(!Number.isFinite(cost)||cost<0) fail('سعر الشراء غير صحيح.');
         const chassis=readPurchaseSerials(line,'.hf9-line-chassis'), motors=readPurchaseSerials(line,'.hf9-line-motor');
-        if(chassis.length!==qty||motors.length!==qty||chassis.some(value=>!value)||motors.some(value=>!value)) fail('يجب إدخال رقم شاسيه ورقم موتور لكل وحدة في صنف المشتريات.');
+        if(chassis.length!==qty||motors.length!==qty||chassis.some(value=>!value)||motors.some(value=>!value)) fail(`أكمل رقم الشاسيه ورقم الموتور في كل صف من الصفوف الـ ${qty} لهذا الصنف.`);
         for(let i=0;i<qty;i++){
           const c=chassis[i].toLowerCase(), m=motors[i].toLowerCase();
           if(chassisKnown.has(c)||motorKnown.has(m)) fail('يوجد رقم شاسيه أو موتور مكرر في المخزون أو الفاتورة.');
