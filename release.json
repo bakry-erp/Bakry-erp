@@ -559,12 +559,12 @@
       },
       {
         "url": "./js/modules/dashboard.js?v=9.4.21-r65-hf65",
-        "sha256": "0b9d442e6361c7cae245f70b9e6835d0356a355dfd6acbfb5dee89161dedee93",
+        "sha256": "0c99265622e9ae0986ca5b2e46915449585119fd32de45a91cb331b10df2ba31",
         "required": true
       },
       {
         "url": "./js/modules/customers.js?v=9.4.21-r65-hf65",
-        "sha256": "318f9e5e6e5d0b49dafbe83fc482ab3d2d93ef30d5712d87fac86204b9c948ba",
+        "sha256": "ea4fee2877c77aaf9551281283b5dd09a6976793b638d0dd56ca2f3450084591",
         "required": true
       },
       {
@@ -594,7 +594,7 @@
       },
       {
         "url": "./js/modules/accounting.js?v=9.4.21-r65-hf65",
-        "sha256": "92145d387e5bcc3f8c28706794d59656d10825a89cea70418f893412510627fa",
+        "sha256": "55e2b5fbd3d85b2ac06c87ab8c5d54ec293648b21ac4adbab129f63d2d4f9031",
         "required": true
       },
       {
