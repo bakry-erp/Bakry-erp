@@ -1654,7 +1654,7 @@
       },
       {
         "url": "./css/bakry-scanner-and-print.css?v=9.4.21-r65-hf65",
-        "sha256": "daa05ccdc7ce71fca1b09bf594f2279f428655733b57007b622d60bc7c5a189d",
+        "sha256": "5f0e9cb68c88aaa578e404108d23140b39c038f17ad290b4297b06fde9a0581c",
         "required": true
       },
       {
@@ -1664,7 +1664,7 @@
       },
       {
         "url": "./css/bakry-v9417-dark-blue-theme-hotfix.css?v=9.4.21-r65-hf65",
-        "sha256": "e526bef56b57dccd5e44b12aac07182101844449fc30d5b4f79649330eed058b",
+        "sha256": "97a86e6fa2e0c8b3dc5237d504dbad4a0646bdc12cb2f6e9b78cb4575d33133e",
         "required": true
       },
       {
@@ -1674,7 +1674,7 @@
       },
       {
         "url": "./css/dashboard-customer-stats.css?v=9.4.21-r65-hf65",
-        "sha256": "cc86255455d0446ae3b82ed9ad24b9c83bfc722e38dcc831abfedd59a9b47aea",
+        "sha256": "98ea13d22f4cf39daf3402daf9bbd51eff40d418cb1453512a3ba1245c78936b",
         "required": true
       },
       {
