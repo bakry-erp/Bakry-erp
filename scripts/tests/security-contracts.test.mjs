@@ -29,9 +29,9 @@ test('local desktop boundary and repository remain explicit', async () => {
 
 test('release preserves version, SQLite schema and worker protocol', async () => {
   const release = JSON.parse(await read('release.json'));
-  assert.equal(release.version, '9.4.20');
-  assert.equal(release.displayVersion, 'V9.4.20');
-  assert.equal(release.release, 'R6.4');
+  assert.equal(release.version, '9.4.21');
+  assert.equal(release.displayVersion, 'V9.4.21');
+  assert.equal(release.release, 'R6.5');
   assert.equal(release.schemaVersion, 8);
   assert.equal(release.workerProtocol, 13);
 });
@@ -236,20 +236,20 @@ test('manual update signal advances internal hotfix without changing public rele
     read('index.html')
   ]);
   const manifest = JSON.parse(rawManifest);
-  assert.equal(manifest.version, '9.4.20');
-  assert.equal(manifest.displayVersion, 'V9.4.20');
-  assert.equal(manifest.release, 'R6.4');
-  assert.equal(manifest.hotfixRevision, 64);
-  assert.equal(manifest.cacheName, 'bakry-erp-local-v9420-r64-hf64');
-  assert.equal(manifest.assets.resourceSetVersion, '9.4.20-r64-hf64');
+  assert.equal(manifest.version, '9.4.21');
+  assert.equal(manifest.displayVersion, 'V9.4.21');
+  assert.equal(manifest.release, 'R6.5');
+  assert.equal(manifest.hotfixRevision, 65);
+  assert.equal(manifest.cacheName, 'bakry-erp-local-v9421-r65-hf65');
+  assert.equal(manifest.assets.resourceSetVersion, '9.4.21-r65-hf65');
   assert.ok(manifest.assets.resources.every(entry => {
     const parsed = new URL(entry.url, 'https://bakry.invalid/');
     const version = parsed.searchParams.get('v');
-    return version === null || version === '9.4.20-r64-hf64';
+    return version === null || version === '9.4.21-r65-hf65';
   }));
-  assert.ok(html.includes('9.4.20-r64-hf64'), 'entry-point cache keys must use the current hotfix revision');
+  assert.ok(html.includes('9.4.21-r65-hf65'), 'entry-point cache keys must use the current hotfix revision');
   assert.doesNotMatch(html, /9\.4\.17-r61/, 'entry-point resources must not retain the retired cache key');
-  assert.match(identity, /version: RELEASE_VERSION, build: 'R6.4', hotfixRevision: 64/);
+  assert.match(identity, /version: RELEASE_VERSION, build: 'R6.5', hotfixRevision: 64/);
 });
 
 
