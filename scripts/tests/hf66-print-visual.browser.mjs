@@ -99,7 +99,7 @@ try {
   }
 
   await page.evaluate(() => {
-    document.body.className = '';
+    document.body.className = 'bakry-a4-print-page';
     document.body.innerHTML =
       '<div id="receipt-print-modal" class="hidden"><div class="modal-content"><div id="hidden-receipt">hidden</div></div></div>' +
       '<div id="active-report" class="page active" style="background:#101827;color:white"><h2 id="active-report-title">تقرير مباشر</h2></div>';
