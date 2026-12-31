@@ -28,7 +28,7 @@
   const pageIndex = { purchases: 0, credit: 0, promises: 0, promiseCustomers: 0, risk: 0, unclassified: 0 };
   let purchasePageData = null, promisePageData = null, promisePageDataVersion = '', unclassifiedPageData = null;
   let creditContractProfile = null, creditContractPage = 0, creditContractQuery = '';
-  let creditPageData = null, creditPageRenderSequence = 0, creditProfileRenderSequence = 0;
+  let creditPageData = null, creditDetailDataPromise = null, creditPageRenderSequence = 0, creditProfileRenderSequence = 0;
   let promiseContractLoadSequence = 0;
   let purchaseQuery = '', promiseQuery = '', riskQuery = '', unclassifiedQuery = '';
 
@@ -161,7 +161,7 @@
   async function getData() {
     await MotoDB.ensureReady();
     const [customers,sales,installments,products,units,suppliers,branches,purchases,purchaseItems,dues,transactions,notes]=await Promise.all([
-      all('customers'),all('sales'),all('installments'),all('products'),all('units'),all('suppliers'),all('branches'),all('purchases'),all('purchase_items'),all('supplier_dues'),all('transactions'),all('collection_notes')
+      ...['customers','sales','installments','products','units','suppliers','branches','purchases','purchase_items','supplier_dues','transactions','collection_notes'].map(name=>App.PageData?.get?.(name)||all(name))
     ]);
     const legacyBranchNames=new Set(['فرع طنطا (الرئيسي)','فرع القاهرة','فرع الجيزة','فرع الحفرية']);
     const activeBranches=branches.filter(row=>{const name=String(row?.name||'').trim().replace(/\s+/g,' ');return row?.configType==='operating_branch'&&row.active!==false&&name&&!legacyBranchNames.has(name)&&Number.isSafeInteger(Number(row.id));});
@@ -474,20 +474,13 @@
 
   function renderCustomerStatement(profile,data){
     const statement=customerStatementData(profile,data),totals=statement.totals;
-    const allMovements=statement.contracts.flatMap(contract=>contract.payments.map(tx=>({...tx,_invoiceNo:contract.sale.invoiceNo||contract.sale.id,_contractId:contract.saleId}))).sort((a,b)=>String(b.date||b.createdAt||b.occurredAt||'').localeCompare(String(a.date||a.createdAt||a.occurredAt||'')));
-    const contractMarkup=statement.contracts.map((contract,index)=>{
-      const sale=contract.sale,scheduleRows=contract.schedule.map(row=>{const amount=Math.max(0,Number(row.amount)||0),paid=Math.min(amount,Math.max(0,Number(row.paidAmount??(String(row.status||row.paymentStatus||'').toLowerCase()==='paid'?amount:0))||0)),remaining=Math.max(0,amount-paid),due=String(row.dueDate||row.due_date||'').slice(0,10),status=remaining<=0.009?'مسدد':!due?'غير محدد الاستحقاق':due<today()?'متأخر':due===today()?'مستحق اليوم':'قادم';return `<tr><td>${esc(row.installmentNumber??row.installment_number??row.id)}</td><td>${dateLabel(due)}</td><td>${money(amount)}</td><td>${money(paid)}</td><td>${money(remaining)}</td><td>${esc(status)}</td></tr>`;}).join('')||'<tr><td colspan="6">لا يوجد جدول أقساط مسجل لهذا العقد.</td></tr>';
-      const guarantorMarkup=contract.guarantors.map(person=>`<div class="hf9-statement-guarantor"><strong>${esc(person.name||'ضامن')}</strong><span>صلة القرابة: ${esc(person.relation||'—')}</span><span>الهاتف: ${esc(person.phone||'—')}</span><span>الرقم القومي: ${esc(person.nid||'—')}</span></div>`).join('')||'<p class="hf9-statement-muted">لا توجد بيانات ضامن مرتبطة بهذا العقد.</p>';
-      return `<article class="hf9-statement-contract"><header><div><small>العقد ${index+1} من ${statement.contracts.length}</small><h3>فاتورة رقم ${esc(sale.invoiceNo||sale.id)}</h3><p>تاريخ العقد: ${dateLabel(sale.saleDate)} · النوع: ${String(sale.type||'').toLowerCase()==='installment'?'تقسيط':'نقدي'} · الفرع: ${esc(sale.branch||sale.invoiceBranch||'—')}</p></div><strong class="hf9-statement-contract-total">${money(contract.total)}</strong></header><div class="hf9-statement-contract-metrics"><div><small>المقدم المسجل</small><b>${money(contract.downpayment)}</b></div><div><small>الأقساط المسددة</small><b>${money(contract.paidInstallments)}</b></div><div><small>المدفوع النقدي</small><b>${money(contract.cashCollected)}</b></div><div><small>المستحق حتى اليوم</small><b>${money(contract.dueNow)}</b></div><div><small>الأقساط القادمة</small><b>${money(contract.futureRemaining)}</b></div><div><small>إجمالي المتبقي</small><b>${money(contract.remaining)}</b></div></div><h4>جدول الأقساط الكامل</h4><div class="table-responsive"><table class="hf9-statement-table"><thead><tr><th>القسط</th><th>الاستحقاق</th><th>القيمة</th><th>المسدد</th><th>المتبقي</th><th>الحالة</th></tr></thead><tbody>${scheduleRows}</tbody></table></div><h4>الضامن المرتبط بهذا العقد</h4><div class="hf9-statement-guarantors">${guarantorMarkup}</div></article>`;
-    }).join('')||'<p class="hf9-statement-muted">لا توجد عقود مسجلة لهذا العميل.</p>';
-    const movementRows=allMovements.map(tx=>{const category=String(tx.category||'—'),source=String(tx.sourceKind||tx.source_kind||''),type=String(tx.type||tx.transactionType||tx.transaction_type||''),archived=source==='invoice_return_history',isReturn=!archived&&(source==='invoice_return'||category.includes('مرتجع')||category.includes('استرداد عميل')),movementType=archived?'حركة تاريخية محفوظة مع المرتجع':isReturn?'مرتجع / استرداد':type==='قبض'?'سند قبض':type==='صرف'?'عكس تحصيل / صرف':type||category;return `<tr class="${archived?'is-historical-movement':''}"><td>${dateLabel(tx.date||tx.createdAt||tx.occurredAt)}</td><td>${esc(tx.code||tx.id||'—')}</td><td>${esc(tx._invoiceNo)}</td><td>${esc(movementType)}</td><td>${esc(category)}</td><td>${esc(tx.description||'—')}</td><td>${money(tx.amount)}</td><td>${esc(tx.paymentMethod||'—')}</td></tr>`;}).join('')||'<tr><td colspan="8">لا توجد حركات مالية مرتبطة بالعقود المسجلة.</td></tr>';
     const customer=profile.customer;
-    return `<section id="hf9-customer-statement-print" class="hf9-customer-statement" dir="rtl"><header class="hf9-statement-header"><div><small>معرض البكري ERP</small><h2>كشف الحساب الشامل للعميل</h2><p>${esc(customer.name)} · ${esc(customer.code||`عميل #${customer.id}`)} · ${esc(dec(customer.phone)||'بدون هاتف')}</p><p>تاريخ إصدار الكشف: ${new Date().toLocaleDateString('ar-EG')}</p></div><div class="hf9-statement-print-actions no-print"><button type="button" class="btn btn-primary" data-bakry-print-control onclick="App.HF9Features.printCustomerStatement()"><i class="fa-solid fa-print"></i> طباعة كشف الحساب</button></div></header><div class="hf9-statement-summary"><article><small>إجمالي العقود</small><b>${statement.contracts.length.toLocaleString('ar-EG')}</b></article><article><small>إجمالي قيمة العقود</small><b>${money(totals.contractValue)}</b></article><article><small>المقدم المسجل</small><b>${money(totals.downpayment)}</b></article><article><small>الأقساط المسددة</small><b>${money(totals.paidInstallments)}</b></article><article><small>المدفوع النقدي</small><b>${money(totals.cashCollected)}</b></article><article><small>إجمالي المدفوع</small><b>${money(totals.paidTotal)}</b></article><article><small>المستحق حتى اليوم</small><b>${money(totals.dueNow)}</b></article><article><small>الأقساط القادمة</small><b>${money(totals.futureRemaining)}</b></article><article><small>إجمالي المتبقي</small><b>${money(totals.remaining)}</b></article><article><small>إجمالي سندات القبض النشطة</small><b>${money(totals.receipts)}</b></article><article><small>المرتجعات</small><b>${money(totals.returns)}</b></article><article><small>عكوسات التحصيل</small><b>${money(totals.reversals)}</b></article></div><div class="hf9-statement-note">المدفوع يُحسب من المقدم المسجل والأقساط المسددة وقيمة العقود النقدية. سندات القبض والمرتجعات والعكوسات معروضة كسجل حركات مستقل ولا تُضاف مرة أخرى إلى إجمالي المدفوع. الحركات التي احتُفظ بها تاريخيًا عند تنفيذ مرتجع فاتورة تظهر بعلامة «حركة تاريخية محفوظة» ولا تدخل مرة أخرى في إجماليات القبض أو المرتجعات النشطة. لا يتم إسناد الحركات غير المرتبطة بمعرّف فاتورة أو قسط بالتخمين.</div><section class="hf9-statement-section"><h3>تفاصيل العقود والأقساط والضامنين</h3>${contractMarkup}</section><section class="hf9-statement-section"><h3>سندات القبض والمرتجعات والحركات المرتبطة</h3><div class="table-responsive"><table class="hf9-statement-table"><thead><tr><th>التاريخ</th><th>رقم السند</th><th>العقد</th><th>نوع الحركة</th><th>التصنيف</th><th>البيان</th><th>المبلغ</th><th>طريقة السداد</th></tr></thead><tbody>${movementRows}</tbody></table></div></section><footer class="hf9-statement-signatures"><span>توقيع العميل: ................................</span><span>توقيع المسؤول: ................................</span></footer></section>`;
+    return `<section id="hf9-customer-statement-print" class="hf9-customer-statement" dir="rtl"><header class="hf9-statement-header"><div><small>معرض البكري ERP</small><h2>كشف الحساب الشامل للعميل</h2><p>${esc(customer.name)} · ${esc(customer.code||`عميل #${customer.id}`)} · ${esc(dec(customer.phone)||'بدون هاتف')}</p><p>تاريخ إصدار الكشف: ${new Date().toLocaleDateString('ar-EG')}</p></div><div class="hf9-statement-print-actions no-print"><button type="button" class="btn btn-primary" data-bakry-print-control onclick="App.HF9Features.printCustomerStatement()"><i class="fa-solid fa-print"></i> طباعة كشف الحساب</button></div></header><div class="hf9-statement-summary hf9-statement-summary-page"><article><small>إجمالي العقود</small><b>${statement.contracts.length.toLocaleString('ar-EG')}</b></article><article><small>إجمالي قيمة العقود</small><b>${money(totals.contractValue)}</b></article><article><small>المقدم المسجل</small><b>${money(totals.downpayment)}</b></article><article><small>الأقساط المسددة</small><b>${money(totals.paidInstallments)}</b></article><article><small>المدفوع النقدي</small><b>${money(totals.cashCollected)}</b></article><article><small>إجمالي المدفوع</small><b>${money(totals.paidTotal)}</b></article><article><small>المستحق حتى اليوم</small><b>${money(totals.dueNow)}</b></article><article><small>الأقساط القادمة</small><b>${money(totals.futureRemaining)}</b></article><article><small>إجمالي المتبقي</small><b>${money(totals.remaining)}</b></article></div><section class="hf9-statement-section hf9-statement-contracts-page"><h3>تفاصيل العقود والأقساط والضامنين</h3>${contractMarkup}</section><footer class="hf9-statement-signatures"><span>توقيع العميل: ................................</span><span>توقيع المسؤول: ................................</span></footer></section>`;
   }
   async function getCreditPageData(){
     await MotoDB.ensureReady();
     const [customers,sales,installments,notes,transactions,saleGuarantors,guarantors]=await Promise.all([
-      all('customers'),all('sales'),all('installments'),all('collection_notes'),all('transactions'),all('sale_guarantors'),all('guarantors')
+      ...['customers','sales','installments','collection_notes','transactions','sale_guarantors','guarantors'].map(name=>App.PageData?.get?.(name)||all(name))
     ]);
     return {customers,sales,installments,notes,transactions,saleGuarantors,guarantors};
   }
@@ -496,10 +489,12 @@
     const host=$('hf9-credit-content');if(!host)return;
     const sequence=++creditPageRenderSequence;
     creditProfileRenderSequence++;
-    // The landing view needs customer identities only. Contract and financial detail
-    // is fetched only after a customer is selected, keeping the initial search light.
-    const customers=await all('customers');if(sequence!==creditPageRenderSequence||host.isConnected===false)return;
+    // Render the customer search immediately, then warm the full read-only profile
+    // snapshot in the background. Selecting a customer reuses this shared promise.
+    const customers=await (App.PageData?.get?.('customers')||all('customers'));if(sequence!==creditPageRenderSequence||host.isConnected===false)return;
     creditPageData={customers};window.__hf9CreditCustomers=customers;creditContractProfile=null;
+    creditDetailDataPromise=getCreditPageData().then(data=>{if(sequence===creditPageRenderSequence){creditPageData=data;window.__hf9CreditCustomers=data.customers||[];}return data;})
+      .catch(error=>{console.warn('Credit profile prefetch failed; selection will retry:',error);return null;});
     host.innerHTML=`<section class="hf9-panel"><div class="hf9-panel-title"><h2><i class="fa-solid fa-address-card"></i> الملف الائتماني</h2><span>اختر عميلاً لعرض تاريخه المالي وسلوكه في السداد.</span></div><label class="hf9-search-label">بحث باسم العميل أو الهاتف أو الرقم القومي<input id="hf9-credit-search" type="search" placeholder="اكتب اسم العميل أو رقم الهاتف..." oninput="App.HF9Features.filterCreditCustomers()"></label><small id="hf9-credit-result-count" class="hf9-result-count"></small><div id="hf9-credit-results" class="hf9-customer-results"></div><div id="hf9-credit-profile"></div></section>`;
     renderCreditCustomerOptions('');
   }
@@ -541,16 +536,13 @@
   async function showCustomerCredit(customerId){
     const sequence=++creditProfileRenderSequence;
     const profileHost=$('hf9-credit-profile');profileHost?.classList.remove('is-collapsing','is-opening');profileHost?.removeAttribute('aria-hidden');
-    let data=creditPageData||{customers:await all('customers')};
-    if(sequence!==creditProfileRenderSequence)return;
-    if(!creditPageData){creditPageData=data;window.__hf9CreditCustomers=data.customers||[];}
-    if(!Array.isArray(data.sales)){
-      const [sales,installments,notes,transactions,saleGuarantors,guarantors]=await Promise.all([
-        all('sales'),all('installments'),all('collection_notes'),all('transactions'),all('sale_guarantors'),all('guarantors')
-      ]);
+    let data=creditPageData;
+    if(!Array.isArray(data?.sales)){
+      data=await (creditDetailDataPromise||getCreditPageData());
       if(sequence!==creditProfileRenderSequence)return;
-      data={...data,sales,installments,notes,transactions,saleGuarantors,guarantors};
-      creditPageData=data;
+      if(!data)data=await getCreditPageData();
+      if(sequence!==creditProfileRenderSequence)return;
+      creditPageData=data;window.__hf9CreditCustomers=data.customers||[];
     }
     const profile=await customerProfile(customerId,data),host=$('hf9-credit-profile');
     if(sequence!==creditProfileRenderSequence||host?.isConnected===false||!host||!profile)return;
