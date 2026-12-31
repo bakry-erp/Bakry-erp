@@ -44,9 +44,9 @@ test('HF65 print surfaces use white A4 paper across all application themes', () 
 test('HF65 entry point and offline manifest load the isolated print stylesheet', () => {
   const html = read('index.html');
   const manifest = JSON.parse(read('release.json'));
-  assert.match(html, /css\/hf64-print-refinement\.css\?v=9\.4\.20-r64-hf64-p1/);
+  assert.ok(html.includes('css/hf65-print-refinement.css?v=9.4.21-r65-hf65'));
   assert.ok(manifest.assets.resources.some(row =>
-    row.url === './css/hf65-print-refinement.css?v=9.4.21-r65-hf65-p1' && row.required === true
+    row.url === './css/hf65-print-refinement.css?v=9.4.21-r65-hf65' && row.required === true
   ));
   assert.equal(manifest.assets.resourceCount, manifest.assets.resources.length);
 });
@@ -80,21 +80,21 @@ test('HF65 release, invoice, cache, worker and Windows installer identities are 
   assert.equal(release.desktopInstallers.windows7_x64.assetName, 'BakryERP-Setup-Windows7-x64-V9.4.21-R6.5.exe');
   assert.equal(release.desktopInstallers.windows7_x86.assetName, 'BakryERP-Setup-Windows7-x86-V9.4.21-R6.5.exe');
   assert.equal(release.assets.resourceCount, release.assets.resources.length);
-  assert.match(app, /RELEASE_VERSION = 'V9\\.4\\.21'/);
-  assert.match(app, /build: 'R6\\.5', hotfixRevision: 65/);
-  assert.match(index, /meta name="bakry-app-version" content="9\\.4\\.21"/);
-  assert.match(sw, /MIGRATION_RELEASE = 'V9\\.4\\.21'/);
-  assert.match(worker, /WORKER_BUILD_VERSION = '9\\.4\\.21-r65'/);
-  assert.match(worker, /CACHE_NAME = 'bakry-sqlite-runtime-3\\.55\\.0-r65'/);
-  assert.match(bridge, /VERSION = '9\\.4\\.21-r65'/);
-  assert.match(bridge, /-hf65/);
-  assert.match(desktopBridge, /9\\.4\\.21-r65-native/);
-  assert.match(nativeSqlite, /9\\.4\\.21-r65-native/);
-  assert.match(installer, /AppVersion "9\\.4\\.21\\.65"/);
+  assert.ok(app.includes("RELEASE_VERSION = 'V9.4.21'"));
+  assert.ok(app.includes("build: 'R6.5', hotfixRevision: 65"));
+  assert.ok(index.includes('meta name="bakry-app-version" content="9.4.21"'));
+  assert.ok(sw.includes("MIGRATION_RELEASE = 'V9.4.21'"));
+  assert.ok(worker.includes("WORKER_BUILD_VERSION = '9.4.21-r65'"));
+  assert.ok(worker.includes("CACHE_NAME = 'bakry-sqlite-runtime-3.55.0-r65'"));
+  assert.ok(bridge.includes("VERSION = '9.4.21-r65'"));
+  assert.ok(bridge.includes('-hf65'));
+  assert.ok(desktopBridge.includes('9.4.21-r65-native'));
+  assert.ok(nativeSqlite.includes('9.4.21-r65-native'));
+  assert.ok(installer.includes('AppVersion "9.4.21.65"'));
   for (const workflow of [modernWorkflow, legacyWorkflow]) {
-    assert.match(workflow, /V9\\.4\\.21-R6\\.5/);
-    assert.match(workflow, /V9\\.4\\.21-R6\\.5-HF65/);
+    assert.ok(workflow.includes('V9.4.21-R6.5'));
+    assert.ok(workflow.includes('V9.4.21-R6.5-HF65'));
   }
-  assert.match(publishWorkflow, /\\[publish-hf65\\]/);
-  assert.match(publishWorkflow, /V9\\.4\\.21-R6\\.5-HF65/);
+  assert.ok(publishWorkflow.includes('[publish-hf65]'));
+  assert.ok(publishWorkflow.includes('V9.4.21-R6.5-HF65'));
 });
