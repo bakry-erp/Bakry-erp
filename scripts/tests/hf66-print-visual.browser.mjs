@@ -76,14 +76,16 @@ try {
         const body = document.body;
         const html = document.documentElement;
         const rows = [];
-        const walk = rules => {
+        const walk = (rules, mediaPath = []) => {
           for (const rule of rules) {
+            const nextMedia = rule.media ? mediaPath.concat([rule.conditionText || rule.media.mediaText]) : mediaPath;
             if (rule.selectorText && rule.style) {
               let matches = false;
               try { matches = body.matches(rule.selectorText); } catch {}
               if (matches && (rule.style.getPropertyValue('background') || rule.style.getPropertyValue('background-color'))) {
                 rows.push({
                   selector: rule.selectorText,
+                  mediaPath: nextMedia,
                   background: rule.style.getPropertyValue('background'),
                   backgroundColor: rule.style.getPropertyValue('background-color'),
                   priority: rule.style.getPropertyPriority('background-color') || rule.style.getPropertyPriority('background'),
@@ -92,13 +94,16 @@ try {
                 });
               }
             }
-            if (rule.cssRules) walk(rule.cssRules);
+            if (rule.cssRules) walk(rule.cssRules, nextMedia);
           }
         };
         for (const sheet of document.styleSheets) {
           try { walk(sheet.cssRules); } catch (error) { rows.push({ inaccessible: String(error) }); }
         }
         return {
+          printMedia: matchMedia('print').matches,
+          screenMedia: matchMedia('screen').matches,
+          bodyInlineStyle: body.getAttribute('style'),
           htmlTheme: html.getAttribute('data-theme'),
           bodyClass: body.className,
           selectorMatches: body.matches('html[data-theme] body.bakry-a4-print-isolated'),
