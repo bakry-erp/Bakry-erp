@@ -33,22 +33,6 @@ def create_ui_app(app_root: Path) -> FastAPI:
     app = FastAPI(title="Bakry ERP Desktop UI", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.add_middleware(GZipMiddleware, minimum_size=900)
 
-    @app.api_route("/api/local-ai/{path:path}", methods=["GET", "POST"])
-    async def proxy_local_ai(path: str, request: Request):
-        origin = request.headers.get("origin")
-        fetch_site = request.headers.get("sec-fetch-site", "")
-        if origin not in (None, *UI_ALLOWED_ORIGINS) or (origin is None and fetch_site not in {"same-origin", "none"}):
-            return JSONResponse({"error": "مصدر الطلب غير معتمد."}, status_code=403)
-        headers = {k: v for k, v in request.headers.items() if k.lower() not in {"host", "content-length", "connection"}}
-        headers["origin"] = "http://127.0.0.1:18080"
-        headers["host"] = "127.0.0.1:18081"
-        try:
-            upstream = await request.app.state.api_client.request(request.method, f"{API_BASE}/ai/{path}", params=request.query_params, content=await request.body(), headers=headers, timeout=190)
-            forward_headers = {name: upstream.headers[name] for name in ("content-type", "cache-control") if name in upstream.headers}
-            return Response(upstream.content, status_code=upstream.status_code, headers=forward_headers)
-        except httpx.HTTPError as exc:
-            return JSONResponse({"error": "تعذر الاتصال بخدمة Bakry AI المحلية.", "detail": str(exc)[:250]}, status_code=503)
-
     @app.api_route("/api/local-sqlite/{path:path}", methods=["GET", "POST"])
     async def proxy_api(path: str, request: Request):
         # Browser-originated API traffic is same-origin on 18080; API stays loopback-private.
