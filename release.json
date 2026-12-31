@@ -690,7 +690,7 @@
       },
       {
         "url": "./js/core/app-release.js?v=9.4.22-r66-hf66",
-        "sha256": "7d60c9676704864edebe18b54a007569a47b1e34195cfaae6b11e4570d387643",
+        "sha256": "3c2c06a383575cc4ef29567d5a3760dc924de34a89b1a080bf8b1969b76ae218",
         "required": true
       },
       {
@@ -1480,7 +1480,7 @@
       },
       {
         "url": "./index.html?v=9.4.22-r66-hf66",
-        "sha256": "03060c6c79cc8721037c986127ee2b2852108211af9f6f7891c75bf946f507b9",
+        "sha256": "c0adaf074c270b8d382538afd5b936efa765dfac8d8c938502c398e7f0917a66",
         "required": true
       },
       {
