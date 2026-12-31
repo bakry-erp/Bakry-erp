@@ -1,4 +1,4 @@
-/* Bakry ERP V9.3.8 — Dashboard business module. Load after js/app.js. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — Dashboard business module. Load after js/app.js. */
 App.Dashboard = {
         _renderSequence: 0,
         render: async function() {
