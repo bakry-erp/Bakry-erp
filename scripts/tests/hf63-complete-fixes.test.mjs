@@ -102,6 +102,7 @@ test('HF65 release, invoice, cache, manifest and installer identities agree', ()
   const sqliteBridge = read('js/data/sqlite-runtime-bridge.js');
   const desktopSqlite = read('desktop/backend/native_sqlite.py');
   const bundleBuilder = read('tools/build_frontend_bundle.py');
+  const sales = read('js/modules/sales.js');
   assert.equal(release.version, '9.4.21');
   assert.equal(release.displayVersion, 'V9.4.21');
   assert.equal(release.invoiceVersion, 'V9.4.21');
@@ -130,6 +131,8 @@ test('HF65 release, invoice, cache, manifest and installer identities agree', ()
   assert.match(sqliteBridge, /-hf65/);
   assert.match(desktopSqlite, /9\.4\.21-r65-native/);
   assert.match(bundleBuilder, /9\.4\.21-r65-hf65/);
+  assert.equal(sales.split("window.BakryAppRelease?.version || 'V9.4.21'").length - 1, 2);
+  assert.ok(!sales.includes('V9.4.18'));
   assert.ok(bundleBuilder.includes('\"-hf65\" not in bundled_bridge'));
   assert.ok(!bundleBuilder.includes('\"-hf64\" not in bundled_bridge'));
 });
