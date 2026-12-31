@@ -1,4 +1,4 @@
-/* Bakry ERP V9.3.47 — pagination, new pages and readable light typography. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — pagination, new pages and readable light typography. */
 .pagination-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-top:1px solid var(--border-color)}
 .pager-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .pagination-row button:disabled{opacity:.45;cursor:not-allowed}
