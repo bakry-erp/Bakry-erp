@@ -274,12 +274,12 @@
       },
       {
         "url": "./css/outgoing-register.css?v=9.4.21-r65-hf65",
-        "sha256": "b0765d60c71aa12e7144563a21cea6e88ea02f13da7a2400f17eada908c4cbdd",
+        "sha256": "49474fe8ba27a58fa1f96ac004c04e36b1db3409a204fbde0dc8d8e6277374bc",
         "required": true
       },
       {
         "url": "./css/release-updater.css?v=9.4.21-r65-hf65",
-        "sha256": "626f74a103604d17dc167b6e9b6a97b69f85ab1d8cd804fb32d9daa12a64fa3a",
+        "sha256": "f5f56756506351e0e00568145c84257ccca751f84a033ee5b1fec425479bd477",
         "required": true
       },
       {
@@ -1644,7 +1644,7 @@
       },
       {
         "url": "./css/bakry-requested-ux-v9414.css?v=9.4.21-r65-hf65",
-        "sha256": "a426b6220ddbb335c1cf3a43067f4acefbba0e3cc9c4f1c6f19bf1781f307321",
+        "sha256": "abdbfefbf54289092a89841cd74f725d8f831f956fcea6d53087aaf057eaac21",
         "required": true
       },
       {
