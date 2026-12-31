@@ -1,4 +1,4 @@
-/* Native Windows RPC bridge — V9.4.18 R6.2 HF62 hotfix 1.
+/* Native Windows RPC bridge — V9.4.21 R6.5 HF65 hotfix 1.
  * Calls the existing Python native layer over the authenticated loopback API.
  * This intentionally does not depend on pywebview JS injection or iframe postMessage.
  */
