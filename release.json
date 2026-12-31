@@ -99,7 +99,7 @@
     "resources": [
       {
         "url": "./js/platform/local-runtime-policy.js?v=9.4.21-r65-hf65",
-        "sha256": "60acfeeb8912c92350f29e32ff2b26c69820344345d91aa78b42a05e350d42b3",
+        "sha256": "0ed3dd5919a488c54b9fd445a8b6c286e4a1e99a83d11455a119b2a121ea175b",
         "required": true
       },
       {
@@ -664,7 +664,7 @@
       },
       {
         "url": "./js/platform/local-session-coordinator.js?v=9.4.21-r65-hf65",
-        "sha256": "d602f94b7b0782e7044165a96530bf1d62544de7e64c16c73f595ef72fa5ff00",
+        "sha256": "77839cf253b2338657592965d1abc72997f52b3653a43c02680266686c212ffb",
         "required": true
       },
       {
@@ -1619,7 +1619,7 @@
       },
       {
         "url": "./js/platform/desktop-native-bridge.js?v=9.4.21-r65-hf65",
-        "sha256": "017caf11b6bdc9ad7c1e3a8a34514f8758d429f2a3f17d0f80310b3cee0f0088",
+        "sha256": "3e3ea882e3a2c891f6276deb7b11a0baa5ac3fce462e35f87cb4ebf0ff626157",
         "required": true
       },
       {
