@@ -474,7 +474,7 @@
       },
       {
         "url": "./js/modules/local-license.js?v=9.4.21-r65-hf65",
-        "sha256": "66ed58897b4fdaa4dfda1cd74981c75cdb866bb7dd08f687955cade7c747db8e",
+        "sha256": "9483546c58c14f16193d9a3f4d1ba498550450176d33ab5e0de2eb7af015e918",
         "required": true
       },
       {
@@ -589,7 +589,7 @@
       },
       {
         "url": "./js/modules/installments.js?v=9.4.21-r65-hf65",
-        "sha256": "4e903af35e3fb86b833282971c95b082676cf9fbcfb7502b21e759f44e47f928",
+        "sha256": "cb87e1c7ee9d97d8f2245424d09c2ec70ace18e384e812ec469d83adaf8200e5",
         "required": true
       },
       {
@@ -1849,7 +1849,7 @@
       },
       {
         "url": "./js/modules/bakry-ai.js?v=9.4.21-r65-hf65",
-        "sha256": "cb8f2455174a15d8d2cf7cbb3c853c9129eb744016e2587d3787119bc09a7493",
+        "sha256": "581bc63af588a7986a0766c731d25dc8f2122e06a79ec352e700655706e59440",
         "required": true
       },
       {
