@@ -404,7 +404,7 @@
       },
       {
         "url": "./js/data/sqlite-page-data-router.js?v=9.4.21-r65-hf65",
-        "sha256": "16dbe1790970534eff5b6a6fde5ffd5bb6a2260162e9ec450871ce30c3640fa6",
+        "sha256": "8fddd11ee10f3dc910e8afa34f9ad1f95af35de3d00d8e664282a06f5c831d5a",
         "required": true
       },
       {
@@ -654,7 +654,7 @@
       },
       {
         "url": "./js/data/sqlite-extension-registration.js?v=9.4.21-r65-hf65",
-        "sha256": "9ab8722237e9e08bb5c44dfb193c1cfe75d89ebbd81dd17793ca524dab78bddb",
+        "sha256": "38df4a6e0b54f70670db5f4ddf9207f409555f82cf140b1a5b0443698d902df9",
         "required": true
       },
       {
@@ -894,7 +894,7 @@
       },
       {
         "url": "./js/data/sqlite-json-merge-import.js",
-        "sha256": "1a244148392a21bcc5ab0a9cf45ef3660f103000c27573146050866a1258c801",
+        "sha256": "bd3caf3817a93232e50bcf706275971c9b14c3f7cf61069df3b1f6cb01dae366",
         "required": true
       },
       {
