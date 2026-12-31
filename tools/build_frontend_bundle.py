@@ -21,8 +21,8 @@ EXCLUDED_SUFFIXES = {".pyc", ".pyo", ".map", ".md", ".txt", ".log"}
 
 
 def build(output=None):
-    # Optional llama.cpp runtimes and GGUF models are external user-selected files.
-    # Never download or bundle executable AI runtimes during packaging.
+    # Bakry AI is a deterministic, data-only SQLite assistant. No inference
+    # runtime, model, or external AI resource is downloaded or bundled.
     destination = Path(output) if output else ROOT / "frontend_bundle.zip"
     if not destination.is_absolute(): destination = ROOT / destination
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -151,8 +151,10 @@ def build(output=None):
         if hf9_pages_start >= 0 and "key:'purchases'" in hf9_features[hf9_pages_start:hf9_pages_end]:
             raise RuntimeError("HF32 purchases page is still registered as an additive HF9 page")
         ai_ui = archive.read("js/modules/bakry-ai.js").decode("utf-8")
-        if "memory/index" not in ai_ui or "memory/search" not in ai_ui:
-            raise RuntimeError("HF32 local conversation memory indexing/search integration missing")
+        if "writePref(MEMORY,messages)" not in ai_ui or "searchMemory(query)" not in ai_ui:
+            raise RuntimeError("HF67 local SQLite conversation memory/search integration missing")
+        if any(token in ai_ui.lower() for token in ("desktoprequest", "local-ai/", "llama-cli", ".gguf", "modelpath", "runnerpath")):
+            raise RuntimeError("HF67 data-only assistant must not depend on a model/runtime service")
     print("Frontend bundle:", destination, "files:", len(files), "bytes:", destination.stat().st_size)
     return destination
 
