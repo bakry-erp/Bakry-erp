@@ -140,3 +140,32 @@
   img,svg,canvas { max-width:100%!important; }
   a { color:#17365d!important;text-decoration:none!important; }
 }
+
+/* HF67 customer statement: summary owns page one; contract tables follow it. */
+@media print {
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-header,
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-summary {
+    break-inside:avoid!important;page-break-inside:avoid!important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-summary-page {
+    break-after:page!important;page-break-after:always!important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-contracts-page {
+    break-before:auto!important;page-break-before:auto!important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-contract {
+    break-inside:auto!important;page-break-inside:auto!important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-table thead {
+    display:table-header-group!important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-table tr,
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-guarantor {
+    break-inside:avoid!important;page-break-inside:avoid!important;
+  }
+  body.bakry-a4-print-isolated .hf9-customer-statement .hf9-statement-signatures {
+    break-inside:avoid!important;page-break-inside:avoid!important;
+    break-before:auto!important;page-break-before:auto!important;
+    margin-top:8mm!important;
+  }
+}
