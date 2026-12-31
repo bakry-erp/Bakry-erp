@@ -549,7 +549,7 @@
       },
       {
         "url": "./js/modules/duplicate-checker.js?v=9.4.21-r65-hf65",
-        "sha256": "4fc9879166ceadfe9795a1de1114429d5036adf07e177211fa72349d21dd5846",
+        "sha256": "4ad5f4b48a460d8bdea970fbca6f7647eec6522ad5db8936937dc30558a00037",
         "required": true
       },
       {
@@ -599,7 +599,7 @@
       },
       {
         "url": "./js/modules/defaults.js?v=9.4.21-r65-hf65",
-        "sha256": "cf60b408ad3529f8ba28622d8663df6915aaf5e7f061542436b4bca0f1ff9d23",
+        "sha256": "3d9a681fcdf88b65afc8461b1e22c2a9c529ca40074d7a2a417b100d02cd1c0a",
         "required": true
       },
       {
@@ -629,7 +629,7 @@
       },
       {
         "url": "./js/modules/device-management.js?v=9.4.21-r65-hf65",
-        "sha256": "64bfafae52ad1a0e864463171ad04ae5dedb910aa62699feee1d9fd4592172ee",
+        "sha256": "f9f88a2d5cfbe58a8de0414fb0c384a58d9a2042dd5e8b06de433ff3606c66f7",
         "required": true
       },
       {
