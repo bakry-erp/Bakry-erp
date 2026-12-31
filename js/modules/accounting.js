@@ -1,4 +1,4 @@
-/* Bakry ERP V9.3.8 — Accounting business module. Load after js/app.js. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — Accounting business module. Load after js/app.js. */
 function accountingTransactionTimestamp(row) {
     const candidates = [row?.date, row?.occurredAt, row?.createdAt, row?.timestamp];
     for (const rawValue of candidates) {
