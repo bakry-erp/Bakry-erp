@@ -1,5 +1,5 @@
 /*
- * Bakry ERP SQLite storage engine — V9.3.88 / typed schema-v4 domain model.
+ * Bakry ERP SQLite storage engine — V9.4.21 R6.5 HF65 / typed schema-v4 domain model.
  * Isolated from the live MotoDB/IndexedDB path. It exposes only the fixed operation vocabulary.
  * Record stores are registered in bakry_sqlite_store_registry; no arbitrary table names or SQL are accepted.
  */
