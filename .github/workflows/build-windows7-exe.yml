@@ -56,7 +56,7 @@ permissions:
 
 concurrency:
   group: bakry-windows7-exe-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   build-windows7:
