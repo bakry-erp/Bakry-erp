@@ -894,7 +894,7 @@
       },
       {
         "url": "./js/data/sqlite-json-merge-import.js",
-        "sha256": "1a244148392a21bcc5ab0a9cf45ef3660f103000c27573146050866a1258c801",
+        "sha256": "bd3caf3817a93232e50bcf706275971c9b14c3f7cf61069df3b1f6cb01dae366",
         "required": true
       },
       {
@@ -1404,7 +1404,7 @@
       },
       {
         "url": "./js/data/sqlite-json-merge-import.js?v=9.4.21-r65-hf65",
-        "sha256": "1a244148392a21bcc5ab0a9cf45ef3660f103000c27573146050866a1258c801",
+        "sha256": "bd3caf3817a93232e50bcf706275971c9b14c3f7cf61069df3b1f6cb01dae366",
         "required": true
       },
       {
