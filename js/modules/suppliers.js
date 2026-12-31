@@ -1,4 +1,4 @@
-/* Bakry ERP V9.3.8 — Suppliers business module. Load after js/app.js. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — Suppliers business module. Load after js/app.js. */
 App.Suppliers = {
         currentPage: 1, pageSize: 10, _filteredRows: [],
         prevPage: function(){if(this.currentPage>1){this.currentPage--;this.renderPage();}},
