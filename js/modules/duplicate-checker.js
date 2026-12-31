@@ -1,4 +1,4 @@
-/* Bakry ERP V9.3.8 — DuplicateChecker business module. Load after js/app.js. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — DuplicateChecker business module. Load after js/app.js. */
 const duplicateNidInputSequences = new WeakMap();
 App.DuplicateChecker = {
         async getSnapshot() {
