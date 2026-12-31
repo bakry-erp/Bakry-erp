@@ -148,7 +148,10 @@ switchTab: async function(tabId) {
                     await this.preloadBusinessPageData?.();
                 }
             } else if (tabId === 'guarantors' || tabId === 'defaults') {
-                await MotoDB.ensureReady();
+                // Both pages consume the decrypted in-memory customer directory.
+                // Keep the normal snapshot initializer, which is already memoized,
+                // then join the shared warmup for their remaining SQLite stores.
+                await this.loadAllData();
                 await this.preloadBusinessPageData?.();
             } else if (tabId === 'sales') {
                 await this.loadSalesPageData();
