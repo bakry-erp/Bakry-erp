@@ -334,7 +334,7 @@
       },
       {
         "url": "./js/data/sqlite-repository-contracts.js?v=9.4.21-r65-hf65",
-        "sha256": "c0e16c2550ddc2dcf45983f41e89a672e4d4cefcb599926ad0e58d413da46862",
+        "sha256": "4ce15b1f96fc11d357a7a7e7a518188a0e073a48958442b0efb9432d6df575b9",
         "required": true
       },
       {
@@ -349,7 +349,7 @@
       },
       {
         "url": "./js/data/sqlite-repository-runtime.js?v=9.4.21-r65-hf65",
-        "sha256": "ade58d824ffcd5d011d897b6f26db36f5ac4b1c5fe0a2cc457cfc5239d08dfa4",
+        "sha256": "e16fae972a13a52b36b5aee51bf57db1895b1b759ae292579a655531079218b0",
         "required": true
       },
       {
@@ -844,7 +844,7 @@
       },
       {
         "url": "./js/data/sqlite-browser-vfs-adapter.js",
-        "sha256": "fe510ca26159fac193b1fe5d8d8a0a943c43b0bc28a94d6354e2ff5f41b8b26f",
+        "sha256": "091cf325db1cf2fc78183e0ec532e931e5e15b9883e25cd4526e86555bfddc31",
         "required": true
       },
       {
