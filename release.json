@@ -324,7 +324,7 @@
       },
       {
         "url": "./js/data/sqlite-license-repository.js?v=9.4.21-r65-hf65",
-        "sha256": "7c79d18030898becee839384121fe020a8e97f58c208a411b7f4c72485066798",
+        "sha256": "3707665e0a669c9cd819f9ac80486dd19dc1f5284638aa1efecb60c247bfadd7",
         "required": true
       },
       {
@@ -979,7 +979,7 @@
       },
       {
         "url": "./js/data/sqlite-storage-engine.js?v=9.4.21-r65-hf65",
-        "sha256": "8d579cdc53826ac92ce8ca964c47cd4cd8740e0051a67a61020095e60f054aff",
+        "sha256": "217160d5185a54ea991b04a5fff1b0aed3a436a6c75e3a1b843dc6002a3e18be",
         "required": true
       },
       {
