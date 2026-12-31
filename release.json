@@ -244,12 +244,12 @@
       },
       {
         "url": "./css/bakry-v943-enhancements.css?v=9.4.21-r65-hf65",
-        "sha256": "e2131d22c957b732531cebd6c15a021878c8bf37fa59d54c43390e374bf0bd9e",
+        "sha256": "75069e2368a7509ba0029bcf01caa753b6e05984e2db1ec9395e3448a0a61a03",
         "required": true
       },
       {
         "url": "./css/bakry-v947-performance.css?v=9.4.21-r65-hf65",
-        "sha256": "51c5de7355e1f19867ef55372dfd0fb77a621a543b9ebb9297914ed1264f3141",
+        "sha256": "e2b15d51c5e54055dcd6669a57754f8a11ec86fc3d02971e901b5c7ce25e3e21",
         "required": true
       },
       {
