@@ -1,4 +1,4 @@
-/* Bakry ERP V9.3.45 — new audit view, native-brand context menu and light-theme readability. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — new audit view, native-brand context menu and light-theme readability. */
 .inventory-audit-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
 .inventory-audit-intro h1{margin:0 0 5px}.inventory-audit-intro .subtitle{margin:0;color:var(--text-secondary)}
 .inventory-audit-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
