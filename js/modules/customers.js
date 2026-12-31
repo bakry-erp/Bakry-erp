@@ -1,4 +1,4 @@
-/* Bakry ERP V9.3.8 — Customers business module. Load after js/app.js. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — Customers business module. Load after js/app.js. */
 App.Customers = {
         currentPage: 1,
         pageSize: 10,
