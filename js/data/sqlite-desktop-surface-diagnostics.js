@@ -61,7 +61,7 @@
     } catch (_) {}
 
     const report = Object.freeze({
-      release: window.BakryAppRelease?.version || 'V9.4.18',
+      release: window.BakryAppRelease?.version || 'V9.4.21',
       phase: 'Stage 3I — Real desktop browser compatibility',
       capturedAt: new Date().toISOString(),
       classification: likelyDesktop ? 'likely-desktop' : possibleDesktop ? 'possible-desktop' : platformHints?.mobile === true ? 'mobile-or-tablet' : 'unknown',
