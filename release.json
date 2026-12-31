@@ -114,7 +114,7 @@
       },
       {
         "url": "./js/platform/pwa-install.js?v=9.4.21-r65-hf65",
-        "sha256": "0368e4d204c7e1b407c9ce3db99ea8f8c56672a11342897d4ffa1944f6caf192",
+        "sha256": "a8f29ea8eb1204167b362c2366fc8c13d2c1c5d0fc359376be505e4100000000",
         "required": true
       },
       {
