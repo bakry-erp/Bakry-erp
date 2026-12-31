@@ -1,0 +1,270 @@
+# HF66 release trigger: validated Windows x86/x64 and source ZIP.
+name: Publish Bakry ERP HF66 Direct Release
+# Release gate: source commit must pass Offline Validation before assets are treated as final.
+# Existing releases must have their visible page notes refreshed, not only the notes attachment.
+# HF66 release-page refresh trigger.
+# Refresh the existing release's visible notes from the current HF66 manifest.
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: bakry-hf66-direct-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-hf66]'))
+    name: Build source package and publish HF66
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: V9.4.22-R6.6-HF66
+      RELEASE_TITLE: "معرض البكري ERP V9.4.22 R6.6 (HF66)"
+    steps:
+      - name: Checkout the current main source
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Verify the HF66 source identity
+        id: preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          TARGET_SHA="$(git rev-parse HEAD)"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("release.json").read_text(encoding="utf-8"))
+          app_release = Path("js/core/app-release.js").read_text(encoding="utf-8")
+          assert manifest.get("version") == "9.4.22", "Unexpected public version"
+          assert manifest.get("displayVersion") == "V9.4.22", "Unexpected display version"
+          assert manifest.get("invoiceVersion") == "V9.4.22", "Invoice version does not match the release"
+          assert manifest.get("release") == "R6.6", "Unexpected release build"
+          assert manifest.get("hotfixRevision") == 66, "HF66 manifest revision is missing"
+          assert manifest.get("schemaVersion") == 8, "SQLite schema must stay at version 8"
+          assert manifest.get("workerProtocol") == 13, "Worker protocol must stay at version 13"
+          assert manifest.get("cacheName") == "bakry-erp-local-v9422-r66-hf66", "HF66 cache identity mismatch"
+          assert manifest.get("assets", {}).get("resourceSetVersion") == "9.4.22-r66-hf66", "HF66 resource version mismatch"
+          assert "hotfixRevision: 66" in app_release, "Application runtime identity is not HF66"
+          print("HF66 source identity verified")
+          PY
+          echo "target_sha=$TARGET_SHA" >> "$GITHUB_OUTPUT"
+          echo "target_sha=$TARGET_SHA"
+
+      - name: Wait for complete Offline Validation on this exact commit
+        timeout-minutes: 50
+        shell: bash
+        env:
+          TARGET_SHA: ${{ steps.preflight.outputs.target_sha }}
+        run: |
+          set -euo pipefail
+          RUN_ID=""
+          for attempt in $(seq 1 100); do
+            RUN_ID="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow local-offline-validation.yml --branch main --limit 40 --json databaseId,headSha,event,status,conclusion,createdAt --jq "[.[] | select(.headSha == \"$TARGET_SHA\" and .event == \"push\")] | sort_by(.createdAt) | last | .databaseId // empty")"
+            if [[ -n "$RUN_ID" && "$RUN_ID" != "null" ]]; then
+              RUN_JSON="$(gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --json status,conclusion)"
+              STATUS="$(jq -r '.status' <<<"$RUN_JSON")"
+              CONCLUSION="$(jq -r '.conclusion // empty' <<<"$RUN_JSON")"
+              if [[ "$STATUS" == "completed" ]]; then
+                if [[ "$CONCLUSION" != "success" ]]; then echo "Offline Validation failed: $CONCLUSION" >&2; gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --log-failed || true; exit 1; fi
+                echo "Offline Validation passed for $TARGET_SHA (run $RUN_ID)."
+                exit 0
+              fi
+            fi
+            sleep 15
+          done
+          echo "Timed out waiting for Offline Validation on $TARGET_SHA." >&2
+          exit 1
+
+      - name: Build and verify the complete offline frontend bundle
+        run: python tools/build_frontend_bundle.py
+
+      - name: Build and verify the full source ZIP
+        id: archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          ASSET_DIR="$RUNNER_TEMP/hf66-release-assets"
+          mkdir -p "$ASSET_DIR"
+          PROJECT_ZIP="$ASSET_DIR/BakryERP-V9.4.22-R6.6-Full-Project.zip"
+          python tools/build_project_archive.py --output "$PROJECT_ZIP"
+          python - "$PROJECT_ZIP" <<'PY'
+          import sys, zipfile
+          path = sys.argv[1]
+          with zipfile.ZipFile(path, "r") as archive:
+              bad = archive.testzip()
+              if bad:
+                  raise SystemExit("Corrupt ZIP member: " + bad)
+              required = {"index.html", "release.json", "desktop/main.py", "frontend_bundle.zip"}
+              missing = sorted(required - set(archive.namelist()))
+              if missing:
+                  raise SystemExit("Missing required files: " + ", ".join(missing))
+          print("Full project ZIP validated")
+          PY
+          (cd "$ASSET_DIR" && sha256sum BakryERP-V9.4.22-R6.6-Full-Project.zip > BakryERP-V9.4.22-R6.6-Full-Project.zip.sha256)
+          (cd "$ASSET_DIR" && sha256sum BakryERP-V9.4.22-R6.6-Full-Project.zip > SHA256SUMS.txt)
+          cat > "$ASSET_DIR/RELEASE_NOTES_AR.md" <<'EOF'
+          # معرض البكري ERP — V9.4.22 R6.6 (HF66)
+          
+          ## تعديلات HF66 المكتملة
+          1. إصلاح طباعة كشف الحساب الشامل للعميل في الثيمات الأبيض والأسود والأزرق، ومنع الصفحة الفارغة في بداية الكشف، وضبط الهوامش وتدفق المحتوى وتقسيم الصفحات مع الحفاظ على بيانات جميع العقود والأقساط والضامنين والحركات.
+          2. إصلاح طباعة كشف التحصيل الشهري والمستحقات في جميع الثيمات، مع جداول وحدود ونصوص عالية الوضوح وخلفية بيضاء مطابقة لمظهر الطباعة في الثيم الأبيض.
+          3. توحيد نظام الطباعة في البرنامج بالكامل: الفواتير والإيصالات والكشوفات والتقارير ومسارات الطباعة المباشرة والمعزولة، على ورق أبيض ونصوص داكنة وتباين وجداول واضحة، بصرف النظر عن ثيم واجهة البرنامج، مع الحفاظ على محتوى كل مستند واتجاهه وتقسيمه.
+          4. تحديث إصدار البرنامج والفاتورة وملفات العامل والكاش وموارد Offline ومثبتات Windows وحزم النشر إلى V9.4.22 R6.6 HF66.
+          
+          ## الثوابت والتوافق
+          - SQLite schema 8 وWorker protocol 13 دون تغيير.
+          - التشغيل المحلي Offline والتحديث اليدوي فقط كما هما.
+          - لا تغيير في نظام PyInstaller أو منافذ EXE أو متطلبات Windows 7 وWindows 10/11 x86/x64.
+          - لا تعديل في أرصدة أو فواتير أو أقساط أو بيانات تاريخية أو منطق الحسابات.
+          
+          ## التحقق
+          - اختبارات Node لانحدار الطباعة المعزولة وكشف الحساب وكشف التحصيل والطباعة العامة والفواتير.
+          - التحقق من خلفية ورق بيضاء وحدود وجداول واضحة واستقلال الطباعة عن الثيمات الثلاثة.
+          - التحقق من release.json وبصمات موارد Offline وهوية الإصدار والفاتورة والكاش والمثبتات.
+          - اختبارات Node وPython وبناء الحزمة ومصفوفات Windows 7 وWindows 10/11 قبل اعتماد النشر.
+          EOF
+          echo "asset_dir=$ASSET_DIR" >> "$GITHUB_OUTPUT"
+
+      - name: Create or verify the HF66 GitHub Release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_SHA: ${{ steps.preflight.outputs.target_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          REPO="$GITHUB_REPOSITORY"
+          TAG="$RELEASE_TAG"
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            REF_JSON="$(gh api "repos/$REPO/git/ref/tags/$TAG")"
+            TAG_OBJECT="$(printf '%s' "$REF_JSON" | jq -r '.object.sha')"
+            TAG_TYPE="$(printf '%s' "$REF_JSON" | jq -r '.object.type')"
+            if [[ "$TAG_TYPE" == "tag" ]]; then
+              TAG_OBJECT="$(gh api "repos/$REPO/git/tags/$TAG_OBJECT" --jq '.object.sha')"
+            fi
+            if [[ "$TAG_OBJECT" != "$TARGET_SHA" ]]; then
+              if ! git merge-base --is-ancestor "$TAG_OBJECT" "$TARGET_SHA"; then
+                echo "Existing HF66 tag does not identify an ancestor of the verified source." >&2
+                exit 1
+              fi
+              echo "Keeping the existing verified HF66 tag at $TAG_OBJECT; subsequent commits contain release-workflow metadata only."
+            fi
+            echo "Existing HF66 release tag verified."
+            echo "created=false" >> "$GITHUB_OUTPUT"
+          else
+            gh release create "$TAG" \
+              --repo "$REPO" \
+              --target "$TARGET_SHA" \
+              --title "$RELEASE_TITLE" \
+              --notes-file "$RUNNER_TEMP/hf66-release-assets/RELEASE_NOTES_AR.md" \
+              --latest
+            echo "created=true" >> "$GITHUB_OUTPUT"
+          fi
+          for attempt in 1 2 3; do
+            if gh release upload "$TAG" \
+              "$RUNNER_TEMP/hf66-release-assets/BakryERP-V9.4.22-R6.6-Full-Project.zip" \
+              "$RUNNER_TEMP/hf66-release-assets/BakryERP-V9.4.22-R6.6-Full-Project.zip.sha256" \
+              "$RUNNER_TEMP/hf66-release-assets/SHA256SUMS.txt" \
+              "$RUNNER_TEMP/hf66-release-assets/RELEASE_NOTES_AR.md" \
+              --repo "$REPO" --clobber; then
+              break
+            fi
+            if [[ "$attempt" == "3" ]]; then echo "Source asset upload failed after 3 attempts." >&2; exit 1; fi
+            sleep $((attempt * 10))
+          done
+          echo "Published source package and notes to $TAG"
+          gh release edit "$TAG" --repo "$REPO" --title "$RELEASE_TITLE" --notes-file "$RUNNER_TEMP/hf66-release-assets/RELEASE_NOTES_AR.md" --latest
+          echo "Updated the GitHub Release page description from the verified HF66 release notes."
+
+      - name: Dispatch modern Windows installer builds
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_SHA: ${{ steps.preflight.outputs.target_sha }}
+        run: |
+          set -euo pipefail
+          CURRENT_MAIN="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          if [[ "$CURRENT_MAIN" != "$TARGET_SHA" ]]; then
+            echo "main moved after source verification; expected $TARGET_SHA, got $CURRENT_MAIN" >&2
+            exit 1
+          fi
+          gh workflow run .github/workflows/build-windows-exe.yml --repo "$GITHUB_REPOSITORY" --ref main -f release_tag="$RELEASE_TAG"
+          echo "Modern Windows build workflow dispatched for the existing release."
+
+      - name: Dispatch Windows 7 installer builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh workflow run .github/workflows/build-windows7-exe.yml --repo "$GITHUB_REPOSITORY" --ref main -f release_tag="$RELEASE_TAG"
+          echo "Windows 7 build workflow dispatched for the existing release."
+
+      - name: Wait for Windows installer builds
+        timeout-minutes: 65
+        shell: bash
+        env:
+          TARGET_SHA: ${{ steps.preflight.outputs.target_sha }}
+          EXPECTED_EVENT: workflow_dispatch
+        run: |
+          set -euo pipefail
+          find_run_id() {
+            local workflow_file="$1"
+            local run_id=""
+            for attempt in $(seq 1 36); do
+              run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow_file" --limit 30 --json databaseId,headSha,createdAt,event --jq "[.[] | select(.headSha == \"$TARGET_SHA\" and .event == \"$EXPECTED_EVENT\")] | sort_by(.createdAt) | last | .databaseId // empty")"
+              if [[ -n "$run_id" && "$run_id" != "null" ]]; then
+                echo "$run_id"
+                return 0
+              fi
+              sleep 5
+            done
+            echo "Could not locate workflow run for $workflow_file at $TARGET_SHA" >&2
+            return 1
+          }
+          MODERN_RUN="$(find_run_id .github/workflows/build-windows-exe.yml)"
+          WIN7_RUN="$(find_run_id .github/workflows/build-windows7-exe.yml)"
+          echo "Modern Windows build run: $MODERN_RUN"
+          echo "Windows 7 build run: $WIN7_RUN"
+          gh run watch "$MODERN_RUN" --repo "$GITHUB_REPOSITORY" --exit-status
+          gh run watch "$WIN7_RUN" --repo "$GITHUB_REPOSITORY" --exit-status
+          echo "Both Windows build matrices completed successfully."
+
+      - name: Verify the HF66 release contains all official assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          ASSET_NAMES="$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
+          EXPECTED=(
+            "BakryERP-V9.4.22-R6.6-Full-Project.zip"
+            "BakryERP-V9.4.22-R6.6-Full-Project.zip.sha256"
+            "SHA256SUMS.txt"
+            "RELEASE_NOTES_AR.md"
+            "BakryERP-Setup-Windows7-x64-V9.4.22-R6.6.exe"
+            "BakryERP-Setup-Windows7-x64-V9.4.22-R6.6.exe.sha256"
+            "BakryERP-Windows7-x64-V9.4.22-R6.6.zip"
+            "BakryERP-Setup-Windows7-x86-V9.4.22-R6.6.exe"
+            "BakryERP-Setup-Windows7-x86-V9.4.22-R6.6.exe.sha256"
+            "BakryERP-Windows7-x86-V9.4.22-R6.6.zip"
+            "BakryERP-Setup-x64-V9.4.22-R6.6.exe"
+            "BakryERP-Setup-x64-V9.4.22-R6.6.exe.sha256"
+            "BakryERP-Windows-x64-V9.4.22-R6.6.zip"
+            "BakryERP-Setup-x86-V9.4.22-R6.6.exe"
+            "BakryERP-Setup-x86-V9.4.22-R6.6.exe.sha256"
+            "BakryERP-Windows-x86-V9.4.22-R6.6.zip"
+          )
+          for asset in "${EXPECTED[@]}"; do
+            if ! grep -Fxq "$asset" <<<"$ASSET_NAMES"; then
+              echo "Missing required HF66 release asset: $asset" >&2
+              exit 1
+            fi
+          done
+          echo "HF66 release contains all 16 expected assets."

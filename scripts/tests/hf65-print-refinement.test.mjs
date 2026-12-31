@@ -4,7 +4,7 @@ import fs from 'node:fs';
 
 const read = path => fs.readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
 
-test('HF65 monthly print preview selects a single page and renders only that page rows', () => {
+test('HF66 monthly print preview selects a single page and renders only that page rows', () => {
   const reports = read('js/modules/reports.js');
   const start = reports.indexOf('        printMonthlyDues() {');
   const end = reports.indexOf('        calculateCollectorReport', start);
@@ -21,7 +21,7 @@ test('HF65 monthly print preview selects a single page and renders only that pag
   assert.doesNotMatch(method, /rows\.map\(row => '<tr>'/);
 });
 
-test('HF65 print surfaces use white A4 paper across all application themes', () => {
+test('HF66 print surfaces use white A4 paper across all application themes', () => {
   const css = read('css/hf65-print-refinement.css');
   assert.match(css, /@page bakryA4CleanLandscape\s*\{\s*size:\s*A4 landscape;\s*margin:\s*0;/);
   assert.match(css, /@page bakryA4CleanPortrait\s*\{\s*size:\s*A4 portrait;\s*margin:\s*0;/);
@@ -41,17 +41,17 @@ test('HF65 print surfaces use white A4 paper across all application themes', () 
   assert.match(css, /flex:\s*none\s*!important/);
 });
 
-test('HF65 entry point and offline manifest load the isolated print stylesheet', () => {
+test('HF66 entry point and offline manifest load the isolated print stylesheet', () => {
   const html = read('index.html');
   const manifest = JSON.parse(read('release.json'));
-  assert.ok(html.includes('css/hf65-print-refinement.css?v=9.4.21-r65-hf65'));
+  assert.ok(html.includes('css/hf65-print-refinement.css?v=9.4.22-r66-hf66'));
   assert.ok(manifest.assets.resources.some(row =>
-    row.url === './css/hf65-print-refinement.css?v=9.4.21-r65-hf65' && row.required === true
+    row.url === './css/hf65-print-refinement.css?v=9.4.22-r66-hf66' && row.required === true
   ));
   assert.equal(manifest.assets.resourceCount, manifest.assets.resources.length);
 });
 
-test('HF65 release, invoice, cache, worker and Windows installer identities are aligned', () => {
+test('HF66 release, invoice, cache, worker and Windows installer identities are aligned', () => {
   const release = JSON.parse(read('release.json'));
   const app = read('js/core/app-release.js');
   const index = read('index.html');
@@ -63,41 +63,41 @@ test('HF65 release, invoice, cache, worker and Windows installer identities are 
   const installer = read('setup/BakryERP.iss');
   const modernWorkflow = read('.github/workflows/build-windows-exe.yml');
   const legacyWorkflow = read('.github/workflows/build-windows7-exe.yml');
-  const publishWorkflow = read('.github/workflows/publish-v9.4.21-r6.5-hf65-direct.yml');
+  const publishWorkflow = read('.github/workflows/publish-v9.4.22-r6.6-hf66-direct.yml');
 
-  assert.equal(release.version, '9.4.21');
-  assert.equal(release.displayVersion, 'V9.4.21');
-  assert.equal(release.invoiceVersion, 'V9.4.21');
-  assert.equal(release.release, 'R6.5');
-  assert.equal(release.hotfixRevision, 65);
-  assert.equal(release.workerBuild, '9.4.21-r65');
-  assert.equal(release.sqliteRuntimeCache, 'bakry-sqlite-runtime-3.55.0-r65');
-  assert.equal(release.cacheName, 'bakry-erp-local-v9421-r65-hf65');
+  assert.equal(release.version, '9.4.22');
+  assert.equal(release.displayVersion, 'V9.4.22');
+  assert.equal(release.invoiceVersion, 'V9.4.22');
+  assert.equal(release.release, 'R6.6');
+  assert.equal(release.hotfixRevision, 66);
+  assert.equal(release.workerBuild, '9.4.22-r66');
+  assert.equal(release.sqliteRuntimeCache, 'bakry-sqlite-runtime-3.55.0-r66');
+  assert.equal(release.cacheName, 'bakry-erp-local-v9422-r66-hf66');
   assert.equal(release.schemaVersion, 8);
   assert.equal(release.workerProtocol, 13);
-  assert.equal(release.assets.resourceSetVersion, '9.4.21-r65-hf65');
-  assert.equal(release.desktopInstallers.windows10_x64.assetName, 'BakryERP-Setup-x64-V9.4.21-R6.5.exe');
-  assert.equal(release.desktopInstallers.windows7_x64.assetName, 'BakryERP-Setup-Windows7-x64-V9.4.21-R6.5.exe');
-  assert.equal(release.desktopInstallers.windows7_x86.assetName, 'BakryERP-Setup-Windows7-x86-V9.4.21-R6.5.exe');
+  assert.equal(release.assets.resourceSetVersion, '9.4.22-r66-hf66');
+  assert.equal(release.desktopInstallers.windows10_x64.assetName, 'BakryERP-Setup-x64-V9.4.22-R6.6.exe');
+  assert.equal(release.desktopInstallers.windows7_x64.assetName, 'BakryERP-Setup-Windows7-x64-V9.4.22-R6.6.exe');
+  assert.equal(release.desktopInstallers.windows7_x86.assetName, 'BakryERP-Setup-Windows7-x86-V9.4.22-R6.6.exe');
   assert.equal(release.assets.resourceCount, release.assets.resources.length);
-  assert.ok(app.includes("RELEASE_VERSION = 'V9.4.21'"));
-  assert.ok(app.includes("build: 'R6.5', hotfixRevision: 65"));
-  assert.ok(index.includes('meta name="bakry-app-version" content="9.4.21"'));
-  assert.ok(sw.includes("MIGRATION_RELEASE = 'V9.4.21'"));
-  assert.ok(worker.includes("WORKER_BUILD_VERSION = '9.4.21-r65'"));
-  assert.ok(worker.includes("CACHE_NAME = 'bakry-sqlite-runtime-3.55.0-r65'"));
-  assert.ok(bridge.includes("VERSION = '9.4.21-r65'"));
-  assert.ok(bridge.includes('-hf65'));
-  assert.ok(desktopBridge.includes('9.4.21-r65-native'));
-  assert.ok(nativeSqlite.includes('9.4.21-r65-native'));
-  assert.ok(installer.includes('AppVersion "9.4.21.65"'));
+  assert.ok(app.includes("RELEASE_VERSION = 'V9.4.22'"));
+  assert.ok(app.includes("build: 'R6.6', hotfixRevision: 66"));
+  assert.ok(index.includes('meta name="bakry-app-version" content="9.4.22"'));
+  assert.ok(sw.includes("MIGRATION_RELEASE = 'V9.4.22'"));
+  assert.ok(worker.includes("WORKER_BUILD_VERSION = '9.4.22-r66'"));
+  assert.ok(worker.includes("CACHE_NAME = 'bakry-sqlite-runtime-3.55.0-r66'"));
+  assert.ok(bridge.includes("VERSION = '9.4.22-r66'"));
+  assert.ok(bridge.includes('-hf66'));
+  assert.ok(desktopBridge.includes('9.4.22-r66-native'));
+  assert.ok(nativeSqlite.includes('9.4.22-r66-native'));
+  assert.ok(installer.includes('AppVersion "9.4.22.66"'));
   for (const workflow of [modernWorkflow, legacyWorkflow]) {
-    assert.ok(workflow.includes('V9.4.21-R6.5'));
-    assert.ok(workflow.includes('V9.4.21-R6.5-HF65'));
+    assert.ok(workflow.includes('V9.4.22-R6.6'));
+    assert.ok(workflow.includes('V9.4.22-R6.6-HF66'));
   }
-  assert.ok(publishWorkflow.includes('[publish-hf65]'));
-  assert.ok(publishWorkflow.includes('V9.4.21-R6.5-HF65'));
-  assert.ok(publishWorkflow.includes('assert manifest.get("hotfixRevision") == 65'));
-  assert.ok(publishWorkflow.includes('bakry-erp-local-v9421-r65-hf65'));
-  assert.ok(publishWorkflow.includes('hotfixRevision: 65'));
+  assert.ok(publishWorkflow.includes('[publish-hf66]'));
+  assert.ok(publishWorkflow.includes('V9.4.22-R6.6-HF66'));
+  assert.ok(publishWorkflow.includes('assert manifest.get("hotfixRevision") == 66'));
+  assert.ok(publishWorkflow.includes('bakry-erp-local-v9422-r66-hf66'));
+  assert.ok(publishWorkflow.includes('hotfixRevision: 66'));
 });

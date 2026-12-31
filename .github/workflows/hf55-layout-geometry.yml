@@ -7,6 +7,7 @@ on:
       - "index.html"
       - "css/**"
       - "scripts/tests/hf55-layout-geometry.browser.mjs"
+      - "scripts/tests/hf66-print-visual.browser.mjs"
       - ".github/workflows/hf55-layout-geometry.yml"
   push:
     branches: [main]
@@ -14,6 +15,7 @@ on:
       - "index.html"
       - "css/**"
       - "scripts/tests/hf55-layout-geometry.browser.mjs"
+      - "scripts/tests/hf66-print-visual.browser.mjs"
       - ".github/workflows/hf55-layout-geometry.yml"
 
 permissions:
@@ -46,3 +48,5 @@ jobs:
           sha256sum index.html css/hf31-layout-alignment.css js/core/app-release.js js/modules/bakry-ai.js
       - name: Compare all pages with the Customers reference
         run: node scripts/tests/hf55-layout-geometry.browser.mjs
+      - name: Verify white-paper print rendering across themes
+        run: node scripts/tests/hf66-print-visual.browser.mjs
