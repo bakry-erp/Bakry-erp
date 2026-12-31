@@ -574,7 +574,7 @@
       },
       {
         "url": "./js/modules/suppliers.js?v=9.4.21-r65-hf65",
-        "sha256": "3d2b3924561a715b176c9decaada2fdd50eedabe0de09ec3ec337f0e2137d1ae",
+        "sha256": "ea6518f71dc4d668520476a45f118bb094023a9b8e4b617fa65c53e61e049e93",
         "required": true
       },
       {
@@ -624,7 +624,7 @@
       },
       {
         "url": "./js/modules/settings.js?v=9.4.21-r65-hf65",
-        "sha256": "28120ecf6d73a351d4c7c48a7dc86032e964a9789b7f8c7f6cd7d0e5e4aa41c2",
+        "sha256": "821f3e520b72e86c9080d933ea801f12fe37046358bf8abdb01d255339909661",
         "required": true
       },
       {
@@ -1799,7 +1799,7 @@
       },
       {
         "url": "./js/modules/purchase-returns.js?v=9.4.21-r65-hf65",
-        "sha256": "cab9c4546fbacf1f131dfeaca62ae071a4ad0d137d82249c66ffcccaab55cc7d",
+        "sha256": "c8bf784eb5781848958b8dc8676519b9731a2cb2adb12c942dd39d16bae6521e",
         "required": true
       },
       {
