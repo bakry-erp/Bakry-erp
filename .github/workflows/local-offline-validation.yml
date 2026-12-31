@@ -187,13 +187,13 @@ jobs:
         run: python tools/build_frontend_bundle.py
       - name: Package complete tracked project and offline bundle
         shell: pwsh
-        run: python tools/build_project_archive.py --output BakryERP-V9.4.19-R6.3-Full-Project.zip
+        run: python tools/build_project_archive.py --output BakryERP-V9.4.22-R6.6-Full-Project.zip
       - name: Upload complete project ZIP
         # The release workflow publishes the source ZIP directly; debug artifacts are opt-in only.
         if: vars.BAKRY_KEEP_DEBUG_ARTIFACTS == 'true' && inputs.keep_artifact == true
         uses: actions/upload-artifact@v4
         with:
-          name: BakryERP-V9.4.19-R6.3-Full-Project
-          path: BakryERP-V9.4.19-R6.3-Full-Project.zip
+          name: BakryERP-V9.4.22-R6.6-Full-Project
+          path: BakryERP-V9.4.22-R6.6-Full-Project.zip
           if-no-files-found: error
           retention-days: 1

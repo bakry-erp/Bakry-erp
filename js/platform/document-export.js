@@ -1,4 +1,4 @@
-/* Bakry ERP V9.4.21 R6.5 HF65 — shared A4 print and Word export services. */
+/* Bakry ERP V9.4.22 R6.6 HF66 — shared A4 print and Word export services. */
 (() => {
   'use strict';
 
@@ -75,6 +75,9 @@
     if (title) root.setAttribute('aria-label', title);
     const clone = source.cloneNode(true);
     clone.removeAttribute('id');
+    clone.classList?.add('bakry-print-document');
+    root.dataset.bakryPrintSurface = 'true';
+    root.dataset.bakryPrintOrientation = orientation === 'landscape' ? 'landscape' : 'portrait';
     root.appendChild(clone);
     document.body.appendChild(root);
     activePrintRoot = root;

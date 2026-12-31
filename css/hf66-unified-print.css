@@ -1,0 +1,118 @@
+/* HF66: unified white-paper printing for every Bakry ERP print route. */
+@page { size: A4 portrait; margin: 7mm 8mm; }
+
+@media print {
+  html, body {
+    display:block!important;width:100%!important;height:auto!important;min-height:0!important;
+    max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important;
+    background:#fff!important;background-color:#fff!important;background-image:none!important;
+    color:#172033!important;color-scheme:light!important;
+    -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
+  }
+
+  /* Shared isolated A4 sheet used by the customer statement and monthly report. */
+  body.bakry-a4-print-isolated {
+    display:block!important;position:static!important;flex:none!important;flex-direction:initial!important;
+    align-items:initial!important;justify-content:initial!important;width:100%!important;min-width:0!important;
+    height:auto!important;min-height:0!important;margin:0!important;padding:0!important;
+  }
+  body.bakry-a4-print-isolated>.bakry-a4-print-root {
+    display:block!important;position:static!important;float:none!important;flex:none!important;
+    width:100%!important;max-width:none!important;min-width:0!important;height:auto!important;min-height:0!important;
+    margin:0!important;padding:8mm!important;overflow:visible!important;border:0!important;border-radius:0!important;
+    box-shadow:none!important;background:#fff!important;background-color:#fff!important;background-image:none!important;
+    color:#172033!important;color-scheme:light!important;break-before:auto!important;page-break-before:auto!important;
+    break-after:auto!important;page-break-after:auto!important;
+  }
+  body.bakry-a4-print-isolated>.bakry-a4-print-root.is-landscape {
+    page:bakryA4CleanLandscape;padding:8mm!important;
+  }
+  body.bakry-a4-print-isolated>.bakry-a4-print-root:not(.is-landscape) { page:bakryA4CleanPortrait; }
+  body.bakry-a4-print-isolated>:not(.bakry-a4-print-root) { display:none!important;visibility:hidden!important; }
+  body.bakry-a4-print-isolated .bakry-a4-print-root,
+  body.bakry-a4-print-isolated .bakry-a4-print-root * {
+    box-sizing:border-box!important;text-shadow:none!important;filter:none!important;
+    -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
+  }
+  body.bakry-a4-print-isolated .bakry-a4-print-root>.bakry-print-document {
+    display:block!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;
+    margin-top:0!important;break-before:auto!important;page-break-before:auto!important;
+  }
+
+  /* Generic active-page print routes: preserve the existing page selection logic. */
+  body.bakry-a4-print-page .page.active {
+    display:block!important;position:static!important;width:100%!important;height:auto!important;min-height:0!important;
+    margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important;
+    background-image:none!important;color:#172033!important;color-scheme:light!important;
+    break-before:auto!important;page-break-before:auto!important;
+  }
+
+  /* Shared receipt modal. Keep a closed/empty modal out of all other print jobs. */
+  #receipt-print-modal.hidden { display:none!important;visibility:hidden!important; }
+  #receipt-print-modal:not(.hidden), #receipt-print-modal:not(.hidden)>.modal-content,
+  #receipt-print-modal:not(.hidden) .modal-content,
+  #receipt-print-modal:not(.hidden) .modal-body,
+  #receipt-print-modal:not(.hidden) #receipt-print-body {
+    display:block!important;position:static!important;width:100%!important;max-width:none!important;min-width:0!important;
+    height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;
+    overflow:visible!important;transform:none!important;animation:none!important;border:0!important;border-radius:0!important;
+    box-shadow:none!important;backdrop-filter:none!important;background:#fff!important;background-color:#fff!important;
+    background-image:none!important;color:#172033!important;color-scheme:light!important;
+  }
+
+  /* White-theme typography and neutral surfaces; the active UI theme is ignored. */
+  :is(.bakry-a4-print-root,#receipt-print-modal:not(.hidden),body.bakry-a4-print-page .page.active) {
+    background:#fff!important;background-color:#fff!important;background-image:none!important;
+    color:#172033!important;color-scheme:light!important;
+  }
+  :is(.bakry-a4-print-root,#receipt-print-modal:not(.hidden),body.bakry-a4-print-page .page.active)
+    :is(h1,h2,h3,h4,h5,h6,p,span,strong,small,label,li,dt,dd,div,section,article,header,footer) {
+    color:#172033!important;text-shadow:none!important;background-image:none!important;
+  }
+  :is(.bakry-a4-print-root,#receipt-print-modal:not(.hidden))
+    :is(.text-emerald,.text-green,.text-success,.is-collected,.status-paid) { color:#167447!important; }
+  :is(.bakry-a4-print-root,#receipt-print-modal:not(.hidden))
+    :is(.text-crimson,.text-danger,.text-red,.is-remaining,.status-overdue) { color:#ad3434!important; }
+
+  :is(.bakry-a4-print-root,#receipt-print-modal:not(.hidden),body.bakry-a4-print-page .page.active)
+    :is(.card,.glass-card,.summary-card,.stat-card,.report-card,.financial-card,.purchase-invoice-heading,
+         .purchase-parties-grid>div,.purchase-notes,.purchase-totals,.hf9-statement-summary article,
+         .hf9-statement-contract-metrics>div,.hf9-statement-guarantor,.bakry-monthly-dues-print-summary>div) {
+    background:#f7f9fc!important;background-color:#f7f9fc!important;background-image:none!important;
+    border-color:#cbd5e1!important;color:#172033!important;box-shadow:none!important;
+  }
+
+  :is(.bakry-a4-print-root,#receipt-print-modal:not(.hidden),body.bakry-a4-print-page .page.active) table {
+    width:100%!important;border-collapse:collapse!important;background:#fff!important;background-color:#fff!important;color:#172033!important;
+  }
+  :is(.bakry-a4-print-root,#receipt-print-modal:not(.hidden),body.bakry-a4-print-page .page.active) :is(th,td) {
+    border:1px solid #aeb9c7!important;padding:5px 6px!important;background:#fff!important;background-color:#fff!important;
+    color:#172033!important;text-align:right!important;vertical-align:middle!important;overflow-wrap:anywhere!important;
+    text-shadow:none!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
+  }
+  :is(.bakry-a4-print-root,#receipt-print-modal:not(.hidden),body.bakry-a4-print-page .page.active) :is(thead,thead tr,th) {
+    background:#eaf0f7!important;background-color:#eaf0f7!important;color:#17365d!important;font-weight:900!important;
+  }
+  :is(.bakry-a4-print-root,#receipt-print-modal:not(.hidden),body.bakry-a4-print-page .page.active) tbody tr:nth-child(even) td {
+    background:#f7f9fc!important;background-color:#f7f9fc!important;
+  }
+  :is(.bakry-a4-print-root,#receipt-print-modal:not(.hidden),body.bakry-a4-print-page .page.active) thead { display:table-header-group!important; }
+  :is(.bakry-a4-print-root,#receipt-print-modal:not(.hidden),body.bakry-a4-print-page .page.active) tr {
+    break-inside:avoid!important;page-break-inside:avoid!important;
+  }
+
+  :is(.receipt-wrapper,.installment-receipt-a5,.purchase-invoice,.bakry-paper-invoice,
+       .hf9-customer-statement,.bakry-monthly-dues-preview-paper) {
+    background:#fff!important;background-color:#fff!important;background-image:none!important;color:#172033!important;
+    color-scheme:light!important;box-shadow:none!important;text-shadow:none!important;
+  }
+  :is(.receipt-wrapper,.purchase-invoice,.bakry-paper-invoice) { border-color:#cbd5e1!important; }
+
+  .no-print,.modal-header,.modal-footer,.close-btn,[data-bakry-print-control],.print-controls,.print-actions,
+  .print-modal-actions,.print-action,.print-close,.btn-print,.btn-close,
+  button[onclick*="print"],button[onclick*="Print"],button[onclick*="close"],button[onclick*="Close"] {
+    display:none!important;visibility:hidden!important;
+  }
+  img,svg,canvas { max-width:100%!important; }
+  a { color:#17365d!important;text-decoration:none!important; }
+}
