@@ -419,7 +419,7 @@
       },
       {
         "url": "./js/backup/local-backup-engine.js?v=9.4.21-r65-hf65",
-        "sha256": "bcee172b6e4c6cfe65667ba3851a89a35336b7d2f961a0cc8dd7a25d06bb09d9",
+        "sha256": "e0f3eae39b3fd0f5f2ac6c395d546fc40a6f92f7b5da91194177769856472489",
         "required": true
       },
       {
@@ -449,7 +449,7 @@
       },
       {
         "url": "./js/backup-import-compat.js?v=9.4.21-r65-hf65",
-        "sha256": "5835a307c77bc688b0e26f4e383fdd50930155f6375a5ec06010d2601e010028",
+        "sha256": "f92382016ef052ebf75e6d2667b898ad75749d33520c2fb9a434b14a6709d6e5",
         "required": true
       },
       {
@@ -684,7 +684,7 @@
       },
       {
         "url": "./js/ui/context-menu.js?v=9.4.21-r65-hf65",
-        "sha256": "09addea5883e7aebba721410c3f0633916d81ad4d133b162ee95d4acf8d2729a",
+        "sha256": "859c053a1f90386803d9656d563c975aa640ccd10d555fd89aaf5a69cc7e0366",
         "required": true
       },
       {
