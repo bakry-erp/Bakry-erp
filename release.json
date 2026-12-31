@@ -1059,7 +1059,7 @@
       },
       {
         "url": "./js/modules/local-license.js",
-        "sha256": "66ed58897b4fdaa4dfda1cd74981c75cdb866bb7dd08f687955cade7c747db8e",
+        "sha256": "9483546c58c14f16193d9a3f4d1ba498550450176d33ab5e0de2eb7af015e918",
         "required": true
       },
       {
@@ -1079,7 +1079,7 @@
       },
       {
         "url": "./js/modules/settings.js",
-        "sha256": "28120ecf6d73a351d4c7c48a7dc86032e964a9789b7f8c7f6cd7d0e5e4aa41c2",
+        "sha256": "821f3e520b72e86c9080d933ea801f12fe37046358bf8abdb01d255339909661",
         "required": true
       },
       {
