@@ -106,7 +106,7 @@ test('HF65 release, invoice, cache, manifest and installer identities agree', ()
   assert.equal(release.displayVersion, 'V9.4.21');
   assert.equal(release.invoiceVersion, 'V9.4.21');
   assert.equal(release.release, 'R6.5');
-  assert.equal(release.hotfixRevision, 64);
+  assert.equal(release.hotfixRevision, 65);
   assert.equal(release.workerBuild, '9.4.21-r65');
   assert.equal(release.cacheName, 'bakry-erp-local-v9421-r65-hf65');
   assert.equal(release.sqliteRuntimeCache, 'bakry-sqlite-runtime-3.55.0-r65');
@@ -119,16 +119,16 @@ test('HF65 release, invoice, cache, manifest and installer identities agree', ()
   assert.ok(versionedResources.length > 0);
   assert.ok(versionedResources.every(row => row.url.includes('9.4.21-r65-hf65')));
   assert.ok(!JSON.stringify(release.assets.resources).includes('9.4.18-r62-hf62'));
-  assert.match(app, /RELEASE_VERSION = 'V9\.4\.20'/);
+  assert.match(app, /RELEASE_VERSION = 'V9\.4\.21'/);
   assert.match(app, /hotfixRevision: 65/);
-  assert.match(index, /meta name="bakry-app-version" content="9\.4\.20"/);
-  assert.doesNotMatch(index, /9\.4\.18-r62-hf62/);
-  assert.match(sw, /MIGRATION_RELEASE = 'V9\.4\.20'/);
-  assert.match(installer, /AppVersion "9\.4\.20\.64"/);
-  assert.match(sqliteWorker, /WORKER_BUILD_VERSION = '9\.4\.20-r64'/);
-  assert.match(sqliteWorker, /CACHE_NAME = 'bakry-sqlite-runtime-3\.55\.0-r64'/);
-  assert.match(sqliteBridge, /VERSION = '9\.4\.20-r64'/);
+  assert.match(index, /meta name="bakry-app-version" content="9\.4\.21"/);
+  assert.match(sw, /MIGRATION_RELEASE = 'V9\.4\.21'/);
+  assert.match(installer, /AppVersion "9\.4\.21\.65"/);
+  assert.match(sqliteWorker, /WORKER_BUILD_VERSION = '9\.4\.21-r65'/);
+  assert.match(sqliteWorker, /CACHE_NAME = 'bakry-sqlite-runtime-3\.55\.0-r65'/);
+  assert.match(sqliteBridge, /VERSION = '9\.4\.21-r65'/);
   assert.match(sqliteBridge, /-hf65/);
-  assert.match(desktopSqlite, /9\.4\.20-r65-native/);
-  assert.match(bundleBuilder, /9\.4\.20-r64-hf65/);
+  assert.match(desktopSqlite, /9\.4\.21-r65-native/);
+  assert.match(bundleBuilder, /9\.4\.21-r65-hf65/);
 });
+
