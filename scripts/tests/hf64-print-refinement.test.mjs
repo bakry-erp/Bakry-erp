@@ -42,7 +42,7 @@ test('HF64 entry point and offline manifest load the isolated print stylesheet',
   const manifest = JSON.parse(read('release.json'));
   assert.match(html, /css\/hf64-print-refinement\.css\?v=9\.4\.20-r64-hf64/);
   assert.ok(manifest.assets.resources.some(row =>
-    row.url === './css/hf64-print-refinement.css?v=9.4.20-r64-hf64-p1-p1' && row.required === true
+    row.url === './css/hf64-print-refinement.css?v=9.4.20-r64-hf64-p1' && row.required === true
   ));
   assert.equal(manifest.assets.resourceCount, manifest.assets.resources.length);
 });
