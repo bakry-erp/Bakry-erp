@@ -28,6 +28,8 @@ def test_desktop_backend_and_ui_have_no_inference_service():
     assert "/api/local-ai/" not in ui
     assert not (ROOT / "desktop/backend/local_ai.py").exists()
     assert not (ROOT / "desktop/backend/ai_memory.py").exists()
+    assert not (ROOT / "desktop/resources/ai/knowledge/BAKRY_ERP_GUIDE_AR.md").exists()
+    assert not (ROOT / "desktop/resources/ai").exists()
 
 
 def test_model_and_runtime_resources_are_removed_from_source_and_exe_specs():
