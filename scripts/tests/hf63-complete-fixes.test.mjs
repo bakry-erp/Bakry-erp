@@ -110,7 +110,7 @@ test('HF66 release, invoice, cache, manifest and installer identities agree', ()
   assert.equal(release.hotfixRevision, 66);
   assert.equal(release.workerBuild, '9.4.22-r66');
   assert.equal(release.cacheName, 'bakry-erp-local-v9422-r66-hf66');
-  assert.equal(release.sqliteRuntimeCache, 'bakry-sqlite-runtime-3.55.0-r65');
+  assert.equal(release.sqliteRuntimeCache, 'bakry-sqlite-runtime-3.55.0-r66');
   assert.equal(release.desktopInstallers.windows10_x64.assetName, 'BakryERP-Setup-x64-V9.4.22-R6.6.exe');
   assert.equal(release.desktopInstallers.windows7_x64.assetName, 'BakryERP-Setup-Windows7-x64-V9.4.22-R6.6.exe');
   assert.equal(release.desktopInstallers.windows7_x86.assetName, 'BakryERP-Setup-Windows7-x86-V9.4.22-R6.6.exe');
