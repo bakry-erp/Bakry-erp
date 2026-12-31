@@ -23,6 +23,8 @@ test('HF66 installs the unified white print stylesheet after all theme and repor
   assert.match(css, /table-header-group!important/);
   assert.match(css, /border:1px solid #aeb9c7!important/);
   assert.doesNotMatch(css, /html\[data-theme=/, 'print surface does not depend on UI theme selectors');
+  assert.doesNotMatch(css, /@page\\s*\\{\\s*size\\s*:\\s*A4/, 'generic print rules must preserve document-specific paper sizes such as A5');
+  assert.match(css, /background-color:transparent!important/, 'theme-colored surfaces are neutralized for print');
   assert.equal((css.match(/\{/g) || []).length, (css.match(/\}/g) || []).length, 'CSS blocks are balanced');
 });
 

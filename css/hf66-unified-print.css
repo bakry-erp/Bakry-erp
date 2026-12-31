@@ -1,6 +1,4 @@
 /* HF66: unified white-paper printing for every Bakry ERP print route. */
-@page { size: A4 portrait; margin: 7mm 8mm; }
-
 @media print {
   html, body {
     display:block!important;width:100%!important;height:auto!important;min-height:0!important;
@@ -67,7 +65,7 @@
   }
   :is(.bakry-a4-print-root,#receipt-print-modal:not(.hidden),body.bakry-a4-print-page .page.active)
     :is(h1,h2,h3,h4,h5,h6,p,span,strong,small,label,li,dt,dd,div,section,article,header,footer) {
-    color:#172033!important;text-shadow:none!important;background-image:none!important;
+    color:#172033!important;text-shadow:none!important;background-image:none!important;background-color:transparent!important;
   }
   :is(.bakry-a4-print-root,#receipt-print-modal:not(.hidden))
     :is(.text-emerald,.text-green,.text-success,.is-collected,.status-paid) { color:#167447!important; }
