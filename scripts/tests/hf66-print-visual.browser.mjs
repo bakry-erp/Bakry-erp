@@ -61,6 +61,7 @@ try {
         const get = selector => getComputedStyle(document.querySelector(selector));
         return {
           bodyBackground: getComputedStyle(document.body).backgroundColor,
+          bodyTransition: getComputedStyle(document.body).transitionDuration,
           paperBackground: get('.bakry-a4-print-root').backgroundColor,
           paperText: get('#hf66-print-title').color,
           cardBackground: get('#hf66-print-card').backgroundColor,
@@ -72,47 +73,7 @@ try {
         };
       });
 
-      const bodyRules = await page.evaluate(() => {
-        const body = document.body;
-        const html = document.documentElement;
-        const rows = [];
-        const walk = (rules, mediaPath = []) => {
-          for (const rule of rules) {
-            const nextMedia = rule.media ? mediaPath.concat([rule.conditionText || rule.media.mediaText]) : mediaPath;
-            if (rule.selectorText && rule.style) {
-              let matches = false;
-              try { matches = body.matches(rule.selectorText); } catch {}
-              if (matches && (rule.style.getPropertyValue('background') || rule.style.getPropertyValue('background-color'))) {
-                rows.push({
-                  selector: rule.selectorText,
-                  mediaPath: nextMedia,
-                  background: rule.style.getPropertyValue('background'),
-                  backgroundColor: rule.style.getPropertyValue('background-color'),
-                  priority: rule.style.getPropertyPriority('background-color') || rule.style.getPropertyPriority('background'),
-                  color: rule.style.getPropertyValue('color'),
-                  cssText: rule.cssText
-                });
-              }
-            }
-            if (rule.cssRules) walk(rule.cssRules, nextMedia);
-          }
-        };
-        for (const sheet of document.styleSheets) {
-          try { walk(sheet.cssRules); } catch (error) { rows.push({ inaccessible: String(error) }); }
-        }
-        return {
-          printMedia: matchMedia('print').matches,
-          screenMedia: matchMedia('screen').matches,
-          bodyInlineStyle: body.getAttribute('style'),
-          htmlTheme: html.getAttribute('data-theme'),
-          bodyClass: body.className,
-          selectorMatches: body.matches('html[data-theme] body.bakry-a4-print-isolated'),
-          computedBodyBackground: getComputedStyle(body).backgroundColor,
-          computedHtmlBackground: getComputedStyle(html).backgroundColor,
-          rows: rows.slice(-40)
-        };
-      });
-      console.log('HF66_PRINT_CSS_DIAGNOSTIC ' + JSON.stringify(bodyRules));
+      assert.equal(computed.bodyTransition, '0s', theme + '/' + orientation + ': theme transitions must be disabled while printing');
       assert.equal(computed.bodyBackground, 'rgb(255, 255, 255)', theme + '/' + orientation + ': body paper must be white');
       assert.equal(computed.paperBackground, 'rgb(255, 255, 255)', theme + '/' + orientation + ': print sheet must be white');
       assert.equal(computed.paperText, 'rgb(23, 32, 51)', theme + '/' + orientation + ': text must use readable dark ink');
