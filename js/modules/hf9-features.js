@@ -1,4 +1,4 @@
-/* Bakry ERP V9.4.20 R6.4 HF64 — HF9 additive business pages. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — HF9 additive business pages. */
 (() => {
   'use strict';
   const App = window.App;
@@ -172,15 +172,45 @@
     const products=window.__hf9Products||[];
     return `<div class="hf9-purchase-line"><div class="hf9-purchase-line-fields">
       <label>المنتج<select class="hf9-line-product" onchange="App.HF9Features.onPurchaseProductChange(this)"><option value="">اختر المنتج</option>${products.map(p=>`<option value="${Number(p.id)}">${esc(p.name||p.productName||p.brand||`منتج ${p.id}`)}</option>`).join('')}</select></label>
-      <label>الكمية<input class="hf9-line-qty" type="number" min="1" max="500" step="1" value="1"></label>
+      <label>الكمية<input class="hf9-line-qty" type="number" min="1" max="500" step="1" value="1" inputmode="numeric" oninput="App.HF9Features.syncPurchaseSerialRows(this)"></label>
       <label>سعر شراء القطعة<input class="hf9-line-cost" type="number" min="0" step="0.01" placeholder="0.00"></label>
       <label>النوع<select class="hf9-line-type" required><option value="">اختر النوع</option><option value="موتوسيكل">موتوسيكل</option><option value="اسكوتر">اسكوتر</option><option value="اسكوتر كهرباء">اسكوتر كهرباء</option><option value="تروكسيل">تروكسيل</option><option value="فيسبا">فيسبا</option><option value="توك توك">توك توك</option><option value="سيارة">سيارة</option></select></label>
       <label>اللون<input class="hf9-line-color" type="text" placeholder="اللون"></label>
-      <label class="hf9-line-serials">أرقام الشاسيه (كل رقم في سطر)<textarea class="hf9-line-chassis" rows="4" placeholder="أدخل رقم شاسيه لكل قطعة"></textarea></label>
-      <label class="hf9-line-serials">أرقام الموتور (كل رقم في سطر)<textarea class="hf9-line-motor" rows="4" placeholder="أدخل رقم موتور لكل قطعة"></textarea></label>
+      <section class="hf9-line-serials" aria-label="أرقام الشاسيه والموتور">
+        <div class="hf9-line-serials-heading"><strong>أرقام الشاسيه والموتور</strong><small>عدد الصفوف يساوي الكمية المحددة، وكل صف يخص قطعة واحدة.</small></div>
+        <div class="hf9-line-serial-rows" aria-live="polite"></div>
+      </section>
     </div><div class="hf9-line-summary" hidden><div class="hf9-line-summary-text"></div><div class="hf9-line-summary-actions"><button class="btn btn-secondary btn-xs" type="button" onclick="App.HF9Features.editPurchaseLine(this)">تعديل</button><button class="btn btn-danger btn-xs" type="button" onclick="App.HF9Features.removePurchaseLine(this)" title="حذف البند"><i class="fa-solid fa-trash"></i></button></div></div></div>`;
   }
   function updatePurchaseLinesEmptyState(){const host=$('hf9-purchase-lines'),empty=$('hf9-purchase-lines-empty');if(empty)empty.hidden=Boolean(host?.querySelector('.hf9-purchase-line'));}
+  function makePurchaseSerialField(kind,index){
+    const label=kind==='chassis'?'رقم الشاسيه':'رقم الموتور';
+    const field=document.createElement('label');field.className='hf9-serial-field';
+    const caption=document.createElement('span');caption.textContent=`${label} ${index+1}`;
+    const input=document.createElement('input');input.type='text';input.className=kind==='chassis'?'hf9-line-chassis':'hf9-line-motor';input.required=true;input.maxLength=120;input.autocomplete='off';input.spellcheck=false;input.dir='ltr';input.inputMode='text';input.placeholder=kind==='chassis'?'أدخل رقم الشاسيه':'أدخل رقم الموتور';input.setAttribute('aria-label',`${label} للقطعة ${index+1}`);input.dataset.unitIndex=String(index);
+    field.append(caption,input);return field;
+  }
+  function syncPurchaseSerialRows(target){
+    const line=target?.matches?.('.hf9-purchase-line')?target:target?.closest?.('.hf9-purchase-line');
+    if(!line)return 0;
+    const quantityInput=line.querySelector('.hf9-line-qty');
+    const raw=String(quantityInput?.value??'').trim();
+    const requested=raw===''?1:Number(raw);
+    const currentRows=[...line.querySelectorAll('.hf9-serial-row')];
+    const visibleBefore=currentRows.filter(row=>!row.hidden).length;
+    const count=Number.isSafeInteger(requested)&&requested>=0&&requested<=500?requested:visibleBefore;
+    const host=line.querySelector('.hf9-line-serial-rows');if(!host)return 0;
+    for(let index=0;index<count;index++){
+      let row=currentRows[index];
+      if(!row){row=document.createElement('div');row.className='hf9-serial-row';row.dataset.unitIndex=String(index);row.append(makePurchaseSerialField('chassis',index),makePurchaseSerialField('motor',index));host.appendChild(row);currentRows.push(row);}
+      row.hidden=false;
+    }
+    currentRows.forEach((row,index)=>{row.hidden=index>=count;});
+    return count;
+  }
+  function readPurchaseSerials(line,selector){
+    return [...line.querySelectorAll('.hf9-serial-row:not([hidden]) '+selector)].map(input=>String(input.value||'').trim());
+  }
   function openPurchaseLineEditor(line=null){
     const isNew=!line,original=line?line.cloneNode(true):null;
     if(!line){const holder=document.createElement('div');holder.innerHTML=renderPurchaseLine();line=holder.firstElementChild;}
@@ -189,13 +219,12 @@
       <header class="hf61-purchase-modal-head"><div><h3 id="hf61-purchase-modal-title">${isNew?'إضافة صنف للمشتريات':'تعديل صنف المشتريات'}</h3><p>أدخل بيانات القطعة وأرقام الشاسيه والموتور بوضوح قبل اعتمادها في الفاتورة.</p></div><button type="button" class="hf61-modal-close" aria-label="إغلاق" onclick="App.HF9Features.cancelPurchaseLine()">×</button></header>
       <div class="hf61-purchase-modal-body" id="hf61-purchase-modal-body"></div><div class="hf61-purchase-modal-error" id="hf61-purchase-modal-error" role="alert" aria-live="polite"></div>
       <footer class="hf61-purchase-modal-actions"><button type="button" class="btn btn-secondary" onclick="App.HF9Features.cancelPurchaseLine()">إلغاء</button><button type="button" class="btn btn-primary" onclick="App.HF9Features.commitPurchaseLine()"><i class="fa-solid fa-check"></i> اعتماد الصنف</button></footer></section>`;
-    overlay._line=line;overlay._original=original;overlay._isNew=isNew;line.classList.remove('is-committed');line.querySelector('.hf9-purchase-line-fields').hidden=false;line.querySelector('.hf9-line-summary').hidden=true;overlay.querySelector('#hf61-purchase-modal-body').appendChild(line);
+    overlay._line=line;overlay._original=original;overlay._isNew=isNew;line.classList.remove('is-committed');line.querySelector('.hf9-purchase-line-fields').hidden=false;line.querySelector('.hf9-line-summary').hidden=true;syncPurchaseSerialRows(line);overlay.querySelector('#hf61-purchase-modal-body').appendChild(line);
     overlay.addEventListener('click',event=>{if(event.target===overlay)cancelPurchaseLine();});document.body.appendChild(overlay);setTimeout(()=>line.querySelector('.hf9-line-product')?.focus(),0);
   }
   function purchaseLineValues(line){
     const product=line.querySelector('.hf9-line-product'),productRow=(window.__hf9Products||[]).find(row=>Number(row.id)===Number(product?.value));
-    const split=selector=>String(line.querySelector(selector)?.value||'').split(/[\n,؛;]+/).map(value=>value.trim()).filter(Boolean);
-    return {productName:productRow?.name||productRow?.productName||productRow?.brand||'منتج غير محدد',qty:Number(line.querySelector('.hf9-line-qty')?.value),cost:Number(line.querySelector('.hf9-line-cost')?.value),type:line.querySelector('.hf9-line-type')?.value||'',color:line.querySelector('.hf9-line-color')?.value?.trim()||'',chassis:split('.hf9-line-chassis'),motors:split('.hf9-line-motor')};
+    return {productName:productRow?.name||productRow?.productName||productRow?.brand||'منتج غير محدد',qty:Number(line.querySelector('.hf9-line-qty')?.value),cost:Number(line.querySelector('.hf9-line-cost')?.value),type:line.querySelector('.hf9-line-type')?.value||'',color:line.querySelector('.hf9-line-color')?.value?.trim()||'',chassis:readPurchaseSerials(line,'.hf9-line-chassis'),motors:readPurchaseSerials(line,'.hf9-line-motor')};
   }
   function commitPurchaseLine(){
     const overlay=$('hf9-purchase-line-modal'),line=overlay?._line;if(!overlay||!line)return;const value=purchaseLineValues(line),error=$('hf61-purchase-modal-error'),fail=message=>{if(error)error.textContent=message;};
@@ -203,7 +232,7 @@
     if(!Number.isSafeInteger(value.qty)||value.qty<1||value.qty>500)return fail('الكمية يجب أن تكون عددًا صحيحًا من 1 إلى 500.');
     if(!Number.isFinite(value.cost)||value.cost<0)return fail('أدخل سعر شراء صحيحًا.');
     if(!value.type)return fail('حدد نوع المركبة.');
-    if(value.chassis.length!==value.qty||value.motors.length!==value.qty)return fail(`يجب إدخال ${value.qty} رقم شاسيه و${value.qty} رقم موتور.`);
+    if(value.chassis.length!==value.qty||value.motors.length!==value.qty||value.chassis.some(value=>!value)||value.motors.some(value=>!value))return fail('يجب إدخال رقم شاسيه ورقم موتور لكل قطعة قبل اعتماد الصنف.');
     const summary=line.querySelector('.hf9-line-summary-text');if(summary)summary.textContent=`${value.productName} · ${value.type} · الكمية ${value.qty} · سعر القطعة ${value.cost.toLocaleString('ar-EG')} ج.م · اللون ${value.color||'غير محدد'} · شاسيه ${value.chassis.length} · موتور ${value.motors.length}`;
     line.classList.add('is-committed');line.querySelector('.hf9-purchase-line-fields').hidden=true;line.querySelector('.hf9-line-summary').hidden=false;$('hf9-purchase-lines')?.appendChild(line);overlay.remove();updatePurchaseLinesEmptyState();
   }
@@ -255,9 +284,8 @@
         if(!type) fail('حدد نوع المركبة لكل بند مشتريات.');
         if(!Number.isSafeInteger(qty)||qty<1||qty>500) fail('الكمية يجب أن تكون عددًا صحيحًا من 1 إلى 500.');
         if(!Number.isFinite(cost)||cost<0) fail('سعر الشراء غير صحيح.');
-        const split=el=>el.value.split(/[\n,؛;]+/).map(x=>x.trim()).filter(Boolean);
-        const chassis=split(line.querySelector('.hf9-line-chassis')), motors=split(line.querySelector('.hf9-line-motor'));
-        if(chassis.length!==qty||motors.length!==qty) fail(`يجب إدخال ${qty} رقم شاسيه و${qty} رقم موتور لهذا الصنف.`);
+        const chassis=readPurchaseSerials(line,'.hf9-line-chassis'), motors=readPurchaseSerials(line,'.hf9-line-motor');
+        if(chassis.length!==qty||motors.length!==qty||chassis.some(value=>!value)||motors.some(value=>!value)) fail('يجب إدخال رقم شاسيه ورقم موتور لكل وحدة في صنف المشتريات.');
         for(let i=0;i<qty;i++){
           const c=chassis[i].toLowerCase(), m=motors[i].toLowerCase();
           if(chassisKnown.has(c)||motorKnown.has(m)) fail('يوجد رقم شاسيه أو موتور مكرر في المخزون أو الفاتورة.');
@@ -892,7 +920,7 @@
     hookCreditCards();
     hookUnclassifiedEditor();
     const routeMap={purchases:renderPurchases,'customer-credit':renderCreditPage,'guarantor-risk':renderGuarantorRisk,'unclassified-customers':renderUnclassified};
-    App.HF9Features=Object.freeze({renderPurchases,addPurchaseLine:()=>openPurchaseLineEditor(),editPurchaseLine,removePurchaseLine,commitPurchaseLine,cancelPurchaseLine,onPurchaseProductChange:select=>{const product=(window.__hf9Products||[]).find(row=>Number(row.id)===Number(select?.value));const line=select?.closest('.hf9-purchase-line');const type=line?.querySelector('.hf9-line-type');if(type)type.value=product?.type||'';},savePurchase,printPurchase,renderCreditPage,filterCreditCustomers,showCustomerCredit,hideCustomerCredit,setCustomerCreditTab,printCustomerStatement,getCustomerCreditProfile:customerProfile,getCustomerStatementData:customerStatementData,saveManualCreditRating,assessCustomerCredit,reassessCustomerCredit,restoreAutomaticCreditRating,renderPromises,loadPromiseContracts,savePromise,fulfillPromise,cancelPromise,renderGuarantorRisk,saveGuarantorRiskLimit,onLeaveGuarantorRisk,renderUnclassified,filterUnclassified,openUnclassified,editUnclassified,deleteUnclassified,renderCreditForNid,openGuarantorContract,closeGuarantorContract,searchPurchases,searchPromises,searchGuarantorRisk,searchUnclassified,searchCreditContracts,changePage:(key,delta)=>{if(key==='creditContracts'){creditContractPage=Math.max(0,creditContractPage+delta);paintCustomerContracts();return;}if(!Object.prototype.hasOwnProperty.call(pageIndex,key))return;pageIndex[key]=Math.max(0,pageIndex[key]+delta);if(key==='purchases')paintPurchaseHistory();else if(key==='credit')renderCreditCustomerOptions($('hf9-credit-search')?.value||'');else if(key==='promises'||key==='promiseCustomers')paintPromises();else if(key==='risk')paintGuarantorRisk();else if(key==='unclassified')paintUnclassified();},renderRoute:async route=>{await routeMap[route]?.();}});
+    App.HF9Features=Object.freeze({renderPurchases,addPurchaseLine:()=>openPurchaseLineEditor(),editPurchaseLine,removePurchaseLine,commitPurchaseLine,cancelPurchaseLine,syncPurchaseSerialRows,onPurchaseProductChange:select=>{const product=(window.__hf9Products||[]).find(row=>Number(row.id)===Number(select?.value));const line=select?.closest('.hf9-purchase-line');const type=line?.querySelector('.hf9-line-type');if(type)type.value=product?.type||'';},savePurchase,printPurchase,renderCreditPage,filterCreditCustomers,showCustomerCredit,hideCustomerCredit,setCustomerCreditTab,printCustomerStatement,getCustomerCreditProfile:customerProfile,getCustomerStatementData:customerStatementData,saveManualCreditRating,assessCustomerCredit,reassessCustomerCredit,restoreAutomaticCreditRating,renderPromises,loadPromiseContracts,savePromise,fulfillPromise,cancelPromise,renderGuarantorRisk,saveGuarantorRiskLimit,onLeaveGuarantorRisk,renderUnclassified,filterUnclassified,openUnclassified,editUnclassified,deleteUnclassified,renderCreditForNid,openGuarantorContract,closeGuarantorContract,searchPurchases,searchPromises,searchGuarantorRisk,searchUnclassified,searchCreditContracts,changePage:(key,delta)=>{if(key==='creditContracts'){creditContractPage=Math.max(0,creditContractPage+delta);paintCustomerContracts();return;}if(!Object.prototype.hasOwnProperty.call(pageIndex,key))return;pageIndex[key]=Math.max(0,pageIndex[key]+delta);if(key==='purchases')paintPurchaseHistory();else if(key==='credit')renderCreditCustomerOptions($('hf9-credit-search')?.value||'');else if(key==='promises'||key==='promiseCustomers')paintPromises();else if(key==='risk')paintGuarantorRisk();else if(key==='unclassified')paintUnclassified();},renderRoute:async route=>{await routeMap[route]?.();}});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

@@ -10,9 +10,18 @@
 .hf61-purchase-modal .hf9-purchase-line-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
 .hf61-purchase-modal .hf9-purchase-line-fields label{display:flex;flex-direction:column;gap:8px;min-width:0;color:var(--hf9-label,var(--hf9-text));font-size:13px;font-weight:800}
 .hf61-purchase-modal .hf9-purchase-line-fields input,.hf61-purchase-modal .hf9-purchase-line-fields select,.hf61-purchase-modal .hf9-purchase-line-fields textarea{width:100%;min-height:46px;box-sizing:border-box;padding:11px 13px;border:1px solid var(--hf9-border,#cbd5e1);border-radius:11px;background:var(--hf9-input,#fff);color:var(--hf9-text,#172033);font:inherit;font-size:14px;outline:none}
-.hf61-purchase-modal .hf9-purchase-line-fields textarea{min-height:116px;max-height:220px;resize:vertical;line-height:1.65;direction:ltr;text-align:left;font-family:Consolas,monospace;font-size:14px;letter-spacing:.2px}
-.hf61-purchase-modal .hf9-purchase-line-fields input:focus,.hf61-purchase-modal .hf9-purchase-line-fields select:focus,.hf61-purchase-modal .hf9-purchase-line-fields textarea:focus{border-color:var(--hf9-accent,#0e7490);box-shadow:0 0 0 3px var(--hf9-focus,rgba(14,116,144,.18))}
-.hf61-purchase-modal .hf9-line-serials{grid-column:span 1}
+.hf61-purchase-modal .hf9-purchase-line-fields input:focus,.hf61-purchase-modal .hf9-purchase-line-fields select:focus{border-color:var(--hf9-accent,#0e7490);box-shadow:0 0 0 3px var(--hf9-focus,rgba(14,116,144,.18))}
+.hf61-purchase-modal .hf9-line-serials{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;min-width:0}
+/* HF65 — compact paired serial fields, one visible chassis/motor row per unit. */
+.hf61-purchase-modal .hf9-line-serials-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--hf9-heading,var(--hf9-text,#172033));}
+.hf61-purchase-modal .hf9-line-serials-heading strong{font-size:13px;font-weight:900}
+.hf61-purchase-modal .hf9-line-serials-heading small{color:var(--hf9-muted,#64748b);font-size:11px;font-weight:700}
+.hf61-purchase-modal .hf9-line-serial-rows{display:grid;gap:8px;max-height:42vh;overflow:auto;padding:2px 3px 4px;overscroll-behavior:contain}
+.hf61-purchase-modal .hf9-serial-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0;padding:9px 10px;border:1px solid var(--hf9-border,#d7e0eb);border-radius:11px;background:var(--hf9-soft,#f7f9fc)}
+.hf61-purchase-modal .hf9-serial-row[hidden]{display:none!important}
+.hf61-purchase-modal .hf9-serial-field{display:flex;flex-direction:column;gap:5px;min-width:0;color:var(--hf9-label,var(--hf9-text,#172033));font-size:11px;font-weight:800}
+.hf61-purchase-modal .hf9-serial-field input{width:100%;min-width:0;min-height:38px;padding:8px 10px;border:1px solid var(--hf9-border,#cbd5e1);border-radius:8px;background:var(--hf9-input,#fff);color:var(--hf9-text,#172033);font:inherit;font-family:Consolas,monospace;font-size:12px;direction:ltr;text-align:left;}
+.hf61-purchase-modal .hf9-serial-field input:focus{border-color:var(--hf9-accent,#0e7490);box-shadow:0 0 0 3px var(--hf9-focus,rgba(14,116,144,.18));outline:none}
 .hf61-purchase-modal-error{min-height:22px;padding:0 24px;color:#dc2626;font-size:13px;font-weight:700}
 .hf61-purchase-modal-actions{display:flex;justify-content:flex-start;gap:10px;padding:16px 24px 22px;border-top:1px solid var(--hf9-border,#d7e0eb)}
 .hf61-empty-lines{padding:18px;border:1px dashed var(--hf9-border,#94a3b8);border-radius:13px;color:var(--hf9-muted,#64748b);text-align:center;font-size:13px}
@@ -51,5 +60,5 @@ html[data-theme="bluegold"] #monthly-dues-subtab .bakry-monthly-dues{--md-bg:#0a
 #monthly-dues-subtab .bakry-monthly-dues .pagination-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:14px}
 #monthly-dues-subtab .bakry-monthly-dues #rep-monthly-dues-status{display:block;margin-top:12px;color:var(--md-muted)!important}
 #monthly-dues-subtab .bakry-monthly-dues .table-responsive{border:1px solid var(--md-border);border-radius:12px}
-@media(max-width:760px){.hf61-modal-overlay{padding:10px}.hf61-purchase-modal{width:100%;max-height:94vh;border-radius:15px}.hf61-purchase-modal-head,.hf61-purchase-modal-body{padding:16px}.hf61-purchase-modal .hf9-purchase-line-fields{grid-template-columns:1fr 1fr;gap:12px}.hf61-purchase-modal .hf9-line-serials{grid-column:1/-1}.hf61-purchase-modal .hf9-purchase-line-fields textarea{min-height:104px;max-height:190px}.hf9-line-summary{align-items:flex-start;flex-direction:column}.hf9-line-summary-actions{width:100%}#monthly-dues-subtab .bakry-monthly-dues .card-body{padding:12px}#monthly-dues-subtab .bakry-monthly-dues .card-header{padding:14px}}
-@media(max-width:460px){.hf61-purchase-modal .hf9-purchase-line-fields{grid-template-columns:1fr}.hf61-purchase-modal .hf9-line-serials{grid-column:auto}}
+@media(max-width:760px){.hf61-modal-overlay{padding:10px}.hf61-purchase-modal{width:100%;max-height:94vh;border-radius:15px}.hf61-purchase-modal-head,.hf61-purchase-modal-body{padding:16px}.hf61-purchase-modal .hf9-purchase-line-fields{grid-template-columns:1fr 1fr;gap:12px}.hf61-purchase-modal .hf9-line-serials{grid-column:1/-1}.hf9-line-summary{align-items:flex-start;flex-direction:column}.hf9-line-summary-actions{width:100%}#monthly-dues-subtab .bakry-monthly-dues .card-body{padding:12px}#monthly-dues-subtab .bakry-monthly-dues .card-header{padding:14px}}
+@media(max-width:460px){.hf61-purchase-modal .hf9-purchase-line-fields{grid-template-columns:1fr}.hf61-purchase-modal .hf9-line-serials{grid-column:1/-1}.hf61-purchase-modal .hf9-serial-row{gap:7px;padding:8px}.hf61-purchase-modal .hf9-serial-field input{padding:7px 8px;font-size:11px}}
