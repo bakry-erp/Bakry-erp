@@ -1,4 +1,4 @@
-/* Bakry ERP V9.4.20 R6.4 HF64 — Reports business module. Load after js/app.js. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — Reports business module. Load after js/app.js. */
 const BakryCollectionUtils = window.BakryCollectionLedgerUtils || null;
 const REPORT_HTML_ESCAPE = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 App.Reports = {

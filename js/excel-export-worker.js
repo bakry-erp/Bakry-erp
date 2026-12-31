@@ -3,7 +3,7 @@
 
 // Share MotoDB's storage contract with the export worker instead of opening
 // ad-hoc SQLite transactions inside the worker.
-importScripts('./data/moto-db-storage-adapter.js?v=9.4.20-r64-hf64');
+importScripts('./data/moto-db-storage-adapter.js?v=9.4.21-r65-hf65');
 
 const DB_NAME = 'bakry_erp_local';
 const ALL_STORES = [

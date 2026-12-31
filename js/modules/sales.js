@@ -1,4 +1,4 @@
-/* Bakry ERP V9.4.20 R6.4 HF64 — Sales business module. Load after js/app.js. */
+/* Bakry ERP V9.4.21 R6.5 HF65 — Sales business module. Load after js/app.js. */
 App.Sales = {
         activeSubTab: 'checkout',
         salesLogPage: 1, salesLogPageSize: 10, _salesLogRows: [], _salesLogMaps: null,
