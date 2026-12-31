@@ -303,7 +303,7 @@ def test_large_export_incomplete_session_cannot_publish_and_can_be_cancelled(tmp
     assert not list(tmp_path.glob("*.bakry-stream-*"))
 
 
-def test_ai_file_pickers_validate_runtime_and_gguf_files(tmp_path, monkeypatch):
+(tmp_path, monkeypatch):
     import sys
     from types import SimpleNamespace
 
