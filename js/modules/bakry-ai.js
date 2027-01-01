@@ -13,7 +13,7 @@
       !/^\s*(?:import\s+[\w.]+|from\s+[\w.]+\s+import\b|def\s+\w+\s*\(|class\s+\w+\s*[:(]|(?:const|let|var)\s+[$\w]+\s*=|function\s+[$\w]+\s*\(|SELECT\b|INSERT\s+INTO\b|UPDATE\s+\w+\s+SET\b|DELETE\s+FROM\b|CREATE\s+TABLE\b|git\s+(?:clone|commit|push|pull)\b|npm\s+(?:install|run)\b|pip\s+install\b|<script\b)/i.test(line)
     ).join('\n');
     // Stop at the first legacy response terminator if one appears in saved text.
-    const eos = /\[\s*end\s+of\s+(?:text|task)\s*\]|\bend\s+of\s+text\b|<\|(?:im_end|eot_id|fim_suffix|end_of_task)\|>/i;
+    const eos = /\[\s*end\s+of\s+(?:text|task)\s*\]|\bend\s+of\s+text\b|<\|(?:end_of_text|im_end|eot_id|fim_suffix|end_of_task)\|>/i;
     const eosMatch = eos.exec(text);
     if (eosMatch) text = text.slice(0, eosMatch.index);
     text = text.replace(
