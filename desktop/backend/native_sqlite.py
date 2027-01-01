@@ -2163,7 +2163,7 @@ class NativeSQLiteEngine:
         payload = payload or {}
         with self._lock:
             if action == "hello":
-                return {"workerVersion": "9.4.22-r66-native", "workerType": "LocalFastAPI", "runtimeVersion": "python-3.12", "engineVersion": "1.0.0-native", "sqliteVersion": sqlite3.sqlite_version, "bridgeProtocol": 13, "originLockRequired": False, "liveWritesEnabled": True, "sourceEngine": "SQLite Native/Python", "storageBackend": "Local File + WAL", "supportedStages": ["desktop-native-sqlite", "manual-update-check", "local-offline"]}
+                return {"workerVersion": "9.4.23-r67-native", "workerType": "LocalFastAPI", "runtimeVersion": "python-3.12", "engineVersion": "1.0.0-native", "sqliteVersion": sqlite3.sqlite_version, "bridgeProtocol": 13, "originLockRequired": False, "liveWritesEnabled": True, "sourceEngine": "SQLite Native/Python", "storageBackend": "Local File + WAL", "supportedStages": ["desktop-native-sqlite", "manual-update-check", "local-offline"]}
             if action == "open-clean-database" or action == "open-database":
                 return self.open_business(payload.get("databaseName", CLEAN_DATABASE_NAME))
             if action in ("close-clean-database", "close-database"):

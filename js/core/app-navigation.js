@@ -140,10 +140,19 @@ switchTab: async function(tabId) {
                 await MotoDB.ensureReady();
                 if (!this.Settings?._branchConfigurationLoaded) await this.Settings.loadSharedBranchConfiguration();
             } else if (['audit', 'outgoing-register', 'six-month-audit', 'fully-paid-customers', 'cases', 'purchases', 'customer-credit', 'guarantor-risk', 'unclassified-customers'].includes(tabId)) {
-                // These pages read only their own IndexedDB stores. Loading the
-                // six-store dashboard snapshot first caused unnecessary work and
-                // delayed the page without contributing data to its renderer.
+                // These pages share one revision-aware warmup. The dashboard starts
+                // it in the background; first navigation joins it instead of issuing
+                // independent cold SQLite reads from each page renderer.
                 await MotoDB.ensureReady();
+                if (['fully-paid-customers','purchases','customer-credit','guarantor-risk','unclassified-customers'].includes(tabId)) {
+                    await this.preloadBusinessPageData?.();
+                }
+            } else if (tabId === 'guarantors' || tabId === 'defaults') {
+                // Both pages consume the decrypted in-memory customer directory.
+                // Keep the normal snapshot initializer, which is already memoized,
+                // then join the shared warmup for their remaining SQLite stores.
+                await this.loadAllData();
+                await this.preloadBusinessPageData?.();
             } else if (tabId === 'sales') {
                 await this.loadSalesPageData();
             } else {

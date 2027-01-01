@@ -17,7 +17,7 @@
       const body=document.getElementById('fully-paid-table-body');if(body)body.innerHTML='<tr><td colspan="11" class="text-center">جارٍ مراجعة العقود والأقساط…</td></tr>';
       try{
         await MotoDB.ensureReady();
-        const snapshot=await MotoDB.getSnapshot(['sales','installments','customers','units','products','transactions']);
+        const snapshot=await (App.PageData?.getSnapshot?.(['sales','installments','customers','units','products','transactions']) || MotoDB.getSnapshot(['sales','installments','customers','units','products','transactions']));
         if(seq!==this._seq)return;
         const {sales,installments,customers,units,products,transactions}=snapshot;
         const classifier=window.BakryCustomerInstallmentStatus;

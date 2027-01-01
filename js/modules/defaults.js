@@ -4,7 +4,11 @@ App.Defaults = {
         render: async function() {
             const tableBody=document.getElementById('defaults-table-body');if(!tableBody)return;
             tableBody.innerHTML='<tr><td colspan="8" class="text-center text-muted">جارٍ تجهيز بيانات التعثر…</td></tr>';
-            const [sales,installments,collectionNotes]=await Promise.all([MotoDB.getAll('sales'),MotoDB.getAll('installments'),MotoDB.getAll('collection_notes')]);
+            const [sales,installments,collectionNotes]=await Promise.all([
+                App.PageData?.get?.('sales') || MotoDB.getAll('sales'),
+                App.PageData?.get?.('installments') || MotoDB.getAll('installments'),
+                App.PageData?.get?.('collection_notes') || MotoDB.getAll('collection_notes')
+            ]);
             const overdueByCustomer=new Map(),salesById=new Map(sales.map(s=>[Number(s.id),s])),customersById=new Map((allCustomers||[]).map(c=>[Number(c.id),c])),notesBySale=new Map();for(const note of collectionNotes){const key=Number(note.saleId);if(!notesBySale.has(key))notesBySale.set(key,[]);notesBySale.get(key).push(note);}for(const rows of notesBySale.values())rows.sort((a,b)=>Number(b.id)-Number(a.id));
             const todayStr=getLocalDateISO();
             for(const inst of installments){const isOverdue=inst.status==='overdue'||(inst.status==='pending'&&inst.dueDate<todayStr);if(!isOverdue)continue;const key=Number(inst.customerId||salesById.get(Number(inst.saleId))?.customerId);if(!key)continue;let entry=overdueByCustomer.get(key);if(!entry){entry={installments:[],amountSum:0,saleId:inst.saleId};overdueByCustomer.set(key,entry);}entry.installments.push(inst);entry.amountSum+=Number(inst.amount||0);}

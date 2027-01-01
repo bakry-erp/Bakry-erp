@@ -23,7 +23,7 @@ test('HF62 customer statement calculates all contracts and splits due/future bal
     installments: [
       { id: 101, saleId: 11, installmentNumber: 1, amount: 1000, paidAmount: 1000, dueDate: '2026-10-01', status: 'paid' },
       { id: 102, saleId: 11, installmentNumber: 2, amount: 2000, paidAmount: 500, dueDate: '2026-12-01', status: 'partial' },
-      { id: 103, saleId: 11, installmentNumber: 3, amount: 1000, paidAmount: 0, dueDate: '2027-01-01', status: 'pending' }
+      { id: 103, saleId: 11, installmentNumber: 3, amount: 1000, paidAmount: 0, dueDate: '2099-01-01', status: 'pending' }
     ],
     transactions: [
       { id: 1, saleId: 11, type: 'قبض', category: 'مقدم قسط', amount: 2000, date: '2026-09-01' },
@@ -71,10 +71,34 @@ test('HF62 search clear and hide keep the cached customer directory intact', () 
   assert.match(read('css/hf9-customer-statement.css'), /\.hf9-credit-tabs-nav button\.is-active/);
 });
 
-test('HF62 credit statement tab and all requested data sections are wired', () => {
+test('HF67 prints account summary and contract tables while hiding movement details only on paper', () => {
   const source = read('js/modules/hf9-features.js');
-  for (const phrase of ['كشف الحساب الشامل للعميل', 'المقدم المسجل', 'الأقساط المسددة', 'المستحق حتى اليوم', 'الأقساط القادمة', 'الضامن المرتبط بهذا العقد', 'سندات القبض والمرتجعات']) {
-    assert.ok(source.includes(phrase), `missing statement section: ${phrase}`);
+  const dataStart = source.indexOf('function customerStatementData(profile, data)');
+  const printStart = source.indexOf('function renderCustomerStatement(profile,data)');
+  const dataEnd = source.indexOf('function renderCustomerStatement(profile,data)', dataStart);
+  const printEnd = source.indexOf('async function getCreditPageData', printStart);
+  assert.ok(dataStart >= 0 && dataEnd > dataStart && printEnd > printStart);
+  const dataModel = source.slice(dataStart, dataEnd);
+  const printable = source.slice(printStart, printEnd);
+  for (const phrase of ['receiptTransactions', 'returnTransactions', 'reversalTransactions', 'historicalTransactions']) {
+    assert.ok(dataModel.includes(phrase), 'internal account data missing: ' + phrase);
   }
+  for (const phrase of ['كشف الحساب الشامل للعميل', 'إجمالي العقود', 'المقدم المسجل', 'الأقساط المسددة', 'المستحق حتى اليوم', 'الأقساط القادمة', 'الضامن المرتبط بهذا العقد']) {
+    assert.ok(printable.includes(phrase), 'missing printed statement detail: ' + phrase);
+  }
+  assert.match(printable, /hf9-statement-summary-page/);
+  assert.match(printable, /hf9-statement-contracts-page/);
+  assert.match(printable, /const contractMarkup=statement\.contracts\.map/);
+  assert.match(printable, /hf9-statement-signatures/);
+  assert.match(printable, /const onScreenMovementSummary=[\s\S]{0,100}hf9-statement-summary no-print/);
+  assert.match(printable, /const onScreenMovementNote=[\s\S]{0,100}hf9-statement-note no-print/);
+  assert.match(printable, /const onScreenMovementLedger=[\s\S]{0,100}hf9-statement-section no-print/);
+  assert.match(printable, /\$\{onScreenMovementSummary\}/);
+  assert.match(printable, /\$\{onScreenMovementNote\}/);
+  assert.match(printable, /\$\{onScreenMovementLedger\}/);
   assert.match(source, /printCustomerStatement\(\)[\s\S]*BakryPrintManager\?\.printElement/);
+  const printCss = read('css/hf66-unified-print.css');
+  assert.match(printCss, /hf9-statement-summary-page[\s\S]*page-break-after:always/);
+  assert.match(printCss, /hf9-statement-signatures[\s\S]*break-inside:avoid/);
+  assert.match(printCss, /\.no-print[\s\S]*display:\s*none\s*!important/);
 });
