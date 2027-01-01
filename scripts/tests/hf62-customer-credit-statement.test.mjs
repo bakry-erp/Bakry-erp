@@ -71,7 +71,7 @@ test('HF62 search clear and hide keep the cached customer directory intact', () 
   assert.match(read('css/hf9-customer-statement.css'), /\.hf9-credit-tabs-nav button\.is-active/);
 });
 
-test('HF67 comprehensive statement prints account tables and hides movement sections from paper only', () => {
+test('HF67 prints account summary and contract tables while hiding movement details only on paper', () => {
   const source = read('js/modules/hf9-features.js');
   const dataStart = source.indexOf('function customerStatementData(profile, data)');
   const printStart = source.indexOf('function renderCustomerStatement(profile,data)');
@@ -81,25 +81,24 @@ test('HF67 comprehensive statement prints account tables and hides movement sect
   const dataModel = source.slice(dataStart, dataEnd);
   const printable = source.slice(printStart, printEnd);
   for (const phrase of ['receiptTransactions', 'returnTransactions', 'reversalTransactions', 'historicalTransactions']) {
-    assert.ok(dataModel.includes(phrase), `internal account data missing: ${phrase}`);
+    assert.ok(dataModel.includes(phrase), 'internal account data missing: ' + phrase);
   }
   for (const phrase of ['كشف الحساب الشامل للعميل', 'إجمالي العقود', 'المقدم المسجل', 'الأقساط المسددة', 'المستحق حتى اليوم', 'الأقساط القادمة', 'الضامن المرتبط بهذا العقد']) {
-    assert.ok(printable.includes(phrase), `missing printed statement detail: ${phrase}`);
+    assert.ok(printable.includes(phrase), 'missing printed statement detail: ' + phrase);
   }
   assert.match(printable, /hf9-statement-summary-page/);
   assert.match(printable, /hf9-statement-contracts-page/);
   assert.match(printable, /const contractMarkup=statement\.contracts\.map/);
   assert.match(printable, /hf9-statement-signatures/);
-  assert.match(printable, /const onScreenMovementSummary=\`<div class="hf9-statement-summary no-print">/);
-  assert.match(printable, /const onScreenMovementNote=\`<div class="hf9-statement-note no-print">/);
-  assert.match(printable, /const onScreenMovementLedger=\`<section class="hf9-statement-section no-print">/);
+  assert.match(printable, /const onScreenMovementSummary=[\s\S]{0,100}hf9-statement-summary no-print/);
+  assert.match(printable, /const onScreenMovementNote=[\s\S]{0,100}hf9-statement-note no-print/);
+  assert.match(printable, /const onScreenMovementLedger=[\s\S]{0,100}hf9-statement-section no-print/);
   assert.match(printable, /\$\{onScreenMovementSummary\}/);
   assert.match(printable, /\$\{onScreenMovementNote\}/);
   assert.match(printable, /\$\{onScreenMovementLedger\}/);
-  const hiddenFromPrint = read('css/hf66-unified-print.css');
-  assert.match(hiddenFromPrint, /\.no-print[\\s\\S]*?display:\s*none\s*!important/);
   assert.match(source, /printCustomerStatement\(\)[\s\S]*BakryPrintManager\?\.printElement/);
   const printCss = read('css/hf66-unified-print.css');
   assert.match(printCss, /hf9-statement-summary-page[\s\S]*page-break-after:always/);
   assert.match(printCss, /hf9-statement-signatures[\s\S]*break-inside:avoid/);
+  assert.match(printCss, /\.no-print[\s\S]*display:\s*none\s*!important/);
 });

@@ -1737,12 +1737,13 @@ test('P&L customer-return adjustment excludes supplier returns and is date filte
 });
 
 
-test('Bakry AI resolves a bare Arabic customer name only after asking the user to clarify a showroom customer lookup', () => {
+test('Bakry AI resolves a bare Arabic customer name through local clarification and lookup', () => {
   const source = read('js/modules/bakry-ai.js');
-  assert.ok(source.includes('function isCustomerNameFollowUp'));
-  assert.ok(source.includes('clarificationAsked'));
+  assert.match(source, /function isCustomerNameFollowUp/);
+  assert.match(source, /clarificationAsked/);
   assert.match(source, /const customerFollowUpAnswer\s*=\s*needsData\s*&&\s*customerNameFollowUp/);
-  assert.match(source, /customerFollowUpAnswer\\s*=\\s*needsData\\s*&&\\s*customerNameFollowUp[\\s\\S]{0,100}queryLocalCustomerAnswer\\(question, true\\)/);
-  assert.ok(source.includes('allowBareName ||'));
-  assert.ok(source.includes('return words.every(word => /^[\\u0600-\\u06FF]+$/.test(word))'));
+  assert.match(source, /customerFollowUpAnswer\s*=\s*needsData\s*&&\s*customerNameFollowUp[\s\S]{0,140}queryLocalCustomerAnswer\(question, true\)/);
+  assert.match(source, /allowBareName\s*\|\|/);
+  assert.match(source, /return words\.every\(word => \/\^\[\\u0600-\\u06FF\]\+\$\/\.test\(word\)\)/);
+  assert.doesNotMatch(source, /desktopRequest|\/api\/local-ai\//);
 });
