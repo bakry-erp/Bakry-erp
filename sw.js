@@ -14,7 +14,7 @@ const BOOTSTRAP_RELEASE_URL = './release.json';
 // Stable scratch cache for the one-time R4.6 -> stable-worker migration.
 // Never reuse a versioned app cache here: doing so could overwrite its verified report.
 const DEFAULT_CACHE_NAME = 'bakry-erp-migration-staging-r1';
-const MIGRATION_RELEASE = 'V9.4.22'; // Must match this release: legacy updaters validate the waiting-worker report version.
+const MIGRATION_RELEASE = 'V9.4.23'; // Must match this release: legacy updaters validate the waiting-worker report version.
 const LEGACY_BRIDGE_PROTOCOL = 1;
 const SCOPE_URL = self.registration.scope;
 
