@@ -90,6 +90,7 @@ def test_requested_pages_share_a_revision_aware_startup_warmup():
     assert "preloadBusinessPageData: function()" in data
     assert "this.PageData?.has?.(name)" in data
     assert "this.preloadBusinessPageData().catch" in data
+    assert "'defaults'" in data[data.index("preloadBusinessPageData: function()"):data.index("loadSalesPageData: async function()")]
     assert "await this.preloadBusinessPageData?.()" in navigation
     assert "async function getSnapshot(names, options = {})" in data
     assert "const before = new Map(selected.map(name => [name, revisions.get(name) || 0]))" in data
