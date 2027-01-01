@@ -16,6 +16,7 @@ from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 
 from .native_sqlite import NativeSQLiteEngine
+from .local_ai import LocalAIEngine
 from .device_identity import get_device_fingerprint
 
 UPDATE_MANIFEST_URL = "https://raw.githubusercontent.com/bakry-erp/Bakry-erp/main/release.json"
@@ -25,6 +26,7 @@ EXPECTED_ORIGIN = "http://127.0.0.1:18080"
 
 def create_api_app(app_root: Path, data_dir: Path, desktop_token: str | None = None, native_bridge=None) -> FastAPI:
     engine = NativeSQLiteEngine(app_root=app_root, data_dir=data_dir)
+    local_ai = LocalAIEngine(data_dir=data_dir, app_root=app_root)
     token = desktop_token or secrets.token_urlsafe(48)
     progress_store: dict[str, dict[str, Any]] = {}
     progress_lock = threading.Lock()
@@ -32,8 +34,13 @@ def create_api_app(app_root: Path, data_dir: Path, desktop_token: str | None = N
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        # The desktop service only manages the native local SQLite database.
-        # Bakry AI reads authorized showroom data in the frontend and has no inference service.
+        # Discover the bundled, architecture-matched AI engine and GGUF model
+        # automatically. This only inspects local packaged files; it never
+        # downloads anything or blocks startup on model inference.
+        try:
+            await run_in_threadpool(local_ai.auto_configure)
+        except Exception:
+            log.exception("Could not auto-configure the bundled offline AI runtime")
         yield
         try:
             await run_in_threadpool(engine.close_business)
@@ -42,6 +49,7 @@ def create_api_app(app_root: Path, data_dir: Path, desktop_token: str | None = N
 
     app = FastAPI(title="Bakry ERP Local SQLite API", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.state.engine = engine
+    app.state.local_ai = local_ai
     app.state.desktop_token = token
     app.state.native_bridge = native_bridge
 
@@ -133,6 +141,76 @@ def create_api_app(app_root: Path, data_dir: Path, desktop_token: str | None = N
                 "error": "تعذر قراءة بصمة جهاز Windows؛ لن يتم إصدار ترخيص مرتبط بالجهاز.",
                 "detail": str(exc)[:240]
             }, status_code=503)
+
+    @app.get("/ai/status")
+    async def local_ai_status(request: Request):
+        if not check_origin(request) or not check_token(request):
+            return JSONResponse({"error": "تم رفض طلب غير مصرح به إلى المساعد المحلي."}, status_code=403)
+        return JSONResponse(local_ai.status(), headers={"Cache-Control": "no-store"})
+
+    @app.post("/ai/auto-configure")
+    async def local_ai_auto_configure(request: Request):
+        if not check_origin(request) or not check_token(request):
+            return JSONResponse({"error": "تم رفض طلب غير مصرح به إلى إعدادات المساعد المحلي."}, status_code=403)
+        result = await run_in_threadpool(local_ai.auto_configure)
+        return JSONResponse(result, headers={"Cache-Control": "no-store"})
+
+    @app.post("/ai/config")
+    async def local_ai_config(request: Request):
+        if not check_origin(request) or not check_token(request):
+            return JSONResponse({"error": "تم رفض طلب غير مصرح به إلى إعدادات المساعد المحلي."}, status_code=403)
+        try:
+            body = await request.json()
+            result = await run_in_threadpool(local_ai.configure, str(body.get("runner") or ""), str(body.get("model") or ""), int(body.get("contextSize") or 4096), int(body.get("threads") or 0))
+            return JSONResponse(result, headers={"Cache-Control": "no-store"})
+        except ValueError as exc:
+            return JSONResponse({"error": str(exc)}, status_code=400)
+
+    @app.post("/ai/memory/index")
+    async def local_ai_memory_index(request: Request):
+        if not check_origin(request) or not check_token(request):
+            return JSONResponse({"error": "تم رفض طلب غير مصرح به إلى المساعد المحلي."}, status_code=403)
+        try:
+            body = await request.json()
+            messages = body.get("messages") if isinstance(body.get("messages"), list) else []
+            return JSONResponse(await run_in_threadpool(local_ai.index_memory, messages), headers={"Cache-Control": "no-store"})
+        except Exception:
+            return JSONResponse({"available": False, "indexed": 0}, status_code=503)
+
+    @app.get("/ai/memory/search")
+    async def local_ai_memory_search(request: Request):
+        if not check_origin(request) or not check_token(request):
+            return JSONResponse({"error": "تم رفض طلب غير مصرح به إلى المساعد المحلي."}, status_code=403)
+        query = str(request.query_params.get("q") or "")[:200]
+        return JSONResponse(await run_in_threadpool(local_ai.search_memory, query), headers={"Cache-Control": "no-store"})
+
+    @app.post("/ai/memory/clear")
+    async def local_ai_memory_clear(request: Request):
+        if not check_origin(request) or not check_token(request):
+            return JSONResponse({"error": "تم رفض طلب غير مصرح به إلى المساعد المحلي."}, status_code=403)
+        return JSONResponse(await run_in_threadpool(local_ai.clear_memory), headers={"Cache-Control": "no-store"})
+
+    @app.post("/ai/cancel")
+    async def local_ai_cancel(request: Request):
+        if not check_origin(request) or not check_token(request):
+            return JSONResponse({"error": "تم رفض طلب إيقاف المساعد المحلي."}, status_code=403)
+        return JSONResponse(await run_in_threadpool(local_ai.cancel), headers={"Cache-Control": "no-store"})
+
+    @app.post("/ai/chat")
+    async def local_ai_chat(request: Request):
+        if not check_origin(request) or not check_token(request):
+            return JSONResponse({"error": "تم رفض طلب غير مصرح به إلى المساعد المحلي."}, status_code=403)
+        try:
+            body = await request.json()
+            prompt = str(body.get("prompt") or "")
+            context = body.get("dataContext") if isinstance(body.get("dataContext"), dict) else {}
+            history = body.get("history") if isinstance(body.get("history"), list) else []
+            result = await run_in_threadpool(local_ai.chat, prompt, context, history)
+            return JSONResponse(result, headers={"Cache-Control": "no-store"})
+        except ValueError as exc:
+            return JSONResponse({"error": str(exc)}, status_code=400)
+        except RuntimeError as exc:
+            return JSONResponse({"error": str(exc)}, status_code=503)
 
     @app.get("/native/health")
     async def native_health(request: Request):
