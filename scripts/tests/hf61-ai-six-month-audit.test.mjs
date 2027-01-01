@@ -144,10 +144,11 @@ test('AI source parses and keeps offline SQLite lookup independent of model read
   assert.match(source, /العنوان\|عنوان/);
   assert.match(source, /function localInstallmentCalculation\(question\)/);
   assert.match(source, /function localInstallmentBalance\(row\)/);
-  assert.match(source, /const pageHelpAnswer = !needsData \? localProgramHelpAnswer\(question\) : null/);
+  assert.match(source, /const pageHelpAnswer\s*=\s*!needsData\s*\?\s*localProgramHelpAnswer\(question\)\s*:\s*null/);
   assert.match(source, /async function queryLocalProgramAnswer\(question\)/);
   assert.match(source, /MotoDB\.getAll\(name\)/);
-  assert.match(source, /const detailedCustomerAnswer = needsData/);
+  assert.match(source, /const detailedAnswer=needsData\?await queryLocalProgramAnswer\(question\):null/);
+  assert.match(source, /const summary=needsData&&!detailedAnswer/);
 });
 
 test('offline installment calculator handles totals, division and arithmetic without a model', () => {
