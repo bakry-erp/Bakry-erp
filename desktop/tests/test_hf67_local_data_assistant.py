@@ -3,62 +3,62 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_bakry_ai_is_local_data_only_and_keeps_sqlite_conversation_memory():
+def test_bakry_ai_keeps_its_bundled_offline_language_engine_and_sqlite_read_layer():
     source = (ROOT / "js/modules/bakry-ai.js").read_text(encoding="utf-8")
+    backend = (ROOT / "desktop/backend/api.py").read_text(encoding="utf-8")
+    engine = (ROOT / "desktop/backend/local_ai.py").read_text(encoding="utf-8")
+
     assert "async function readLocalStore(name)" in source
     assert "App.PageData?.get?.(name)" in source
     assert "MotoDB.getAll(name)" in source
     assert "async function queryLocalProgramAnswer" in source
     assert "await writePref(MEMORY,messages)" in source
-    assert "function refreshLocalStatus()" in source
-    assert "desktopRequest" not in source
-    assert "desktopAvailable" not in source
-    assert "/api/local-ai/" not in source
-    assert "chooseAiPath" not in source
-    assert ".gguf" not in source.lower()
-    assert "llama-cli" not in source.lower()
+    assert "desktopRequest('chat'" in source
+    assert "desktopAvailable()" in source
+
+    assert "LocalAIEngine" in backend
+    assert "local_ai.auto_configure" in backend
+    assert '@app.post("/ai/chat")' in backend
+    assert "check_origin(request) or not check_token(request)" in backend
+    assert "networkRequired" in engine
+    assert "auto_configure" in engine
 
 
-def test_desktop_backend_and_ui_have_no_inference_service():
-    api = (ROOT / "desktop/backend/api.py").read_text(encoding="utf-8")
-    ui = (ROOT / "desktop/ui_server.py").read_text(encoding="utf-8")
-    assert "LocalAIEngine" not in api
-    assert "local_ai" not in api
-    assert '"/ai/' not in api
-    assert "/api/local-ai/" not in ui
-    assert not (ROOT / "desktop/backend/local_ai.py").exists()
-    assert not (ROOT / "desktop/backend/ai_memory.py").exists()
-    assert not (ROOT / "desktop/resources/ai/knowledge/BAKRY_ERP_GUIDE_AR.md").exists()
-    assert not (ROOT / "desktop/resources/ai").exists()
+def test_local_assistant_runtime_and_knowledge_are_packaged_without_external_runtime_downloads():
+    assert (ROOT / "desktop/backend/local_ai.py").is_file()
+    assert (ROOT / "desktop/backend/ai_memory.py").is_file()
+    assert (ROOT / "desktop/resources/ai/knowledge/BAKRY_ERP_GUIDE_AR.md").is_file()
+    assert (ROOT / "desktop/resources/ai/BUNDLE_MANIFEST.json").is_file()
+    assert (ROOT / "tools/prepare_ai_model.py").is_file()
+    assert (ROOT / "tools/prepare_ai_runtimes.py").is_file()
+    assert (ROOT / "tools/package_ai_runtime.py").is_file()
 
-
-def test_model_and_runtime_resources_are_removed_from_source_and_exe_specs():
-    assert not (ROOT / "desktop/resources/ai/models").exists()
-    assert not (ROOT / "desktop/resources/ai/runtimes").exists()
-    assert not (ROOT / "tools/prepare_ai_model.py").exists()
-    assert not (ROOT / "tools/prepare_ai_runtimes.py").exists()
-    assert not (ROOT / "tools/package_ai_runtime.py").exists()
     for name in ("BakryERP.spec", "BakryERP-Windows7.spec"):
         spec = (ROOT / "desktop" / name).read_text(encoding="utf-8")
-        assert "resources/ai" not in spec
-        assert "ai_resources" not in spec
+        assert "resources/ai" in spec
+        assert "ai_resources" in spec
 
 
-def test_windows_build_workflows_do_not_fetch_or_compile_models():
-    for name in ("build-windows-exe.yml", "build-windows7-exe.yml"):
-        source = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
-        for forbidden in ("llama.cpp", "DigitalAhmed", "prepare_ai_model.py",
-                          "prepare_ai_runtimes.py", "package_ai_runtime.py",
-                          "runtime_target", "BAKRY_HF40_AI_SMOKE"):
-            assert forbidden not in source
+def test_windows_workflows_keep_the_offline_model_and_architecture_specific_builds():
+    modern = (ROOT / ".github/workflows/build-windows-exe.yml").read_text(encoding="utf-8")
+    legacy = (ROOT / ".github/workflows/build-windows7-exe.yml").read_text(encoding="utf-8")
+    for source in (modern, legacy):
+        assert "tools/prepare_ai_model.py" in source
+        assert "tools/package_ai_runtime.py" in source
+        assert "BAKRY_HF40_AI_SMOKE" in source
+        assert "runtime_target" in source
+    assert "Python 3.12" in modern or 'python-version: "3.12"' in modern
+    assert "Python 3.8.10" in legacy or 'python-version: "3.8.10"' in legacy
+    assert "V9.4.23-R6.7" in modern
+    assert "V9.4.23-R6.7" in legacy
 
 
-def test_native_bridge_no_longer_exposes_model_or_engine_file_pickers():
+def test_native_bridge_retains_only_validated_local_model_pickers():
     source = (ROOT / "desktop/native_bridge.py").read_text(encoding="utf-8")
-    assert "choose_ai_runtime_file" not in source
-    assert "choose_ai_model_file" not in source
-    assert "llama-cli" not in source
-    assert ".gguf" not in source.lower()
+    assert "choose_ai_runtime_file" in source
+    assert "choose_ai_model_file" in source
+    assert "GGUF" in source
+    assert "llama-cli.exe" in source
 
 
 def test_assistant_navigation_uses_visible_sidebar_pages_and_checks_permissions():
@@ -66,7 +66,7 @@ def test_assistant_navigation_uses_visible_sidebar_pages_and_checks_permissions(
     assert "function visibleNavigationItems()" in source
     assert "document.querySelectorAll('.menu-item[data-tab]')" in source
     assert "async function executeNavigationIntent" in source
-    execute = source[source.index("async function executeNavigationIntent"):source.index("function localGeneralAnswer")]
+    execute = source[source.index("async function executeNavigationIntent"):source.index("async function sendMessage")]
     assert "if (intent.denied)" in execute
     assert "menuItem.style.display === 'none'" in execute
     assert "window.getComputedStyle(menuItem).display === 'none'" in execute
