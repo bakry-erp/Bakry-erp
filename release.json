@@ -8,7 +8,7 @@
   "sqliteRuntime": "3.55.0",
   "sqliteRuntimeCache": "bakry-sqlite-runtime-3.55.0-r67",
   "cacheName": "bakry-erp-local-v9423-r67-hf67",
-  "publishedAt": "2026-12-31T00:00:00+02:00",
+  "publishedAt": "2027-01-01T00:00:00+02:00",
   "updatePolicy": "manual-explicit-check-download-approval",
   "schemaVersion": 8,
   "databaseName": "bakry_erp_clean_local_v1.sqlite",
@@ -156,7 +156,7 @@
       },
       {
         "url": "./manifest.webmanifest?v=9.4.23-r67-hf67",
-        "sha256": "1eb567215fd1c65d8d5c31d34405cb61a799d7e5677ccb9591742d6ebff1449d",
+        "sha256": "e5fc7637151b42ba86b46d4ba48112b3e54789a149a70bed2e787dab8a4ea2e2",
         "required": true
       },
       {
@@ -316,7 +316,7 @@
       },
       {
         "url": "./js/data/sqlite-runtime-bridge.js?v=9.4.23-r67-hf67",
-        "sha256": "86a7b79f0bd176ffdff37d27e69c0e677187b21d0043932e5e06e37bb6b217f5",
+        "sha256": "75707a290527e93844a73011fe9ced8bdcbdc7e99a90d1645f4ab7521e67636d",
         "required": true
       },
       {
@@ -511,12 +511,12 @@
       },
       {
         "url": "./js/core/app-navigation.js?v=9.4.23-r67-hf67",
-        "sha256": "c8d3fac6742b8b47373b419020e959746d2d8d8a019adef8208a44d04aec78d6",
+        "sha256": "e1bf6451e9e4419ffd245a2beb1a963449e88977163b3bc76a6949912b3e0b66",
         "required": true
       },
       {
         "url": "./js/core/app-data.js?v=9.4.23-r67-hf67",
-        "sha256": "8245eb82ab1d9aa98a72044fc8ef03d94f9247c765f0a73d0603b061c3a4c319",
+        "sha256": "7a4b22406f254b3bb07b71c879d43b0c7d7016981889a3b66d50f1482a4ceeef",
         "required": true
       },
       {
@@ -571,7 +571,7 @@
       },
       {
         "url": "./js/modules/guarantors.js?v=9.4.23-r67-hf67",
-        "sha256": "cd4eba3d82f3998876364a900b47934ff2f54afbc2bc5f4e7181dcfffd817858",
+        "sha256": "a5e8be5795316cbc80608dbc62ea774abad0eee31148a8831a736f850a1c3adf",
         "required": true
       },
       {
@@ -601,7 +601,7 @@
       },
       {
         "url": "./js/modules/defaults.js?v=9.4.23-r67-hf67",
-        "sha256": "3d9a681fcdf88b65afc8461b1e22c2a9c529ca40074d7a2a417b100d02cd1c0a",
+        "sha256": "43518d63980c35b9f9fa5335e7bc86cd2ca985fa3174379519090f37e4a602ce",
         "required": true
       },
       {
@@ -691,7 +691,7 @@
       },
       {
         "url": "./js/core/app-release.js?v=9.4.23-r67-hf67",
-        "sha256": "3c2c06a383575cc4ef29567d5a3760dc924de34a89b1a080bf8b1969b76ae218",
+        "sha256": "2ab14c090f0e49d9e0f91f6f071a38ce9fa3aea3fd7f78b4c10ca76a2c6aa2c5",
         "required": true
       },
       {
@@ -761,7 +761,7 @@
       },
       {
         "url": "./js/core/app-data.js",
-        "sha256": "8245eb82ab1d9aa98a72044fc8ef03d94f9247c765f0a73d0603b061c3a4c319",
+        "sha256": "7a4b22406f254b3bb07b71c879d43b0c7d7016981889a3b66d50f1482a4ceeef",
         "required": true
       },
       {
@@ -856,7 +856,7 @@
       },
       {
         "url": "./js/data/sqlite-db.dedicated-worker.js?v=9.4.23-r67-hf67",
-        "sha256": "f148482cdd0f5e7a6dd606f6a21d6f5ba91b081d3fba9ac56ed01e397a99ae20",
+        "sha256": "6ee7c514de606e706f9ef7a4893f341c20ada39b467bccba22997be8fc477745",
         "required": true
       },
       {
@@ -1041,7 +1041,7 @@
       },
       {
         "url": "./js/modules/defaults.js",
-        "sha256": "3d9a681fcdf88b65afc8461b1e22c2a9c529ca40074d7a2a417b100d02cd1c0a",
+        "sha256": "43518d63980c35b9f9fa5335e7bc86cd2ca985fa3174379519090f37e4a602ce",
         "required": true
       },
       {
@@ -1481,7 +1481,7 @@
       },
       {
         "url": "./index.html?v=9.4.23-r67-hf67",
-        "sha256": "c0adaf074c270b8d382538afd5b936efa765dfac8d8c938502c398e7f0917a66",
+        "sha256": "f535e3050d4fc79bfc322f278d39022e62c95abfa86d7095c8d00e4c7b652510",
         "required": true
       },
       {
@@ -1596,7 +1596,7 @@
       },
       {
         "url": "./js/data/sqlite-desktop-runtime-bridge.js?v=9.4.23-r67-hf67",
-        "sha256": "371ad9c65a4e74f8244ca1a585b2a561702a3f31808283a4cb59fe8cb90f5496",
+        "sha256": "4325b6b2db6557de6500647ce17232b808e18b2fbd59b78b8d331a63797e0ce5",
         "required": true
       },
       {
@@ -1651,7 +1651,7 @@
       },
       {
         "url": "./js/modules/fully-paid-customers.js?v=9.4.23-r67-hf67",
-        "sha256": "42e573cb9e0e651b0012aed244dc665f28ee08f5b5cbee1498bce87d0a6df517",
+        "sha256": "316a1a78738bd48c409b8442791cc320aa382441481fd4c95c59612763e35961",
         "required": true
       },
       {
@@ -1691,7 +1691,7 @@
       },
       {
         "url": "./js/modules/hf9-features.js?v=9.4.23-r67-hf67",
-        "sha256": "6db737d04fef8b262dc6700211d4b45b9baf0c6404692b63f42b1bf46edcb5b6",
+        "sha256": "c46b038414936978efc2e5c08d6f0b5c0575b5850aba68a656697bf5e7fdcd19",
         "required": true
       },
       {
@@ -1851,7 +1851,7 @@
       },
       {
         "url": "./js/modules/bakry-ai.js?v=9.4.23-r67-hf67",
-        "sha256": "581bc63af588a7986a0766c731d25dc8f2122e06a79ec352e700655706e59440",
+        "sha256": "fecbb16d488ead414efe86b26aef0e316073fca204de11f083b15c05412a6d45",
         "required": true
       },
       {
@@ -1896,7 +1896,7 @@
       },
       {
         "url": "./css/hf66-unified-print.css?v=9.4.23-r67-hf67",
-        "sha256": "c4fcf114522eec50ac4f9259e0436d579056e810e414140887eddd7c411c3d58",
+        "sha256": "8151227199eb3d9b877d65f4a0cae53d253c315b5f16245afcd8ecf9f5660925",
         "required": true
       }
     ]
