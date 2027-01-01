@@ -156,7 +156,7 @@
       },
       {
         "url": "./manifest.webmanifest?v=9.4.23-r67-hf67",
-        "sha256": "e5fc7637151b42ba86b46d4ba48112b3e54789a149a70bed2e787dab8a4ea2e2",
+        "sha256": "1ce5aad6eaa804ecb6da40573df10fdfbdcf00fc72491747e5c53e9055c159b3",
         "required": true
       },
       {
@@ -316,7 +316,7 @@
       },
       {
         "url": "./js/data/sqlite-runtime-bridge.js?v=9.4.23-r67-hf67",
-        "sha256": "75707a290527e93844a73011fe9ced8bdcbdc7e99a90d1645f4ab7521e67636d",
+        "sha256": "5a3f9f066ab86d5b9afa02240048d0a65401e4404a264f58080492253d257396",
         "required": true
       },
       {
@@ -691,7 +691,7 @@
       },
       {
         "url": "./js/core/app-release.js?v=9.4.23-r67-hf67",
-        "sha256": "2ab14c090f0e49d9e0f91f6f071a38ce9fa3aea3fd7f78b4c10ca76a2c6aa2c5",
+        "sha256": "ed1e4d56bc83d7f1b9105fbd8eaa6ce978345760b28d7ad7c4a213d4ffad73c6",
         "required": true
       },
       {
@@ -856,7 +856,7 @@
       },
       {
         "url": "./js/data/sqlite-db.dedicated-worker.js?v=9.4.23-r67-hf67",
-        "sha256": "6ee7c514de606e706f9ef7a4893f341c20ada39b467bccba22997be8fc477745",
+        "sha256": "7864c80e4ef6f3bd34b1d05ae0a51e481c2ed61c445431aa5ac75598b1e2ebff",
         "required": true
       },
       {
@@ -1481,7 +1481,7 @@
       },
       {
         "url": "./index.html?v=9.4.23-r67-hf67",
-        "sha256": "f535e3050d4fc79bfc322f278d39022e62c95abfa86d7095c8d00e4c7b652510",
+        "sha256": "bff20638ee23ba0917ce0dda07b7702f756bc815cf964d9ff807ca9a552bac24",
         "required": true
       },
       {
@@ -1596,7 +1596,7 @@
       },
       {
         "url": "./js/data/sqlite-desktop-runtime-bridge.js?v=9.4.23-r67-hf67",
-        "sha256": "4325b6b2db6557de6500647ce17232b808e18b2fbd59b78b8d331a63797e0ce5",
+        "sha256": "1bc03ca9b9e187301c4ed206cc02befe597e306c57f349681bb50da0d485d762",
         "required": true
       },
       {
@@ -1691,7 +1691,7 @@
       },
       {
         "url": "./js/modules/hf9-features.js?v=9.4.23-r67-hf67",
-        "sha256": "c46b038414936978efc2e5c08d6f0b5c0575b5850aba68a656697bf5e7fdcd19",
+        "sha256": "213a66e98484c3e7c44d47df1e0aa05a731f7706a38a50bfbb250bb99b858e7e",
         "required": true
       },
       {
