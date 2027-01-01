@@ -516,7 +516,7 @@
       },
       {
         "url": "./js/core/app-data.js?v=9.4.23-r67-hf67",
-        "sha256": "7a4b22406f254b3bb07b71c879d43b0c7d7016981889a3b66d50f1482a4ceeef",
+        "sha256": "6e910a192d4cb9a7fc0d77f60de427213baa8bca26fffe5ba53127b35ea5eb80",
         "required": true
       },
       {
@@ -761,7 +761,7 @@
       },
       {
         "url": "./js/core/app-data.js",
-        "sha256": "7a4b22406f254b3bb07b71c879d43b0c7d7016981889a3b66d50f1482a4ceeef",
+        "sha256": "6e910a192d4cb9a7fc0d77f60de427213baa8bca26fffe5ba53127b35ea5eb80",
         "required": true
       },
       {
@@ -1691,7 +1691,7 @@
       },
       {
         "url": "./js/modules/hf9-features.js?v=9.4.23-r67-hf67",
-        "sha256": "c46b038414936978efc2e5c08d6f0b5c0575b5850aba68a656697bf5e7fdcd19",
+        "sha256": "9480217cb22cf20f20e844188fc7f79baaa37cac45bc758760e159976044ee7d",
         "required": true
       },
       {
