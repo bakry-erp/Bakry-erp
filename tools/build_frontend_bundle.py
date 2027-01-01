@@ -21,8 +21,8 @@ EXCLUDED_SUFFIXES = {".pyc", ".pyo", ".map", ".md", ".txt", ".log"}
 
 
 def build(output=None):
-    # Bakry AI is a deterministic, data-only SQLite assistant. No inference
-    # runtime, model, or external AI resource is downloaded or bundled.
+    # Optional llama.cpp runtimes and GGUF models are external user-selected files.
+    # Never download or bundle executable AI runtimes during packaging.
     destination = Path(output) if output else ROOT / "frontend_bundle.zip"
     if not destination.is_absolute(): destination = ROOT / destination
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -88,7 +88,7 @@ def build(output=None):
             raise RuntimeError("HF24.1 authorized treasury cleanup cascade missing from frontend bundle")
         if "للقسط" not in bundled_reconciliation or "!saleInstallments.length" not in bundled_reconciliation:
             raise RuntimeError("HF22 legacy receipt matching fixes missing from frontend bundle")
-        if "9.4.23-r67-hf67" not in bundled_worker or "9.4.23-r67" not in bundled_bridge or "-hf67" not in bundled_bridge:
+        if "9.4.22-r66-hf66" not in bundled_worker or "9.4.22-r66" not in bundled_bridge or "-hf66" not in bundled_bridge:
             raise RuntimeError("HF30 SQLite worker/bridge cache-busting references missing from frontend bundle")
         bundled_sales_full = archive.read("js/modules/sales.js").decode("utf-8")
         bundled_full_cancel_storage = archive.read("js/data/sqlite-storage-engine.js").decode("utf-8")
@@ -151,10 +151,8 @@ def build(output=None):
         if hf9_pages_start >= 0 and "key:'purchases'" in hf9_features[hf9_pages_start:hf9_pages_end]:
             raise RuntimeError("HF32 purchases page is still registered as an additive HF9 page")
         ai_ui = archive.read("js/modules/bakry-ai.js").decode("utf-8")
-        if "writePref(MEMORY,messages)" not in ai_ui or "searchMemory(query)" not in ai_ui:
-            raise RuntimeError("HF67 local SQLite conversation memory/search integration missing")
-        if any(token in ai_ui.lower() for token in ("desktoprequest", "local-ai/", "llama-cli", ".gguf", "modelpath", "runnerpath")):
-            raise RuntimeError("HF67 data-only assistant must not depend on a model/runtime service")
+        if "memory/index" not in ai_ui or "memory/search" not in ai_ui:
+            raise RuntimeError("HF32 local conversation memory indexing/search integration missing")
     print("Frontend bundle:", destination, "files:", len(files), "bytes:", destination.stat().st_size)
     return destination
 
