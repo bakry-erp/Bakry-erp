@@ -23,7 +23,7 @@ test('HF62 customer statement calculates all contracts and splits due/future bal
     installments: [
       { id: 101, saleId: 11, installmentNumber: 1, amount: 1000, paidAmount: 1000, dueDate: '2026-10-01', status: 'paid' },
       { id: 102, saleId: 11, installmentNumber: 2, amount: 2000, paidAmount: 500, dueDate: '2026-12-01', status: 'partial' },
-      { id: 103, saleId: 11, installmentNumber: 3, amount: 1000, paidAmount: 0, dueDate: '2027-01-01', status: 'pending' }
+      { id: 103, saleId: 11, installmentNumber: 3, amount: 1000, paidAmount: 0, dueDate: '2099-01-01', status: 'pending' }
     ],
     transactions: [
       { id: 1, saleId: 11, type: 'قبض', category: 'مقدم قسط', amount: 2000, date: '2026-09-01' },
