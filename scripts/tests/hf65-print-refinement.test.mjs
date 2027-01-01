@@ -64,6 +64,7 @@ test('HF66 release, invoice, cache, worker and Windows installer identities are 
   const modernWorkflow = read('.github/workflows/build-windows-exe.yml');
   const legacyWorkflow = read('.github/workflows/build-windows7-exe.yml');
   const historicalPublishWorkflow = read('.github/workflows/publish-v9.4.22-r6.6-hf66-direct.yml');
+  const publishWorkflow = read('.github/workflows/publish-v9.4.23-r6.7-hf67-direct.yml');
 
   assert.equal(release.version, '9.4.23');
   assert.equal(release.displayVersion, 'V9.4.23');
@@ -100,4 +101,9 @@ test('HF66 release, invoice, cache, worker and Windows installer identities are 
   assert.ok(historicalPublishWorkflow.includes('assert manifest.get("hotfixRevision") == 66'));
   assert.ok(historicalPublishWorkflow.includes('bakry-erp-local-v9422-r66-hf66'));
   assert.ok(historicalPublishWorkflow.includes('hotfixRevision: 66'));
+  assert.ok(publishWorkflow.includes('[publish-hf67]'));
+  assert.ok(publishWorkflow.includes('V9.4.23-R6.7-HF67'));
+  assert.ok(publishWorkflow.includes('assert manifest.get("hotfixRevision") == 67'));
+  assert.ok(publishWorkflow.includes('bakry-erp-local-v9423-r67-hf67'));
+  assert.ok(publishWorkflow.includes('hotfixRevision: 67'));
 });
