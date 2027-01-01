@@ -92,6 +92,8 @@ def test_requested_pages_share_a_revision_aware_startup_warmup():
     assert "this.preloadBusinessPageData().catch" in data
     assert "await this.preloadBusinessPageData?.()" in navigation
     assert "async function getSnapshot(names, options = {})" in data
+    assert "const before = new Map(selected.map(name => [name, revisions.get(name) || 0]))" in data
+    assert "const invalidatedDuringRead = selected.some" in data
 
 
 def test_completed_installment_and_delinquency_pages_reuse_shared_snapshots():
