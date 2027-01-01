@@ -116,10 +116,14 @@ test('Bakry AI can query supplier, stock, purchase and treasury records through 
   for (const store of ['suppliers','supplier_dues','purchases','purchase_items','units','products','transactions','branches']) {
     assert.ok(source.includes("readLocalStore('" + store + "')"), 'missing program data store: ' + store);
   }
-  assert.match(source, /verifiedLocalAnswer:verifiedAnswer/);
-  assert.match(source, /evidenceKind:'verified-local-records'/);
-  assert.match(source, /readOnly:true/);
-  assert.match(source, /verified SQLite answer instead of replacing it/);
+  assert.match(source, /async function queryLocalProgramEntityAnswer\(question\)/);
+  assert.match(source, /async function queryLocalProgramAnswer\(question\)/);
+  assert.match(source, /const asksSupplier=/);
+  assert.match(source, /const asksProduct=/);
+  assert.match(source, /const asksPurchase=/);
+  assert.match(source, /const asksTreasury=/);
+  assert.match(source, /readOnly: true/);
+  assert.doesNotMatch(source, /desktopRequest|\/api\/local-ai\//);
 });
 
 test('Bakry AI classifies detail and guarantor questions as local showroom data requests', () => {
@@ -160,7 +164,7 @@ test('Bakry AI resolves named records and report-style phrasing without a leadin
   assert.match(source, /const namedRecord =/);
   assert.match(source, /\(\?:العميل\|عميل\|الضامن\|ضامن\|المورد\|مورد/);
   assert.match(source, /تقرير\|ملخص\|حساب/);
-  assert.ok(source.indexOf('const detailedCustomerAnswer = needsData ? await queryLocalProgramAnswer(question)') < source.indexOf('const summary = needsData && !detailedCustomerAnswer'));
+  assert.ok(source.indexOf('const detailedAnswer=needsData?await queryLocalProgramAnswer(question):null') < source.indexOf('const summary=needsData&&!detailedAnswer'));
 });
 
 test('monthly dues report defaults to current month on first open', () => {
@@ -1697,9 +1701,12 @@ test('Bakry AI hides private contact numbers for non-admin users and keeps SQLit
   assert.match(source, /maskPlain\(address\)/);
   assert.match(source, /reveal\(row\.phone\)/);
   assert.match(source, /currentAiRole\(\)==='admin'.*الهاتف محجوب حسب الصلاحية/);
-  assert.match(source, /if \(result\.available && result\.answer\)/);
-  assert.match(source, /dataContext:needsData/);
-  assert.match(source, /verifiedLocalAnswer:verifiedAnswer/);
+  assert.match(source, /const reveal = value => adminView/);
+  assert.match(source, /currentAiRole\(\)==='admin'/);
+  assert.match(source, /الهاتف محجوب حسب الصلاحية/);
+  assert.match(source, /async function queryLocalProgramAnswer\(question\)/);
+  assert.match(source, /await queryLocalCustomerAnswer\(question\)/);
+  assert.doesNotMatch(source, /desktopRequest|dataContext:needsData|verifiedLocalAnswer/);
   assert.doesNotMatch(source, /detailedCustomerAnswer \+ '\\\\n\\\\n'/);
 });
 
@@ -1734,7 +1741,7 @@ test('Bakry AI resolves a bare Arabic customer name only after asking the user t
   const source = read('js/modules/bakry-ai.js');
   assert.ok(source.includes('function isCustomerNameFollowUp'));
   assert.ok(source.includes('clarificationAsked'));
-  assert.ok(source.includes('const customerFollowUpAnswer = needsData && customerNameFollowUp'));
+  assert.match(source, /const customerFollowUpAnswer\s*=\s*needsData\s*&&\s*customerNameFollowUp/);
   assert.match(source, /customerFollowUpAnswer = needsData && customerNameFollowUp[\s\S]{0,100}queryLocalCustomerAnswer\(question, true\)/);
   assert.ok(source.includes('allowBareName ||'));
   assert.ok(source.includes('return words.every(word => /^[\\u0600-\\u06FF]+$/.test(word))'));
