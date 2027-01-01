@@ -16,6 +16,6 @@ test('HF61 monthly dues report has separate palettes for all three themes',()=>{
 });
 test('HF61 entry points and release identity are aligned',()=>{
  const html=read('../../index.html'),app=read('../../js/core/app-release.js'),manifest=JSON.parse(read('../../release.json'));
- assert.ok(html.includes('hf61-purchase-monthly-ui.css?v=9.4.22-r66-hf66'));assert.match(app,/hotfixRevision: 66/);
- assert.equal(manifest.hotfixRevision,66);assert.equal(manifest.cacheName,'bakry-erp-local-v9422-r66-hf66');assert.equal(manifest.assets.resourceSetVersion,'9.4.22-r66-hf66');
+ assert.ok(html.includes('hf61-purchase-monthly-ui.css?v=9.4.23-r67-hf67'));assert.match(app,/hotfixRevision: 67/);
+ assert.equal(manifest.hotfixRevision,67);assert.equal(manifest.cacheName,'bakry-erp-local-v9423-r67-hf67');assert.equal(manifest.assets.resourceSetVersion,'9.4.23-r67-hf67');
 });
