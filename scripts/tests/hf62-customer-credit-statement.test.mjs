@@ -71,10 +71,28 @@ test('HF62 search clear and hide keep the cached customer directory intact', () 
   assert.match(read('css/hf9-customer-statement.css'), /\.hf9-credit-tabs-nav button\.is-active/);
 });
 
-test('HF62 credit statement tab and all requested data sections are wired', () => {
+test('HF67 comprehensive statement prints the account summary and contract tables without movement sections', () => {
   const source = read('js/modules/hf9-features.js');
-  for (const phrase of ['كشف الحساب الشامل للعميل', 'المقدم المسجل', 'الأقساط المسددة', 'المستحق حتى اليوم', 'الأقساط القادمة', 'الضامن المرتبط بهذا العقد', 'سندات القبض والمرتجعات']) {
-    assert.ok(source.includes(phrase), `missing statement section: ${phrase}`);
+  const dataStart = source.indexOf('function customerStatementData(profile, data)');
+  const printStart = source.indexOf('function renderCustomerStatement(profile,data)');
+  const dataEnd = source.indexOf('function renderCustomerStatement(profile,data)', dataStart);
+  const printEnd = source.indexOf('async function getCreditPageData', printStart);
+  assert.ok(dataStart >= 0 && dataEnd > dataStart && printEnd > printStart);
+  const dataModel = source.slice(dataStart, dataEnd);
+  const printable = source.slice(printStart, printEnd);
+  for (const phrase of ['receiptTransactions', 'returnTransactions', 'reversalTransactions', 'historicalTransactions']) {
+    assert.ok(dataModel.includes(phrase), `internal account data missing: ${phrase}`);
   }
+  for (const phrase of ['كشف الحساب الشامل للعميل', 'إجمالي العقود', 'المقدم المسجل', 'الأقساط المسددة', 'المستحق حتى اليوم', 'الأقساط القادمة', 'الضامن المرتبط بهذا العقد']) {
+    assert.ok(printable.includes(phrase), `missing printed statement detail: ${phrase}`);
+  }
+  assert.match(printable, /hf9-statement-summary-page/);
+  assert.match(printable, /hf9-statement-contracts-page/);
+  assert.match(printable, /const contractMarkup=statement\.contracts\.map/);
+  assert.match(printable, /hf9-statement-signatures/);
+  assert.doesNotMatch(printable, /سندات القبض|المرتجعات|الحركات المرتبطة|hf9-statement-note/);
   assert.match(source, /printCustomerStatement\(\)[\s\S]*BakryPrintManager\?\.printElement/);
+  const printCss = read('css/hf66-unified-print.css');
+  assert.match(printCss, /hf9-statement-summary-page[\s\S]*page-break-after:always/);
+  assert.match(printCss, /hf9-statement-signatures[\s\S]*break-inside:avoid/);
 });
