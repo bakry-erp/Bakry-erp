@@ -74,11 +74,11 @@ test('monthly dues printing uses an in-app preview and never opens a blank tab',
 test('HF55 manifest pins changed offline resources and preserves SQLite/runtime contracts', async () => {
   const manifest = JSON.parse(await read('release.json'));
   console.log('[HF63 manifest index entry]', JSON.stringify(manifest.assets.resources.filter(item => item.url.split('?')[0] === './index.html')));
-  assert.equal(manifest.version, '9.4.22');
-  assert.equal(manifest.release, 'R6.6');
-  assert.equal(manifest.hotfixRevision, 66);
-  assert.equal(manifest.cacheName, 'bakry-erp-local-v9422-r66-hf66');
-  assert.equal(manifest.assets.resourceSetVersion, '9.4.22-r66-hf66');
+  assert.equal(manifest.version, '9.4.23');
+  assert.equal(manifest.release, 'R6.7');
+  assert.equal(manifest.hotfixRevision, 67);
+  assert.equal(manifest.cacheName, 'bakry-erp-local-v9423-r67-hf67');
+  assert.equal(manifest.assets.resourceSetVersion, '9.4.23-r67-hf67');
   assert.equal(manifest.assets.resourceCount, manifest.assets.resources.length);
   assert.equal(manifest.schemaVersion, 8);
   assert.equal(manifest.workerProtocol, 13);
