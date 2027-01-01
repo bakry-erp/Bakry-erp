@@ -1,4 +1,4 @@
-/* Bakry AI — local showroom-data assistant; no inference runtime or model. */
+/* Bakry AI — adaptive local offline assistant UI for V9.4.23 R6.7 HF67. */
 (() => {
   'use strict';
   const PREF = 'bakry-ai-settings-v2';
@@ -24,7 +24,7 @@
     // Hide source/debug lines even in messages restored from older sessions.
     text = text.split(/\r?\n/).filter(line => !/^\s*(?:المصدر|المصادر|source\s*:|references?\s*:)/i.test(line)).join('\n');
     text = text.replace(/\b(?:customers|sales|installments|transactions|units|suppliers|supplier_dues|purchases|purchase_items|collection_notes|audit_logs)\b/gi, '');
-    text = text.replace(/(?:[A-Za-z]:\\[^\s]+|\/[^\s]+\.(?:sqlite|db|json|json))/gi, '');
+    text = text.replace(/(?:[A-Za-z]:\\[^\s]+|\/[^\s]+\.(?:sqlite|db|json|gguf))/gi, '');
     text = text.replace(/\s{2,}/g, ' ').replace(/\n{3,}/g, '\n\n');
     return text.trim();
   }
@@ -42,12 +42,49 @@
   let busy = false;
   let panelOpen = false;
   let initialized = false;
+  let engineStatus = null;
+  let cancelRequested = false;
+  let activeInference = false;
 
   async function readPref(key, fallback) {
     try { const raw = await MotoDB.getLocalPreference(key); return raw ? JSON.parse(raw) : fallback; }
     catch (_) { return fallback; }
   }
   async function writePref(key, value) { await MotoDB.saveLocalPreference(key, JSON.stringify(value)); }
+  function desktopAvailable() {
+    return window.__BAKRY_LOCAL_DESKTOP__ === true && typeof window.BakryDesktopBridge?.getDesktopToken === 'function';
+  }
+  async function desktopRequest(path, body, options = {}) {
+    if (!desktopAvailable()) throw new Error('خدمة المساعد المحلي غير متاحة في هذا الوضع.');
+    const token = await window.BakryDesktopBridge.getDesktopToken();
+    const timeoutMs = Math.max(0, Number(options.timeoutMs) || 0);
+    const controller = timeoutMs && typeof AbortController === 'function' ? new AbortController() : null;
+    let timedOut = false, timeoutHandle = null;
+    if (controller) timeoutHandle = setTimeout(() => {
+      timedOut = true;
+      try { controller.abort(); } catch (_) {}
+    }, timeoutMs);
+    try {
+      const response = await fetch(`/api/local-ai/${path}`, {
+        method: body ? 'POST' : 'GET', cache: 'no-store', credentials: 'same-origin',
+        headers: {'Accept':'application/json','Content-Type':'application/json','X-Bakry-Desktop-Token':token},
+        body: body ? JSON.stringify(body) : undefined,
+        signal: controller ? controller.signal : undefined
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'تعذر تنفيذ الطلب المحلي.');
+      return data;
+    } catch (error) {
+      if (timedOut) {
+        const timeoutError = new Error('انتهت مهلة انتظار الرد المحلي.');
+        timeoutError.name = 'TimeoutError';
+        throw timeoutError;
+      }
+      throw error;
+    } finally {
+      if (timeoutHandle !== null) clearTimeout(timeoutHandle);
+    }
+  }
   async function readLocalStore(name) {
     await MotoDB.ensureReady();
     try {
@@ -114,7 +151,7 @@
     if (/مخزون|متاح|قطع|وحدات/.test(q)) return `المتاح حاليًا في المخزون ${summary.inventoryAvailable.toLocaleString('ar-EG')} قطعة.`;
     if (/مورد/.test(q) && /بيع|مبيعات|مديون|متبقي|حساب/.test(q)) return `عمليات البيع للموردين ${summary.supplierSalesCount.toLocaleString('ar-EG')} عملية، بإجمالي ${money(summary.supplierSalesTotal)}، والمتبقي المستحق للمعرض ${money(summary.supplierSalesReceivable)}. ولا يتم خصمها تلقائيًا من مستحقات الشراء.`;
     if (/عميل|عملاء/.test(q)) return `عندك ${summary.counts.customers.toLocaleString('ar-EG')} سجل عميل و${summary.counts.sales.toLocaleString('ar-EG')} عملية بيع مسجلة.`;
-    return `أنا مساعد محلي لبيانات المعرض فقط. أقدر أراجع لك الأرقام والسجلات المسجلة وأشرح صفحات البرنامج.`;
+    return `أنا معاك ❤️ أقدر أراجع لك أرقام المعرض المتاحة، وأساعدك في الأسئلة العامة لما يكون محرك المحادثة الذكي متاحًا على جهازك. تحب نبدأ بإيه؟`;
   }
   function normalizeCustomerLookup(value) {
     return String(value ?? '').normalize('NFKC').toLocaleLowerCase('ar-EG')
@@ -1009,10 +1046,28 @@
     button?.setAttribute('aria-expanded', panelOpen ? 'true' : 'false');
     if (panelOpen) setTimeout(() => $('bakry-ai-input')?.focus(), 120);
   }
-  function refreshLocalStatus() {
-    const node=$('bakry-ai-local-status'),chatStatus=$('bakry-ai-status');
-    if(node)node.textContent='يقرأ بيانات المعرض مباشرة من SQLite المحلية، دون إنترنت أو محرك استدلال أو نموذج لغوي.';
-    if(chatStatus)chatStatus.textContent='مساعد محلي لبيانات المعرض فقط';
+  async function refreshEngineStatus() {
+    if (!desktopAvailable()) { engineStatus = null; updateEngineStatus(); return; }
+    try { engineStatus = await desktopRequest('status'); }
+    catch (_) { engineStatus = null; }
+    updateEngineStatus();
+  }
+  function updateEngineStatus() {
+    const node = $('bakry-ai-model-status');
+    const chatStatus = $('bakry-ai-status');
+    if (node) {
+      if (!desktopAvailable()) node.textContent = 'المساعدة الأساسية تعمل محليًا؛ المحادثة التوليدية المدمجة متاحة في نسخة Windows EXE.';
+      else if (engineStatus?.runtimeWarning) node.textContent = engineStatus.runtimeWarning;
+      else if (engineStatus?.ready && engineStatus?.selectedModelTier === 'arabic-rag-small') node.textContent = 'نموذج Nawah العربي ومحرك الاستدلال المحلي مدمجان داخل البرنامج ويعملان دون إنترنت.';
+      else if (engineStatus?.ready) node.textContent = 'المحرك والنموذج المحليان جاهزان. المساعد يعمل دون إنترنت.';
+      else if (engineStatus?.runnerAvailable && !engineStatus?.modelAvailable) node.textContent = 'تم العثور على المحرك المدمج، لكن النموذج غير متاح داخل موارد هذا التثبيت.';
+      else if (engineStatus?.device?.recommendedTier === 'rules-only') node.textContent = 'ذاكرة الجهاز المتاحة لا تكفي للمحادثة التوليدية؛ ستظل المساعدة الأساسية وبيانات SQLite متاحة.';
+      else node.textContent = 'جارٍ التحقق من مكونات Bakry AI المدمجة في البرنامج.';
+    }
+    if (chatStatus) chatStatus.textContent = engineStatus?.ready
+      ? 'المحادثة المحلية جاهزة دون إنترنت'
+      : (engineStatus?.runnerAvailable ? 'محرك المساعد المدمج تم اكتشافه' : 'المساعدة المحلية الأساسية متاحة');
+    updateAiPathFields();
   }
   function renderAssistant() {
     let button = $('bakry-ai-fab');
@@ -1025,13 +1080,19 @@
     let panel = $('bakry-ai-panel');
     if (!panel) {
       panel = document.createElement('section'); panel.id = 'bakry-ai-panel'; panel.className = 'bakry-ai-panel'; panel.setAttribute('aria-hidden','true'); panel.setAttribute('dir','rtl');
-      panel.innerHTML = `<header class="bakry-ai-header"><div><span class="bakry-ai-header-icon"><i class="fa-solid fa-robot"></i></span><div><strong>Bakry AI</strong><small>مساعد بيانات المعرض · يعمل محليًا</small></div></div><button type="button" id="bakry-ai-close" aria-label="إغلاق">×</button></header><div id="bakry-ai-messages" class="bakry-ai-messages" aria-live="polite"></div><div id="bakry-ai-status" class="bakry-ai-status">المساعد المحلي جاهز</div><form id="bakry-ai-form" class="bakry-ai-form"><textarea id="bakry-ai-input" rows="2" maxlength="4000" placeholder="اسأل عن بيانات المعرض…" required></textarea><button id="bakry-ai-send" type="submit" aria-label="إرسال"><i class="fa-solid fa-paper-plane"></i></button></form><footer class="bakry-ai-footer">قراءة فقط · بيانات SQLite المحلية · لا اتصال خارجي</footer>`;
+      panel.innerHTML = `<header class="bakry-ai-header"><div><span class="bakry-ai-header-icon"><i class="fa-solid fa-robot"></i></span><div><strong>Bakry AI</strong><small>مساعدك الشخصي · يعمل محليًا</small></div></div><button type="button" id="bakry-ai-close" aria-label="إغلاق">×</button></header><div id="bakry-ai-messages" class="bakry-ai-messages" aria-live="polite"></div><div id="bakry-ai-status" class="bakry-ai-status">المساعد المحلي جاهز</div><form id="bakry-ai-form" class="bakry-ai-form"><textarea id="bakry-ai-input" rows="2" maxlength="4000" placeholder="قولّي اللي في بالك…" required></textarea><button id="bakry-ai-cancel" class="bakry-ai-cancel" type="button" hidden aria-label="إيقاف الرد">إيقاف</button><button id="bakry-ai-send" type="submit" aria-label="إرسال"><i class="fa-solid fa-paper-plane"></i></button></form><footer class="bakry-ai-footer">محادثة محلية · لا يتم تعديل بيانات المعرض تلقائيًا</footer>`;
       document.body.appendChild(panel);
       $('bakry-ai-close').addEventListener('click', () => setOpen(false));
+      $('bakry-ai-cancel').addEventListener('click', requestCancel);
       const form = $('bakry-ai-form');
       const input = $('bakry-ai-input');
       form.addEventListener('submit', sendMessage);
       input.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && busy && desktopAvailable()) {
+          event.preventDefault();
+          requestCancel();
+          return;
+        }
         handleComposerKeydown(event, form, sendMessage);
       });
     }
@@ -1039,7 +1100,7 @@
     button.setAttribute('aria-hidden', settings.enabled ? 'false' : 'true');
     if (!settings.enabled) setOpen(false);
     renderMessages();
-    refreshLocalStatus();
+    updateEngineStatus();
   }
   function normalizeIntentText(value) {
     return String(value || '').normalize('NFKC').toLocaleLowerCase('ar-EG')
@@ -1119,59 +1180,166 @@
       ? 'اتفضل، فتحتلك الصفحة.'
       : 'الصفحة دي مش متاحة للصلاحيات الحالية.';
   }
-  function localGeneralAnswer(question) {
-    const q=normalizeIntentText(question);
-    if(/^(اهلا|السلام عليكم|صباح الخير|مساء الخير|عامل ايه|ازيك|شكرا|تمام)[؟!. ]*$/.test(q))return 'أهلًا بيك 👋 أنا Bakry AI، مساعد محلي لبيانات معرض البكري.';
-    if(/(?:ما|ايه) الفرق بين البيع النقدي والتقسيط/.test(q))return 'البيع النقدي: قيمة الفاتورة تُدفع وقت الشراء. البيع بالتقسيط: يُسجل مقدم ويتوزع المتبقي على أقساط بمواعيد استحقاق. أقدر أراجع لك تفاصيل أي عقد مسجل في المعرض.';
-    return 'أنا مساعد Bakry AI المحلي. أختص ببيانات معرض البكري المسجلة في قاعدة SQLite وشرح صفحات البرنامج والحسابات البسيطة. لا أقدم إجابات عامة خارج نطاق المعرض ولا أستخدم محركًا أو نموذجًا لغويًا.';
+  async function requestCancel() {
+    if (!busy || cancelRequested || !activeInference || !desktopAvailable()) return;
+    cancelRequested = true;
+    const status = $('bakry-ai-status');
+    const cancelButton = $('bakry-ai-cancel');
+    if (status) status.textContent = 'جارٍ إيقاف الرد المحلي…';
+    if (cancelButton) cancelButton.disabled = true;
+    try { await desktopRequest('cancel', {}, {timeoutMs:5000}); } catch (_) {}
   }
   async function sendMessage(event) {
     event?.preventDefault?.();
-    const input=$('bakry-ai-input'),question=String(input?.value||'').trim();
-    if(!question||busy)return false;
-    busy=true;input.value='';
-    const navigationIntent=resolveNavigationIntent(question);
-    const customerNameFollowUp=isCustomerNameFollowUp(question);
-    const followUp=isFollowUpQuestion(question)||customerNameFollowUp;
-    const history=followUp?messages.slice(-2).map(item=>({role:item.role,content:item.text})):[];
-    const priorDataQuestion=customerNameFollowUp||(followUp&&history.some(item=>item.role==='user'&&needsShowroomContext(item.content)));
-    const calculationAnswer=localInstallmentCalculation(question);
-    const needsData=!navigationIntent&&!calculationAnswer&&!explicitlyGeneralQuestion(question)&&(needsShowroomContext(question)||priorDataQuestion);
-    messages.push({role:'user',text:question,at:new Date().toISOString()});renderMessages();
-    const send=$('bakry-ai-send');if(send)send.disabled=true;
-    const status=$('bakry-ai-status');if(status)status.textContent='براجع بيانات المعرض المحلية…';
+    const input = $('bakry-ai-input');
+    const question = String(input?.value || '').trim();
+    if (!question || busy) return false;
+    busy = true; cancelRequested = false; input.value = ''; 
+    const navigationIntent = resolveNavigationIntent(question);
+    const customerNameFollowUp = isCustomerNameFollowUp(question);
+    const followUp = isFollowUpQuestion(question) || customerNameFollowUp;
+    const history = followUp ? messages.slice(-2).map(item => ({role:item.role,content:item.text})) : [];
+    const priorDataQuestion = customerNameFollowUp || (followUp && history.some(item => item.role === 'user' && needsShowroomContext(item.content)));
+    const calculationAnswer = localInstallmentCalculation(question);
+    const needsData = !navigationIntent && !calculationAnswer && !explicitlyGeneralQuestion(question) && (needsShowroomContext(question) || priorDataQuestion);
+    // Route verified showroom answers through the local language model as evidence.
+    // Previously every data question bypassed inference entirely, so Bakry AI could
+    // only return a canned/deterministic string and never explain or connect facts.
+    activeInference = desktopAvailable() && Boolean(engineStatus?.ready);
+    messages.push({role:'user',text:question,at:new Date().toISOString()}); renderMessages();
+    const send = $('bakry-ai-send'); if (send) send.disabled = true;
+    const cancelButton = $('bakry-ai-cancel');
+    if (cancelButton) { cancelButton.hidden = !activeInference; cancelButton.disabled = false; }
+    const status = $('bakry-ai-status'); if (status) status.textContent = 'بفكر في سؤالك…';
+    const waitHintTimer = setTimeout(() => {
+      if (busy && activeInference && !cancelRequested && status) status.textContent = 'لسه بجهّز الرد المحلي. تقدر توقفه من زر «إيقاف»؛ وبيانات المعرض آمنة.';
+    }, 12000);
     try {
-      if(navigationIntent){
-        const navigationAnswer=await executeNavigationIntent(navigationIntent);
+      if (navigationIntent) {
+        const navigationAnswer = await executeNavigationIntent(navigationIntent);
         messages.push({role:'assistant',text:navigationAnswer,at:new Date().toISOString()});
-      } else {
-        const pageHelpAnswer = !needsData ? localProgramHelpAnswer(question) : null;
-        const detailedCustomerAnswer = needsData ? await queryLocalProgramAnswer(question) : null;
-        const customerFollowUpAnswer = needsData && customerNameFollowUp ? await queryLocalCustomerAnswer(question,true) : null;
-        const selectedDetailedCustomerAnswer = customerFollowUpAnswer || detailedCustomerAnswer;
-        const formattedDetailedCustomerAnswer = selectedDetailedCustomerAnswer ? formatLocalAnswerForQuestion(question,selectedDetailedCustomerAnswer) : null;
-        const summary = needsData && !detailedCustomerAnswer ? (customerFollowUpAnswer ? {} : await loadDataSummary()) : {};
-        const answer=needsData?(formattedDetailedCustomerAnswer||localAnswer(question,summary)):(calculationAnswer||pageHelpAnswer||localGeneralAnswer(question));
-        const safeAnswer=sanitizeChatText(answer);
-        if(safeAnswer)messages.push({role:'assistant',text:safeAnswer,at:new Date().toISOString()});
-        if(status)status.textContent=needsData?'تمت الإجابة من بيانات SQLite المحلية دون تعديلها.':'مساعد محلي لبيانات المعرض فقط.';
+        messages = messages.slice(-100);
+        await writePref(MEMORY,messages);
+        return false;
       }
-      messages=messages.slice(-100);await writePref(MEMORY,messages);
-    } catch(error) {
-      console.error('Bakry local data assistant failed:',error);
-      messages.push({role:'assistant',text:'تعذر إكمال قراءة البيانات المحلية الآن. حاول مرة أخرى بعد التأكد من جاهزية قاعدة بيانات المعرض.',at:new Date().toISOString()});
-      messages=messages.slice(-100);try{await writePref(MEMORY,messages);}catch(_){}
+      const pageHelpAnswer = !needsData ? localProgramHelpAnswer(question) : null;
+      const detailedCustomerAnswer = needsData ? await queryLocalProgramAnswer(question) : null;
+      const customerFollowUpAnswer = needsData && customerNameFollowUp
+        ? await queryLocalCustomerAnswer(question, true) : null;
+      const selectedDetailedCustomerAnswer = customerFollowUpAnswer || detailedCustomerAnswer;
+      const formattedDetailedCustomerAnswer = selectedDetailedCustomerAnswer
+        ? formatLocalAnswerForQuestion(question, selectedDetailedCustomerAnswer) : null;
+      const summary = needsData && !detailedCustomerAnswer
+        ? (customerFollowUpAnswer ? {} : await loadDataSummary()) : {};
+      const verifiedAnswer = needsData ? (formattedDetailedCustomerAnswer || localAnswer(question, summary)) : '';
+      let answer = needsData
+        ? verifiedAnswer
+        : (calculationAnswer || pageHelpAnswer || (engineStatus?.ready
+          ? 'جارٍ استخدام المساعد المحلي للإجابة عن سؤالك.'
+          : 'المساعدة المحلية الأساسية جاهزة لبيانات المعرض وشرح صفحات البرنامج والحسابات البسيطة دون نموذج. المحادثة العامة المفتوحة تحتاج نموذجًا لغويًا محليًا جاهزًا على الجهاز.'));
+      if (desktopAvailable() && engineStatus?.ready) {
+        try {
+          const result = await desktopRequest('chat',{
+            prompt:question,
+            // Operational facts are fetched first from permission-aware local
+            // SQLite readers, then supplied to the model as read-only evidence.
+            // If inference is unavailable or unsafe, verifiedAnswer remains intact.
+            dataContext:needsData
+              ? {verifiedLocalAnswer:verifiedAnswer, readOnly:true, evidenceKind:'verified-local-records'}
+              : {},
+            history
+          }, {timeoutMs:160000});
+          if (result.cancelled || cancelRequested) {
+            answer = 'تم إلغاء الرد بناءً على طلبك.';
+          } else if (result.available && result.answer) {
+            answer = result.answer;
+          } else if (status) {
+            status.textContent = needsData
+              ? 'تمت الإجابة من بيانات SQLite المحلية مع احترام صلاحيات الحساب.'
+              : 'المساعدة المحلية الأساسية متاحة على هذا الجهاز.';
+          }
+        } catch (_) {
+          // Keep the verified SQLite answer instead of replacing it with a
+          // generic error or losing the data result when the model fails.
+          if (status) status.textContent = needsData
+            ? 'تمت الإجابة من بيانات SQLite المحلية؛ تعذر تحسين صياغة الرد بالنموذج.'
+            : 'حصلت مشكلة مؤقتة؛ جرّب سؤالًا أقصر.';
+        }
+      } else if (needsData && status) {
+        status.textContent = 'تمت الإجابة من بيانات SQLite المحلية مع احترام صلاحيات الحساب.';
+      }
+      answer = sanitizeChatText(answer);
+      if (answer) messages.push({role:'assistant',text:answer,at:new Date().toISOString()});
+      messages = messages.slice(-100);
+      await writePref(MEMORY,messages);
+      if (desktopAvailable()) {
+        try { await desktopRequest('memory/index',{messages:messages.slice(-20)}); } catch (_) { /* local preference remains the primary memory */ }
+      }
+    } catch (error) {
+      if (error?.name === 'TimeoutError' && desktopAvailable()) {
+        try { await desktopRequest('cancel', {}, {timeoutMs:5000}); } catch (_) {}
+        messages.push({role:'assistant',text:'الرد استغرق وقتًا أطول من الحد الآمن، فأوقفت التشغيل تلقائيًا للحفاظ على سرعة البرنامج. جرّب سؤالًا أقصر؛ بيانات المعرض لم يتم تعديلها.',at:new Date().toISOString()});
+      } else if (cancelRequested) {
+        messages.push({role:'assistant',text:'تم إيقاف الرد بناءً على طلبك. بيانات المعرض لم يتم تعديلها.',at:new Date().toISOString()});
+      } else {
+        messages.push({role:'assistant',text:'حصلت مشكلة مؤقتة أثناء تجهيز الرد. جرّب مرة تانية، وبيانات المعرض لم يتم تعديلها.',at:new Date().toISOString()});
+      }
     } finally {
-      busy=false;if(send)send.disabled=false;renderMessages();
-      if(status&&status.textContent==='براجع بيانات المعرض المحلية…')status.textContent='المساعد المحلي جاهز.';
+      clearTimeout(waitHintTimer);
+      busy = false; cancelRequested = false; activeInference = false; if (send) send.disabled = false;
+      if (cancelButton) { cancelButton.hidden = true; cancelButton.disabled = false; }
+      renderMessages();
+      if (status && status.textContent === 'بفكر في سؤالك…') status.textContent = engineStatus?.ready ? 'جاهز للمحادثة المحلية' : 'المساعدة المحلية الأساسية متاحة';
+      input?.focus();
     }
     return false;
   }
   async function searchMemory(query) {
     const q=String(query||'').trim().toLocaleLowerCase('ar-EG');
     const host=$('bakry-ai-memory-results');if(!host)return;
-    const matches=q?messages.filter(item=>String(item.text||'').toLocaleLowerCase('ar-EG').includes(q)).slice(-30).reverse():messages.slice(-10).reverse();
+    host.textContent='جارٍ البحث…';
+    let matches=[];
+    if (q && desktopAvailable()) {
+      try { const result=await desktopRequest(`memory/search?q=${encodeURIComponent(q)}`); if(result.available) matches=result.results||[]; } catch (_) {}
+    }
+    if (!matches.length) matches=q?messages.filter(item=>String(item.text||'').toLocaleLowerCase('ar-EG').includes(q)).slice(-30).reverse():messages.slice(-10).reverse();
     host.innerHTML=matches.map(item=>`<article><small>${item.role==='user'?'سؤال':'إجابة'} · ${escapeHtml(item.at||'')}</small><p>${escapeHtml(item.text||'')}</p></article>`).join('')||'<small>لا توجد محادثات مطابقة.</small>';
+  }
+  function updateAiPathFields() {
+    const runner = $('bakry-ai-runner-path'), model = $('bakry-ai-model-path');
+    if (runner) runner.value = engineStatus?.runtimePath || '';
+    if (model) model.value = engineStatus?.modelPath || '';
+    const manualPaths = document.querySelector('#bakry-ai-settings-card .bakry-ai-path-settings');
+    if (manualPaths) manualPaths.hidden = true;
+    const autoButton = $('bakry-ai-auto-select');
+    if (autoButton) autoButton.textContent = 'فحص المساعد المدمج';
+    const native = desktopAvailable();
+    ['bakry-ai-pick-runner','bakry-ai-pick-model','bakry-ai-save-paths'].forEach(id => {
+      const button=$(id); if(button) button.disabled=!native;
+    });
+  }
+  async function persistAiPaths() {
+    if (!desktopAvailable()) throw new Error('اختيار مسارات الملفات متاح من نسخة Windows EXE فقط.');
+    const runner=String($('bakry-ai-runner-path')?.value||'').trim();
+    const model=String($('bakry-ai-model-path')?.value||'').trim();
+    if(!runner&&!model) throw new Error('اختر ملف المحرك أولًا؛ ويمكن إضافة النموذج لاحقًا.');
+    const result=await desktopRequest('config',{runner,model});
+    engineStatus=result; updateEngineStatus(); updateAiPathFields();
+    return result;
+  }
+  async function chooseAiPath(kind) {
+    if(!desktopAvailable()) return;
+    const info=$('bakry-ai-settings-status');
+    try {
+      info.textContent=kind==='runner'?'اختر ملف llama-cli.exe من مجلد المحرك…':'اختر ملف النموذج بامتداد GGUF…';
+      const chooser=kind==='runner'?'chooseAiRuntimeFile':'chooseAiModelFile';
+      const picked=await window.BakryDesktopBridge[chooser]();
+      if(!picked?.selected||!picked.path){info.textContent='تم إلغاء اختيار الملف.';return;}
+      const field=$(kind==='runner'?'bakry-ai-runner-path':'bakry-ai-model-path');
+      if(field) field.value=picked.path;
+      await persistAiPaths();
+      info.textContent=kind==='runner'?'تم حفظ محرك التشغيل بنجاح. أضف النموذج لاحقًا.':'تم حفظ النموذج وفحص صيغته بنجاح.';
+    } catch(error) { info.textContent=error?.message||'تعذر اختيار الملف.'; }
   }
   async function saveSettings() {
     const enabled = Boolean($('bakry-ai-enabled')?.checked);
@@ -1181,13 +1349,22 @@
     const state = $('bakry-ai-settings-status'); if (state) state.textContent = enabled ? 'تم تفعيل مساعد Bakry AI.' : 'تم إيقاف المساعد وإخفاء الزر.';
   }
   function addSettingsCard() {
-    const host=$('settings-admin-wrapper');if(!host||$('bakry-ai-settings-card'))return;
-    const card=document.createElement('section');card.id='bakry-ai-settings-card';card.className='card glass-card mb-4 bakry-ai-settings-card';
-    card.innerHTML=`<div class="card-header"><h3><i class="fa-solid fa-robot"></i> مساعد Bakry AI المحلي</h3></div><div class="card-body"><label class="bakry-ai-setting-toggle"><input id="bakry-ai-enabled" type="checkbox"><span><strong>تشغيل المساعد المحلي</strong><small>يظهر زر المساعد عند التفعيل ويختفي عند الإيقاف.</small></span></label><p class="bakry-ai-settings-note">يعتمد المساعد على بيانات المعرض المسجلة في SQLite المحلية وشرح وظائف البرنامج فقط. لا يستخدم محرك استدلال أو نموذجًا لغويًا ولا يتصل بالإنترنت.</p><div class="bakry-ai-auto-model"><div><strong>حالة المساعد المحلي</strong><small id="bakry-ai-local-status">جاهز لقراءة بيانات المعرض.</small></div></div><div class="bakry-ai-memory-search"><label>البحث في محادثاتك<input id="bakry-ai-memory-query" type="search" placeholder="ابحث في المحادثات السابقة"></label><button type="button" class="btn btn-secondary btn-sm" id="bakry-ai-memory-search-btn">بحث</button><div id="bakry-ai-memory-results"></div></div><div class="bakry-ai-settings-actions"><button type="button" class="btn btn-primary" id="bakry-ai-save-settings">حفظ الإعدادات</button><button type="button" class="btn btn-secondary" id="bakry-ai-clear-memory">مسح ذاكرة المحادثات</button></div><p id="bakry-ai-settings-status" role="status" aria-live="polite"></p></div>`;
+    const host = $('settings-admin-wrapper');
+    if (!host || $('bakry-ai-settings-card')) return;
+    const card = document.createElement('section'); card.id = 'bakry-ai-settings-card'; card.className = 'card glass-card mb-4 bakry-ai-settings-card';
+    card.innerHTML = `<div class="card-header"><h3><i class="fa-solid fa-robot"></i> مساعد Bakry AI المحلي</h3></div><div class="card-body"><label class="bakry-ai-setting-toggle"><input id="bakry-ai-enabled" type="checkbox"><span><strong>تشغيل المساعد الذكي</strong><small>يظهر زر المساعد يسار الشاشة عند التفعيل ويختفي عند الإيقاف.</small></span></label><p class="bakry-ai-settings-note">المحرك المحلي ونموذج DigitalAhmed مدمجان داخل حزمة Windows، ويختار البرنامج الإعداد المناسب تلقائيًا حسب الذاكرة ومعمارية الجهاز. لا يحتاج اتصالًا بالإنترنت ولا يغيّر بيانات المعرض تلقائيًا.</p><div class="bakry-ai-auto-model"><div><strong>المحرك والنموذج المدمجان</strong><small id="bakry-ai-model-status">جارٍ فحص إمكانيات الجهاز…</small></div><button type="button" class="btn btn-secondary" id="bakry-ai-auto-select">فحص حالة المساعد</button></div><div class="bakry-ai-path-settings" hidden aria-hidden="true"><label>ملف محرك التشغيل<input id="bakry-ai-runner-path" type="text" readonly placeholder="اختر ملف llama-cli.exe"></label><button type="button" class="btn btn-secondary" id="bakry-ai-pick-runner">اختيار المحرك</button><label>النموذج المدمج<input id="bakry-ai-model-path" type="text" readonly placeholder="يتم اكتشافه تلقائيًا"></label><button type="button" class="btn btn-secondary" id="bakry-ai-pick-model">اختيار النموذج</button><small>تُخفى إعدادات المسارات اليدوية في النسخة المدمجة؛ يجري اكتشاف المحرك والنموذج تلقائيًا.</small><button type="button" class="btn btn-outline-secondary btn-sm" id="bakry-ai-save-paths">حفظ المسارات المحددة</button></div><div class="bakry-ai-memory-search"><label>البحث في محادثاتك<input id="bakry-ai-memory-query" type="search" placeholder="ابحث في المحادثات السابقة"></label><button type="button" class="btn btn-secondary btn-sm" id="bakry-ai-memory-search-btn">بحث</button><div id="bakry-ai-memory-results"></div></div><div class="bakry-ai-settings-actions"><button type="button" class="btn btn-primary" id="bakry-ai-save-settings">حفظ الإعدادات</button><button type="button" class="btn btn-secondary" id="bakry-ai-clear-memory">مسح ذاكرة المحادثات</button></div><p id="bakry-ai-settings-status" role="status" aria-live="polite"></p></div>`;
     host.appendChild(card);
     $('bakry-ai-save-settings').addEventListener('click',saveSettings);
+    $('bakry-ai-pick-runner').addEventListener('click',()=>chooseAiPath('runner'));
+    $('bakry-ai-pick-model').addEventListener('click',()=>chooseAiPath('model'));
+    $('bakry-ai-save-paths').addEventListener('click',async()=>{try{await persistAiPaths();$('bakry-ai-settings-status').textContent='تم حفظ مسارات المساعد محليًا.';}catch(error){$('bakry-ai-settings-status').textContent=error.message||'تعذر حفظ المسارات.';}});
     $('bakry-ai-memory-search-btn').addEventListener('click',()=>searchMemory($('bakry-ai-memory-query').value));
-    $('bakry-ai-clear-memory').addEventListener('click',async()=>{messages=[];await MotoDB.deleteLocalPreference(MEMORY);renderMessages();$('bakry-ai-settings-status').textContent='تم مسح ذاكرة المحادثات المحلية.';});
+    $('bakry-ai-clear-memory').addEventListener('click',async()=>{messages=[];await MotoDB.deleteLocalPreference(MEMORY);if(desktopAvailable()){try{await desktopRequest('memory/clear',{});}catch(_){}}renderMessages();$('bakry-ai-settings-status').textContent='تم مسح ذاكرة المحادثات المحلية.';});
+    $('bakry-ai-auto-select').addEventListener('click',async()=>{
+      const info=$('bakry-ai-model-status'); info.textContent='جارٍ فحص الجهاز والملفات المحلية…';
+      try { const result=await desktopRequest('auto-configure',{}); engineStatus=result; updateEngineStatus(); updateAiPathFields(); if(info)info.textContent=result.ready?'تم تجهيز المحرك والنموذج تلقائيًا.':(result.runnerAvailable?'تم اكتشاف المحرك وحفظه. أضف النموذج اللغوي عند توفره.':'لم يتم العثور على محرك مدمج متوافق مع هذا الجهاز.'); }
+      catch (_) { if(info)info.textContent='تعذر فحص المحرك المحلي في الوقت الحالي.'; }
+    });
   }
   async function init() {
     if (initialized) return; initialized = true;
@@ -1196,10 +1373,11 @@
     addSettingsCard();
     const toggle=$('bakry-ai-enabled'); if(toggle) toggle.checked=Boolean(settings.enabled);
     renderAssistant();
-    refreshLocalStatus();
+    await refreshEngineStatus();
+    updateAiPathFields();
     searchMemory('');
   }
-  window.BakryAI = Object.freeze({open:()=>setOpen(true),close:()=>setOpen(false),isEnabled:()=>Boolean(settings.enabled),refresh:renderAssistant,refreshStatus:refreshLocalStatus,resolveEntityMatches});
+  window.BakryAI = Object.freeze({open:()=>setOpen(true),close:()=>setOpen(false),isEnabled:()=>Boolean(settings.enabled),refresh:renderAssistant,refreshEngineStatus,resolveEntityMatches});
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
 })();
 
