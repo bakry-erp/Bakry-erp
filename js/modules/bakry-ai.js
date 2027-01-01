@@ -1145,12 +1145,12 @@
         const navigationAnswer=await executeNavigationIntent(navigationIntent);
         messages.push({role:'assistant',text:navigationAnswer,at:new Date().toISOString()});
       } else {
-        const pageHelpAnswer=!needsData?localProgramHelpAnswer(question):null;
-        const detailedCustomerAnswer=needsData?await queryLocalProgramAnswer(question):null;
-        const customerFollowUpAnswer=needsData&&customerNameFollowUp?await queryLocalCustomerAnswer(question,true):null;
-        const selectedDetailedCustomerAnswer=customerFollowUpAnswer||detailedCustomerAnswer;
-        const formattedDetailedCustomerAnswer=selectedDetailedCustomerAnswer?formatLocalAnswerForQuestion(question,selectedDetailedCustomerAnswer):null;
-        const summary=needsData&&!detailedCustomerAnswer?(customerFollowUpAnswer?{}:await loadDataSummary()):{};
+        const pageHelpAnswer = !needsData ? localProgramHelpAnswer(question) : null;
+        const detailedCustomerAnswer = needsData ? await queryLocalProgramAnswer(question) : null;
+        const customerFollowUpAnswer = needsData && customerNameFollowUp ? await queryLocalCustomerAnswer(question,true) : null;
+        const selectedDetailedCustomerAnswer = customerFollowUpAnswer || detailedCustomerAnswer;
+        const formattedDetailedCustomerAnswer = selectedDetailedCustomerAnswer ? formatLocalAnswerForQuestion(question,selectedDetailedCustomerAnswer) : null;
+        const summary = needsData && !detailedCustomerAnswer ? (customerFollowUpAnswer ? {} : await loadDataSummary()) : {};
         const answer=needsData?(formattedDetailedCustomerAnswer||localAnswer(question,summary)):(calculationAnswer||pageHelpAnswer||localGeneralAnswer(question));
         const safeAnswer=sanitizeChatText(answer);
         if(safeAnswer)messages.push({role:'assistant',text:safeAnswer,at:new Date().toISOString()});
