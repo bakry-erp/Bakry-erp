@@ -91,60 +91,56 @@ test('monthly collections are read-only, searchable and exportable', async () =>
   assert.match(reports, /لا يغيّر أي رصيد أو سجل/);
 });
 
-test('AI model and source protection disclosures match the shipped package', async () => {
-  const [manifestText, aiReadme, licenses, security, localAi, modelReadme, guide] = await Promise.all([
-    read('desktop/resources/ai/BUNDLE_MANIFEST.json'),
-    read('desktop/resources/ai/README_AR.md'),
-    read('desktop/resources/ai/THIRD_PARTY_LICENSES_AR.md'),
+test('Bakry AI ships as a local SQLite data assistant without model or inference resources', async () => {
+  const [ai, api, ui, nativeBridge, modernBuild, legacyBuild, modernSpec, legacySpec, security, releaseText] = await Promise.all([
+    read('js/modules/bakry-ai.js'),
+    read('desktop/backend/api.py'),
+    read('desktop/ui_server.py'),
+    read('desktop/native_bridge.py'),
+    read('.github/workflows/build-windows-exe.yml'),
+    read('.github/workflows/build-windows7-exe.yml'),
+    read('desktop/BakryERP.spec'),
+    read('desktop/BakryERP-Windows7.spec'),
     read('docs/security/DEFENSE_IN_DEPTH_AR.md'),
-    read('desktop/backend/local_ai.py'),
-    read('desktop/resources/ai/models/README.txt'),
-    read('desktop/resources/ai/knowledge/BAKRY_ERP_GUIDE_AR.md')
+    read('release.json')
   ]);
-  const manifest = JSON.parse(manifestText);
-  const digitalAhmed = manifest.components.find(item => item.id === 'digitalahmed-v3-egyptian-qwen2.5-0.5b-q4-k-m');
-  const nawah = manifest.components.find(item => item.id === 'nawah-50m-rag-support-2k-q8-0');
-  const miniNabd = manifest.components.find(item => item.id === 'mini-nabd-egyptian-style-qwen2.5-1.5b-q4-k-m');
-  assert.ok(digitalAhmed, 'DigitalAhmed V3 is the selected bundled Egyptian-Arabic model');
-  assert.match(digitalAhmed.status, /pinned-download.*SHA-256.*bundled/i);
-  assert.match(digitalAhmed.expectedFile, /DigitalAhmed.*Q4_K_M.*gguf/i);
-  assert.match(digitalAhmed.fineTuning, /Egyptian Arabic instruction dataset/);
-  assert.equal(digitalAhmed.includedIn.length, 4);
-  assert.equal(digitalAhmed.approximateSize, '398 MB');
-  assert.equal(Number(digitalAhmed.maxModelSizeBytes), 400000000);
-  assert.match(digitalAhmed.pinnedFileSha256, /^[a-f0-9]{64}$/i);
-  assert.ok(nawah, 'the compact Nawah RAG model remains documented as optional');
-  assert.match(nawah.status, /not-bundled/i);
-  assert.equal(nawah.includedIn?.length || 0, 0);
-  assert.equal(nawah.approximateSize, '57 MB');
-  assert.ok(Number(nawah.maxModelSizeBytes) < 100000000);
-  assert.match(miniNabd.status, /not-bundled/);
-  assert.match(aiReadme, /Windows 7 x86/);
-  assert.match(aiReadme, /Windows 7 x64/);
-  assert.ok(aiReadme.includes('Windows 10/11 x86'));
-  assert.ok(aiReadme.includes('Windows 10/11 x64'));
-  assert.match(aiReadme, /DigitalAhmed.*Q4_K_M/);
-  assert.match(aiReadme, /398 MB/);
-  assert.match(aiReadme, /حد أقصى 400 ميجابايت/);
-  assert.match(aiReadme, /Nawah.*غير مضمّن/);
-  assert.match(aiReadme, /fork مجتمعي غير رسمي/);
-  assert.match(localAi, /"tier": "egyptian-small"/);
-  assert.match(localAi, /لا تقل إنك أحمد أو تتقمص شخصية صاحب أي نموذج/);
-  assert.ok(localAi.includes('bakry-runtime.json'));
-  assert.match(localAi, /static_linking/);
-  assert.match(localAi, /_answer_numbers_are_grounded/);
-  assert.match(localAi, /أجب عن سؤال العميل بالفصحى اعتماداً فقط/);
-  assert.ok(modelReadme.includes('DigitalAhmed-V3-qwen2.5-0.5B.Q4_K_M.gguf'));
-  assert.match(modelReadme, /لا يلزم تنزيل ملف النموذج على جهاز المستخدم/);
-  const localGuide = manifest.components.find(item => item.id === 'bakry-erp-egyptian-user-guide');
-  assert.ok(localGuide, 'the Arabic program knowledge guide must be packaged');
-  assert.equal(localGuide.includedIn.length, 4);
-  assert.match(localAi, /_load_program_knowledge/);
-  assert.match(guide, /الأقساط والتحصيل/);
-  assert.match(guide, /الخزينة والمحاسبة/);
-  assert.match(guide, /لا تخمّن أرقامًا أو أسماء/);
-  assert.ok(licenses.includes('Apache-2.0'));
-  assert.match(licenses, /MIT/);
+  const release = JSON.parse(releaseText);
+  assert.match(ai, /async function readLocalStore\(name\)/);
+  assert.match(ai, /async function queryLocalProgramAnswer\(question\)/);
+  assert.match(ai, /await writePref\(MEMORY,messages\)/);
+  assert.match(ai, /async function searchMemory\(query\)/);
+  assert.match(ai, /function refreshLocalStatus\(\)/);
+  assert.match(ai, /بيانات معرض البكري المسجلة في SQLite/);
+  assert.doesNotMatch(ai, /desktopRequest|\/api\/local-ai\/|llama-cli|\.gguf|modelPath|runnerPath/);
+  assert.doesNotMatch(api, /LocalAIEngine|local_ai|@app\.(?:get|post)\("\/ai\//);
+  assert.doesNotMatch(ui, /\/api\/local-ai\//);
+  assert.doesNotMatch(nativeBridge, /choose_ai_runtime_file|choose_ai_model_file|llama-cli|\.gguf/i);
+  for (const workflow of [modernBuild, legacyBuild]) {
+    assert.doesNotMatch(workflow, /llama\.cpp|DigitalAhmed|prepare_ai_model|prepare_ai_runtimes|package_ai_runtime|runtime_target/);
+    assert.match(workflow, /arch: x64/);
+    assert.match(workflow, /arch: x86/);
+  }
+  assert.match(modernBuild, /python-version: "3.12"/);
+  assert.match(legacyBuild, /python-version: "3.8.10"/);
+  assert.match(legacyBuild, /PyInstaller 5\.13\.2/);
+  for (const spec of [modernSpec, legacySpec]) {
+    assert.doesNotMatch(spec, /resources\/ai|ai_resources/);
+    assert.match(spec, /sqlite_root\.rglob/);
+  }
+  for (const removed of [
+    'desktop/backend/local_ai.py',
+    'desktop/backend/ai_memory.py',
+    'desktop/resources/ai/BUNDLE_MANIFEST.json',
+    'desktop/resources/ai/models/README.txt',
+    'desktop/resources/ai/knowledge/BAKRY_ERP_GUIDE_AR.md',
+    'tools/prepare_ai_model.py',
+    'tools/prepare_ai_runtimes.py',
+    'tools/package_ai_runtime.py'
+  ]) {
+    await assert.rejects(read(removed), {code:'ENOENT'}, 'removed model/runtime file should be absent: '+removed);
+  }
+  assert.match(release.notes[0], /مساعد محلي قائم على قواعد قراءة SQLite فقط/);
+  assert.match(release.notes[0], /إزالة النموذج والمحرك/);
   assert.match(security, /يمكن استخراج ZIP وقراءة الشيفرة/);
   assert.match(security, /لا نغيّر طريقة بناء EXE/);
 });
@@ -169,16 +165,18 @@ test('Bakry AI uses the authoritative treasury calculator for cash and bank bala
 });
 
 
-test('existing AI, guarantor risk, treasury review and trial notice modules remain present', async () => {
-  const [ai, localAi, features, treasury, cloud] = await Promise.all([
+test('local Bakry AI, guarantor risk, treasury review and trial notice modules remain present', async () => {
+  const [ai, api, features, treasury, cloud] = await Promise.all([
     read('js/modules/bakry-ai.js'),
-    read('desktop/backend/local_ai.py'),
+    read('desktop/backend/api.py'),
     read('js/modules/hf9-features.js'),
     read('js/modules/treasury-reconciliation.js'),
     read('js/cloud-sync.js')
   ]);
   assert.match(ai, /MotoDB/);
-  assert.match(localAi, /networkRequired/);
+  assert.match(ai, /async function queryLocalProgramAnswer/);
+  assert.match(ai, /readLocalStore\('customers'\)|MotoDB\.getSnapshot\(\['customers'\]\)/);
+  assert.doesNotMatch(api, /LocalAIEngine|local_ai|\/ai\//);
   assert.match(features, /renderGuarantorRisk/);
   assert.match(features, /purchases-page|hf9-purchases/i);
   assert.match(treasury, /createLocalBackupSnapshot/);
