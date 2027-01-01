@@ -89,6 +89,7 @@ class DesktopNativeBridge:
             "choose_case_image_folder", "get_case_image_folder_status",
             "get_app_data_location", "get_native_status",
             "choose_backup_directory", "get_backup_directory_status",
+            "choose_ai_runtime_file", "choose_ai_model_file",
             "clear_backup_directory", "mirror_backup_file", "save_backup_file", "save_change_journal_file",
         }
         name = str(method or "")
@@ -309,6 +310,39 @@ class DesktopNativeBridge:
         self._write_desktop_preferences(preferences)
         return self.get_backup_directory_status()
 
+
+    def choose_ai_runtime_file(self) -> dict:
+        """Open a native picker for the local llama.cpp CLI executable."""
+        import webview
+        selected = self._dialog_path(
+            webview.OPEN_DIALOG, directory=str(Path.home() / "Downloads"),
+            allow_multiple=False,
+            file_types=("Windows executables (*.exe)", "All files (*.*)"),
+        )
+        if not selected:
+            return {"selected": False, "cancelled": True, "path": ""}
+        target = Path(selected).expanduser().resolve()
+        if not target.is_file() or target.name.lower() not in {"llama-completion.exe", "llama-cli.exe", "llama.exe"}:
+            raise ValueError("اختر llama-completion.exe أو llama-cli.exe أو llama.exe من مجلد المحرك.")
+        return {"selected": True, "path": str(target), "filename": target.name}
+
+    def choose_ai_model_file(self) -> dict:
+        """Open a native picker for one valid GGUF language model."""
+        import webview
+        selected = self._dialog_path(
+            webview.OPEN_DIALOG, directory=str(Path.home() / "Downloads"),
+            allow_multiple=False,
+            file_types=("GGUF language models (*.gguf)", "All files (*.*)"),
+        )
+        if not selected:
+            return {"selected": False, "cancelled": True, "path": ""}
+        target = Path(selected).expanduser().resolve()
+        if not target.is_file() or target.suffix.lower() != ".gguf" or target.stat().st_size < 16:
+            raise ValueError("اختر ملف نموذج GGUF صالحًا.")
+        with target.open("rb") as stream:
+            if stream.read(4) != b"GGUF":
+                raise ValueError("الملف المحدد ليس نموذج GGUF صالحًا.")
+        return {"selected": True, "path": str(target), "filename": target.name, "bytes": target.stat().st_size}
 
     def clear_backup_directory(self) -> dict:
         preferences = self._read_desktop_preferences()
