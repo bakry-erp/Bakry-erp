@@ -39,7 +39,7 @@ if not bundle_file.is_file():
     raise SystemExit("Frontend bundle is missing. Run tools/build_frontend_bundle.py first.")
 sqlite_root = ROOT / "database" / "sqlite"
 datas = [(str(bundle_file), "resources")]
-# Optional offline AI resources are frozen beside thefor source_file in sqlite_root.rglob("*"):
+for source_file in sqlite_root.rglob("*"):
     if source_file.is_file() and source_file.suffix.lower() not in {".pyc", ".pyo"}:
         relative_parent = source_file.relative_to(sqlite_root).parent
         datas.append((str(source_file), (Path("database/sqlite") / relative_parent).as_posix()))
