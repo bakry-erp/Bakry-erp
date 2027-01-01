@@ -71,7 +71,7 @@ test('HF62 search clear and hide keep the cached customer directory intact', () 
   assert.match(read('css/hf9-customer-statement.css'), /\.hf9-credit-tabs-nav button\.is-active/);
 });
 
-test('HF67 comprehensive statement prints the account summary and contract tables without movement sections', () => {
+test('HF67 comprehensive statement prints account tables and hides movement sections from paper only', () => {
   const source = read('js/modules/hf9-features.js');
   const dataStart = source.indexOf('function customerStatementData(profile, data)');
   const printStart = source.indexOf('function renderCustomerStatement(profile,data)');
