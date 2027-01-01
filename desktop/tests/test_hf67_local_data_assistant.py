@@ -108,5 +108,7 @@ def test_customer_statement_print_has_summary_first_tables_then_final_signatures
     assert "hf9-statement-summary-page" in statement
     assert "hf9-statement-contracts-page" in statement
     assert "hf9-statement-signatures" in statement
+    assert "const contractMarkup=statement.contracts.map" in statement
+    assert "${contractMarkup}" in statement
     for forbidden in ("سندات القبض", "المرتجعات", "الحركات المرتبطة", "hf9-statement-note"):
         assert forbidden not in statement
