@@ -96,8 +96,8 @@ test('HF66 release, invoice, cache, worker and Windows installer identities are 
     assert.ok(workflow.includes('V9.4.23-R6.7-HF67'));
   }
   assert.ok(historicalPublishWorkflow.includes('[publish-hf66]'));
-  assert.ok(publishWorkflow.includes('V9.4.22-R6.6-HF66'));
-  assert.ok(publishWorkflow.includes('assert manifest.get("hotfixRevision") == 66'));
-  assert.ok(publishWorkflow.includes('bakry-erp-local-v9422-r66-hf66'));
-  assert.ok(publishWorkflow.includes('hotfixRevision: 66'));
+  assert.ok(historicalPublishWorkflow.includes('V9.4.22-R6.6-HF66'));
+  assert.ok(historicalPublishWorkflow.includes('assert manifest.get("hotfixRevision") == 66'));
+  assert.ok(historicalPublishWorkflow.includes('bakry-erp-local-v9422-r66-hf66'));
+  assert.ok(historicalPublishWorkflow.includes('hotfixRevision: 66'));
 });
