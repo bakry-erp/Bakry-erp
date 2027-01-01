@@ -1094,7 +1094,7 @@
       requested.replace(/^اداره /, '') === item.label);
     if (found) return {route:found.route, dynamic:true};
     // A matching but hidden sidebar item is an explicit permission denial,
-    // not a reason to ask the language model to guess or bypass navigation.
+    // not a reason to ask the assistant to guess or bypass navigation.
     const hidden = [...document.querySelectorAll('.menu-item[data-tab]')].find(item => {
       const label = normalizeIntentText(item.textContent || '');
       return label === requested || label.replace(/^اداره /, '') === requested ||
@@ -1122,8 +1122,6 @@
     const q=normalizeIntentText(question);
     if(/^(اهلا|السلام عليكم|صباح الخير|مساء الخير|عامل ايه|ازيك|شكرا|تمام)[؟!. ]*$/.test(q))
       return 'أهلًا بيك، أنا Bakry AI مساعد بيانات معرض البكري المحلي.';
-    if(/(?:ما|ايه) الفرق بين البيع النقدي والتقسيط/.test(q))
-      return 'البيع النقدي تُسدد قيمته وقت الشراء، أما التقسيط فيُسجل له مقدم وجدول أقساط بمواعيد استحقاق. أقدر أراجع لك تفاصيل العقود المسجلة في المعرض.';
     return 'أنا Bakry AI، مساعد محلي مخصص لبيانات معرض البكري المسجلة في SQLite وشرح وظائف صفحات المعرض. لا أقدم إجابات عامة خارج نطاق بيانات المعرض.';
   }
   async function sendMessage(event) {
@@ -1212,7 +1210,7 @@
     refreshLocalStatus();
     searchMemory('');
   }
-  window.BakryAI = Object.freeze({open:()=>setOpen(true),close:()=>setOpen(false),isEnabled:()=>Boolean(settings.enabled),refresh:renderAssistant,refreshEngineStatus:refreshLocalStatus,refreshStatus:refreshLocalStatus,resolveEntityMatches});
+  window.BakryAI = Object.freeze({open:()=>setOpen(true),close:()=>setOpen(false),isEnabled:()=>Boolean(settings.enabled),refresh:renderAssistant,refreshStatus:refreshLocalStatus,resolveEntityMatches});
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
 })();
 
