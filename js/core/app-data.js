@@ -271,7 +271,16 @@ App.PageData = App.PageData || (() => {
       const entries = await Promise.all(selected.map(async name => [name, await get(name)]));
       return Object.fromEntries(entries);
     }
+    // A cross-tab or local write may invalidate one of these stores while the
+    // SQLite snapshot is being read. Never publish that older snapshot under
+    // the newer cache revision; retry those stores through the guarded reader.
+    const before = new Map(selected.map(name => [name, revisions.get(name) || 0]));
     const snapshot = await MotoDB.getSnapshot(selected);
+    const invalidatedDuringRead = selected.some(name => (revisions.get(name) || 0) !== before.get(name));
+    if (invalidatedDuringRead) {
+      const fresh = await Promise.all(selected.map(async name => [name, await get(name)]));
+      return Object.fromEntries(fresh);
+    }
     for (const name of selected) set(name, Array.isArray(snapshot?.[name]) ? snapshot[name] : []);
     return snapshot;
   }
