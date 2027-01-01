@@ -59,9 +59,13 @@ def test_pyinstaller_specs_package_sqlite_but_no_model_or_runtime_resources():
 
 
 def test_native_bridge_has_no_model_or_runtime_file_picker():
-    source = (ROOT / "desktop/native_bridge.py").read_text(encoding="utf-8")
+    python_source = (ROOT / "desktop/native_bridge.py").read_text(encoding="utf-8")
+    js_source = (ROOT / "js/platform/desktop-native-bridge.js").read_text(encoding="utf-8")
     for forbidden in ("choose_ai_runtime_file", "choose_ai_model_file", "llama-cli", ".gguf"):
-        assert forbidden.lower() not in source.lower()
+        assert forbidden.lower() not in python_source.lower()
+        assert forbidden.lower() not in js_source.lower()
+    for forbidden in ("chooseAiRuntimeFile", "chooseAiModelFile"):
+        assert forbidden not in js_source
 
 
 def test_assistant_navigation_uses_visible_sidebar_pages_and_checks_permissions():
