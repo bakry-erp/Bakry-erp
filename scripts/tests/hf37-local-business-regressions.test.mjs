@@ -1742,7 +1742,7 @@ test('Bakry AI resolves a bare Arabic customer name through local clarification 
   assert.match(source, /function isCustomerNameFollowUp/);
   assert.match(source, /clarificationAsked/);
   assert.match(source, /const customerFollowUpAnswer\s*=\s*needsData\s*&&\s*customerNameFollowUp/);
-  assert.match(source, /customerFollowUpAnswer\s*=\s*needsData\s*&&\s*customerNameFollowUp[\s\S]{0,140}queryLocalCustomerAnswer\(question, true\)/);
+  assert.match(source, /customerFollowUpAnswer\s*=\s*needsData\s*&&\s*customerNameFollowUp[\s\S]{0,140}queryLocalCustomerAnswer\(question,\s*true\)/);
   assert.match(source, /allowBareName\s*\|\|/);
   assert.match(source, /return words\.every\(word => \/\^\[\\u0600-\\u06FF\]\+\$\/\.test\(word\)\)/);
   assert.doesNotMatch(source, /desktopRequest|\/api\/local-ai\//);
