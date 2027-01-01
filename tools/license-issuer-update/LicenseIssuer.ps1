@@ -299,10 +299,10 @@ public static class BakryCngSigner
     $codeOutput.RightToLeft = [System.Windows.Forms.RightToLeft]::No
     $form.Controls.Add($codeOutput)
 
-    $copyButton = Add-Button $form 'نسخ الكود' 25 651 180 38
+    $copyButton = Add-Button $form 'نسخ الكود' 25 711 180 38
     $saveButton = Add-Button $form 'حفظ الكود في ملف TXT' 220 711 220 38
     $clearButton = Add-Button $form 'مسح الحقول' 455 711 145 38
-    $statusLabel = Add-Label $form 'جاهز لإصدار ترخيص مرتبط ببصمة Windows.' 25 760 575 28
+    $statusLabel = Add-Label $form 'جاهز لإصدار ترخيص مرتبط ببصمة Windows للبرنامج المختار.' 25 760 575 28
     $statusLabel.ForeColor = [System.Drawing.Color]::DarkGreen
 
     $planInput.Add_SelectedIndexChanged({
@@ -423,124 +423,6 @@ public static class BakryCngSigner
             $dialog = New-Object System.Windows.Forms.SaveFileDialog
             $dialog.Filter = 'Text File (*.txt)|*.txt'
             $dialog.FileName = if ($appInput.SelectedIndex -eq 1) { 'Hesabak_Local_License.txt' } else { 'Bakry_Local_License.txt' }
-            if ($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
-                [System.IO.File]::WriteAllText($dialog.FileName, $codeOutput.Text, [System.Text.Encoding]::UTF8)
-                $statusLabel.Text = 'تم حفظ الكود في الملف المحدد.'
-            }
-        }
-    })
-    $clearButton.Add_Click({
-        $customerInput.Clear()
-        $idInput.Clear()
-        $codeOutput.Clear()
-        $planInput.SelectedIndex = 1
-        $durationInput.Value = 1
-        $statusLabel.Text = 'تم مسح الحقول.'
-        $statusLabel.ForeColor = [System.Drawing.Color]::DarkGreen
-    })
-
-    [void]$form.ShowDialog()
-} catch {
-    try {
-        Add-Type -AssemblyName System.Windows.Forms
-        [System.Windows.Forms.MessageBox]::Show($_.Exception.Message, 'Bakry ERP License Issuer', [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Error) | Out-Null
-    } catch {
-        Write-Host $_.Exception.Message
-        Read-Host 'اضغط Enter للإغلاق' | Out-Null
-    }
-    exit 1
-}
-) { throw 'بصمة Windows يجب أن تكون 64 خانة SHA-256. انسخ البصمة من شاشة تفعيل نسخة EXE.' }
-            $customer = ([string]$customerInput.Text).Trim()
-            if ([string]::IsNullOrEmpty($customer)) { throw 'اكتب اسم العميل قبل إصدار الكود حتى يسجل في سجل التراخيص.' }
-            if ($customer.Length -gt 160) { throw 'اسم العميل يجب ألا يتجاوز 160 حرفاً.' }
-            $now = [DateTime]::UtcNow
-            $expires = $null
-            $plan = ''
-            $planLabel = ''
-            switch ($planInput.SelectedIndex) {
-                0 { $plan = 'permanent'; $planLabel = 'دائم' }
-                1 { $plan = 'annual'; $planLabel = 'سنوي'; $expires = $now.AddMonths(12) }
-                2 { $plan = 'semiannual'; $planLabel = 'نصف سنوي'; $expires = $now.AddMonths(6) }
-                3 { $plan = 'quarterly'; $planLabel = 'ربع سنوي'; $expires = $now.AddMonths(3) }
-                4 {
-                    $months = [int]$durationInput.Value
-                    if ($months -lt 1 -or $months -gt 120) { throw 'عدد الشهور يجب أن يكون بين 1 و120.' }
-                    $plan = 'custom'; $planLabel = 'مدة مخصصة (' + $months + ' شهر)'; $expires = $now.AddMonths($months)
-                }
-                5 {
-                    $days = [int]$durationInput.Value
-                    if ($days -lt 1 -or $days -gt 3650) { throw 'عدد الأيام يجب أن يكون بين 1 و3650.' }
-                    $plan = 'custom'; $planLabel = 'مدة مخصصة (' + $days + ' يوم)'; $expires = $now.AddDays($days)
-                }
-                default { throw 'اختر مدة الاشتراك أولاً.' }
-            }
-            if (Test-Path -LiteralPath $logPath) {
-                $existingLog = [System.IO.File]::ReadAllText($logPath,[System.Text.Encoding]::UTF8)
-                if ($existingLog.IndexOf('"' + $installId + '"',[StringComparison]::OrdinalIgnoreCase) -ge 0) {
-                    $choice = [System.Windows.Forms.MessageBox]::Show('يوجد إصدار سابق مسجل لهذا Installation ID. الكود الجديد سيكون ترخيصاً بديلاً/تجديداً عند تفعيله، وقد يحل محل الترخيص السابق. هل تريد الاستمرار؟','تأكيد إعادة الإصدار',[System.Windows.Forms.MessageBoxButtons]::YesNo,[System.Windows.Forms.MessageBoxIcon]::Warning)
-                    if ($choice -ne [System.Windows.Forms.DialogResult]::Yes) { throw 'تم إلغاء الإصدار بناءً على اختيارك.' }
-                }
-            }
-            $licenseId = [Guid]::NewGuid().ToString('D').ToLowerInvariant()
-            $nonce = [Guid]::NewGuid().ToString('D').ToLowerInvariant()
-            $issuedAt = Get-UtcStamp $now
-            $expiryJson = 'null'
-            $expiryStamp = 'دائم'
-            if ($null -ne $expires) {
-                $expiryStamp = Get-UtcStamp $expires
-                $expiryJson = '"' + $expiryStamp + '"'
-            }
-            $json = '{"app":"bakry-erp-local","version":1,"licenseId":"' + $licenseId + '","installationId":"' + $installId + '","customerName":' + (Json-Quote $customer) + ',"plan":"' + $plan + '","planLabel":' + (Json-Quote $planLabel) + ',"issuedAt":"' + $issuedAt + '","expiresAt":' + $expiryJson + ',"nonce":"' + $nonce + '","issuerKeyId":"bakry-issuer-p256-v1","features":["local-business-write","local-password-management"]}'
-            $payloadPart = To-Base64Url ([System.Text.Encoding]::UTF8.GetBytes($json))
-            $keyBlob = [System.Security.Cryptography.ProtectedData]::Unprotect([System.IO.File]::ReadAllBytes($protectedKeyPath),$dpapiEntropy,[System.Security.Cryptography.DataProtectionScope]::CurrentUser)
-            if (-not (Test-CngPrivateBlob $keyBlob)) { throw 'فشل التحقق من المفتاح الخاص المحمي في DPAPI.' }
-            try {
-                $signature = [BakryCngSigner]::SignData([System.Text.Encoding]::UTF8.GetBytes($payloadPart), $keyBlob)
-            } finally { [Array]::Clear($keyBlob,0,$keyBlob.Length) }
-            $publicBlob = [Convert]::FromBase64String('RUNTMSAAAACa2pxiBG+JjkBAM7faqyHKhRV2OkP+7+Fsy7GKAg1AIgU54LE9LeMx3HBi6rYoPf8S5ePI+TiHoKSrwwijmSvb')
-            $signingInput = [System.Text.Encoding]::UTF8.GetBytes($payloadPart)
-            if (-not [BakryCngSigner]::VerifyData($signingInput,$signature,$publicBlob)) { throw 'فشل التحقق المحلي من توقيع الكود. لم يتم عرضه أو تسجيله.' }
-            $token = 'BKRY1.' + $payloadPart + '.' + (To-Base64Url $signature)
-            $codeOutput.Text = $token
-            $statusLabel.Text = 'تم إصدار الترخيص: ' + $planLabel + ' — الانتهاء: ' + $expiryStamp
-            $statusLabel.ForeColor = [System.Drawing.Color]::DarkGreen
-
-            try {
-                if (-not (Test-Path -LiteralPath $logDirectory)) { [void][System.IO.Directory]::CreateDirectory($logDirectory) }
-                if (-not (Test-Path -LiteralPath $logPath)) {
-                    $header = 'Customer,InstallationId,LicenseId,Plan,IssuedAt,ExpiresAt' + "`r`n"
-                    [System.IO.File]::AppendAllText($logPath, $header, [System.Text.Encoding]::UTF8)
-                }
-                $customer = $customer.Replace("`r", ' ').Replace("`n", ' ')
-                $row = (Csv-Value $customer) + ',' + (Csv-Value $installId) + ',' + (Csv-Value $licenseId) + ',' + (Csv-Value $planLabel) + ',' + (Csv-Value $issuedAt) + ',' + (Csv-Value $expiryStamp) + "`r`n"
-                [System.IO.File]::AppendAllText($logPath, $row, [System.Text.Encoding]::UTF8)
-            } catch {
-                [System.Windows.Forms.MessageBox]::Show('تم إصدار الكود، لكن تعذر حفظ سجل العمليات: ' + $_.Exception.Message, 'تنبيه', [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Warning) | Out-Null
-            }
-        } catch {
-            $statusLabel.Text = 'تعذر إصدار الترخيص.'
-            $statusLabel.ForeColor = [System.Drawing.Color]::DarkRed
-            [System.Windows.Forms.MessageBox]::Show($_.Exception.Message, 'خطأ في إصدار الترخيص', [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Error) | Out-Null
-        }
-    })
-
-    $copyButton.Add_Click({
-        if ([string]::IsNullOrEmpty($codeOutput.Text)) {
-            [System.Windows.Forms.MessageBox]::Show('أصدر كوداً أولاً.', 'تنبيه') | Out-Null
-        } else {
-            [System.Windows.Forms.Clipboard]::SetText($codeOutput.Text)
-            $statusLabel.Text = 'تم نسخ كود التفعيل.'
-            $statusLabel.ForeColor = [System.Drawing.Color]::DarkGreen
-        }
-    })
-    $saveButton.Add_Click({
-        if ([string]::IsNullOrEmpty($codeOutput.Text)) {
-            [System.Windows.Forms.MessageBox]::Show('أصدر كوداً أولاً.', 'تنبيه') | Out-Null
-        } else {
-            $dialog = New-Object System.Windows.Forms.SaveFileDialog
-            $dialog.Filter = 'Text File (*.txt)|*.txt'
-            $dialog.FileName = 'Bakry_Local_License.txt'
             if ($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
                 [System.IO.File]::WriteAllText($dialog.FileName, $codeOutput.Text, [System.Text.Encoding]::UTF8)
                 $statusLabel.Text = 'تم حفظ الكود في الملف المحدد.'
