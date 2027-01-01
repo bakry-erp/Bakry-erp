@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from desktop.backend.native_sqlite import NativeSQLiteEngine, CLEAN_DATABASE_NAME
+from desktop.backend.local_ai import LocalAIEngine
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -81,6 +82,24 @@ def test_hf31_native_collection_rejects_receipt_total_mismatch_and_foreign_custo
     assert _read(engine, "transactions", 981004) is None
     assert _read(engine, "transactions", 981005) is None
     engine.dispatch("close-clean-database", {})
+
+
+def test_hf31_local_ai_never_downloads_or_requires_network(tmp_path: Path):
+    engine = LocalAIEngine(tmp_path)
+    status = engine.status()
+    assert status["configured"] is False
+    assert status["networkRequired"] is False
+    response = engine.chat("كم عدد الأقساط؟", {"counts": {"installments": 5}})
+    assert response["available"] is True
+    assert response["engine"] == "rules-only"
+    assert "5" in response["answer"]
+    assert "لا يتم تنزيل نماذج" in status["note"]
+
+
+def test_hf31_local_ai_refuses_missing_runner_or_non_gguf_model(tmp_path: Path):
+    engine = LocalAIEngine(tmp_path)
+    with pytest.raises(ValueError, match="غير موجود"):
+        engine.configure(str(tmp_path / "not-found.exe"), str(tmp_path / "model.gguf"))
 
 
 def test_hf31_native_collection_treats_status_paid_without_amount_as_fully_paid(tmp_path: Path):
