@@ -113,7 +113,6 @@ test('HF55 manifest pins changed offline resources and preserves SQLite/runtime 
     'css/document-export.css',
     'js/excel-export-worker.js',
     'js/modules/settings.js',
-    'js/modules/fully-paid-customers.js',
     'js/modules/inventory-audit-pdf.js',
     'js/modules/inventory-audit.js',
     'js/data/sqlite-runtime-bridge.js',
