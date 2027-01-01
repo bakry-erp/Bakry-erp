@@ -113,5 +113,12 @@ def test_customer_statement_print_has_summary_first_tables_then_final_signatures
     assert "hf9-statement-signatures" in statement
     assert "const contractMarkup=statement.contracts.map" in statement
     assert "${contractMarkup}" in statement
-    for forbidden in ("سندات القبض", "المرتجعات", "الحركات المرتبطة", "hf9-statement-note"):
-        assert forbidden not in statement
+    assert 'const onScreenMovementSummary=\`<div class="hf9-statement-summary no-print">' in statement
+    assert 'const onScreenMovementNote=\`<div class="hf9-statement-note no-print">' in statement
+    assert 'const onScreenMovementLedger=\`<section class="hf9-statement-section no-print">' in statement
+    assert '${onScreenMovementSummary}' in statement
+    assert '${onScreenMovementNote}' in statement
+    assert '${onScreenMovementLedger}' in statement
+    print_css = (ROOT / "css/hf66-unified-print.css").read_text(encoding="utf-8")
+    assert ".no-print" in print_css
+    assert "display:none!important" in print_css
