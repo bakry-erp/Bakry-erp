@@ -1,5 +1,5 @@
 #define AppName "Bakry ERP"
-#define AppVersion "9.4.22.66"
+#define AppVersion "9.4.23.67"
 #define AppPublisher "Bakry ERP"
 #define AppExeName "BakryERP.exe"
 #ifndef TargetArch
@@ -19,15 +19,15 @@
 
 #if TargetOS == "win7"
   #if TargetArch == "x86"
-    #define SetupBaseName "BakryERP-Setup-Windows7-x86-V9.4.22-R6.6"
+    #define SetupBaseName "BakryERP-Setup-Windows7-x86-V9.4.23-R6.7"
   #else
-    #define SetupBaseName "BakryERP-Setup-Windows7-x64-V9.4.22-R6.6"
+    #define SetupBaseName "BakryERP-Setup-Windows7-x64-V9.4.23-R6.7"
   #endif
 #else
   #if TargetArch == "x86"
-    #define SetupBaseName "BakryERP-Setup-x86-V9.4.22-R6.6"
+    #define SetupBaseName "BakryERP-Setup-x86-V9.4.23-R6.7"
   #else
-    #define SetupBaseName "BakryERP-Setup-x64-V9.4.22-R6.6"
+    #define SetupBaseName "BakryERP-Setup-x64-V9.4.23-R6.7"
   #endif
 #endif
 
