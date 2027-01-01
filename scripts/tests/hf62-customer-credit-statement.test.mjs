@@ -90,7 +90,14 @@ test('HF67 comprehensive statement prints the account summary and contract table
   assert.match(printable, /hf9-statement-contracts-page/);
   assert.match(printable, /const contractMarkup=statement\.contracts\.map/);
   assert.match(printable, /hf9-statement-signatures/);
-  assert.doesNotMatch(printable, /سندات القبض|المرتجعات|الحركات المرتبطة|hf9-statement-note/);
+  assert.match(printable, /const onScreenMovementSummary=\`<div class="hf9-statement-summary no-print">/);
+  assert.match(printable, /const onScreenMovementNote=\`<div class="hf9-statement-note no-print">/);
+  assert.match(printable, /const onScreenMovementLedger=\`<section class="hf9-statement-section no-print">/);
+  assert.match(printable, /\$\{onScreenMovementSummary\}/);
+  assert.match(printable, /\$\{onScreenMovementNote\}/);
+  assert.match(printable, /\$\{onScreenMovementLedger\}/);
+  const hiddenFromPrint = read('css/hf66-unified-print.css');
+  assert.match(hiddenFromPrint, /\.no-print[\\s\\S]*?display:\s*none\s*!important/);
   assert.match(source, /printCustomerStatement\(\)[\s\S]*BakryPrintManager\?\.printElement/);
   const printCss = read('css/hf66-unified-print.css');
   assert.match(printCss, /hf9-statement-summary-page[\s\S]*page-break-after:always/);
