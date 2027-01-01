@@ -223,8 +223,8 @@ public static class BakryCngSigner
     $form.Text = 'مولد أكواد الاشتراك الموحد — Bakry ERP / حسابك ERP'
     $form.StartPosition = 'CenterScreen'
     $form.Size = New-Object System.Drawing.Size -ArgumentList 640, 860
-    $form.MinimumSize = New-Object System.Drawing.Size -ArgumentList 640, 800
-    $form.MaximumSize = New-Object System.Drawing.Size -ArgumentList 640, 800
+    $form.MinimumSize = New-Object System.Drawing.Size -ArgumentList 640, 860
+    $form.MaximumSize = New-Object System.Drawing.Size -ArgumentList 640, 860
     $form.RightToLeft = [System.Windows.Forms.RightToLeft]::Yes
     $form.RightToLeftLayout = $true
     $form.Font = New-Object System.Drawing.Font -ArgumentList 'Tahoma', 9
