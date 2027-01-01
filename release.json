@@ -516,7 +516,7 @@
       },
       {
         "url": "./js/core/app-data.js?v=9.4.23-r67-hf67",
-        "sha256": "6e910a192d4cb9a7fc0d77f60de427213baa8bca26fffe5ba53127b35ea5eb80",
+        "sha256": "0a471d9962776fd3d1aaa927c85c7d3d6d5c56c05dbca3af29ff710a2452171c",
         "required": true
       },
       {
@@ -761,7 +761,7 @@
       },
       {
         "url": "./js/core/app-data.js",
-        "sha256": "6e910a192d4cb9a7fc0d77f60de427213baa8bca26fffe5ba53127b35ea5eb80",
+        "sha256": "0a471d9962776fd3d1aaa927c85c7d3d6d5c56c05dbca3af29ff710a2452171c",
         "required": true
       },
       {
@@ -1691,7 +1691,7 @@
       },
       {
         "url": "./js/modules/hf9-features.js?v=9.4.23-r67-hf67",
-        "sha256": "9480217cb22cf20f20e844188fc7f79baaa37cac45bc758760e159976044ee7d",
+        "sha256": "c0b3f6306482b1fa4391049436d60b42cadc0946ecab3a8e1b71729e3a276a09",
         "required": true
       },
       {
@@ -1851,7 +1851,7 @@
       },
       {
         "url": "./js/modules/bakry-ai.js?v=9.4.23-r67-hf67",
-        "sha256": "bd12a53a628a31cd135771fddcfe8934b689743618492aa6621bf19ee9489eeb",
+        "sha256": "fd03d250b5cfb3ac8a182caeab562b961aba192df819132418cb1990ac0d4a52",
         "required": true
       },
       {
