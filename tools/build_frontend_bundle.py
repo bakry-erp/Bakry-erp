@@ -151,8 +151,11 @@ def build(output=None):
         if hf9_pages_start >= 0 and "key:'purchases'" in hf9_features[hf9_pages_start:hf9_pages_end]:
             raise RuntimeError("HF32 purchases page is still registered as an additive HF9 page")
         ai_ui = archive.read("js/modules/bakry-ai.js").decode("utf-8")
-        if "memory/index" not in ai_ui or "memory/search" not in ai_ui:
-            raise RuntimeError("HF32 local conversation memory indexing/search integration missing")
+        if "await writePref(MEMORY,messages)" not in ai_ui or "async function searchMemory(query)" not in ai_ui:
+            raise RuntimeError("HF67 local SQLite conversation memory/search integration missing")
+        forbidden_ai = ("desktopRequest", "desktopAvailable", "/api/local-ai/", "llama-cli", ".gguf", "modelPath", "runnerPath", "auto-configure")
+        if any(token.lower() in ai_ui.lower() for token in forbidden_ai):
+            raise RuntimeError("HF67 data-only assistant still references an inference runtime or model service")
     print("Frontend bundle:", destination, "files:", len(files), "bytes:", destination.stat().st_size)
     return destination
 
