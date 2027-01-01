@@ -1,4 +1,4 @@
-/* Native Windows RPC bridge — V9.4.21 R6.5 HF65 hotfix 1.
+/* Native Windows RPC bridge — V9.4.23 R6.7 HF67.
  * Calls the existing Python native layer over the authenticated loopback API.
  * This intentionally does not depend on pywebview JS injection or iframe postMessage.
  */
@@ -17,7 +17,6 @@
     'choose_case_image_folder', 'get_case_image_folder_status',
     'get_app_data_location', 'get_native_status',
     'choose_backup_directory', 'get_backup_directory_status',
-    'choose_ai_runtime_file', 'choose_ai_model_file',
     'clear_backup_directory', 'mirror_backup_file', 'save_backup_file', 'save_change_journal_file'
   ]);
   let token = null;
@@ -203,8 +202,6 @@
     saveChangeJournalRecords: records => callNative('save_change_journal_file', records),
     getAppDataLocation: () => callNative('get_app_data_location'),
     chooseBackupDirectory: () => callNative('choose_backup_directory'),
-    chooseAiRuntimeFile: () => callNative('choose_ai_runtime_file'),
-    chooseAiModelFile: () => callNative('choose_ai_model_file'),
     getBackupDirectoryStatus: () => callNative('get_backup_directory_status'),
     clearBackupDirectory: () => callNative('clear_backup_directory'),
     mirrorBackupFile: (path, filename) => callNative('mirror_backup_file', path, filename),
