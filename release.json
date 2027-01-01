@@ -691,7 +691,7 @@
       },
       {
         "url": "./js/core/app-release.js?v=9.4.23-r67-hf67",
-        "sha256": "0b49512f38426b819136085715f83b2bb48362e35da33d43ee61ee8da4fdf79b",
+        "sha256": "dd571612af5b2e0b97e95cee6963187c7b8c049792ae38362ac4ba6063f492ab",
         "required": true
       },
       {
