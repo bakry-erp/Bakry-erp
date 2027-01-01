@@ -691,7 +691,7 @@
       },
       {
         "url": "./js/core/app-release.js?v=9.4.23-r67-hf67",
-        "sha256": "2ab14c090f0e49d9e0f91f6f071a38ce9fa3aea3fd7f78b4c10ca76a2c6aa2c5",
+        "sha256": "0b49512f38426b819136085715f83b2bb48362e35da33d43ee61ee8da4fdf79b",
         "required": true
       },
       {
@@ -1851,7 +1851,7 @@
       },
       {
         "url": "./js/modules/bakry-ai.js?v=9.4.23-r67-hf67",
-        "sha256": "ab20674cd9bca848409ab58e06988b0965a041b7aec10cc6328e3b95d8761691",
+        "sha256": "b7a82ac6b8c7618413b0994fbff875eabded335c5b4205c0d2e2b09a2b82024b",
         "required": true
       },
       {
