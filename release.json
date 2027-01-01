@@ -1621,7 +1621,7 @@
       },
       {
         "url": "./js/platform/desktop-native-bridge.js?v=9.4.23-r67-hf67",
-        "sha256": "3e3ea882e3a2c891f6276deb7b11a0baa5ac3fce462e35f87cb4ebf0ff626157",
+        "sha256": "b13335151875e2556c32c655dca03c26074b0cd83d25782668c0e9cdb075878e",
         "required": true
       },
       {
