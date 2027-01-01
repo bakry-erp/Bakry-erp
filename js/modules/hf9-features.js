@@ -755,7 +755,7 @@
   }
   async function renderGuarantorRisk(){
     const host=$('hf9-guarantor-risk-content');if(!host)return;
-    const data=await getData(),groups=new Map(),installmentsBySale=new Map(),limitRows=await all('defaults');
+    const data=await getData(),groups=new Map(),installmentsBySale=new Map(),limitRows=await (App.PageData?.get?.('defaults')||all('defaults'));
     const riskLimits=new Map(limitRows.filter(row=>row.type==='guarantor-risk-limit'&&row.riskKey).map(row=>[row.riskKey,Number(row.limitAmount)||0]));
     data.customersById=new Map(data.customers.map(c=>[Number(c.id),c]));riskQuery='';pageIndex.risk=0;
     for(const inst of data.installments){const key=Number(inst.saleId);if(!installmentsBySale.has(key))installmentsBySale.set(key,[]);installmentsBySale.get(key).push(inst);}
