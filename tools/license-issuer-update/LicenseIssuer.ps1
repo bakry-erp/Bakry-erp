@@ -220,9 +220,9 @@ public static class BakryCngSigner
     }
 
     $form = New-Object System.Windows.Forms.Form
-    $form.Text = 'Bakry ERP - أداة إصدار التراخيص المحلية'
+    $form.Text = 'مولد أكواد الاشتراك الموحد — Bakry ERP / حسابك ERP'
     $form.StartPosition = 'CenterScreen'
-    $form.Size = New-Object System.Drawing.Size -ArgumentList 640, 800
+    $form.Size = New-Object System.Drawing.Size -ArgumentList 640, 860
     $form.MinimumSize = New-Object System.Drawing.Size -ArgumentList 640, 800
     $form.MaximumSize = New-Object System.Drawing.Size -ArgumentList 640, 800
     $form.RightToLeft = [System.Windows.Forms.RightToLeft]::Yes
@@ -230,21 +230,32 @@ public static class BakryCngSigner
     $form.Font = New-Object System.Drawing.Font -ArgumentList 'Tahoma', 9
     $form.BackColor = [System.Drawing.Color]::WhiteSmoke
 
-    $title = Add-Label $form 'إصدار أكواد اشتراك Bakry ERP — Windows محلي وآمن' 25 15 575 35
+    $title = Add-Label $form 'مولد أكواد الاشتراك الموحد — Bakry ERP / حسابك ERP' 25 15 575 35
     $title.Font = New-Object System.Drawing.Font -ArgumentList 'Tahoma', 14, ([System.Drawing.FontStyle]::Bold)
     $title.TextAlign = [System.Drawing.ContentAlignment]::MiddleCenter
 
-    Add-Label $form 'اسم العميل (مطلوب):' 25 65 575 25 | Out-Null
-    $customerInput = Add-TextBox $form 25 92 575 30
+    Add-Label $form 'البرنامج المراد تفعيل اشتراكه:' 25 62 575 25 | Out-Null
+    $appInput = New-Object System.Windows.Forms.ComboBox
+    $appInput.Location = New-Object System.Drawing.Point -ArgumentList 25, 89
+    $appInput.Size = New-Object System.Drawing.Size -ArgumentList 575, 32
+    $appInput.DropDownStyle = [System.Windows.Forms.ComboBoxStyle]::DropDownList
+    $appInput.Font = New-Object System.Drawing.Font -ArgumentList 'Tahoma', 10
+    [void]$appInput.Items.Add('معرض البكري — Bakry ERP')
+    [void]$appInput.Items.Add('حسابك ERP')
+    $appInput.SelectedIndex = 0
+    $form.Controls.Add($appInput)
 
-    Add-Label $form 'Installation ID — انسخه من شاشة التفعيل في جهاز العميل:' 25 132 575 30 | Out-Null
-    $idInput = Add-TextBox $form 25 164 575 32
+    Add-Label $form 'اسم العميل (مطلوب):' 25 125 575 25 | Out-Null
+    $customerInput = Add-TextBox $form 25 152 575 30
 
-    Add-Label $form 'بصمة جهاز Windows — انسخ SHA-256 من شاشة التفعيل:' 25 205 575 25 | Out-Null
-    $fingerprintInput = Add-TextBox $form 25 232 575 32
-    Add-Label $form 'مدة الاشتراك:' 25 276 575 25 | Out-Null
+    Add-Label $form 'Installation ID — انسخه من شاشة التفعيل في جهاز العميل:' 25 192 575 30 | Out-Null
+    $idInput = Add-TextBox $form 25 224 575 32
+
+    Add-Label $form 'بصمة جهاز Windows — انسخ SHA-256 من شاشة التفعيل:' 25 265 575 25 | Out-Null
+    $fingerprintInput = Add-TextBox $form 25 292 575 32
+    Add-Label $form 'مدة الاشتراك:' 25 336 575 25 | Out-Null
     $planInput = New-Object System.Windows.Forms.ComboBox
-    $planInput.Location = New-Object System.Drawing.Point -ArgumentList 25, 303
+    $planInput.Location = New-Object System.Drawing.Point -ArgumentList 25, 363
     $planInput.Size = New-Object System.Drawing.Size -ArgumentList 575, 32
     $planInput.DropDownStyle = [System.Windows.Forms.ComboBoxStyle]::DropDownList
     $planInput.Font = New-Object System.Drawing.Font -ArgumentList 'Tahoma', 10
@@ -257,9 +268,9 @@ public static class BakryCngSigner
     $planInput.SelectedIndex = 1
     $form.Controls.Add($planInput)
 
-    Add-Label $form 'المدة المخصصة (تُستخدم فقط عند اختيار مدة مخصصة):' 25 348 575 25 | Out-Null
+    Add-Label $form 'المدة المخصصة (تُستخدم فقط عند اختيار مدة مخصصة):' 25 408 575 25 | Out-Null
     $durationInput = New-Object System.Windows.Forms.NumericUpDown
-    $durationInput.Location = New-Object System.Drawing.Point -ArgumentList 25, 377
+    $durationInput.Location = New-Object System.Drawing.Point -ArgumentList 25, 437
     $durationInput.Size = New-Object System.Drawing.Size -ArgumentList 575, 30
     $durationInput.Minimum = 1
     $durationInput.Maximum = 3650
@@ -267,18 +278,18 @@ public static class BakryCngSigner
     $durationInput.Font = New-Object System.Drawing.Font -ArgumentList 'Tahoma', 10
     $form.Controls.Add($durationInput)
 
-    $hint = Add-Label $form 'للمدد المخصصة: 1 إلى 120 شهراً أو 1 إلى 3650 يوماً.' 25 412 575 24
+    $hint = Add-Label $form 'للمدد المخصصة: 1 إلى 120 شهراً أو 1 إلى 3650 يوماً.' 25 472 575 24
     $hint.ForeColor = [System.Drawing.Color]::DimGray
 
-    $generateButton = Add-Button $form 'إصدار كود مرتبط بجهاز Windows' 25 449 575 42
+    $generateButton = Add-Button $form 'إصدار كود مرتبط بجهاز Windows' 25 509 575 42
     $generateButton.BackColor = [System.Drawing.Color]::FromArgb(35, 99, 235)
     $generateButton.ForeColor = [System.Drawing.Color]::White
     $generateButton.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
     $generateButton.Font = New-Object System.Drawing.Font -ArgumentList 'Tahoma', 11, ([System.Drawing.FontStyle]::Bold)
 
-    Add-Label $form 'كود التفعيل الناتج — انسخه بالكامل:' 25 505 575 25 | Out-Null
+    Add-Label $form 'كود التفعيل الناتج — انسخه بالكامل:' 25 565 575 25 | Out-Null
     $codeOutput = New-Object System.Windows.Forms.TextBox
-    $codeOutput.Location = New-Object System.Drawing.Point -ArgumentList 25, 533
+    $codeOutput.Location = New-Object System.Drawing.Point -ArgumentList 25, 593
     $codeOutput.Size = New-Object System.Drawing.Size -ArgumentList 575, 105
     $codeOutput.Multiline = $true
     $codeOutput.ScrollBars = [System.Windows.Forms.ScrollBars]::Vertical
@@ -289,9 +300,9 @@ public static class BakryCngSigner
     $form.Controls.Add($codeOutput)
 
     $copyButton = Add-Button $form 'نسخ الكود' 25 651 180 38
-    $saveButton = Add-Button $form 'حفظ الكود في ملف TXT' 220 651 220 38
-    $clearButton = Add-Button $form 'مسح الحقول' 455 651 145 38
-    $statusLabel = Add-Label $form 'جاهز لإصدار ترخيص مرتبط ببصمة Windows.' 25 700 575 28
+    $saveButton = Add-Button $form 'حفظ الكود في ملف TXT' 220 711 220 38
+    $clearButton = Add-Button $form 'مسح الحقول' 455 711 145 38
+    $statusLabel = Add-Label $form 'جاهز لإصدار ترخيص مرتبط ببصمة Windows.' 25 760 575 28
     $statusLabel.ForeColor = [System.Drawing.Color]::DarkGreen
 
     $planInput.Add_SelectedIndexChanged({
@@ -313,6 +324,10 @@ public static class BakryCngSigner
 
     $generateButton.Add_Click({
         try {
+            $customer = ([string]$customerInput.Text).Trim()
+            if ([string]::IsNullOrWhiteSpace($customer)) { throw 'اكتب اسم العميل قبل إصدار الكود.' }
+            $issuerApp = if ($appInput.SelectedIndex -eq 1) { 'hesabak-erp-local' } else { 'bakry-erp-local' }
+            $applicationLabel = if ($appInput.SelectedIndex -eq 1) { 'حسابك ERP' } else { 'معرض البكري' }
             $rawId = ([string]$idInput.Text).Trim()
             if ($rawId -notmatch '^(?i)[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$') { throw 'Installation ID غير صحيح. انسخه كما يظهر في شاشة التفعيل المحلية.' }
             $parsedId = New-Object System.Guid -ArgumentList $rawId
@@ -358,7 +373,7 @@ public static class BakryCngSigner
                 $expiryStamp = Get-UtcStamp $expires
                 $expiryJson = '"' + $expiryStamp + '"'
             }
-            $json = '{"app":"bakry-erp-local","version":1,"licenseId":"' + $licenseId + '","installationId":"' + $installId + '","deviceFingerprint":"' + $deviceFingerprint + '","customerName":' + (Json-Quote $customer) + ',"plan":"' + $plan + '","planLabel":' + (Json-Quote $planLabel) + ',"issuedAt":"' + $issuedAt + '","expiresAt":' + $expiryJson + ',"nonce":"' + $nonce + '","issuerKeyId":"bakry-issuer-p256-v1","features":["local-business-write","local-password-management"]}'
+            $json = '{"app":"' + $issuerApp + '","version":1,"licenseId":"' + $licenseId + '","installationId":"' + $installId + '","deviceFingerprint":"' + $deviceFingerprint + '","customerName":' + (Json-Quote $customer) + ',"plan":"' + $plan + '","planLabel":' + (Json-Quote $planLabel) + ',"issuedAt":"' + $issuedAt + '","expiresAt":' + $expiryJson + ',"nonce":"' + $nonce + '","issuerKeyId":"bakry-issuer-p256-v1","features":["local-business-write","local-password-management"]}'
             $payloadPart = To-Base64Url ([System.Text.Encoding]::UTF8.GetBytes($json))
             $keyBlob = [System.Security.Cryptography.ProtectedData]::Unprotect([System.IO.File]::ReadAllBytes($protectedKeyPath),$dpapiEntropy,[System.Security.Cryptography.DataProtectionScope]::CurrentUser)
             if (-not (Test-CngPrivateBlob $keyBlob)) { throw 'فشل التحقق من المفتاح الخاص المحمي في DPAPI.' }
@@ -370,7 +385,7 @@ public static class BakryCngSigner
             if (-not [BakryCngSigner]::VerifyData($signingInput,$signature,$publicBlob)) { throw 'فشل التحقق المحلي من توقيع الكود. لم يتم عرضه أو تسجيله.' }
             $token = 'BKRY1.' + $payloadPart + '.' + (To-Base64Url $signature)
             $codeOutput.Text = $token
-            $statusLabel.Text = 'تم إصدار الترخيص: ' + $planLabel + ' — الانتهاء: ' + $expiryStamp
+            $statusLabel.Text = 'تم إصدار ترخيص ' + $applicationLabel + ': ' + $planLabel + ' — الانتهاء: ' + $expiryStamp
             $statusLabel.ForeColor = [System.Drawing.Color]::DarkGreen
 
             try {
@@ -407,7 +422,7 @@ public static class BakryCngSigner
         } else {
             $dialog = New-Object System.Windows.Forms.SaveFileDialog
             $dialog.Filter = 'Text File (*.txt)|*.txt'
-            $dialog.FileName = 'Bakry_Local_License.txt'
+            $dialog.FileName = if ($appInput.SelectedIndex -eq 1) { 'Hesabak_Local_License.txt' } else { 'Bakry_Local_License.txt' }
             if ($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
                 [System.IO.File]::WriteAllText($dialog.FileName, $codeOutput.Text, [System.Text.Encoding]::UTF8)
                 $statusLabel.Text = 'تم حفظ الكود في الملف المحدد.'
