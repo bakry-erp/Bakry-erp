@@ -21,8 +21,8 @@ EXCLUDED_SUFFIXES = {".pyc", ".pyo", ".map", ".md", ".txt", ".log"}
 
 
 def build(output=None):
-    # Optional llama.cpp runtimes and GGUF models are external user-selected files.
-    # Never download or bundle executable AI runtimes during packaging.
+    # Bakry AI is a local, deterministic SQLite data assistant.
+    # No inference libraries, model files, or runtime binaries are packaged.
     destination = Path(output) if output else ROOT / "frontend_bundle.zip"
     if not destination.is_absolute(): destination = ROOT / destination
     destination.parent.mkdir(parents=True, exist_ok=True)
