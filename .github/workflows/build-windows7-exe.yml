@@ -6,6 +6,8 @@ on:
     paths:
       - "desktop/**"
       - "tools/build_frontend_bundle.py"
+      - "tools/prepare_ai_model.py"
+      - "tools/package_ai_runtime.py"
       - ".github/workflows/build-windows7-exe.yml"
       - "index.html"
       - "owner.html"
@@ -27,6 +29,8 @@ on:
     branches: [main]
     paths:
       - "desktop/**"
+      - "tools/prepare_ai_model.py"
+      - "tools/package_ai_runtime.py"
       - "tools/build_frontend_bundle.py"
       - "index.html"
       - "js/**"
@@ -65,8 +69,12 @@ jobs:
         include:
           - arch: x64
             python_arch: x64
+            prefix: x86_64-w64-mingw32-
+            runtime_target: win-x64-win7
           - arch: x86
             python_arch: x86
+            prefix: i686-w64-mingw32-
+            runtime_target: win-x86-cpu
 
     steps:
       - name: Checkout repository
@@ -74,6 +82,14 @@ jobs:
         with:
           clean: true
           fetch-depth: 1
+
+      - name: Checkout pinned Windows 7-compatible llama.cpp source
+        uses: actions/checkout@v4
+        with:
+          repository: Amengh/llama.cpp-windows7
+          ref: f3e05920c2db79e72d0abf85788bc2ba9b551435
+          path: third_party/llama.cpp-windows7
+          persist-credentials: false
 
       - name: Verify Windows 7 source files
         shell: pwsh
@@ -115,13 +131,79 @@ jobs:
           python -m compileall -q desktop
           python -c "import ast,pathlib; files=list(pathlib.Path('desktop').rglob('*.py')); [ast.parse(p.read_text(encoding='utf-8'), filename=str(p), feature_version=(3,8)) for p in files]; print('Python 3.8 syntax OK:', len(files), 'files')"
 
+      - name: Restore pinned DigitalAhmed 398MB model cache
+        uses: actions/cache@v4
+        with:
+          path: desktop/resources/ai/models
+          key: bakry-digitalahmed-v3-q4km-398mb-f6e6ce1
+
+      - name: Prepare and verify bundled DigitalAhmed Q4_K_M model
+        shell: pwsh
+        run: |
+          Set-Location $env:GITHUB_WORKSPACE
+          python tools/prepare_ai_model.py
+
+      - name: Set up source-build MinGW toolchains
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            base-devel
+            mingw-w64-x86_64-toolchain
+            mingw-w64-i686-toolchain
+            mingw-w64-x86_64-cmake
+            ninja
+
+      - name: Build statically linked Windows 7-compatible llama.cpp
+        shell: msys2 {0}
+        run: |
+          if [ "${{ matrix.arch }}" = "x86" ]; then export PATH="/mingw32/bin:$PATH"; fi
+          cd "$GITHUB_WORKSPACE/third_party/llama.cpp-windows7"
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=${{ matrix.prefix }}gcc \
+            -DCMAKE_CXX_COMPILER=${{ matrix.prefix }}g++ \
+            -DCMAKE_C_FLAGS="-O2 -D_WIN32_WINNT=0x0601 -static" \
+            -DCMAKE_CXX_FLAGS="-O2 -D_WIN32_WINNT=0x0601 -static-libgcc -static-libstdc++ -static" \
+            -DCMAKE_EXE_LINKER_FLAGS="-static -static-libgcc -static-libstdc++" \
+            -DLLAMA_WIN7_COMPAT=ON \
+            -DLLAMA_NATIVE=OFF \
+            -DGGML_NATIVE=OFF \
+            -DGGML_OPENMP=OFF \
+            -DGGML_AVX=OFF \
+            -DGGML_AVX2=OFF \
+            -DGGML_AVX512=OFF \
+            -DGGML_FMA=OFF \
+            -DGGML_F16C=OFF \
+            -DGGML_SSE42=OFF \
+            -DGGML_BMI2=OFF \
+            -DBUILD_SHARED_LIBS=OFF \
+            -DLLAMA_BUILD_TOOLS=ON \
+            -DLLAMA_BUILD_SERVER=ON \
+            -DLLAMA_BUILD_TESTS=OFF \
+            -DLLAMA_BUILD_EXAMPLES=OFF \
+            -DLLAMA_BUILD_WEBUI=OFF \
+            -DLLAMA_OPENSSL=OFF
+          cmake --build build --parallel 4 --target llama-cli
+
+      - name: Package and verify static AI runtime for this architecture
+        shell: pwsh
+        run: |
+          Set-Location $env:GITHUB_WORKSPACE
+          $runner = (Resolve-Path -LiteralPath "third_party/llama.cpp-windows7/build/bin/llama-cli.exe").Path
+          python tools/package_ai_runtime.py --runner "$runner" --target "${{ matrix.runtime_target }}"
+
       - name: Build offline frontend resource bundle
         shell: pwsh
         run: |
           Set-Location $env:GITHUB_WORKSPACE
           python tools/build_frontend_bundle.py
 
-      - name: Run native SQLite desktop tests
+      - name: Run native SQLite desktop tests and embedded AI smoke
+        env:
+          BAKRY_HF40_AI_SMOKE: "1"
+          BAKRY_HF40_AI_RUNTIME_TARGET: ${{ matrix.runtime_target }}
         shell: pwsh
         run: python -m pytest desktop/tests -q
 
