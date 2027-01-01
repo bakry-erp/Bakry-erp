@@ -34,7 +34,14 @@ bundle_file = ROOT / "frontend_bundle.zip"
 if not bundle_file.is_file():
     raise SystemExit("Frontend bundle is missing. Run tools/build_frontend_bundle.py first.")
 sqlite_root = ROOT / "database" / "sqlite"
+ai_resources = ROOT / "desktop" / "resources" / "ai"
 datas = [(str(bundle_file), "resources")]
+# Optional offline AI resources are frozen beside the application assets when present.
+# This does not alter the EXE entry point, toolchain, architecture, or OS requirements.
+if ai_resources.is_dir():
+    for ai_file in ai_resources.rglob("*"):
+        if ai_file.is_file() and ai_file.suffix.lower() not in {".pyc", ".pyo"}:
+            datas.append((str(ai_file), (Path("resources/ai") / ai_file.relative_to(ai_resources)).as_posix()))
 for source_file in sqlite_root.rglob("*"):
     if source_file.is_file() and source_file.suffix.lower() not in {".pyc", ".pyo"}:
         relative_parent = source_file.relative_to(sqlite_root).parent
